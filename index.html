@@ -6222,7 +6222,8 @@ const CHANGELOG = [
     "💎 석영 모델 교체: 과산이 블렌더로 만든 석영 군집. 큰 결정 9개와 작은 결정 14개, 흑연빛 바탕돌까지",
     "💎 황철석 모델 리메이크: 과산이 블렌더로 만든 황철석 군집. 서로 파고든 금빛 정육면체 36개와 흰 석회암 바탕돌",
     "🔧 드라이아이스가 \"유기 화합물\"로 뜨던 것을 \"무기 화합물\"로 고쳤어요",
-    "▣ 큐브 진열장 리워크: 광물 진열장처럼 나무 진열장·유리 돔·벨벳 받침·황동 명판. 무거운 순으로 줄 서고, 큐브마다 특징 한 줄과 개성 연출(금 반짝임, 갈륨 웅덩이, 타이타늄 무지개, 무거울수록 꺼지는 쿠션)이 생겼어요. '8 / 6'으로 나오던 숫자도 고쳤어요"],
+    "▣ 큐브 진열장 리워크: 광물 진열장처럼 나무 진열장·유리 돔·벨벳 받침·황동 명판. 무거운 순으로 줄 서고, 큐브마다 특징 한 줄과 개성 연출(금 반짝임, 갈륨 웅덩이, 타이타늄 무지개, 무거울수록 꺼지는 쿠션)이 생겼어요. '8 / 6'으로 나오던 숫자도 고쳤어요",
+    "📓 실험 노트 리워크: 줄 쳐진 종이 노트에 날짜별 머리말(오늘·어제·11월 27일), 결과 종류 배지, 첫 발견·실패 도장, 원소·이름 검색, 오늘 요약이 생겼어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6233,7 +6234,8 @@ const CHANGELOG = [
     "💎 New quartz model: a quartz cluster Gwasan made in Blender, with 9 large and 14 small crystals, and a graphite-grey base",
     "💎 Pyrite remake: a pyrite cluster Gwasan made in Blender, with 36 interlocking golden cubes on white limestone",
     "🔧 Dry ice was labelled \"Organic\"; it is now correctly \"Inorganic\"",
-    "▣ Cube shelf rework: a wooden cabinet with glass domes, velvet stands and brass plates like the mineral shelf. Cubes line up heaviest first, each with a one-line fact and its own touch (gold glint, gallium puddle, titanium rainbow, cushions that sink under heavier cubes). Fixed the '8 / 6' count too"],
+    "▣ Cube shelf rework: a wooden cabinet with glass domes, velvet stands and brass plates like the mineral shelf. Cubes line up heaviest first, each with a one-line fact and its own touch (gold glint, gallium puddle, titanium rainbow, cushions that sink under heavier cubes). Fixed the '8 / 6' count too",
+    "📓 Lab notebook rework: a ruled paper notebook with day headings (Today, Yesterday, Nov 27), result type badges, first-find and fail stamps, element/name search, and a daily summary"],
     },
   },
   {
@@ -64854,6 +64856,163 @@ const RX_PYC_F = [4,1,1,3,2,0,4,1,5,7,6,4,4,1,1,5,4,0,4,1,3,7,6,2,4,1,2,6,4,0,4,
       note.innerHTML = `<b>${nameOf(n)}</b> · ${q ? q[EN() ? 2 : 1] : ''} <span style="opacity:.6">${L('(한 번 더 누르면 결과 창)', '(tap again to open)')}</span>`;
       try{ SFX.pick(); }catch(e2){}
     });
+  };
+})();
+</script>
+
+<style>
+  /* ═══ 실험 노트 리워크 (NOTE2 4.4.0): 줄 쳐진 종이 노트 · 날짜별 머리말 · 결과 종류 배지 · 첫 발견/실패 도장 · 검색 · 요약 ═══ */
+  .nb-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .nb-sum{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+  .nb-sum span{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+  .nb-sum b{color:var(--text);font-variant-numeric:tabular-nums}
+  .nb-sum .new b{color:#ffb347}
+  .nb-q{flex:1 1 180px;max-width:260px;font:inherit;font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid var(--line2);background:#0e1219;color:var(--text);outline:none}
+  .nb-q:focus{border-color:#8f9bff}
+  .nb-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .nb-book{position:relative;border-radius:6px 12px 12px 6px;padding:10px 12px 18px 52px;color:#26304a;
+    background:
+      linear-gradient(90deg,transparent 40px,rgba(214,72,72,.55) 40px,rgba(214,72,72,.55) 41.5px,transparent 41.5px),
+      repeating-linear-gradient(transparent 0,transparent 31px,rgba(70,110,180,.22) 31px,rgba(70,110,180,.22) 32px),
+      linear-gradient(#f6f0de,#efe7d0);
+    background-position:0 0,0 10px,0 0;
+    box-shadow:inset 6px 0 10px -6px rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.45)}
+  .nb-book::before{content:"";position:absolute;left:14px;top:14px;bottom:14px;width:12px;
+    background:radial-gradient(circle at 6px 6px,#1a1f2b 0 4px,transparent 4.5px) 0 0/12px 40px repeat-y}
+  .nb-day{font:italic 700 15px/32px Georgia,'Times New Roman',serif;color:#1f3f7a;margin:0;padding:0;height:32px;letter-spacing:.02em}
+  .nb-day small{font:600 11px/32px ui-monospace,monospace;color:#7a7f8c;margin-left:8px;font-style:normal;letter-spacing:0}
+  .nb-row{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;column-gap:10px;height:64px;overflow:hidden}
+  .nb-t{font:600 11px/32px ui-monospace,monospace;color:#6b7183;align-self:start;font-variant-numeric:tabular-nums}
+  .nb-main{min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .nb-eq{font-size:13.5px;line-height:32px;height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nb-eq b{color:color-mix(in srgb,var(--cc) 55%,#141a28);font-weight:800}
+  .nb-eq sub{font-size:.72em;color:#6b7183}
+  .nb-r{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;height:32px;overflow:hidden;white-space:nowrap;font-size:13.5px;line-height:32px;font-weight:700;color:#202a40}
+  .nb-r .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .nb-r .nb-k,.nb-r .nb-n{flex:none}
+  .nb-r .ar{color:#6b7183;font-weight:400}
+  .nb-k{font-size:10.5px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;color:#fff;background:var(--kc,#5c8fe0);white-space:nowrap}
+  .nb-n{font:600 11px/1 ui-monospace,monospace;color:#7a7f8c}
+  .nb-row.bad .nb-r{color:#b3263a}
+  .nb-row.bad .nb-eq{opacity:.75}
+  .nb-stamp{position:absolute;right:96px;top:50%;transform:translateY(-50%) rotate(-12deg);pointer-events:none;
+    font:900 12px/1 ui-monospace,monospace;letter-spacing:.08em;padding:5px 8px;border:2.5px solid currentColor;border-radius:6px;opacity:.78;mix-blend-mode:multiply}
+  .nb-stamp.new{color:#e8590c}
+  .nb-stamp.fail{color:#c92a2a;transform:translateY(-50%) rotate(9deg)}
+  .nb-redo{font:inherit;font-size:12px;font-weight:700;color:#1f3f7a;background:transparent;border:1.5px solid rgba(31,63,122,.45);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+  .nb-redo:hover{background:rgba(31,63,122,.08)}
+  .nb-empty{font:italic 14px/32px Georgia,serif;color:#7a7f8c;margin:0}
+  .nb-more{font-size:12px;color:#7a7f8c;margin:0;line-height:32px}
+  @media (max-width:560px){
+    .nb-book{padding-left:40px}
+    .nb-book{background:
+      linear-gradient(90deg,transparent 30px,rgba(214,72,72,.55) 30px,rgba(214,72,72,.55) 31.5px,transparent 31.5px),
+      repeating-linear-gradient(transparent 0,transparent 31px,rgba(70,110,180,.22) 31px,rgba(70,110,180,.22) 32px),
+      linear-gradient(#f6f0de,#efe7d0);background-position:0 0,0 10px,0 0}
+    .nb-book::before{left:8px;width:10px}
+    .nb-row{grid-template-columns:34px 1fr auto;column-gap:6px}
+    .nb-stamp{right:40px;top:16px;font-size:9px;padding:3px 5px;border-width:2px}
+    .nb-redo{padding:6px 8px;font-size:13px}
+    .nb-redo span{display:none}
+    .nb-r .nb-n{display:none}
+    .nb-r{font-size:12.5px}
+    .nb-q{max-width:none}
+  }
+</style>
+<script>
+(function(){
+  if(typeof rxOpenNotes !== 'function') return;
+  const EN = () => LANG === 'en';
+  const L = (k, e) => EN() ? e : k;
+  const pad = v => String(v).padStart(2, '0');
+  const hm = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  const dayLabel = ts => {
+    const d = new Date(ts), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    const wk = EN() ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] : '일월화수목금토'[d.getDay()];
+    if(d.toDateString() === now.toDateString()) return [L('오늘', 'Today'), wk];
+    if(d.toDateString() === y.toDateString()) return [L('어제', 'Yesterday'), wk];
+    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+    const yr = d.getFullYear() !== now.getFullYear() ? (EN() ? ` ${d.getFullYear()}` : `${d.getFullYear()}년 `) : '';
+    return [EN() ? `${mo} ${d.getDate()}${yr}` : `${yr}${d.getMonth() + 1}월 ${d.getDate()}일`, wk];
+  };
+  let SPECIAL = null;
+  const kindOf = name => {
+    try{
+      if(!SPECIAL) SPECIAL = new Set((specialList() || []).map(x => x.name));
+      if(SPECIAL.has(name)) return [L('특수 발견', 'Special'), '#d9a400'];
+      const e = rxEntry(name), k = rxKindOf(name, e ? e.formula : '', 'ok');
+      if(!k) return null;
+      const T = RXT[EN() ? 'en' : 'ko'];
+      return [T[k] || k, RX_CARD_KIND_COL[k] || '#5c8fe0'];
+    }catch(e){ return null; }
+  };
+  const elName = n => { const e = byNum[n]; return e ? [e.s, e.ko, e.en].join(' ').toLowerCase() : ''; };
+  let state = { f: 'all', q: '' };
+
+  rxOpenNotes = function(filter){
+    if(filter) state.f = filter;
+    SPECIAL = null;
+    const log = rxLS.get('pt_log', {});
+    const all = Object.values(log).filter(r => r && r.o).sort((a, b) => b.t - a.t);
+    // 첫 발견: 결과마다 가장 오래된 줄 (기록이 300줄로 꽉 차서 옛 줄이 지워졌을 수 있으면 표시 안 함)
+    const full = Object.keys(log).length >= 300, firstOf = new Map();
+    if(!full) all.forEach(r => { if(r.r) firstOf.set(r.r, r); });
+    const today = dayKey(Date.now());
+    const tRows = all.filter(r => dayKey(r.t) === today);
+    const sum = `<div class="nb-sum">
+      <span>${L('오늘 적은 줄', 'Today')} <b>${tRows.length}</b></span>
+      <span>${L('성공', 'Success')} <b>${tRows.filter(r => r.r).length}</b></span>
+      <span class="new">${L('첫 발견', 'First finds')} <b>${tRows.filter(r => r.r && firstOf.get(r.r) === r).length}</b></span>
+      <span>${L('전체 기록', 'All entries')} <b>${all.length}</b> / 300</span></div>`;
+    const tabs = [['all', rt('noteAll')], ['ok', rt('noteOk')], ['fail', rt('noteFail')], ['new', L('✨ 첫 발견', '✨ First finds')]];
+    const body = rxPanel(rt('noteTitle'), rt('noteSub'), `
+      <div class="nb-top">${sum}<input class="nb-q" id="nbQ" type="search" placeholder="${L('원소·이름으로 찾기', 'Search elements or names')}" value="${state.q.replace(/"/g, '&quot;')}"></div>
+      <div class="nb-tabs note-tabs">${tabs.map(([k, t]) => `<button type="button" class="note-tab${k === state.f ? ' on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
+      <div class="nb-book" id="nbBook"></div>`);
+    let shown = [];
+    const draw = () => {
+      const q = state.q.trim().toLowerCase();
+      let rows = all.filter(r => state.f === 'all' || (state.f === 'ok' ? r.r : state.f === 'fail' ? !r.r : (r.r && firstOf.get(r.r) === r)));
+      if(q) rows = rows.filter(r => (r.r ? (r.r + ' ' + rxLocName(r.r)).toLowerCase().includes(q) : false) || r.o.some(([n]) => elName(n).split(' ').some(w => w === q || (q.length > 1 && w.includes(q)))));
+      shown = rows.slice(0, 150);
+      const book = body.querySelector('#nbBook');
+      if(!shown.length){ book.innerHTML = `<p class="nb-empty">${all.length ? L('맞는 기록이 없어요', 'Nothing matches') : rt('noteEmpty')}</p>`; return; }
+      let html = '', last = '';
+      shown.forEach((r, i) => {
+        const dk = dayKey(r.t);
+        if(dk !== last){ last = dk; const [lb, wk] = dayLabel(r.t); html += `<h4 class="nb-day">${lb}<small>${wk}</small></h4>`; }
+        const eq = r.o.map(([n, k]) => { const e = byNum[n]; return e ? `<b style="--cc:${cssv(CAT[e.c].v)}">${e.s}</b>${k > 1 ? `<sub>×${k}</sub>` : ''}` : ''; }).join(' + ');
+        const kd = r.r ? kindOf(r.r) : null, haz = r.r && typeof RX_HAZ !== 'undefined' && RX_HAZ[r.r];
+        const isNew = r.r && firstOf.get(r.r) === r;
+        html += `<div class="nb-row ${r.r ? 'ok' : 'bad'}">
+          <span class="nb-t">${hm(r.t)}</span>
+          <div class="nb-main"><span class="nb-eq">${eq}</span>
+            <span class="nb-r"><span class="ar">→</span><span class="nm">${r.r ? rxLocName(r.r) : rt('noteFailed')}</span>${kd ? `<span class="nb-k" style="--kc:${kd[1]}">${kd[0]}</span>` : ''}${haz ? '<span title="⚠">⚠️</span>' : ''}${r.n > 1 ? `<span class="nb-n">${L(r.n + '번 해 봄', '×' + r.n)}</span>` : ''}</span></div>
+          ${isNew ? `<span class="nb-stamp new">${L('첫 발견!', 'NEW!')}</span>` : !r.r ? `<span class="nb-stamp fail">✗ ${L('실패', 'FAIL')}</span>` : ''}
+          <button type="button" class="nb-redo" data-i="${i}">✎<span> ${rt('noteRedo')}</span></button></div>`;
+      });
+      if(rows.length > shown.length) html += `<p class="nb-more">${L(`… 그리고 ${rows.length - shown.length}줄 더 (검색으로 찾아 보세요)`, `… and ${rows.length - shown.length} more (try searching)`)}</p>`;
+      book.innerHTML = html;
+    };
+    draw();
+    body.querySelectorAll('.note-tab').forEach(b => b.addEventListener('click', () => {
+      state.f = b.dataset.f;
+      body.querySelectorAll('.note-tab').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    }));
+    const qi = body.querySelector('#nbQ');
+    qi.addEventListener('input', () => { state.q = qi.value; draw(); });
+    body.querySelector('#nbBook').addEventListener('click', e => {
+      const b = e.target.closest('.nb-redo'); if(!b) return;
+      const r = shown[+b.dataset.i]; if(!r) return;
+      mix = [];
+      r.o.forEach(([n, k]) => { for(let j = 0; j < k; j++) mix.push(n); });
+      try{ renderChips(); }catch(e2){}
+      rxPanelClose();
+      if(typeof dexEl !== 'undefined') dexEl.classList.remove('on');
+    });
+    rxEvt('note');
   };
 })();
 </script>
