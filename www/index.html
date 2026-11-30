@@ -6214,7 +6214,8 @@ const CHANGELOG = [
     "💎 지르콘 가공본 모델: ChatGPT가 블렌더로 만든 라군 블루 컷. 결과 창의 원석/가공 버튼으로 원래 결정과 바꿔 볼 수 있어요. TMI도 새로: 44억 년 된 잭 힐스 지르콘, 우라늄으로 나이 재는 법, 큐빅 지르코니아와 다른 점",
     "💎 석영 모델 교체: 과산이 블렌더로 만든 석영 군집. 큰 결정 9개와 작은 결정 14개, 흑연빛 바탕돌까지",
     "💎 황철석 모델 리메이크: 과산이 블렌더로 만든 황철석 군집. 서로 파고든 금빛 정육면체 36개와 흰 석회암 바탕돌",
-    "🔧 드라이아이스가 \"유기 화합물\"로 뜨던 것을 \"무기 화합물\"로 고쳤어요"],
+    "🔧 드라이아이스가 \"유기 화합물\"로 뜨던 것을 \"무기 화합물\"로 고쳤어요",
+    "▣ 큐브 진열장 리워크: 광물 진열장처럼 나무 진열장·유리 돔·벨벳 받침·황동 명판. 무거운 순으로 줄 서고, 큐브마다 특징 한 줄과 개성 연출(금 반짝임, 갈륨 웅덩이, 타이타늄 무지개, 무거울수록 꺼지는 쿠션)이 생겼어요. '8 / 6'으로 나오던 숫자도 고쳤어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6224,7 +6225,8 @@ const CHANGELOG = [
     "💎 Cut zircon model: a lagoon-blue cut made in Blender by ChatGPT. Use the Rough/Cut button in the result window to swap with the crystal. New TMI too: the 4.4-billion-year-old Jack Hills zircons, uranium dating, and how it differs from cubic zirconia",
     "💎 New quartz model: a quartz cluster Gwasan made in Blender, with 9 large and 14 small crystals, and a graphite-grey base",
     "💎 Pyrite remake: a pyrite cluster Gwasan made in Blender, with 36 interlocking golden cubes on white limestone",
-    "🔧 Dry ice was labelled \"Organic\"; it is now correctly \"Inorganic\""],
+    "🔧 Dry ice was labelled \"Organic\"; it is now correctly \"Inorganic\"",
+    "▣ Cube shelf rework: a wooden cabinet with glass domes, velvet stands and brass plates like the mineral shelf. Cubes line up heaviest first, each with a one-line fact and its own touch (gold glint, gallium puddle, titanium rainbow, cushions that sink under heavier cubes). Fixed the '8 / 6' count too"],
     },
   },
   {
@@ -64599,6 +64601,136 @@ const RX_PYC_F = [4,1,1,3,2,0,4,1,5,7,6,4,4,1,1,5,4,0,4,1,3,7,6,2,4,1,2,6,4,0,4,
     const r = _o.apply(this, arguments);
     try{ if(r === 'org' && /^C\d*O\d*$/.test(rxPlain(String(formula || '')))) return 'inorg'; }catch(e){}
     return r;
+  };
+})();
+</script>
+
+<style>
+  /* ═══ 큐브 진열장 리워크 (CUBE2 4.4.0): 광물 진열장과 같은 나무 진열장 · 유리 돔 · 벨벳 받침 · 황동 명판
+     밀도 순(무거운 것 위)으로 2층 4칸, 아래 번외 칸에 네오디뮴 자석. 큐브마다 개성 연출 ═══ */
+  .cb-in{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .cb-in .mc-stage,.cb-bonus .mc-stage{height:120px}
+  .cb-in .mc-stage svg,.cb-bonus .mc-stage svg{height:96px}
+  .cb-in .mc-plate i{font-size:10px}
+  .cb-bonus{display:flex;justify-content:center;margin:2px 0 0}
+  .cb-bonus .mc-slot{width:25%}
+  .cb-bonus .mc-ped{background:linear-gradient(90deg,#20242c,#3a404c 45%,#20242c)}
+  .cb-bonus .mc-ped::before{background:radial-gradient(ellipse at 50% 40%,#4a5160,#262a33)}
+  .cb-bonus .mc-plate{background:linear-gradient(#c9ccd3,#9da2ab)}
+  /* 무거울수록 벨벳 쿠션이 꺼진다 (--sq: 0~1) */
+  .cb-in .mc-ped::before{transform:scaleY(calc(1 - var(--sq,0) * .45));transform-origin:50% 100%}
+  .cb-in .mc-stage svg{transform:translateY(calc(var(--sq,0) * 4px))}
+  /* 금: 유리 돔 위로 반짝 지나가는 빛 */
+  .cb-au .mc-jar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(115deg,transparent 35%,rgba(255,226,140,.38) 48%,transparent 60%);background-size:260% 100%;animation:cbGlint 3.6s ease-in-out infinite}
+  @keyframes cbGlint{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+  /* 타이타늄: 아노다이징 무지개 조명 */
+  .cb-ti{--spot:rgba(140,120,255,.22)}
+  .cb-ti .mc-spot{animation:cbTi 6s linear infinite}
+  @keyframes cbTi{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+  /* 갈륨: 받침 위에 녹아 고인 은빛 웅덩이 + 천천히 흔들림 */
+  .cb-ga .mc-ped::after{content:"";position:absolute;left:18%;right:18%;top:-6px;height:7px;border-radius:50%;
+    background:radial-gradient(ellipse at 40% 40%,#eef2fa,#9aa3b4 60%,#6a7282);box-shadow:0 0 6px rgba(220,230,250,.5);animation:cbPool 4s ease-in-out infinite}
+  @keyframes cbPool{50%{transform:scaleX(1.12)}}
+  /* 구리: 따뜻한 조명 */
+  .cb-cu{--spot:rgba(255,150,90,.22)}
+  /* 오스뮴: 제일 무거워서 받침 아래 그림자가 짙다 */
+  .cb-os .mc-stage::after{content:"";position:absolute;left:14%;right:14%;bottom:-6px;height:10px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);z-index:0}
+  /* 은: 거울처럼 밝은 조명 */
+  .cb-ag{--spot:rgba(235,245,255,.26)}
+  /* 텅스텐: 받침 가장자리가 은은하게 달아오름 (녹는점 1등) */
+  .cb-w .mc-ped{box-shadow:0 0 12px rgba(255,120,40,.18)}
+  .cb-note{text-align:center;font-size:12.5px;color:var(--dim);margin:10px auto 0;max-width:440px;line-height:1.55;word-break:keep-all;min-height:2.6em}
+  .cb-note b{color:var(--text)}
+  .cb-kg{text-align:center;font-size:11.5px;color:var(--dim);margin:2px auto 0;opacity:.85;max-width:440px;line-height:1.5;word-break:keep-all}
+  .cb-in .mc-slot.pull .mc-stage svg{transform:translate(var(--px,0),var(--py,0))}
+  @media (max-width:560px){ .cb-in .mc-stage,.cb-bonus .mc-stage{height:84px} .cb-in .mc-stage svg,.cb-bonus .mc-stage svg{height:64px} .cb-bonus .mc-slot{width:27%} .cb-bonus .mc-plate i{display:none} }
+</style>
+<script>
+(function(){
+  if(typeof rxOpenCubes !== 'function' || typeof RX_CUBE_SET === 'undefined') return;
+  const EN = () => LANG === 'en';
+  const L = (k, e) => EN() ? e : k;
+  // 금속 색 다듬기: 오스뮴은 푸른빛 도는 회색, 은은 거울처럼 밝게, 백금은 살짝 따뜻한 흰 회색
+  try{
+    if(RX_CUBES.Os) Object.assign(RX_CUBES.Os, { tint: [118, 132, 160], mixK: .42 });
+    if(RX_CUBES.Ag) Object.assign(RX_CUBES.Ag, { tint: [236, 238, 242], mixK: .26 });
+    if(RX_CUBES.Pt) Object.assign(RX_CUBES.Pt, { tint: [214, 214, 210], mixK: .36 });
+    if(RX_CUBES.Ga) Object.assign(RX_CUBES.Ga, { tint: [192, 200, 216], mixK: .28 });
+  }catch(e){}
+  // 큐브마다: [키, 개성 클래스, 한 줄 특징 ko, en]
+  const Q = {
+    '(순수) 오스뮴 큐브': ['os', '<b>밀도 1등</b>(22.59 g/cm³). 같은 크기면 세상에서 제일 무거운 원소예요. 푸른빛 도는 회색이에요.', '<b>Densest element</b> (22.59 g/cm³): the heaviest cube of its size anywhere. A bluish grey.'],
+    '(순수) 백금 큐브': ['pt', '공기 중에서 <b>녹슬지 않아요</b>. 그래서 1889년부터 130년 동안 "1 kg 원기"를 백금-이리듐으로 만들었어요.', '<b>Never tarnishes</b> in air, which is why the 1 kg standard was platinum-iridium for 130 years from 1889.'],
+    '(순수) 금 큐브': ['au', '아주 잘 펴져서 <b>1 g으로 약 0.5 m²</b>짜리 금박을 만들 수 있어요. 빛이 비칠 만큼 얇아져요.', 'So malleable that <b>1 g beats out to about 0.5 m²</b> of gold leaf, thin enough to let light through.'],
+    '(순수) 텅스텐 큐브': ['w', '<b>녹는점 1등</b> 금속(3422°C). 그래서 옛날 백열전구 필라멘트가 텅스텐이었어요.', '<b>Highest melting point</b> of any metal (3422°C), which is why old light bulb filaments were tungsten.'],
+    '(순수) 은 큐브': ['ag', '전기와 열을 <b>제일 잘 통하는 금속</b>이에요. 빛도 제일 잘 반사해서 거울에 썼어요.', 'The <b>best conductor</b> of electricity and heat of any metal, and the best reflector too, so it went into mirrors.'],
+    '(순수) 구리 큐브': ['cu', '전선의 주인공. 공기 속에서 천천히 <b>초록 녹(녹청)</b>이 슬어요. 자유의 여신상이 초록인 이유예요.', 'The wire metal. In air it slowly grows a <b>green patina</b>, which is why the Statue of Liberty is green.'],
+    '(순수) 갈륨 큐브': ['ga', '<b>29.76°C</b>에서 녹아요. 손에 쥐고 있으면 녹아내려서, 받침 위에 은빛 웅덩이가 고여 있어요.', 'Melts at <b>29.76°C</b>, so it melts in your hand. There is a little silver puddle on its stand.'],
+    '(순수) 타이타늄 큐브': ['ti', '가볍고 튼튼해서 비행기·인공 관절에 써요. 표면에 산화막을 입히면 <b>무지개색</b>이 나요(아노다이징).', 'Light and strong, used in aircraft and joint implants. Grow an oxide film and it turns <b>rainbow colours</b> (anodising).'],
+    '네오디뮴 자석': ['nd', '가장 센 영구 자석(NdFeB). 눌러 보세요.', 'The strongest kind of permanent magnet (NdFeB). Give it a tap.']
+  };
+  const rho = n => (RX_CUBE_RHO[n] || 0);
+  const nameOf = n => rxLocName(n).replace(/^\((순수|Pure)\)\s*/i, '');
+  const short = n => { const t = nameOf(n).replace(/\s*(큐브|cube)$/i, ''); return t.charAt(0).toUpperCase() + t.slice(1); };   // 명판엔 '큐브' 빼고 (폰에서 잘림)
+  const sub = (have, all) => L(`순수 큐브 ${have} / ${all} · 무거운 순으로 진열`, `Pure cubes ${have} / ${all} · heaviest on top`);
+  const total = have => {
+    if(!have.length) return '';
+    const g = have.reduce((a, n) => a + rxCubeG(n), 0), ball = g / 7260;
+    const base = L(`전부 한 변 ${RX_CUBE_CM} cm 기준. 진열장 합계 ≈ ${rxKgTxt(g)}`, `All ${RX_CUBE_CM} cm cubes. Shelf total ≈ ${rxKgTxt(g)}`);
+    if(ball < 0.8) return base;
+    if(ball < 1.15) return base + L('. 규정상 제일 무거운 볼링공(16파운드, 7.26 kg)에 거의 맞먹어요. 책상 괜찮아요?', '. Almost a 16 lb (7.26 kg) bowling ball, the heaviest allowed. Is the desk OK?');
+    const k = ball.toFixed(1).replace(/\.0$/, '');
+    return base + L(`. 규정상 제일 무거운 볼링공(16파운드, 7.26 kg) ${k}개만큼이에요. 책상 괜찮아요?`, `. That's ${k} of the heaviest legal bowling balls (16 lb, 7.26 kg) put together. Is the desk OK?`);
+  };
+  rxOpenCubes = function(){
+    const list = RX_CUBE_SET.slice().sort((a, b) => rho(b) - rho(a));
+    const have = list.filter(n => found.has(n)), mag = found.has(RX_CUBE_MAG);
+    const maxR = Math.max(...list.map(rho));
+    const slot = n => {
+      const q = Q[n] || [''], got = found.has(n), r = rho(n);
+      const sq = Math.max(0, Math.min(1, (r - 4) / (maxR - 4)));
+      if(!got) return `<div class="mc-slot empty"><div class="mc-stage"><div class="mc-spot"></div><svg viewBox="0 0 400 300"></svg><div class="mc-ped"></div><div class="mc-jar"></div><span class="mc-add">?</span></div><span class="mc-plate"><b>???</b><i>${r ? r.toFixed(2).replace(/0$/, '') + ' g/cm³' : ''}</i></span></div>`;
+      return `<button type="button" class="mc-slot cb-${q[0]}" data-n="${n}" style="--sq:${sq.toFixed(2)}"><div class="mc-stage"><div class="mc-spot"></div><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg><div class="mc-ped"></div><div class="mc-jar"></div></div><span class="mc-plate"><b>${short(n)}</b><i>${r ? r.toFixed(2).replace(/0$/, '') + ' g/cm³ · ' : ''}${rxCubeKg(n)}</i></span></button>`;
+    };
+    const rows = [];
+    for(let i = 0; i < list.length; i += 4){
+      rows.push(list.slice(i, i + 4).map(slot).join(''));
+    }
+    const shelf = rows.map(r => `${r}<div class="mc-row"></div>`).join('');
+    const body = rxPanel(rt('cubeTitle'), sub(have.length, list.length), `
+      <div class="mc-cab"><div class="mc-in cb-in" id="cubeGrid"><div class="mc-led"></div>${shelf}</div>
+        ${mag ? `<div class="cb-bonus">${slot(RX_CUBE_MAG).replace('mc-slot ', 'mc-slot mag ')}</div>` : ''}</div>
+      <p class="cb-note" id="cubeNote">${L('큐브를 한 번 누르면 특징이 나오고, 한 번 더 누르면 결과 창으로 가요', 'Tap a cube once for a fact, tap again to open it')}${mag ? L('. 아래 자석도 눌러 보세요', '. Try the magnet below too') : ''}</p>
+      <p class="cb-kg">${total(have)}</p>`);
+    const items = [];
+    body.querySelectorAll('.mc-slot[data-n]').forEach(b => {
+      const th = rxThumb(b.querySelector('svg'), b.dataset.n, -0.55);
+      if(th){ th.always = true; items.push(th); }
+    });
+    rxPanelSpin(() => items);
+    try{ checkAch(); }catch(e){}
+    let sel = null;
+    body.addEventListener('click', e => {
+      const b = e.target.closest('.mc-slot[data-n]'); if(!b) return;
+      const n = b.dataset.n, note = body.querySelector('#cubeNote');
+      if(b.classList.contains('mag')){
+        const others = [...body.querySelectorAll('#cubeGrid .mc-slot[data-n]')];
+        others.forEach(o => { o.style.setProperty('--py', '6px'); o.classList.add('pull'); });
+        try{ rxTone(220, .5, 'sine', .06, 0, 330); }catch(e2){}
+        setTimeout(() => { others.forEach(o => o.classList.remove('pull')); try{ rxTone(330, .35, 'sine', .05, 0, 160); }catch(e2){} }, 380);
+        note.innerHTML = rt('cubePull').replace(/텅스텐·구리·타이타늄·금·은·갈륨/, '진열장 큐브들').replace(/Tungsten, copper, titanium, gold, silver and gallium/, 'None of the cubes on the shelf');
+        if(sel === n){ rxPanelClose(); rxShowEntry(n); return; }
+        sel = n; return;
+      }
+      if(sel === n){ rxPanelClose(); rxShowEntry(n); return; }
+      sel = n;
+      body.querySelectorAll('.mc-slot.sel').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      const q = Q[n];
+      note.innerHTML = `<b>${nameOf(n)}</b> · ${q ? q[EN() ? 2 : 1] : ''} <span style="opacity:.6">${L('(한 번 더 누르면 결과 창)', '(tap again to open)')}</span>`;
+      try{ SFX.pick(); }catch(e2){}
+    });
   };
 })();
 </script>
