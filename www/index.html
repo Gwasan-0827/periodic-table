@@ -6231,7 +6231,8 @@ const CHANGELOG = [
     "🌀 오팔·흑요석·유리는 결정이 없는 비정질이라, 고리 크기가 제각각인 무작위 그물로 보여요. 결정인 석영(전부 육각 고리)과 비교해 보세요",
     "🪨 달·지각은 한 가지 결정이 아니라 여러 광물이 섞인 돌이라, 광물 알갱이 두 개로 보여요. 지각은 화강암처럼 석영 + 장석, 달은 사장석 + 운석 충돌로 생긴 유리 구슬",
     "🌙 달 TMI에 거대 충돌설을 넣었어요. 화성만 한 테이아가 지구에 부딪혀서 달이 생겼다는 이야기예요",
-    "🌙 달 TMI랑 헬륨-3 TMI를 이었어요. 태양풍이 달 흙에 헬륨-3를 쌓은 이야기, 실제로는 얼마나 적은지, 양자 컴퓨터 냉각에 쓰이는 것까지"],
+    "🌙 달 TMI랑 헬륨-3 TMI를 이었어요. 태양풍이 달 흙에 헬륨-3를 쌓은 이야기, 실제로는 얼마나 적은지, 양자 컴퓨터 냉각에 쓰이는 것까지",
+    "💠 특수 발견 리워크: 카드마다 3D 모형 미리보기(마우스를 올리면 돌아요)와 넣는 개수 배지가 생겼어요. 위의 원소 칩으로 원소별로 골라 볼 수 있어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6258,7 +6259,8 @@ const CHANGELOG = [
     "🌀 Opal, obsidian and glass have no crystal structure, so they now show a random network with rings of all sizes. Compare it with crystalline quartz, where every ring is a hexagon",
     "🪨 The Moon and Earth's crust are rocks made of several minerals, so they now show two mineral grains side by side: quartz + feldspar (like granite) for the crust, plagioclase + an impact glass bead for the Moon",
     "🌙 The Moon's TMI now tells the giant-impact story: a Mars-sized body called Theia hit Earth and the Moon formed from the debris",
-    "🌙 The Moon and helium-3 TMIs now link up: how the solar wind left helium-3 in lunar soil, how little there really is, and its use in cooling quantum computers"],
+    "🌙 The Moon and helium-3 TMIs now link up: how the solar wind left helium-3 in lunar soil, how little there really is, and its use in cooling quantum computers",
+    "💠 Special finds rework: every card now has a 3D model preview (hover to spin) and a badge showing how many atoms to stack. Use the element chips at the top to filter by element"],
     },
   },
   {
@@ -65415,6 +65417,140 @@ const RX_XTAL2 = {"NaNO3":{"A":[["O",-57.5,21.0,-87.8],["O",-28.7,-21.0,-93.7],[
     RX_DEX_ALIAS['헬륨-3'] = ((RX_DEX_ALIAS['헬륨-3'] || '') + ' helium-3 he3 달 moon 태양풍 solar wind 핵융합 fusion 양자 컴퓨터 quantum computer 레골리스 regolith').trim();
     RX_DEX_ALIAS['달'] = ((RX_DEX_ALIAS['달'] || '') + ' 헬륨-3 helium-3 태양풍 solar wind').trim();
   }catch(e){}
+})();
+</script>
+<style>
+  /* ═══ 특수 발견 리워크 (SP2 4.4.0, 과산 "2 + UI리워크"): 카드마다 3D 모형 썸네일 + 넣는 개수 배지 + 원소 칩 필터 ═══ */
+  body:not(.w95) #spRow .sp2bar{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+  body:not(.w95) #spRow .sp2bar button{font:inherit;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(154,168,255,.18);background:rgba(8,10,16,.4);color:#c9d0ff;font-size:12px;font-weight:700;transition:border-color .15s,background .15s}
+  body:not(.w95) #spRow .sp2bar button i{font:600 13px/1 Kanit,system-ui,sans-serif;font-style:normal;min-width:24px;height:22px;padding:0 4px;border-radius:7px;display:grid;place-items:center;
+    color:var(--ec,#c9d0ff);background:color-mix(in srgb,var(--ec,#9aa8ff) 16%,transparent);border:1px solid color-mix(in srgb,var(--ec,#9aa8ff) 45%,transparent)}
+  body:not(.w95) #spRow .sp2bar button small{font:600 10.5px/1 ui-monospace,monospace;color:var(--dim)}
+  body:not(.w95) #spRow .sp2bar button.on{border-color:#9ee7ff;background:rgba(158,231,255,.1);color:#fff}
+  body:not(.w95) #spRow .sp2bar button.all i{color:#c9d0ff}
+  body:not(.w95) #spRow .sprow.sp2row{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+  body:not(.w95) #spRow .sp.sp2{min-height:0;padding:0;justify-content:flex-start;border-radius:16px;--ec:#9aa8ff;cursor:default}
+  body:not(.w95) #spRow .sp.sp2.on{cursor:pointer;border-color:color-mix(in srgb,var(--ec) 42%,transparent);
+    background:radial-gradient(100% 70% at 50% 0%,color-mix(in srgb,var(--ec) 16%,transparent),transparent 72%),rgba(8,10,16,.5)}
+  body:not(.w95) #spRow .sp.sp2.on:hover{border-color:var(--ec);transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--ec) 14%,transparent)}
+  body:not(.w95) #spRow .sp.sp2::before{display:none}
+  body:not(.w95) #spRow .sp.sp2::after{z-index:3;right:10px;top:10px}
+  body:not(.w95) #spRow .sp2 .sp2v{position:relative;height:118px;border-bottom:1px solid rgba(154,168,255,.1);overflow:hidden}
+  body:not(.w95) #spRow .sp2 .sp2v svg{position:absolute;inset:4px 0 0;width:100%;height:calc(100% - 4px)}
+  body:not(.w95) #spRow .sp2.on .sp2v::before{content:"";position:absolute;left:50%;top:55%;width:120px;height:80px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--ec) 28%,transparent),transparent);pointer-events:none}
+  /* 못 찾은 것: 큰 원소 기호 워터마크 + ? */
+  body:not(.w95) #spRow .sp2:not(.on) .sp2v{display:grid;place-items:center}
+  body:not(.w95) #spRow .sp2:not(.on) .sp2v b{font:600 64px/1 Kanit,system-ui,sans-serif;color:color-mix(in srgb,var(--ec) 18%,transparent);letter-spacing:-.02em}
+  body:not(.w95) #spRow .sp2:not(.on) .sp2v b::after{content:"?";font-size:28px;margin-left:2px;color:rgba(154,168,255,.35);vertical-align:top}
+  /* 넣는 개수 배지 (원소 칸 모양) */
+  body:not(.w95) #spRow .sp2 .sp2q{position:absolute;left:9px;top:9px;z-index:3;display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;
+    border:1px solid color-mix(in srgb,var(--ec) 55%,transparent);background:rgba(8,10,16,.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  body:not(.w95) #spRow .sp2 .sp2q i{font:600 13px/1 Kanit,system-ui,sans-serif;font-style:normal;padding:4px 6px;color:var(--ec);background:color-mix(in srgb,var(--ec) 16%,transparent)}
+  body:not(.w95) #spRow .sp2 .sp2q em{font:700 11px/1 ui-monospace,monospace;font-style:normal;padding:5px 7px 0;color:#e6e9f5}
+  body:not(.w95) #spRow .sp2 .sp2t{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+  body:not(.w95) #spRow .sp2 .sp2t .spf{font:600 18px/1.15 Kanit,system-ui,sans-serif;color:#e8f6ff;text-shadow:0 0 12px color-mix(in srgb,var(--ec) 45%,transparent);margin:0}
+  body:not(.w95) #spRow .sp2:not(.on) .sp2t .spf{display:block;color:rgba(201,208,255,.3);text-shadow:none;letter-spacing:.2em}
+  body:not(.w95) #spRow .sp2 .sp2t .spn{font-size:13.5px;font-weight:800;margin:2px 0 0;word-break:keep-all}
+  body:not(.w95) #spRow .sp2 .sp2t .sps{font-size:11px;line-height:1.45;color:var(--dim);margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
+    padding:0;border:0;background:none;letter-spacing:0}
+  body:not(.w95) #spRow .sp2:not(.on) .sp2t .spn{color:rgba(201,208,255,.4);letter-spacing:.3em}
+  body:not(.w95) #spRow .sp2[hidden]{display:none!important}
+  @media (max-width:700px){
+    body:not(.w95) #spRow .sprow.sp2row{grid-template-columns:1fr 1fr;gap:8px}
+    body:not(.w95) #spRow .sp2 .sp2v{height:96px}
+    body:not(.w95) #spRow .sp2:not(.on) .sp2v b{font-size:50px}
+    body:not(.w95) #spRow .sp2 .sp2t{padding:8px 10px 10px}
+    body:not(.w95) #spRow .sp2 .sp2t .spf{font-size:16px}
+    body:not(.w95) #spRow .sp2bar{flex-wrap:nowrap;overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 20px),transparent);padding-bottom:2px}
+    body:not(.w95) #spRow .sp2bar button{flex:none}
+  }
+</style>
+<script>
+(function(){
+  if(typeof specialHTML !== 'function' || typeof specialList !== 'function' || typeof rxThumb !== 'function') return;
+  const P = (ko, en) => LANG === 'en' ? en : ko;
+  let FILTER = '';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const qty = x => x.hint || (x.lo === x.hi ? `${x.lo}` : (x.hi >= 999 ? `${x.lo}+` : `${x.lo}~${x.hi}`));
+  const col = s => { try{ return rxColor(s); }catch(e){ return '#9aa8ff'; } };
+  specialHTML = function(){
+    const list = specialList();
+    const got = list.filter(x => found.has(x.name)).length;
+    const syms = [];
+    list.forEach(x => { if(!syms.includes(x.sym)) syms.push(x.sym); });
+    if(FILTER && !syms.includes(FILTER)) FILTER = '';
+    const chip = s => {
+      const L = list.filter(x => x.sym === s), g = L.filter(x => found.has(x.name)).length;
+      return `<button type="button" data-sym="${s}" class="${FILTER === s ? 'on' : ''}" style="--ec:${col(s)}"><i>${s}</i><small>${g}/${L.length}</small></button>`;
+    };
+    return `
+    <div class="shellTitle">${t('spTitle')}<span class="usecnt">${got} / ${list.length}</span></div>
+    <div class="sp2bar"><button type="button" class="all${FILTER ? '' : ' on'}" data-sym=""><i>★</i>${P('전체', 'All')}<small>${got}/${list.length}</small></button>${syms.map(chip).join('')}</div>
+    <div class="sprow sp2row">${list.map(x => {
+      const on = found.has(x.name);
+      const r = on ? locRec([x.formula, x.name, x.sub]) : null;
+      return `<div class="sp sp2${on ? ' on' : ''}" data-sym="${x.sym}" data-name="${esc(x.name)}" style="--ec:${col(x.sym)}"${FILTER && FILTER !== x.sym ? ' hidden' : ''}>
+        <div class="sp2v">${on ? '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>' : `<b>${x.sym}</b>`}
+          <span class="sp2q"><i>${x.sym}</i><em>×${qty(x)}</em></span></div>
+        <div class="sp2t">
+          <div class="spf">${on ? fmtFormula(r[0]) : '???'}</div>
+          <div class="spn">${on ? r[1] : '? ? ?'}</div>
+          <div class="sps">${on ? (r[2] || '') : P('이 개수만큼 모아 보세요', 'Stack this many')}</div>
+        </div></div>`;
+    }).join('')}</div>`;
+  };
+  // 화면에 들어온 카드만 모형을 그리고, 마우스를 올리면 돈다
+  let io = null;
+  function thumbs(){
+    const row = document.getElementById('spRow'); if(!row) return;
+    const root = document.getElementById('dexPane') || null;
+    if(io) io.disconnect();
+    io = new IntersectionObserver(es => es.forEach(en => {
+      if(!en.isIntersecting) return;
+      const sv = en.target; io.unobserve(sv);
+      const card = sv.closest('.sp2'); if(!card) return;
+      try{ const th = rxThumb(sv, card.dataset.name); if(th) card._th = th; }catch(e){}
+    }), { root, rootMargin: '200px' });
+    row.querySelectorAll('.sp2.on .sp2v svg').forEach(sv => { if(!sv.childNodes.length) io.observe(sv); });
+  }
+  let spinRaf = 0;
+  document.addEventListener('pointerover', e => {
+    const card = e.target.closest && e.target.closest('#spRow .sp2.on');
+    if(!card || !card._th || card._spin) return;
+    const th = card._th; if(!th.m || th.m.kin || th.m.static || th.still) return;
+    card._spin = true;
+    let last = 0;
+    const step = now => {
+      if(!card._spin || !card.isConnected) return;
+      const dt = last ? Math.min(50, now - last) : 16; last = now;
+      th.yaw += dt * 0.0012;
+      try{ rxDraw(th.yaw, th.m.tilt || 0, th.m); }catch(err){ card._spin = false; return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    card.addEventListener('pointerleave', () => { card._spin = false; }, { once: true });
+  });
+  // 원소 칩 필터
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#spRow .sp2bar button');
+    if(!b) return;
+    FILTER = b.dataset.sym || '';
+    const row = document.getElementById('spRow');
+    row.querySelectorAll('.sp2bar button').forEach(x => x.classList.toggle('on', (x.dataset.sym || '') === FILTER));
+    row.querySelectorAll('.sp2').forEach(c => { c.hidden = !!FILTER && c.dataset.sym !== FILTER; });
+    thumbs();
+  });
+  // 내용이 바뀔 때마다 (도감 열기·탭 바꾸기) 썸네일 다시
+  const watch = () => {
+    const row = document.getElementById('spRow'); if(!row || row._sp2w) return;
+    row._sp2w = true;
+    new MutationObserver(() => { if(row.querySelector('.sp2row')) requestAnimationFrame(thumbs); }).observe(row, { childList: true });
+    if(row.querySelector('.sp2row')) thumbs();
+  };
+  watch(); document.addEventListener('click', () => setTimeout(watch, 0), true);
+  window.rxSp2Thumbs = thumbs;
 })();
 </script>
 </body>
