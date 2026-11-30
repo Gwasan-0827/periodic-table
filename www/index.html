@@ -6218,7 +6218,7 @@ const CHANGELOG = [
     "▣ 큐브 진열장 리워크: 광물 진열장처럼 나무 진열장·유리 돔·벨벳 받침·황동 명판. 무거운 순으로 줄 서고, 큐브마다 특징 한 줄과 개성 연출(금 반짝임, 갈륨 웅덩이, 타이타늄 무지개, 무거울수록 꺼지는 쿠션)이 생겼어요. '8 / 6'으로 나오던 숫자도 고쳤어요",
     "📓 실험 노트 리워크: 어두운 줄 노트에 날짜별 머리말(오늘·어제·11월 27일), 결과 종류 배지, 첫 발견·실패 도장, 원소·이름 검색, 오늘 요약이 생겼어요",
     "🌀 확장 주기율표 g 오비탈 고퀄: 원자 칸 전자 구름과 같은 WebGL 볼륨 렌더링으로 다시 그렸어요. 덩이와 고리 윤곽이 또렷해지고, +/− 부호 색과 안개 질감이 들어가요",
-    "🌌 배경 리워크: 잔별과 고른 원소 분류색으로 물드는 성운, 그리고 표 뒤에 고른 원소의 전자 구름이 크게 천천히 돌아요. 표를 가로지르던 격자 지평선은 뺐어요 (전자 구름은 컴퓨터 화면에서만, 저전력·배경 효과 끔이면 꺼짐)"],
+    "🌌 배경 리워크: 잔별과 고른 원소 분류색으로 물드는 성운이 생겼어요. 표를 가로지르던 격자 지평선은 뺐어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6232,7 +6232,7 @@ const CHANGELOG = [
     "▣ Cube shelf rework: a wooden cabinet with glass domes, velvet stands and brass plates like the mineral shelf. Cubes line up heaviest first, each with a one-line fact and its own touch (gold glint, gallium puddle, titanium rainbow, cushions that sink under heavier cubes). Fixed the '8 / 6' count too",
     "📓 Lab notebook rework: a dark ruled notebook with day headings (Today, Yesterday, Nov 27), result type badges, first-find and fail stamps, element/name search, and a daily summary",
     "🌀 Sharper g orbitals in the extended table: redrawn with the same WebGL volume rendering as the atom panel's electron cloud. Lobes and rings have crisp outlines, with +/− phase colours and a misty texture",
-    "🌌 Background rework: faint stars, a nebula tinted by the selected element's category colour, and the selected element's electron cloud slowly turning large behind the table. The grid horizon that cut across the table is gone (cloud on desktop only; off in low-power mode or with background effects off)"],
+    "🌌 Background rework: faint stars and a nebula tinted by the selected element's category colour. The grid horizon that cut across the table is gone"],
     },
   },
   {
@@ -65025,10 +65025,10 @@ void main(){
 </script>
 
 <style>
-  /* ═══ 배경 리워크 (BG2 4.4.0): 우주 + 고른 원소의 전자 구름
+  /* ═══ 배경 리워크 (BG2 4.4.0): 우주
      ① 별: 잔별 캔버스 + 예전 반짝이 별(y2kbg 별만 남김)   ② 성운: 고른 원소의 분류색으로 은은하게 물듦
-     ③ 표 뒤에 고른 원소의 전자 구름 (원자 칸과 같은 WebGL 볼륨 안개, 낮은 해상도로 그려 크게 늘림, 천천히 돎)
-     예전 격자 바닥·지평선(표를 가로지르던 선)·빛 덩이·물결은 뺌. 폰·저전력·'배경 효과' 끔이면 전자 구름은 안 그림 ═══ */
+     (표 뒤 전자 구름도 넣어 봤다가 과산 의견으로 뺌)
+     예전 격자 바닥·지평선(표를 가로지르던 선)·빛 덩이·물결은 뺌 ═══ */
   #y2kbg .y2k-hz,#y2kbg .y2k-fl{display:none!important}
   #glow,#waves{display:none!important}
   #bgSpace{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -65041,11 +65041,6 @@ void main(){
     filter:blur(30px);animation:bgNebDrift 60s ease-in-out infinite alternate}
   body.bg-on #bgNeb{opacity:.55}
   @keyframes bgNebDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.06)}}
-  #bgCloud{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s ease}
-  #bgCloud.on{opacity:.95}
-  #bgCloudIn{position:absolute;left:0;top:0;transform-origin:0 0}
-  #bgCloudHost{position:absolute;left:0;top:0}
-  #bgCloudIn canvas{filter:blur(1.5px)}
   html.lowpow #bgNeb{animation:none;filter:blur(18px)}
   body.ovl #bgNeb{animation-play-state:paused}
 </style>
@@ -65081,41 +65076,11 @@ void main(){
     nb.style.setProperty('--nc', c);
     nb.style.setProperty('--nc2', e && e.n % 2 ? '#ff9ad5' : '#7fd8ff');
   }
-  // ── ③ 고른 원소의 전자 구름 ──
-  const wrap = document.createElement('div'); wrap.id = 'bgCloud'; wrap.setAttribute('aria-hidden', 'true');
-  wrap.innerHTML = '<div id="bgCloudIn"><div id="bgCloudHost"></div></div>';
-  document.body.insertBefore(wrap, sp.nextSibling);
-  const inner = wrap.querySelector('#bgCloudIn'), host = wrap.querySelector('#bgCloudHost');
-  const VIEW = { yaw: .4, pitch: -.38, zoom: 1 };
-  const K = 2.6;   // 낮은 해상도로 그려서 K배로 늘림 (흐린 배경이라 차이가 안 보이고 훨씬 가벼움)
-  let FG = null, failed = false, lastT = 0, lastDraw = 0;
   const busy = () => document.body.classList.contains('ovl') || !!document.querySelector('#modal.on, #dex.on, #settings.on, #quiz.on, #rxPanel.on, #orbBig.on, #nucBig.on, #extPT.on');
-  function cloud(now){
-    const e = typeof atomEl !== 'undefined' ? atomEl : null;
-    const ok = !failed && e && document.body.classList.contains('bg-on') && !window.RX_LOWPOW_ON && innerWidth >= 700 && typeof rxFogMake === 'function';
-    wrap.classList.toggle('on', !!ok);
-    if(!ok) return;
-    if(busy() || document.hidden) return;
-    if(now - lastDraw < 33) return;   // 30 fps 이하로
-    const dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now; lastDraw = now;
-    VIEW.yaw += dt * .06;
-    // 표 가운데에 맞춘다
-    const tb = document.getElementById('tableWrap'), r = tb ? tb.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
-    const W = innerWidth, H = innerHeight;
-    host.style.width = Math.ceil(W / K) + 'px'; host.style.height = Math.ceil(H / K) + 'px';
-    inner.style.transform = `scale(${K})`;
-    const cx = (r.left + r.width / 2) / K, cy = (r.top + r.height * .48) / K, scl = Math.max(r.width, r.height) * 1.0 / K;
-    try{
-      if(!FG) FG = rxFogMake('bgFogGL');
-      const drew = FG.draw({ host, el: e, view: VIEW, band: { cx, cy, sc: scl } });
-      if(drew === false && FG.failed) failed = true;
-    }catch(err){ failed = true; }
-  }
   function tick(now){
     requestAnimationFrame(tick);
     neb();
     if(!document.hidden && !busy() && (now - (tick.s || 0) > 66)){ tick.s = now; drawStars(now); }
-    cloud(now);
   }
   drawStars(performance.now());
   requestAnimationFrame(tick);
