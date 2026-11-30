@@ -6229,7 +6229,8 @@ const CHANGELOG = [
     "🔬 광물 6가지 더: 자개·진주(아라고나이트)·토파즈·석고·남정석·정장석. 좌표는 미국광물학회 결정 구조 데이터베이스(AMCSD)에서 가져왔어요",
     "🔬 6가지 더: 탄자나이트(조이사이트 + 바나듐)·터키석·황산나트륨·수산화알루미늄·수산화철·황화은",
     "🌀 오팔·흑요석·유리는 결정이 없는 비정질이라, 고리 크기가 제각각인 무작위 그물로 보여요. 결정인 석영(전부 육각 고리)과 비교해 보세요",
-    "🪨 달·지각은 한 가지 결정이 아니라 여러 광물이 섞인 돌이라, 광물 알갱이 두 개로 보여요. 지각은 화강암처럼 석영 + 장석, 달은 사장석 + 운석 충돌로 생긴 유리 구슬"],
+    "🪨 달·지각은 한 가지 결정이 아니라 여러 광물이 섞인 돌이라, 광물 알갱이 두 개로 보여요. 지각은 화강암처럼 석영 + 장석, 달은 사장석 + 운석 충돌로 생긴 유리 구슬",
+    "🌙 달 TMI에 거대 충돌설을 넣었어요. 화성만 한 테이아가 지구에 부딪혀서 달이 생겼다는 이야기예요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6254,7 +6255,8 @@ const CHANGELOG = [
     "🔬 6 more minerals: mother-of-pearl and pearl (aragonite), topaz, gypsum, kyanite and orthoclase, with coordinates from the American Mineralogist Crystal Structure Database (AMCSD)",
     "🔬 6 more: tanzanite (zoisite + vanadium), turquoise, sodium sulfate, aluminium hydroxide, iron oxide-hydroxide and silver sulfide",
     "🌀 Opal, obsidian and glass have no crystal structure, so they now show a random network with rings of all sizes. Compare it with crystalline quartz, where every ring is a hexagon",
-    "🪨 The Moon and Earth's crust are rocks made of several minerals, so they now show two mineral grains side by side: quartz + feldspar (like granite) for the crust, plagioclase + an impact glass bead for the Moon"],
+    "🪨 The Moon and Earth's crust are rocks made of several minerals, so they now show two mineral grains side by side: quartz + feldspar (like granite) for the crust, plagioclase + an impact glass bead for the Moon",
+    "🌙 The Moon's TMI now tells the giant-impact story: a Mars-sized body called Theia hit Earth and the Moon formed from the debris"],
     },
   },
   {
@@ -65378,6 +65380,22 @@ const RX_XTAL2 = {"NaNO3":{"A":[["O",-57.5,21.0,-87.8],["O",-28.7,-21.0,-93.7],[
     if(D[f]){ const m = rxXtal(f); if(m){ m.grains = true; m.maxScale = Math.min(1.3, m.maxScale * 1.25); } return m; }
     return _c.apply(this, arguments);
   };
+})();
+</script>
+<script>
+/* ── 달 TMI: 거대 충돌설(테이아) (THEIA 4.4.0, 과산 요청). 2023년 Nature 연구(Yuan 외)는 가설로 표현 ── */
+(function(){
+  try{
+    RX_TMI['달'] = '약 45억 년 전, 아직 만들어지던 지구에 화성만 한 원시 행성 <b>테이아</b>가 부딪혔어요. 이때 튀어 나간 두 행성의 겉부분이 지구 둘레를 돌다가 뭉쳐서 달이 됐다는 게 <b>거대 충돌설</b>이에요. '
+      + '주로 무거운 철 핵은 지구 쪽에 남고 가벼운 바깥층이 튀어 나가서, 달은 지각이랑 비슷한데 철이 적어요. 달 돌과 지구 돌의 산소 동위 원소 비율이 거의 똑같은 것도 같은 재료에서 나왔다는 증거예요. '
+      + '2023년 Nature에 실린 연구는 지구 맨틀 맨 아래, 핵 바로 위에 있는 거대한 덩어리 두 개가 지구 속으로 가라앉은 테이아의 잔해일 수 있다고 봤어요(아직 가설이에요). '
+      + '그리고 달은 지금도 해마다 지구에서 약 3.8cm씩 멀어지고 있어요.';
+    RX_TMI_EN['달'] = 'About 4.5 billion years ago, a Mars-sized protoplanet called <b>Theia</b> slammed into the still-forming Earth. Material flung off both bodies orbited Earth and clumped together into the Moon: the <b>giant-impact hypothesis</b>. '
+      + 'The heavy iron cores mostly stayed with Earth while lighter outer layers were thrown off, so the Moon is like the crust but short on iron. Moon rocks and Earth rocks also have almost identical oxygen isotope ratios, a sign they came from the same material. '
+      + 'A 2023 study in Nature suggested that two huge dense blobs at the bottom of Earth\'s mantle, just above the core, could be pieces of Theia that sank into Earth (still a hypothesis). '
+      + 'And the Moon is still drifting about 3.8 cm farther from Earth every year.';
+    RX_DEX_ALIAS['달'] = ((RX_DEX_ALIAS['달'] || '') + ' moon 테이아 theia 거대 충돌설 giant impact 원시 행성 protoplanet').trim();
+  }catch(e){}
 })();
 </script>
 </body>
