@@ -6225,7 +6225,8 @@ const CHANGELOG = [
     "▣ 큐브 진열장 리워크: 광물 진열장처럼 나무 진열장·유리 돔·벨벳 받침·황동 명판. 무거운 순으로 줄 서고, 큐브마다 특징 한 줄과 개성 연출(금 반짝임, 갈륨 웅덩이, 타이타늄 무지개, 무거울수록 꺼지는 쿠션)이 생겼어요. '8 / 6'으로 나오던 숫자도 고쳤어요",
     "📓 실험 노트 리워크: 어두운 줄 노트에 날짜별 머리말(오늘·어제·11월 27일), 결과 종류 배지, 첫 발견·실패 도장, 원소·이름 검색, 오늘 요약이 생겼어요",
     "🌀 확장 주기율표 g 오비탈 고퀄: 원자 칸 전자 구름과 같은 WebGL 볼륨 렌더링으로 다시 그렸어요. 덩이와 고리 윤곽이 또렷해지고, +/− 부호 색과 안개 질감이 들어가요",
-    "🌌 배경 리워크: 잔별과 고른 원소 분류색으로 물드는 성운이 생겼어요. 표를 가로지르던 격자 지평선은 뺐어요. 바탕색도 남색 섞인 검정으로 바꿨어요"],
+    "🌌 배경 리워크: 잔별과 고른 원소 분류색으로 물드는 성운이 생겼어요. 표를 가로지르던 격자 지평선은 뺐어요. 바탕색도 남색 섞인 검정으로 바꿨어요",
+    "💎 알렉산드라이트 모형을 새 타원형 컷으로 바꿨어요 (ChatGPT 블렌더 모델). 조명 버튼으로 색 바뀌는 건 그대로예요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6239,7 +6240,8 @@ const CHANGELOG = [
     "▣ Cube shelf rework: a wooden cabinet with glass domes, velvet stands and brass plates like the mineral shelf. Cubes line up heaviest first, each with a one-line fact and its own touch (gold glint, gallium puddle, titanium rainbow, cushions that sink under heavier cubes). Fixed the '8 / 6' count too",
     "📓 Lab notebook rework: a dark ruled notebook with day headings (Today, Yesterday, Nov 27), result type badges, first-find and fail stamps, element/name search, and a daily summary",
     "🌀 Sharper g orbitals in the extended table: redrawn with the same WebGL volume rendering as the atom panel's electron cloud. Lobes and rings have crisp outlines, with +/− phase colours and a misty texture",
-    "🌌 Background rework: faint stars and a nebula tinted by the selected element's category colour. The grid horizon that cut across the table is gone. The base colour is now a navy-tinted black"],
+    "🌌 Background rework: faint stars and a nebula tinted by the selected element's category colour. The grid horizon that cut across the table is gone. The base colour is now a navy-tinted black",
+    "💎 Alexandrite has a new oval cut model (ChatGPT's Blender model). The light button still changes its colour"],
     },
   },
   {
@@ -65213,5 +65215,28 @@ void main(){
 })();
 </script>
 
+<script>
+/* ── 알렉산드라이트 새 모델 (ALX2 4.4.0): ChatGPT가 블렌더로 만든 타원형 컷 (Alexandrite.obj, 면 146개). 크기는 예전 루비 컷에 맞추고 위아래를 앱 좌표로 뒤집었다.
+   색 바뀌는 칠(rxMatFill의 alex 재질)과 조명 버튼은 ALEX 모드 그대로 ── */
+const RX_ALX_V = [128,486,-109,126,484,-115,123,484,-121,117,484,-126,109,486,-129,101,486,-129,94,489,-128,88,491,-123,86,492,-118,86,492,-112,89,494,-105,96,494,-101,104,492,-99,112,491,-97,120,489,-101,125,487,-104,487,157,32,476,133,-97,401,121,-221,273,126,-320,113,144,-379,-56,173,-390,-208,209,-350,-320,246,-267,-374,280,-152,-364,304,-22,-289,313,101,-161,310,200,-2,292,259,168,262,268,320,227,230,431,189,147,831,-187,173,810,-233,-75,666,-252,-312,422,-246,-502,112,-211,-615,-213,-155,-636,-505,-85,-561,-721,-13,-400,-825,51,-179,-804,96,69,-660,117,305,-416,109,495,-107,74,609,219,18,630,511,-53,555,726,-125,393,825,-219,179,804,-264,-69,660,-284,-305,416,-276,-495,107,-241,-609,-219,-185,-630,-511,-115,-555,-726,-43,-393,-831,19,-173,-810,66,75,-666,85,312,-422,78,502,-112,43,615,213,-13,636,505,-83,561,721,-155,400,633,-384,80,566,-411,-118,406,-416,-292,181,-398,-416,-77,-361,-471,-329,-310,-449,-537,-252,-353,-666,-198,-197,-702,-153,-6,-634,-126,192,-475,-121,366,-249,-139,489,10,-176,545,260,-227,523,468,-284,427,598,-340,270,398,-457,158,387,-483,22,307,-494,-109,173,-489,-213,3,-470,-275,-176,-439,-288,-337,-401,-246,-455,-361,-157,-513,-326,-35,-502,-302,101,-422,-291,230,-288,-294,336,-118,-313,398,61,-345,409,222,-382,368,340,-422,280];
+const RX_ALX_F = [16,0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,3,0,0,1,17,3,0,0,17,16,3,0,1,2,17,3,0,2,18,17,3,0,2,3,19,3,0,2,19,18,3,0,3,4,19,3,0,4,20,19,3,0,4,5,21,3,0,4,21,20,3,0,5,6,21,3,0,6,22,21,3,0,6,7,23,3,0,6,23,22,3,0,7,8,23,3,0,8,24,23,3,0,8,9,25,3,0,8,25,24,3,0,9,10,25,3,0,10,26,25,3,0,10,11,27,3,0,10,27,26,3,0,11,12,27,3,0,12,28,27,3,0,12,13,29,3,0,12,29,28,3,0,13,14,29,3,0,14,30,29,3,0,14,15,31,3,0,14,31,30,3,0,15,0,31,3,0,0,16,31,3,0,16,17,33,3,0,16,33,32,3,0,17,18,33,3,0,18,34,33,3,0,18,19,35,3,0,18,35,34,3,0,19,20,35,3,0,20,36,35,3,0,20,21,37,3,0,20,37,36,3,0,21,22,37,3,0,22,38,37,3,0,22,23,39,3,0,22,39,38,3,0,23,24,39,3,0,24,40,39,3,0,24,25,41,3,0,24,41,40,3,0,25,26,41,3,0,26,42,41,3,0,26,27,43,3,0,26,43,42,3,0,27,28,43,3,0,28,44,43,3,0,28,29,45,3,0,28,45,44,3,0,29,30,45,3,0,30,46,45,3,0,30,31,47,3,0,30,47,46,3,0,31,16,47,3,0,16,32,47,4,0,32,33,49,48,4,0,33,34,50,49,4,0,34,35,51,50,4,0,35,36,52,51,4,0,36,37,53,52,4,0,37,38,54,53,4,0,38,39,55,54,4,0,39,40,56,55,4,0,40,41,57,56,4,0,41,42,58,57,4,0,42,43,59,58,4,0,43,44,60,59,4,0,44,45,61,60,4,0,45,46,62,61,4,0,46,47,63,62,4,0,47,32,48,63,3,0,48,49,65,3,0,48,65,64,3,0,49,50,65,3,0,50,66,65,3,0,50,51,67,3,0,50,67,66,3,0,51,52,67,3,0,52,68,67,3,0,52,53,69,3,0,52,69,68,3,0,53,54,69,3,0,54,70,69,3,0,54,55,71,3,0,54,71,70,3,0,55,56,71,3,0,56,72,71,3,0,56,57,73,3,0,56,73,72,3,0,57,58,73,3,0,58,74,73,3,0,58,59,75,3,0,58,75,74,3,0,59,60,75,3,0,60,76,75,3,0,60,61,77,3,0,60,77,76,3,0,61,62,77,3,0,62,78,77,3,0,62,63,79,3,0,62,79,78,3,0,63,48,79,3,0,48,64,79,3,0,64,65,81,3,0,64,81,80,3,0,65,66,81,3,0,66,82,81,3,0,66,67,83,3,0,66,83,82,3,0,67,68,83,3,0,68,84,83,3,0,68,69,85,3,0,68,85,84,3,0,69,70,85,3,0,70,86,85,3,0,70,71,87,3,0,70,87,86,3,0,71,72,87,3,0,72,88,87,3,0,72,73,89,3,0,72,89,88,3,0,73,74,89,3,0,74,90,89,3,0,74,75,91,3,0,74,91,90,3,0,75,76,91,3,0,76,92,91,3,0,76,77,93,3,0,76,93,92,3,0,77,78,93,3,0,78,94,93,3,0,78,79,95,3,0,78,95,94,3,0,79,64,95,3,0,64,80,95,16,0,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95];
+(function(){
+  if(typeof rxCluster !== 'function' || typeof rxMineral !== 'function') return;
+  const NM = '알렉산드라이트';
+  function alexGem2(){
+    const mats = [{ c: [10, 70, 64], clear: 0.86, alex: 1 }];
+    const faces = rxCluster(RX_ALX_V, RX_ALX_F, { seg: 60, mats, noClip: true, tri: true });
+    faces.forEach((fc, i) => {
+      const q = fc.n ? fc.n.map(v => Math.round(v * 12)) : [i, i * 3, i * 7];
+      const h = Math.sin(q[0] * 12.9898 + q[1] * 78.233 + q[2] * 37.719) * 43758.5453; fc.seed = (h - Math.floor(h)) * 40;
+    });
+    try{ rxSparkle(faces, true); }catch(e){}
+    return { atoms: [], bonds: [], faces, crystal: true, mineral: true, twoSided: true, alex: true, tilt: -0.55, yaw0: 0.3, maxScale: 1.9, col: '#0f5e55' };
+  }
+  const _m = rxMineral;
+  rxMineral = function(name){ if(name === NM) return alexGem2(); return _m.apply(this, arguments); };
+  window.rxAlexGem2 = alexGem2;
+})();
+</script>
 </body>
 </html>
