@@ -4334,7 +4334,7 @@ mixBtn.addEventListener('click', () => {
     if(!document.getElementById('rxTut') && found.has('물') && window.RX_WANT !== '물' && (window.RX_WANT === RX_ISOMERS[exKey][0][1] || Math.random() < 0.5)){ r = RX_ISOMERS[exKey][0]; setTimeout(() => { try{ rxToast('⇄', LANG === 'en' ? 'Same stuff, scarier name!' : '같은 물질, 무서운 이름!'); }catch(e){} }, 1400); }
   } else if(r && RX_ISOMERS[exKey]){
     const all = [r].concat(RX_ISOMERS[exKey]);
-    const pick = all.find(x => !found.has(x[1])) || all[Math.floor(Math.random() * all.length)];
+    const pick = (window.RX_WANT && all.find(x => x[1] === window.RX_WANT)) || (window.RX_ISO_PIN && all.find(x => x[1] === window.RX_ISO_PIN)) || all.find(x => !found.has(x[1])) || all[Math.floor(Math.random() * all.length)];
     if(pick !== r && found.has(r[1])) setTimeout(() => { try{ rxToast('⇄', pick[3] === 'form' ? (LANG === 'en' ? 'Same ingredients, a different form!' : '같은 성분, 다른 모습!') : (LANG === 'en' ? 'Same atoms, different shape — an isomer!' : '같은 원자, 다른 모양! 이성질체예요')); }catch(e){} }, 1400);
     r = pick;
   }
@@ -6274,7 +6274,8 @@ const CHANGELOG = [
     "이산화 규소 가족 10종 추가: 이산화 규소, 크리스토발라이트, 트리디마이트, 코에사이트, 키타이트, 모가나이트, 스티쇼바이트, 사이퍼트라이트(화성 운석), 레차텔리에라이트(번개 유리), 실리카겔. 이산화규소·실리카로 검색돼요. 820종",
     "버튼의 컬러 이모지를 선 아이콘으로 바꿨어요. 위쪽 도감 버튼의 전체 개수도 바르게 세요",
     "업적 「정육면체 오형제」가 큐브 여덟 개에 맞게 「정육면체 팔형제」가 됐어요",
-    "특수 발견 카드에서 화학식 아래 숫자가 반쯤 잘리던 걸 고쳤어요"],
+    "특수 발견 카드에서 화학식 아래 숫자가 반쯤 잘리던 걸 고쳤어요",
+    "같은 원자 구성(이성질체)이 여럿이면 결과 창에서 골라 볼 수 있고, 지금 보는 걸 한 번 더 누르면 다음부터 그 조합은 그걸로 나와요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6338,7 +6339,8 @@ const CHANGELOG = [
     "Added the silica family, 10 forms: silicon dioxide, cristobalite, tridymite, coesite, keatite, moganite, stishovite, seifertite (Martian meteorite), lechatelierite (lightning glass) and silica gel. Searchable as silica. 820 substances",
     "Buttons now use line icons instead of color emoji, and the codex button at the top counts the full total correctly",
     "The achievement Five cube brothers is now Eight cube brothers, matching all eight cubes",
-    "Fixed subscript numbers being cut off in special find card formulas"],
+    "Fixed subscript numbers being cut off in special find card formulas",
+    "When a mix has several isomers, you can switch between them in the result, and tapping the current one again pins it for that mix"],
     },
   },
   {
@@ -66949,5 +66951,63 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
 .sp2 .sp2t .spf{line-height:1.25;padding-bottom:.22em;margin-bottom:-.12em}
 .sp2 .sp2t .spf sub{line-height:0;vertical-align:-.28em;font-size:.68em}
 </style>
+<style>
+/* ── 이성질체 고르기 (ISOPICK 4.4.0, 과산 "이성질체 나오는 게 랜덤이라 원하는 놈이 잘 안 나옴") ── */
+#mIso{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;margin:8px 0 10px;font-size:11.5px}
+#mIso .lb{width:100%;text-align:left;color:var(--dim,#9aa3b8);font-size:11px;margin-bottom:1px}
+#mIso button{font:600 11.5px/1 inherit;font-family:inherit;padding:5px 9px;border-radius:999px;border:1px solid rgba(160,170,220,.25);background:rgba(255,255,255,.04);color:#cfd5f5;cursor:pointer}
+#mIso button.on{background:rgba(140,160,255,.22);border-color:rgba(160,180,255,.6);color:#fff}
+#mIso button.pin::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#ffd36e;margin-left:5px;vertical-align:1px}
+#mIso button:disabled{opacity:.45;cursor:default}
+</style>
+<script>
+(function(){
+  /* 1) 조합 결과 창에 "같은 원자 구성" 칩 줄 → 찾은 것끼리 바로 바꿔 보기 + 고정(다음부터 이 조합은 이걸로)
+     2) 고정은 localStorage pt_isopin {키: 이름}, 조합할 때 window.RX_ISO_PIN으로 넘김 (원본 pick 줄에서 읽음) */
+  const LS = 'pt_isopin';
+  const load = () => { try{ return JSON.parse(localStorage.getItem(LS) || '{}'); }catch(e){ return {}; } };
+  const save = o => { try{ localStorage.setItem(LS, JSON.stringify(o)); }catch(e){} };
+  function groupOf(name){
+    for(const k in RX_ISOMERS){
+      const all = [EXACT[k]].concat(RX_ISOMERS[k]).filter(Boolean);
+      if(all.some(x => x[1] === name)) return { k, all };
+    }
+    return null;
+  }
+  // 조합 직전에 고정값 넘기기: 섞는 버튼 누를 때 담긴 원소로 키를 만들어 찾음
+  function keyOfMix(){
+    try{ const c = {}; mix.forEach(n => { const s = byNum[n].s; c[s] = (c[s] || 0) + 1; }); return Object.keys(c).sort().map(s => s + c[s]).join('+'); }catch(e){ return ''; }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#mixBtn'); if(!b) return;
+    const pin = load()[keyOfMix()]; window.RX_ISO_PIN = pin || '';
+  }, true);
+  function draw(){
+    const nm = document.getElementById('mName'); if(!nm) return;
+    let row = document.getElementById('mIso');
+    const name = (typeof RX !== 'undefined' && RX && RX.raw) || nm.textContent.trim();
+    const g = name ? groupOf(name) : null;
+    if(!g || g.all.length < 2){ if(row) row.remove(); return; }
+    if(!row){ row = document.createElement('div'); row.id = 'mIso'; const st = document.getElementById('mState'); if(st && st.parentElement) st.parentElement.insertBefore(row, st); else nm.after(row); }
+    const en = LANG === 'en', pins = load(), pin = pins[g.k];
+    const disp = x => { try{ return en && REC_EN[x[1]] ? REC_EN[x[1]][0] : x[1]; }catch(e){ return x[1]; } };
+    row.innerHTML = `<div class="lb">${en ? `Same atoms, ${g.all.length} forms — tap twice to pin` : `같은 원자 구성 ${g.all.length}개 · 두 번 누르면 다음부터 이걸로`}</div>` +
+      g.all.map(x => { const has = found.has(x[1]); return `<button type="button" data-n="${x[1].replace(/"/g, '&quot;')}" class="${x[1] === name ? 'on' : ''}${x[1] === pin ? ' pin' : ''}" ${has ? '' : 'disabled'}>${has ? disp(x) : '???'}</button>`; }).join('');
+    row.onclick = ev => {
+      const b = ev.target.closest('button'); if(!b || b.disabled) return;
+      const n = b.dataset.n;
+      if(n === name){ const p = load(); if(p[g.k] === n) delete p[g.k]; else p[g.k] = n; save(p); draw();
+        try{ rxToast(en ? 'Isomer' : '이성질체', p[g.k] ? (en ? `This mix now always gives ${disp(g.all.find(x => x[1] === n))}` : `이 조합은 이제 ${n}(으)로 나와요`) : (en ? 'Unpinned' : '고정 풀었어요'), ''); }catch(e){}
+        return; }
+      try{ rxShowEntry(n); }catch(e){}
+    };
+  }
+  let t = 0;
+  const kick = () => { clearTimeout(t); t = setTimeout(draw, 60); };
+  const hook = () => { const nm = document.getElementById('mName'); if(!nm || nm._iso) return; nm._iso = 1; new MutationObserver(kick).observe(nm, { childList: true, characterData: true, subtree: true }); kick(); };
+  hook(); setTimeout(hook, 1500);
+  window.rxIsoDraw = draw;
+})();
+</script>
 </body>
 </html>
