@@ -6264,7 +6264,8 @@ const CHANGELOG = [
     "🏗️ 시멘트(Ca₃SiO₅)도 진짜 결정 구조로 보여요",
     "🧂 수산화 세슘도 진짜 결정 구조로 보여요",
     "❄ 얼음 결과 창에서 결정형을 바꿔 볼 수 있어요 (Ih → Ic → VI → VII → VIII)",
-    "도감 꼬리표와 변경 기록에서 이모지를 뺐어요"],
+    "도감 꼬리표와 변경 기록에서 이모지를 뺐어요",
+    "독성 원소 표시를 '위험 원소 보기'로 바꿨어요. 독성·방사성·반응성을 나눠 보여 주고, 원소마다 왜 위험한지 알려 줘요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6318,7 +6319,8 @@ const CHANGELOG = [
     "🏗️ Cement (Ca₃SiO₅) now shows its real crystal structure",
     "🧂 Caesium hydroxide now shows its real crystal structure",
     "❄ The ice result can now switch between crystal forms (Ih → Ic → VI → VII → VIII)",
-    "Removed emoji from codex tags and the changelog"],
+    "Removed emoji from codex tags and the changelog",
+    "Toxic elements is now the Hazard map: toxic, radioactive and reactive are shown separately, with the reason for each element"],
     },
   },
   {
@@ -66351,6 +66353,170 @@ function rxIceVII(){
   const strip = s => typeof s === 'string' ? (s.replace(LEAD, '') || s) : s;
   try{ ['ko', 'en'].forEach(l => { const T = RX_HAZ_T[l] && RX_HAZ_T[l].tags; if(T) Object.keys(T).forEach(k => T[k] = strip(T[k])); }); }catch(e){}
   try{ CHANGELOG.forEach(c => { ['ko', 'en'].forEach(l => { if(c.items && Array.isArray(c.items[l])) c.items[l] = c.items[l].map(x => typeof x === 'string' ? strip(x).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+\s?/gu, '').replace(/\s{2,}/g, ' ') : x); }); if(c.title) ['ko', 'en'].forEach(l => { if(c.title[l]) c.title[l] = strip(c.title[l]); }); }); }catch(e){}
+})();
+</script>
+<style>
+/* ── 위험 원소 보기 (HAZMAP 4.4.0, 과산 "이녀석 리워크할까" → "전부"): 예전 ☠ 표시 대신 종류별 표시 + 위험 지도 + 이유 ── */
+.cell.tox{box-shadow:none}
+.cell.tox::before{content:none !important}
+body.hz-on .cell.hz-safe{opacity:.28;filter:saturate(.4)}
+body.hz-on .cell.hz{--hzc:#ff6b6b;box-shadow:inset 0 0 0 1px var(--hzc), 0 0 calc(var(--hzl,1) * 5px) color-mix(in srgb, var(--hzc) 55%, transparent)}
+body.hz-on .cell.hz[data-hzm="r"]{--hzc:#ffd166}
+body.hz-on .cell.hz[data-hzm="x"]{--hzc:#5ecbff}
+.cell .hzm{display:none}
+body.hz-on .cell .hzm{display:flex;position:absolute;top:2px;right:3px;gap:2px;pointer-events:none}
+.hzm i{display:block;width:4px;height:4px;border-radius:50%;opacity:.95}
+.hzm i.t{background:#ff6b6b}.hzm i.r{background:#ffd166}.hzm i.x{background:#5ecbff}
+.hzm i[data-l="1"]{opacity:.45}.hzm i[data-l="2"]{opacity:.75}
+#hzLegend{display:none;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 8px;padding:6px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(10,14,28,.6);font-size:12px;color:var(--muted,#9aa3b8)}
+body.hz-on #hzLegend{display:flex}
+#hzLegend b{color:var(--text,#e8ecf5);font-weight:600;margin-right:2px}
+#hzLegend button{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:inherit;font:inherit;cursor:pointer}
+#hzLegend button[aria-pressed="true"]{border-color:currentColor;color:var(--text,#e8ecf5);background:rgba(255,255,255,.06)}
+#hzLegend button i{width:8px;height:8px;border-radius:50%}
+#hzLegend .lv{margin-left:auto;opacity:.75}
+#hzTip{position:fixed;z-index:9000;max-width:260px;padding:8px 10px;border-radius:9px;background:rgba(12,16,30,.96);border:1px solid rgba(255,255,255,.12);color:#e8ecf5;font-size:12px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .12s;word-break:keep-all}
+#hzTip.on{opacity:1}
+#hzTip b{display:block;margin-bottom:3px}
+#hzTip p{margin:2px 0}
+#hzTip em{font-style:normal;font-size:11px;padding:0 5px;border-radius:4px;margin-right:4px}
+.hz-row{margin:8px 0;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,107,107,.25);background:rgba(255,107,107,.06);font-size:13px;line-height:1.5;word-break:keep-all}
+.hz-row p{margin:2px 0}
+.hz-row em, #hzTip em{font-style:normal;font-size:11px;padding:0 5px;border-radius:4px;margin-right:5px}
+em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(255,209,102,.18);color:#ffd166}em.hz-x{background:rgba(94,203,255,.18);color:#7fd6ff}
+</style>
+<script>
+(function(){
+  /* 원소마다 [독성, 방사성, 반응성] 위험도 0~3 + 이유 [ko, en] */
+  const H = {
+    H:[0,0,1,['공기와 섞이면 불이 잘 붙는 기체예요','A gas that ignites easily when mixed with air']],
+    Li:[0,0,1,['물에 닿으면 수소를 내며 반응해요','Reacts with water, giving off hydrogen']],
+    Be:[3,0,0,['가루나 먼지를 마시면 폐에 평생 가는 병(베릴륨증)이 생길 수 있어요','Breathing its dust can cause a lifelong lung disease (berylliosis)']],
+    F:[3,0,3,['거의 모든 것과 격렬하게 반응하고, 마시면 폐가 크게 다쳐요','Reacts violently with almost everything and badly damages the lungs']],
+    Na:[0,0,2,['물에 닿으면 수소를 내며 불이 붙을 수 있어요','Can catch fire as it reacts with water and releases hydrogen']],
+    P:[2,0,2,['백린은 공기 중에서 저절로 불이 붙고 독성도 강해요 (적린은 훨씬 얌전해요)','White phosphorus ignites in air on its own and is very toxic (red phosphorus is much tamer)']],
+    Cl:[3,0,0,['노란 초록 기체로, 마시면 폐와 기도를 크게 다쳐요','A yellow-green gas that badly damages the lungs and airways']],
+    K:[0,0,3,['물에 닿으면 바로 보라색 불꽃을 내며 터지듯 반응해요','Reacts with water immediately, bursting into violet flame']],
+    Ca:[0,0,1,['물과 천천히 반응해 수소를 내요','Reacts slowly with water, releasing hydrogen']],
+    Cr:[2,0,0,['금속은 괜찮지만, 6가 크로뮴 화합물은 피부에 해롭고 암을 일으킬 수 있어요','The metal is fine, but hexavalent chromium compounds harm skin and can cause cancer']],
+    Mn:[1,0,0,['먼지를 오래 마시면 신경계에 문제가 생길 수 있어요','Breathing its dust for a long time can harm the nervous system']],
+    Co:[1,0,0,['화합물 가루를 마시거나 삼키면 해로울 수 있어요','Its compounds can be harmful if inhaled or swallowed']],
+    Ni:[1,0,0,['피부 알레르기를 흔히 일으키고, 일부 화합물은 암과 관련 있어요','A common cause of skin allergy; some compounds are linked to cancer']],
+    As:[3,0,0,['대표적인 독이에요. 지하수 오염으로도 문제가 돼요','A classic poison, and a problem in contaminated groundwater']],
+    Se:[2,0,0,['몸에 아주 조금 필요하지만, 조금만 많아도 독이 돼요','The body needs a tiny amount, but a little too much is toxic']],
+    Br:[3,0,0,['상온에서 액체인데, 증기가 눈과 폐를 심하게 자극하고 피부를 태워요','A liquid at room temperature whose fumes burn eyes, lungs and skin']],
+    Rb:[0,0,3,['물에 닿으면 칼륨보다 더 격렬하게 반응해요','Reacts with water even more violently than potassium']],
+    Sr:[0,0,1,['물과 반응해 수소를 내요','Reacts with water, releasing hydrogen']],
+    Tc:[0,2,0,['자연에 거의 없는 방사성 원소예요. 병원 검사용으로 아주 조금 써요','A radioactive element almost absent from nature, used in tiny amounts for medical scans']],
+    Cd:[3,0,0,['몸에 쌓여 콩팥과 뼈를 망가뜨려요 (이타이이타이병)','Builds up in the body and damages kidneys and bones (itai-itai disease)']],
+    Sb:[2,0,0,['화합물을 삼키면 구토와 심장 문제를 일으킬 수 있어요','Its compounds can cause vomiting and heart problems if swallowed']],
+    Te:[1,0,0,['조금만 몸에 들어가도 숨에서 마늘 냄새가 나요','Even a little in the body makes your breath smell of garlic']],
+    I:[1,0,0,['몸에 필요하지만, 고체 아이오딘 증기는 눈과 폐를 자극해요','The body needs it, but iodine vapor irritates eyes and lungs']],
+    Cs:[0,0,3,['물에 닿으면 폭발하듯 반응하는, 가장 격렬한 알칼리 금속 중 하나예요','One of the most violent alkali metals, reacting explosively with water']],
+    Ba:[2,0,1,['물에 녹는 바륨 화합물은 독이에요 (병원 조영제 황산 바륨은 안 녹아서 괜찮아요)','Soluble barium compounds are poisonous (the barium sulfate used in hospitals does not dissolve, so it is safe)']],
+    Pm:[0,2,0,['안정한 동위 원소가 하나도 없는 방사성 원소예요','A radioactive element with no stable isotopes at all']],
+    Os:[2,0,0,['금속은 괜찮지만, 공기 중에서 생기는 사산화 오스뮴 증기는 눈을 멀게 할 만큼 독해요','The metal is fine, but osmium tetroxide vapor that forms in air can blind you']],
+    Hg:[3,0,0,['상온 액체 금속이에요. 증기를 마시면 신경이 상하고, 유기 수은은 더 위험해요 (미나마타병)','A liquid metal; its vapor damages nerves, and organic mercury is worse (Minamata disease)']],
+    Tl:[3,0,0,['맛도 냄새도 없어서 "독살자의 독"이라 불렸어요. 머리카락이 빠져요','Tasteless and odorless, it was called "the poisoner\'s poison"; it makes hair fall out']],
+    Pb:[2,0,0,['몸에 쌓여 신경, 특히 아이들의 뇌 발달을 해쳐요','Builds up in the body and harms nerves, especially children\'s brain development']],
+    Po:[3,3,0,['아주 강한 알파선을 내요. 아주 적은 양만 몸에 들어가도 치명적이에요','A very strong alpha emitter; a tiny amount inside the body is deadly']],
+    At:[0,3,0,['반감기가 8시간 정도라 눈에 보일 만큼 모을 수도 없어요','Its half-life is about 8 hours, too short to ever collect a visible amount']],
+    Rn:[0,2,0,['땅에서 새어 나오는 방사성 기체예요. 지하실에 쌓이면 폐암 위험이 커져요','A radioactive gas seeping from the ground; built up in basements it raises lung cancer risk']],
+    Fr:[0,3,3,['반감기가 22분이라 거의 볼 수도 없어요. 모은다면 물과 엄청 격렬하게 반응할 거예요','Its half-life is 22 minutes, so it is almost never seen; in bulk it would react extremely violently with water']],
+    Ra:[2,3,1,['어둠에서 빛나는 시계 바늘에 쓰다가 칠하던 노동자들이 크게 다쳤어요 (라듐 걸스)','Once used in glow-in-the-dark watch dials, it badly harmed the workers who painted them (the Radium Girls)']],
+    Ac:[0,3,0,['어둠에서 푸르게 빛날 만큼 방사능이 강해요','So radioactive it glows blue in the dark']],
+    Th:[0,1,0,['방사능이 약한 편이라 예전엔 캠핑 랜턴 심지에도 썼어요','Fairly weakly radioactive; it was once used in camping lantern mantles']],
+    Pa:[2,2,0,['드물고 방사능과 독성이 둘 다 강해요','Rare, and both strongly radioactive and toxic']],
+    U:[1,1,0,['방사능보다 중금속 독성이 더 문제예요. 원자력 발전의 연료예요','Its heavy-metal toxicity is a bigger problem than its radioactivity; it fuels nuclear power']],
+    Np:[0,2,0,['원자로에서 생기는 방사성 원소예요','A radioactive element produced in nuclear reactors']],
+    Pu:[3,3,0,['몸에 들어가면 뼈와 간에 쌓여 오래 방사선을 내요. 핵무기 재료로도 알려져 있어요','Inside the body it builds up in bone and liver and keeps irradiating them; also known as a nuclear weapons material']],
+    Am:[0,2,0,['아주 조금이 집 화재 감지기 안에 들어 있어요 (밖으로 안 새요)','A tiny amount sits sealed inside household smoke detectors']]
+  };
+  const SYN = ['인공으로만 만들어지는 방사성 원소예요. 대부분 금방 붕괴해요', 'A synthetic radioactive element; most of it decays quickly'];
+  function hzOf(e){
+    if(H[e.s]) return H[e.s];
+    if(e.n >= 96) return [0, 3, 0, SYN];
+    return null;
+  }
+  window.rxHazOf = hzOf;
+  const KEYS = ['t', 'r', 'x'];
+  const LAB = { ko: ['독성', '방사성', '반응성'], en: ['Toxic', 'Radioactive', 'Reactive'] };
+  let only = null;  // 범례에서 고른 종류만 보기
+  function apply(){
+    const on = typeof toxOn !== 'undefined' && toxOn;
+    document.body.classList.toggle('hz-on', !!on);
+    const L = document.getElementById('hzLegend'); if(L) L.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', only === b.dataset.k ? 'true' : 'false'));
+    document.querySelectorAll('#grid .cell').forEach(c => {
+      const e = byNum[+c.dataset.n]; if(!e) return;
+      const h = hzOf(e);
+      let m = c.querySelector('.hzm');
+      if(!m){ m = document.createElement('span'); m.className = 'hzm'; c.appendChild(m); }
+      const lv = h ? h.slice(0, 3) : [0, 0, 0];
+      const shown = only ? lv[KEYS.indexOf(only)] > 0 : lv.some(x => x > 0);
+      c.classList.toggle('hz', !!on && shown);
+      c.classList.toggle('hz-safe', !!on && !shown);
+      if(on && shown){
+        const mi = only ? KEYS.indexOf(only) : lv.indexOf(Math.max(...lv));
+        c.dataset.hzm = KEYS[mi]; c.style.setProperty('--hzl', Math.max(...lv));
+        m.innerHTML = lv.map((v, i) => v ? `<i class="${KEYS[i]}" data-l="${v}"></i>` : '').join('');
+      } else { m.innerHTML = ''; delete c.dataset.hzm; }
+    });
+  }
+  function legend(){
+    if(document.getElementById('hzLegend')) return;
+    const w = document.getElementById('tableWrap'); if(!w) return;
+    const d = document.createElement('div'); d.id = 'hzLegend';
+    w.insertBefore(d, w.firstChild);
+    draw();
+  }
+  function draw(){
+    const d = document.getElementById('hzLegend'); if(!d) return;
+    const en = typeof LANG !== 'undefined' && LANG === 'en', lab = en ? LAB.en : LAB.ko, col = ['#ff6b6b', '#ffd166', '#5ecbff'];
+    const cnt = KEYS.map((k, i) => EL.filter(e => { const h = hzOf(e); return h && h[i] > 0; }).length);
+    d.innerHTML = `<b>${en ? 'Hazard map' : '위험 지도'}</b>` + KEYS.map((k, i) => `<button type="button" data-k="${k}" aria-pressed="false"><i style="background:${col[i]}"></i>${lab[i]} ${cnt[i]}</button>`).join('') +
+      `<span class="lv">${en ? 'Brighter glow = more dangerous · faded = no big hazard as an element' : '빛이 셀수록 더 위험 · 흐린 칸 = 원소 자체로는 크게 위험하지 않음'}</span>`;
+    d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { only = only === b.dataset.k ? null : b.dataset.k; apply(); }));
+  }
+  function why(e, en){
+    const h = hzOf(e); if(!h) return '';
+    const lab = en ? LAB.en : LAB.ko, lvT = en ? ['', 'low', 'medium', 'high'] : ['', '약함', '보통', '높음'];
+    const tags = h.slice(0, 3).map((v, i) => v ? `<em class="hz-${KEYS[i]}">${lab[i]} ${lvT[v]}</em>` : '').join('');
+    return `<p>${tags}</p><p>${h[3][en ? 1 : 0]}</p>`;
+  }
+  /* 마우스 올리면 이유 */
+  const tip = document.createElement('div'); tip.id = 'hzTip'; document.body.appendChild(tip);
+  document.addEventListener('pointerover', ev => {
+    if(!document.body.classList.contains('hz-on') || ev.pointerType === 'touch') return;
+    const c = ev.target.closest && ev.target.closest('#grid .cell.hz'); if(!c){ tip.classList.remove('on'); return; }
+    const e = byNum[+c.dataset.n], en = LANG === 'en';
+    tip.innerHTML = `<b>${elName(e)}</b>` + why(e, en);
+    const r = c.getBoundingClientRect(), W = 260;
+    tip.style.left = Math.max(6, Math.min(innerWidth - W - 6, r.left + r.width / 2 - W / 2)) + 'px';
+    tip.style.top = (r.bottom + 8 + 120 > innerHeight ? r.top - 8 - tip.offsetHeight : r.bottom + 8) + 'px';
+    tip.classList.add('on');
+  });
+  document.addEventListener('pointerout', ev => { if(ev.target.closest && ev.target.closest('#grid .cell')) tip.classList.remove('on'); });
+  /* 원소 정보 창에 위험 줄 (설정과 상관없이 위험한 원소면 항상) */
+  const _sel = select;
+  select = function(n){
+    const r = _sel.apply(this, arguments);
+    try{
+      const e = byNum[n], h = hzOf(e); if(!h || info.querySelector('.hz-row')) return r;
+      const anchor = info.querySelector('.cat') || info.firstElementChild; if(!anchor) return r;
+      anchor.insertAdjacentHTML('afterend', `<div class="hz-row">${why(e, LANG === 'en')}</div>`);
+    }catch(err){}
+    return r;
+  };
+  const _p = paint;
+  paint = function(){ const r = _p.apply(this, arguments); try{ apply(); }catch(e){} return r; };
+  try{
+    UI.ko.setTox = '위험 원소 보기'; UI.ko.setToxNote = '독성·방사성·반응성 원소를 표에 위험 지도로 보여 줘요';
+    UI.en.setTox = 'Hazard map'; UI.en.setToxNote = 'Shows toxic, radioactive and reactive elements as a map on the table';
+  }catch(e){}
+  legend();
+  const _ap = typeof applyLang === 'function' ? applyLang : null;
+  if(_ap){ applyLang = function(){ const r = _ap.apply(this, arguments); try{ draw(); apply(); }catch(e){} return r; }; }
+  try{ apply(); }catch(e){}
 })();
 </script>
 </body>
