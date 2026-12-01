@@ -6270,7 +6270,8 @@ const CHANGELOG = [
     "🔤 도감 이름순에서 [18]·1,3,5- 같은 앞 번호는 빼고 본 이름으로 정렬해요 (첫 화면 고리 분자 몰림 해결)",
     "🏗️ 시멘트(Ca₃SiO₅)도 진짜 결정 구조로 보여요",
     "🧂 수산화 세슘도 진짜 결정 구조로 보여요",
-    "❄ 얼음 결과 창에서 결정형을 바꿔 볼 수 있어요 (Ih → Ic → VI → VII → VIII)"],
+    "❄ 얼음 결과 창에서 결정형을 바꿔 볼 수 있어요 (Ih → Ic → VI → VII → VIII)",
+    "도감 꼬리표와 변경 기록에서 이모지를 뺐어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6323,7 +6324,8 @@ const CHANGELOG = [
     "🔤 Name sort in the codex now ignores leading locants like [18] or 1,3,5- (no more wall of rings on the first page)",
     "🏗️ Cement (Ca₃SiO₅) now shows its real crystal structure",
     "🧂 Caesium hydroxide now shows its real crystal structure",
-    "❄ The ice result can now switch between crystal forms (Ih → Ic → VI → VII → VIII)"],
+    "❄ The ice result can now switch between crystal forms (Ih → Ic → VI → VII → VIII)",
+    "Removed emoji from codex tags and the changelog"],
     },
   },
   {
@@ -66463,6 +66465,16 @@ function rxIceVII(){
     return _tool.apply(this, arguments);
   };
 }
+</script>
+<script>
+/* ── 이모지 빼기 (NOEMO 4.4.0, 과산 "이모지 쓰면 AI티 다 나는데"): 도감 꼬리표 이름과 변경 기록 줄 앞의 그림 이모지를 지움.
+   기능 버튼 아이콘(🔊·⚙ 등)은 그대로. 앞으로 새 꼬리표·변경 기록엔 이모지 안 씀 ── */
+(function(){
+  const LEAD = /^(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍⃣]|\s)+/u;
+  const strip = s => typeof s === 'string' ? (s.replace(LEAD, '') || s) : s;
+  try{ ['ko', 'en'].forEach(l => { const T = RX_HAZ_T[l] && RX_HAZ_T[l].tags; if(T) Object.keys(T).forEach(k => T[k] = strip(T[k])); }); }catch(e){}
+  try{ CHANGELOG.forEach(c => { ['ko', 'en'].forEach(l => { if(c.items && Array.isArray(c.items[l])) c.items[l] = c.items[l].map(x => typeof x === 'string' ? strip(x).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+\s?/gu, '').replace(/\s{2,}/g, ' ') : x); }); if(c.title) ['ko', 'en'].forEach(l => { if(c.title[l]) c.title[l] = strip(c.title[l]); }); }); }catch(e){}
+})();
 </script>
 </body>
 </html>
