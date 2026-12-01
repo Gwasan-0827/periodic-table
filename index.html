@@ -122,6 +122,12 @@
 <meta name="twitter:title" content="페리오딕//테이블 — 주기율표">
 <meta name="twitter:image" content="https://gwasan-0827.github.io/periodic-table/og.jpg">
 <link rel="canonical" href="https://gwasan-0827.github.io/periodic-table/">
+<script>
+/* ── 도감 이름순 정리 (DEXSORT 4.4.0, 과산 "벤젠공포증"): 이름 앞 위치 번호·괄호([18]·1,3,5-·18- 등)는 빼고 본 이름으로 정렬
+   → [10]아눌렌은 ㅇ, 1,3,5-트라이나이트로벤젠은 ㅌ 자리로. 카드 도감 번호(allEntries 순서)는 그대로 ── */
+window.rxDexBase = n => { const b = String(n).replace(/^(?:\[[^\]]*\]|\([^)]*\)-?|[0-9][0-9,′']*-|[α-ω]-|(?:cis|trans|para|meta|ortho|sec|tert|iso)-)+/, ''); return b || String(n); };
+window.rxDexCmp = (a, b, loc) => rxDexBase(a).localeCompare(rxDexBase(b), loc) || String(a).localeCompare(String(b), loc);
+</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"페리오딕//테이블","alternateName":["Periodic // Table","페리오딕 테이블"],"url":"https://gwasan-0827.github.io/periodic-table/"}</script>
 <!-- 파비콘: 리엘이 빼꼼 (작은 크기는 얼굴을 당기고 테두리를 진하게 한 전용 버전) -->
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42qWTPWiUQRCGn5nd5TRGiIrktNAYkRNENMTGzlgogSgaBCsLQ4inlRYWVlqIhX8RrATFoIVELAI2AYMIKeWMEvxJPMEUFz2TIp6B8/PLd2uR7847DXjoNLPv8sC8M7MrgKzf1HNKSlFaVFPeewcCeBAB7/lNhyBZvL+dmxrolw2tvac90l9mKlGHFu/PWTEuLcSVNM5SnxaRtFV1Lfx7JK2qTSz6K9ss91yXTlhVF4tFW92H2tmaWgcChUKRkadveDfxidVrGonCiK+FYg1v1iY7LogaBEXUcLKvgyPduzDG0Ll/O12dO/gReu7eOs6z0ffk8/NU86rGoeooZxElijxHj91h8FGGpqYGzp7ZhzHKg3t9NCdX1fCqauODRY1DRDBGGLzfy+GDO5mZnWf4yVsALl8fYW4uqOGrZhDvWRTv4eX4NJmxHEOPx9m7ZwsAM7NFVjauoPAtqPBW1dbsWRBKJc+1G6OV++eZHEGwwJVLB+g58ZAXr6Z/8W27b/r/eAexg6o9O2dIJpuX3Pvn/BfCIKzhrVE35WFj2e7m1hba2rctWW0s85rJyY/V72DCYtyAwnk8oJDN5sh+yMUD5Y+sWvVZlSHbwPKr3zVcJkgXkALsX9pewJNFGU6U7MWfY7m76zTu5RIAAAAASUVORK5CYII=">
@@ -6260,7 +6266,8 @@ const CHANGELOG = [
     "🔋 배터리 절약: 안 만지고 있으면 화면을 덜 자주 그려요 (120Hz 폰도 최대 60fps)",
     "🎨 셸레 그린·파리 그린·모베인·코발토센·니켈로센·마그누스 녹색 염·아줄렌·펜타센·트로포론·퀴나크리돈 추가 (770종)",
     "🎰 과레늄산·오산화 이질소·아비산·메틸트라이옥소레늄·바나딜 아세틸아세토네이트·트라이메틸알루미늄·아세트산 구리(II) 추가로 777종",
-    "🧶 고분자 6종(폴리에틸렌·폴리프로필렌·천연고무·PMMA·베이클라이트·실리콘 고무) + 이노신·DBDMH·안트라닐산·질산 메틸·B₂pin₂·오산화 이아이오딘·타분 추가 (790종)"],
+    "🧶 고분자 6종(폴리에틸렌·폴리프로필렌·천연고무·PMMA·베이클라이트·실리콘 고무) + 이노신·DBDMH·안트라닐산·질산 메틸·B₂pin₂·오산화 이아이오딘·타분 추가 (790종)",
+    "🔤 도감 이름순에서 [18]·1,3,5- 같은 앞 번호는 빼고 본 이름으로 정렬해요 (첫 화면 고리 분자 몰림 해결)"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6309,7 +6316,8 @@ const CHANGELOG = [
     "🔋 Battery saver: the screen redraws less often while you're not touching it (max 60 fps, even on 120 Hz phones)",
     "🎨 Added Scheele's green, Paris green, mauveine, cobaltocene, nickelocene, Magnus's green salt, azulene, pentacene, tropolone and quinacridone (770 substances)",
     "🎰 Added perrhenic acid, dinitrogen pentoxide, arsenous acid, methyltrioxorhenium, vanadyl acetylacetonate, trimethylaluminium and copper(II) acetate, for 777",
-    "🧶 Added 6 polymers (polyethylene, polypropylene, natural rubber, PMMA, Bakelite, silicone rubber) plus inosine, DBDMH, anthranilic acid, methyl nitrate, B₂pin₂, diiodine pentoxide and tabun (790 substances)"],
+    "🧶 Added 6 polymers (polyethylene, polypropylene, natural rubber, PMMA, Bakelite, silicone rubber) plus inosine, DBDMH, anthranilic acid, methyl nitrate, B₂pin₂, diiodine pentoxide and tabun (790 substances)",
+    "🔤 Name sort in the codex now ignores leading locants like [18] or 1,3,5- (no more wall of rings on the first page)"],
     },
   },
   {
@@ -7936,7 +7944,7 @@ function openDex(){
   const list = allEntries().map(x => {
     const r = locRec([x.formula, x.name, x.sub]);
     return { key:x.key, koName:x.name, formula:r[0], name:r[1], sub:r[2], exact:x.exact };
-  }).sort((a,b) => a.name.localeCompare(b.name, LANG === 'en' ? 'en' : 'ko'));
+  }).sort((a,b) => rxDexCmp(a.name, b.name, LANG === 'en' ? 'en' : 'ko'));
 
   const got = list.filter(x => found.has(x.koName)).length;
   document.getElementById('dexTitle').textContent = t('dexTitle');
@@ -17497,7 +17505,7 @@ function rxOpenNotes(filter = 'all'){
     const list = allEntries().map(x => {
       const r = locRec([x.formula, x.name, x.sub]);
       return { key: x.key, koName: x.name, formula: r[0], name: r[1], sub: r[2], exact: x.exact };
-    }).sort((a, b) => a.name.localeCompare(b.name, LANG === 'en' ? 'en' : 'ko'));
+    }).sort((a, b) => rxDexCmp(a.name, b.name, LANG === 'en' ? 'en' : 'ko'));
     const hints = rxLS.get('pt_hint', {});
     const cards = document.querySelectorAll('#dexList .dx');
     cards.forEach((el, i) => {
@@ -66324,5 +66332,6 @@ RX_SP_IMG['헤모글로빈'] = 'data:image/webp;base64,UklGRnzKAABXRUJQVlA4WAoAA
   try{ (RX_TAGSET.mat = RX_TAGSET.mat || new Set()).add("실리콘 고무"); }catch(e){}
 })();
 </script>
+<!-- DEXSORT: 코드는 맨 앞 <script>와 도감 정렬 두 줄에 직접 넣음 -->
 </body>
 </html>
