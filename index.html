@@ -6276,7 +6276,8 @@ const CHANGELOG = [
     "오래 이용하면 뜨는 쉬어 가기 알림의 이모지를 그림 아이콘으로 바꿨어요",
     "옥시토신 가족 10종 추가: 메소토신(새·개구리), 바소토신, 아이소토신(물고기), 라이신 바소프레신(돼지), 글루미토신(가오리), 발리토신(상어), 페니프레신(캥거루 친척), 세팔로토신(문어), 이노토신(곤충), 코노프레신(청자고둥 독). 딱 800종",
     "가넷 광물 모형이 결정 구조로 바뀌어 보이던 문제를 고쳤어요",
-    "병원 영상 검사 10종 추가: CT 조영제(아이오헥솔·이오파미돌·아이오딕사놀·다이아트리조산), MRI(가도부트롤·가독세트산), PET(FDG), 심장 검사(테크네튬 세스타미비), 초음파(퍼플루트렌), 형광(인도시아닌 그린). 810종"],
+    "병원 영상 검사 10종 추가: CT 조영제(아이오헥솔·이오파미돌·아이오딕사놀·다이아트리조산), MRI(가도부트롤·가독세트산), PET(FDG), 심장 검사(테크네튬 세스타미비), 초음파(퍼플루트렌), 형광(인도시아닌 그린). 810종",
+    "오비탈 크게 보기 위쪽의 전자 배치 줄을 빼고, 지금 보는 오비탈과 전자 수만 작게 보여 줘요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6335,7 +6336,8 @@ const CHANGELOG = [
     "The take-a-break reminder now uses drawn icons instead of emoji",
     "Added the oxytocin family, 10 hormones: mesotocin (birds, frogs), vasotocin, isotocin (fish), lysine vasopressin (pigs), glumitocin (rays), valitocin (sharks), phenypressin (kangaroo relatives), cephalotocin (octopus), inotocin (insects) and conopressin (cone snail venom). A round 800",
     "Fixed garnet showing its crystal structure instead of its mineral model",
-    "Added 10 medical imaging agents: CT (iohexol, iopamidol, iodixanol, diatrizoic acid), MRI (gadobutrol, gadoxetic acid), PET (FDG), heart scans (technetium sestamibi), ultrasound (perflutren) and fluorescence (indocyanine green). 810 substances"],
+    "Added 10 medical imaging agents: CT (iohexol, iopamidol, iodixanol, diatrizoic acid), MRI (gadobutrol, gadoxetic acid), PET (FDG), heart scans (technetium sestamibi), ultrasound (perflutren) and fluorescence (indocyanine green). 810 substances",
+    "The big orbital view drops the electron configuration strip at the top and just shows the current orbital and its electron count"],
     },
   },
   {
@@ -66780,6 +66782,56 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
   try{ RX_TAGSET.ring.add("인도시아닌 그린"); }catch(e){}
   try{ RX_TAGSET.aro.add("인도시아닌 그린"); }catch(e){}
   try{ RX_DEX_ALIAS["인도시아닌 그린"] = "조영제 영상 검사 병원 indocyanine green"; }catch(e){}
+})();
+</script>
+<style>
+/* ── 오비탈 크게 보기: 위쪽 전자 배치 칩 줄 빼기 (ORBNOW 4.4.0, UI 리워크 7, 과산 "1") — 오른쪽 "오비탈 고르기"와 겹쳐서 지우고, 지금 보는 것만 작은 표지로 ── */
+#orbBig .orb-cfg{display:none!important}
+#orbNow{position:absolute;left:14px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;background:rgba(14,16,40,.72);border:1px solid rgba(150,160,255,.22);font-size:12px;font-weight:800;color:#e9ebff;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#orbNow b{font-size:13px;color:#fff}
+#orbNow span{color:#9ea6d8;font-weight:700}
+#orbNow i{width:7px;height:7px;border-radius:50%;background:var(--oc,#8f9bff);box-shadow:0 0 8px var(--oc,#8f9bff)}
+#orbNow.play i{animation:orbNowP .9s ease-in-out infinite}
+@keyframes orbNowP{50%{opacity:.3}}
+</style>
+<script>
+(function(){
+  const SUP = { '⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9 };
+  const COL = { s:'#7cc7ff', p:'#7ee0a1', d:'#ffd36e', f:'#c7a2ff', g:'#ff9ec7' };
+  const num = t => { let n = 0; for(const ch of t) if(ch in SUP) n = n * 10 + SUP[ch]; return n; };
+  const base = t => t.replace(/[⁰-⁹¹²³]/g, '');
+  function upd(){
+    const cfg = document.getElementById('orbCfg'), st = cfg && cfg.parentNode; if(!st) return;
+    let el = document.getElementById('orbNow');
+    if(!el){ el = document.createElement('div'); el.id = 'orbNow'; st.appendChild(el); }
+    const en = LANG === 'en', spans = [...cfg.querySelectorAll('span')], play = !!cfg.querySelector('i');
+    const O = (typeof RX_ORB !== 'undefined' ? RX_ORB : {}), Z = O.el ? O.el.n : spans.reduce((t, s) => t + num(s.textContent), 0);
+    let lab, sub, col = '#8f9bff';
+    if(play){
+      const last = spans[spans.length - 1], got = spans.reduce((t, s) => t + num(s.textContent), 0);
+      const k = last ? base(last.textContent) : '';
+      lab = k; sub = (en ? 'filling · ' : '채우는 중 · ') + `${got} / ${Z}`; col = COL[k.slice(-1)] || col;
+    } else {
+      const cur = spans.find(s => s.getAttribute('style'));
+      if(cur){
+        const k = base(cur.textContent), n = num(cur.textContent);
+        const m = document.querySelector('#orbMs .orb-chip.on, #orbMs .orb-chip[aria-pressed="true"]');
+        lab = k + (m && O.m ? ' ' + m.textContent.trim() : '');
+        sub = en ? `${n} electron${n === 1 ? '' : 's'}` : `전자 ${n}개`; col = COL[k.slice(-1)] || col;
+      } else { lab = en ? 'All' : '전체'; sub = en ? `${Z} electrons` : `전자 ${Z}개`; }
+    }
+    el.className = play ? 'play' : ''; el.style.setProperty('--oc', col);
+    el.innerHTML = `<i></i><b>${lab}</b><span>${sub}</span>`;
+  }
+  let mo = null;
+  function hook(){
+    const cfg = document.getElementById('orbCfg'); if(!cfg || cfg._now) return; cfg._now = true;
+    mo = new MutationObserver(upd); mo.observe(cfg, { childList: true, subtree: true, characterData: true, attributes: true });
+    const ms = document.getElementById('orbMs'); if(ms) new MutationObserver(upd).observe(ms, { subtree: true, attributes: true, childList: true });
+    upd();
+  }
+  const _open = rxOrbOpen;
+  rxOrbOpen = function(){ const r = _open.apply(this, arguments); let k = 0; const go = () => { try{ if(document.getElementById("orbCfg")){ hook(); upd(); return; } }catch(e){} if(++k < 30) setTimeout(go, 80); }; go(); return r; };
 })();
 </script>
 </body>
