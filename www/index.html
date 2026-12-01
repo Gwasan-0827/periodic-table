@@ -6249,7 +6249,8 @@ const CHANGELOG = [
     "🧪 이플루오린화제논(XeF₂) 추가: 제논 양쪽에 플루오린이 일직선으로",
     "🧪 21종 추가: 다환 방향족 11종(테트라센·크리센·트라이페닐렌·벤조[a]피렌·피센 등), CL-20, 펜타카보닐철·도데카카보닐삼루테늄, 아세트산 납(IV), 테트라아이오딘화 텔루륨, 아이오딘화 텅스텐(II), 수소화 나트륨, 아이오딘화 은, 플루오린화 악티늄(III), 수산화 바륨",
     "🔬 수산화 바륨도 진짜 결정 구조로 보여요",
-    "🧪 자이제 염(최초의 유기 금속 화합물 중 하나)·플루오렌·바이페닐·바이페닐렌 추가로 딱 760종"],
+    "🧪 자이제 염(최초의 유기 금속 화합물 중 하나)·플루오렌·바이페닐·바이페닐렌 추가로 딱 760종",
+    "🔋 배터리 절약: 안 만지고 있으면 화면을 덜 자주 그려요 (120Hz 폰도 최대 60fps)"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6294,7 +6295,8 @@ const CHANGELOG = [
     "🧪 Added xenon difluoride (XeF₂): fluorines on both sides of xenon in a straight line",
     "🧪 21 added: 11 polycyclic aromatics (tetracene, chrysene, triphenylene, benzo[a]pyrene, picene and more), CL-20, iron pentacarbonyl, triruthenium dodecacarbonyl, lead(IV) acetate, tellurium tetraiodide, tungsten(II) iodide, sodium hydride, silver iodide, actinium(III) fluoride and barium hydroxide",
     "🔬 Barium hydroxide now shows its real crystal structure",
-    "🧪 Added Zeise's salt (one of the first organometallic compounds), fluorene, biphenyl and biphenylene, for a round 760"],
+    "🧪 Added Zeise's salt (one of the first organometallic compounds), fluorene, biphenyl and biphenylene, for a round 760",
+    "🔋 Battery saver: the screen redraws less often while you're not touching it (max 60 fps, even on 120 Hz phones)"],
     },
   },
   {
@@ -65995,5 +65997,38 @@ RX_SP_IMG['헤모글로빈'] = 'data:image/webp;base64,UklGRnzKAABXRUJQVlA4WAoAA
   try{ RX_TAGSET.ring.add("바이페닐렌"); RX_TAGSET.aro.add("바이페닐렌"); }catch(e){}
 })();
 </script>
+<script>
+/* ── 배터리 절약: 프레임 조절기 (FPSGOV 4.4.0, 과산 "배터리 소모 문제")
+   requestAnimationFrame을 한 줄로 모아서 한 프레임에 한 번만 돌리고, 상황에 따라 초당 그리는 횟수를 줄임
+   - 화면 만지는 중: 최대 60 (120Hz 폰에서도 60까지만)
+   - 4초 동안 안 만짐: 30
+   - 20초 동안 안 만짐: 결과 창이 떠 있으면 24, 메인 화면이면 12 (배경 별·입자만 돌기 때문)
+   - 저전력 모드: 위 값의 절반 정도 (최대 30)
+   콜백 자체는 그대로 부르고 시각(now)도 그대로 넘기니, dt로 움직이는 애니메이션은 속도가 안 바뀜 ── */
+(function(){
+  const raw = window.requestAnimationFrame.bind(window), rawC = window.cancelAnimationFrame.bind(window);
+  let q = new Map(), seq = 0, pend = 0, lastRun = 0, lastIn = performance.now();
+  const poke = () => { lastIn = performance.now(); };
+  ['pointerdown','pointermove','touchstart','touchmove','keydown','wheel','scroll'].forEach(e => addEventListener(e, poke, { passive: true, capture: true }));
+  const lowpow = () => !!(window.RX_LOWPOW_ON || document.documentElement.classList.contains('lowpow'));
+  function cap(now){
+    const idle = now - lastIn, ovl = document.body && document.body.classList.contains('ovl');
+    let f = idle < 4000 ? 60 : idle < 20000 ? 30 : (ovl ? 24 : 12);
+    if(lowpow()) f = Math.min(30, Math.max(10, f / 2));
+    window.RX_FPS_CAP = f; return 1000 / f;
+  }
+  function pump(now){
+    pend = 0; if(!q.size) return;
+    if(now - lastRun < cap(now) - 2){ pend = raw(pump); return; }
+    lastRun = now; const run = q; q = new Map();
+    run.forEach(cb => { try{ cb(now); }catch(e){ console.error(e); } });
+    if(q.size && !pend) pend = raw(pump);
+  }
+  window.requestAnimationFrame = cb => { const id = ++seq; q.set(id, cb); if(!pend) pend = raw(pump); return id; };
+  window.cancelAnimationFrame = id => { if(!q.delete(id)) try{ rawC(id); }catch(e){} };
+  window.rxWake = poke;
+})();
+</script>
+<style>/* FPSGOV: 배경 성운은 그라데이션만으로도 부드러워서 폰 GPU를 많이 먹는 blur 필터·60초 표류 애니메이션은 뺌 */ #bgNeb{filter:none!important;animation:none!important}</style>
 </body>
 </html>
