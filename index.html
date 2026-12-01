@@ -6272,7 +6272,8 @@ const CHANGELOG = [
     "🧂 수산화 세슘도 진짜 결정 구조로 보여요",
     "❄ 얼음 결과 창에서 결정형을 바꿔 볼 수 있어요 (Ih → Ic → VI → VII → VIII)",
     "도감 꼬리표와 변경 기록에서 이모지를 뺐어요",
-    "독성 원소 표시를 '위험 원소 보기'로 바꿨어요. 독성·방사성·반응성을 나눠 보여 주고, 원소마다 왜 위험한지 알려 줘요"],
+    "독성 원소 표시를 '위험 원소 보기'로 바꿨어요. 독성·방사성·반응성을 나눠 보여 주고, 원소마다 왜 위험한지 알려 줘요",
+    "오래 이용하면 뜨는 쉬어 가기 알림의 이모지를 그림 아이콘으로 바꿨어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6327,7 +6328,8 @@ const CHANGELOG = [
     "🧂 Caesium hydroxide now shows its real crystal structure",
     "❄ The ice result can now switch between crystal forms (Ih → Ic → VI → VII → VIII)",
     "Removed emoji from codex tags and the changelog",
-    "Toxic elements is now the Hazard map: toxic, radioactive and reactive are shown separately, with the reason for each element"],
+    "Toxic elements is now the Hazard map: toxic, radioactive and reactive are shown separately, with the reason for each element",
+    "The take-a-break reminder now uses drawn icons instead of emoji"],
     },
   },
   {
@@ -35084,7 +35086,7 @@ function rxFlashbang(soft){
     background:linear-gradient(160deg,rgba(32,37,70,.98),rgba(14,16,30,.98));border:1px solid rgba(140,158,255,.5);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(140,158,255,.15);
     transform:scale(.85) translateY(14px);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .25s}
   #rxPlay.on .pc{transform:none;opacity:1}
-  #rxPlay .pi{font-size:38px;line-height:1;display:block;margin-bottom:8px;animation:piTick 1s ease-in-out infinite}
+  #rxPlay .pi{font-size:38px;line-height:1;display:inline-block;margin-bottom:8px;animation:piTick 1s ease-in-out infinite}
   @keyframes piTick{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   /* 이용 시간이 길수록 시계가 점점 정신을 놓는다 (처음 2.5초만, 그 뒤엔 다시 살랑살랑) */
   #rxPlay .pi.lv2{animation:piBuzz .06s linear 40}
@@ -35121,12 +35123,12 @@ function rxFlashbang(soft){
   function show(n){
     const en = LANG === 'en';
     const lv = Math.min(5, n);
-    el.innerHTML = `<div class="pc"><i class="pi lv${lv}">⏰</i>${lv >= 5 ? `<div class="orbit">${[0, 1, 2, 3, 4].map(k => `<i style="animation-delay:${-k * .2}s">💫</i>`).join('')}</div>` : ''}
+    el.innerHTML = `<div class="pc"><i class="pi lv${lv}"><svg class="pi-svg" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#ffe066" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="26" r="15"/><path d="M24 18v8l5 4"/><path d="M8 12l6-5M40 12l-6-5"/><path d="M14 40l-3 4M34 40l3 4"/></svg></i>${lv >= 5 ? `<div class="orbit">${[0, 1, 2, 3, 4].map(k => `<i style="animation-delay:${-k * .2}s"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe066"/></svg></i>`).join('')}</div>` : ''}
       <h4>${en ? `Over ${n} hour${n > 1 ? 's' : ''} of exploring!` : `${n}시간 이상 이용했어요!`}</h4>
       <div class="ps">${en ? `Hey, let your eyes rest! <small>(${'plz'.repeat(1)}${n >= 5 ? ' PLZ' : ''})</small>` : `잠깐, 눈 좀 쉬게 냅둬요! <small>(제발${n >= 5 ? ' 제발' : ''})</small>`}</div>
       <p>${en ? (n >= 5 ? 'The clock has given up on physics. Please give up on the screen for a bit.' : n >= 3 ? 'Still not life-threatening. Your eyes, however, have filed a formal complaint.' : 'Not life-threatening, but staring at a screen for a long time can leave your eyes tired and dry.')
               : (n >= 5 ? '시계가 물리 법칙을 포기했어요. 이제 화면을 잠깐 포기해 주세요.' : n >= 3 ? '여전히 생명에 지장은 없지만, 눈이 정식으로 항의하고 있어요.' : '생명에 지장은 없지만, 화면을 오래 보면 눈이 피곤하고 건조해질 수 있어요.')}</p>
-      <div class="rule">${en ? '<b>20-20-20</b> · every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds 👀' : '<b>20-20-20</b> 규칙 · 20분마다 20초 동안 6m쯤 먼 곳을 바라보기 👀'}</div>
+      <div class="rule">${en ? '<b>20-20-20</b> · every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds' : '<b>20-20-20</b> 규칙 · 20분마다 20초 동안 6m쯤 먼 곳을 바라보기'}</div>
       <div class="pb"><button type="button" class="rest">${en ? 'Taking a break' : '잠깐 쉴게요'}</button><button type="button" class="go">${en ? 'Keep exploring' : '계속 탐험하기'}</button></div></div>`;
     el.querySelector('.rest').onclick = e => { e.stopPropagation(); close(); setTimeout(() => { try{ window.rxSaver && rxSaver.sleep(); }catch(err){} }, 350); };
     el.querySelector('.go').onclick = e => { e.stopPropagation(); close(); };
@@ -66642,5 +66644,6 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
   try{ apply(); }catch(e){}
 })();
 </script>
+<!-- PLAYICON: 이용 시간 알림 이모지 → SVG 시계·별 (원본 스크립트 안에서 직접 바꿈) -->
 </body>
 </html>
