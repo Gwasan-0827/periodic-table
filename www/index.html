@@ -6262,7 +6262,8 @@ const CHANGELOG = [
     "🧶 고분자 6종(폴리에틸렌·폴리프로필렌·천연고무·PMMA·베이클라이트·실리콘 고무) + 이노신·DBDMH·안트라닐산·질산 메틸·B₂pin₂·오산화 이아이오딘·타분 추가 (790종)",
     "🔤 도감 이름순에서 [18]·1,3,5- 같은 앞 번호는 빼고 본 이름으로 정렬해요 (첫 화면 고리 분자 몰림 해결)",
     "🏗️ 시멘트(Ca₃SiO₅)도 진짜 결정 구조로 보여요",
-    "🧂 수산화 세슘도 진짜 결정 구조로 보여요"],
+    "🧂 수산화 세슘도 진짜 결정 구조로 보여요",
+    "❄ 얼음 결과 창에서 결정형을 바꿔 볼 수 있어요 (Ih → Ic → VII)"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6314,7 +6315,8 @@ const CHANGELOG = [
     "🧶 Added 6 polymers (polyethylene, polypropylene, natural rubber, PMMA, Bakelite, silicone rubber) plus inosine, DBDMH, anthranilic acid, methyl nitrate, B₂pin₂, diiodine pentoxide and tabun (790 substances)",
     "🔤 Name sort in the codex now ignores leading locants like [18] or 1,3,5- (no more wall of rings on the first page)",
     "🏗️ Cement (Ca₃SiO₅) now shows its real crystal structure",
-    "🧂 Caesium hydroxide now shows its real crystal structure"],
+    "🧂 Caesium hydroxide now shows its real crystal structure",
+    "❄ The ice result can now switch between crystal forms (Ih → Ic → VII)"],
     },
   },
   {
@@ -66239,6 +66241,93 @@ RX_SP_IMG['헤모글로빈'] = 'data:image/webp;base64,UklGRnzKAABXRUJQVlA4WAoAA
     return _c.apply(this, arguments);
   };
 })();
+</script>
+<script>
+/* ── 얼음 결정형 바꿔 보기 (ICEPOLY 4.4.0, 과산 "2" — ChatGPT 아이디어): 얼음 결과 창에 ❄ 버튼 → Ih → Ic → VII 차례로
+   Ih = 기존 rxIce. Ic = 산소가 다이아몬드 격자(a 6.35 Å, O–O 2.75). VII = 산소가 체심 입방(a 3.35 Å) = 다이아몬드 그물 두 개가 서로 꿰뚫음(O–O 2.90), 수소 결합은 같은 그물끼리만.
+   수소는 기존 rxIce와 같은 얼음 규칙(산소마다 수소 둘, O–O 사이마다 하나)으로 고정 난수 배치. 도감 숫자는 그대로 ── */
+var RX_ICE_FORM = 0;
+const RX_ICE_FORMS = ['Ih', 'Ic', 'VII'];
+function rxIceFromNet(P, E, seed, view){
+  const S = 14, rnd = rxRand(seed), H = [], used = new Set(), cnt = P.map(() => 0);
+  const order = P.map((_, i) => i).sort(() => rnd() - .5);
+  order.forEach(o => {
+    const mine = E.map((e, k) => [e, k]).filter(([e, k]) => (e[0] === o || e[1] === o) && !used.has(k)).sort(() => rnd() - .5);
+    for(const [e, k] of mine){ if(cnt[o] >= 2) break; used.add(k); cnt[o]++; H.push([o, e[0] === o ? e[1] : e[0]]); }
+  });
+  const A = P.map(p => rxAt('O', p[0] * S, p[1] * S, p[2] * S, 8)), B = [];
+  H.forEach(([o, t]) => {
+    const p = P[o], q = P[t], d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), f = 1.0 / d;
+    A.push(rxAt('H', (p[0] + (q[0] - p[0]) * f) * S, (p[1] + (q[1] - p[1]) * f) * S, (p[2] + (q[2] - p[2]) * f) * S, 5.5));
+    B.push([o, A.length - 1]); B.push([A.length - 1, t]);
+  });
+  return Object.assign({ atoms: A, bonds: B, crystal: true, maxScale: 1.1 }, view);
+}
+function rxIceNet(pts, dOO, R){
+  // [110] 방향을 화면 안쪽으로: z축 둘레 −45° 돌리고 → y축 둘레 90° (육각 Ih와 다르게 보이는 방향)
+  const c = Math.SQRT1_2; pts = pts.map(p => { const x = c * p[0] + c * p[1], y = -c * p[0] + c * p[1], q = [-p[2], y, x]; q.g = p.g; return q; });
+  let P = pts.filter(p => Math.hypot(p[0], p[1], p[2]) < R);
+  const near = (a, b) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - dOO) < 0.1;
+  for(let pass = 0; pass < 3; pass++){ P = P.filter(p => P.filter(q => q !== p && near(p, q) && q.g === p.g).length >= 2); }
+  const E = [];
+  for(let i = 0; i < P.length; i++) for(let j = i + 1; j < P.length; j++) if(P[i].g === P[j].g && near(P[i], P[j])) E.push([i, j]);
+  return [P, E];
+}
+function rxIceIc(){
+  const a = 6.35, base = [[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]], pts = [];
+  for(let i = -3; i <= 3; i++) for(let j = -3; j <= 3; j++) for(let k = -3; k <= 3; k++) base.forEach(b => [0, .25].forEach(s => {
+    const p = [(b[0] + s + i) * a - a / 8, (b[1] + s + j) * a - a / 8, (b[2] + s + k) * a - a / 8]; p.g = 0; pts.push(p);
+  }));
+  const [P, E] = rxIceNet(pts, a * Math.sqrt(3) / 4, 8.2);
+  return rxIceFromNet(P, E, 'ice-Ic', { tilt: -0.08, yaw0: 0.12 });
+}
+function rxIceVII(){
+  const a = 3.35, pts = [];
+  // 체심 입방 점을 다이아몬드 그물 두 개(g 0·1)로 나눔: 큰 칸(2a) 안에서 다이아몬드 자리면 0
+  for(let i = -4; i <= 4; i++) for(let j = -4; j <= 4; j++) for(let k = -4; k <= 4; k++) [0, .5].forEach(s => {
+    const u = i + s, v = j + s, w = k + s;           // 단위: a
+    const m = x => ((Math.round(x * 2) % 4) + 4) % 4; // 반 칸 단위 위치를 큰 칸(4칸) 안으로
+    const key = [m(u), m(v), m(w)];
+    const sum = (key[0] + key[1] + key[2]) % 4, even = key.every(x => x % 2 === 0), odd = key.every(x => x % 2 === 1);
+    const fcc = (even && sum === 0) || (odd && sum === 3), fcc2 = false;
+    const p = [u * a - a / 4, v * a - a / 4, w * a - a / 4]; p.g = (fcc || fcc2) ? 0 : 1; pts.push(p);
+  });
+  const [P, E] = rxIceNet(pts, a * Math.sqrt(3) / 2, 7.0);
+  return rxIceFromNet(P, E, 'ice-VII', { tilt: -0.08, yaw0: 0.12 });
+}
+{
+  const _cr = rxCrystal;
+  rxCrystal = function(formula, name, atoms){
+    if(name === '얼음' && RX_ICE_FORM === 1) return rxIceIc();
+    if(name === '얼음' && RX_ICE_FORM === 2) return rxIceVII();
+    return _cr.apply(this, arguments);
+  };
+  const _html = rxToolsHTML;
+  rxToolsHTML = function(){
+    let h = _html.apply(this, arguments);
+    if(h && RX && RX.raw === '얼음'){
+      const en = LANG === 'en', lab = (en ? 'Ice ' : '얼음 ') + RX_ICE_FORMS[RX_ICE_FORM];
+      h += `<button type="button" class="rtool" data-act="iceform" title="${lab}" aria-label="${lab}"><span aria-hidden="true">❄</span><em>${lab}</em></button>`;
+    }
+    return h;
+  };
+  const _tool = rxTool;
+  rxTool = function(act, btn){
+    if(act === 'iceform'){
+      RX_ICE_FORM = (RX_ICE_FORM + 1) % RX_ICE_FORMS.length;
+      try{ rxReplay(); }catch(e){}
+      const en = LANG === 'en', T = [
+        ['얼음 Ih — 우리가 아는 보통 얼음. 육각형 층이 ABAB로 쌓여서 눈송이가 육각형이에요', 'Ice Ih — ordinary ice. Hexagonal layers stack ABAB, which is why snowflakes are hexagonal'],
+        ['얼음 Ic — 같은 층이 ABC로 쌓인 입방정 얼음. 아주 추운 하늘(-80 °C 근처)의 구름이나 성층권에서 생겨요', 'Ice Ic — the same layers stacked ABC into a cubic ice. It forms in very cold clouds (around −80 °C) and the stratosphere'],
+        ['얼음 VII — 2만 기압 넘게 누르면 생겨요. 얼음 Ic 그물 두 개가 서로 꿰뚫어서 물보다 훨씬 무거워요. 다이아몬드 속에 갇힌 채 발견되기도 했어요', 'Ice VII — forms above about 20,000 atmospheres. Two ice Ic networks pass through each other, making it far denser than water. It has even been found trapped inside diamonds']
+      ][RX_ICE_FORM];
+      try{ rxSay(en ? T[1] : T[0]); }catch(e){}
+      try{ const b = document.querySelector('.rtool[data-act="iceform"]'); if(b){ const l = (en ? 'Ice ' : '얼음 ') + RX_ICE_FORMS[RX_ICE_FORM]; b.title = l; b.setAttribute('aria-label', l); const em = b.querySelector('em'); if(em) em.textContent = l; } }catch(e){}
+      return;
+    }
+    return _tool.apply(this, arguments);
+  };
+}
 </script>
 </body>
 </html>
