@@ -66870,7 +66870,7 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
   const svg = k => `<svg class="rx-ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
   function fixText(tn){
     const t = tn.nodeValue; if(!t || !RE.test(t)) return; RE.lastIndex = 0;
-    const host = tn.parentNode; if(!host || host.closest('svg, script, style, textarea, input')) return;
+    const host = tn.parentNode; if(!host || host.closest('svg, script, style, textarea, input, .ac-ic, .ach-ic')) return;
     const frag = document.createDocumentFragment(); let last = 0, m;
     while((m = RE.exec(t))){
       if(m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
@@ -66899,6 +66899,31 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
   new MutationObserver(ms => { ms.forEach(m => { if(m.type === 'characterData') q.add(m.target); else m.addedNodes.forEach(n => q.add(n)); }); if(!pend){ pend = true; setTimeout(flush, 0); } })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   sweep(document.body);
+
+  // 업적 아이콘: 나중에 붙은 업적들이 이모지로 남아 있던 것 → 같은 선 아이콘 모양(.aic)으로
+  try{
+    const A = {
+      f500:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12h7M7 15h4"/>',
+      fut8:'<ellipse cx="12" cy="13" rx="10" ry="3.5"/><path d="M7 11.5a5 5 0 0 1 10 0"/><path d="M7 19l1.5-2.5M17 19l-1.5-2.5M12 20v-3"/>',
+      ghost8:'<circle cx="12" cy="10" r="7"/><path d="M7 20h10l-1.5-3.2M8.5 16.8 7 20"/><path d="M9 8.5a3 3 0 0 1 3-2"/>',
+      ubnpun:'<path d="M3 18 7 6l4 12M4.5 14h5"/><path d="M14 6v12h3.5a3 3 0 0 0 0-6H14M14 12h3a3 3 0 0 0 0-6h-3"/>',
+      shi:'<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>',
+      shiwow:'<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 6 3h4l2 5 2-5h4l-2.5 7.5"/><path d="M12 12.5v5M10.5 13.5l1.5-1"/>',
+      oglam:'<circle cx="8.5" cy="7" r="3"/><circle cx="15.5" cy="7" r="3"/><path d="M3 20a5.5 5.5 0 0 1 11 0M10 20a5.5 5.5 0 0 1 11 0"/><path d="M8 13.5c2.5 1.5 5.5 1.5 8 0"/>',
+      tableflip:'<path d="M4 6l14 6M6 7l-2 7M16 11l-1 7"/><path d="M19 4l2 3M20 9l2-1"/>',
+      phantom:'<path d="M5 21V10a7 7 0 0 1 14 0v11l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="10" r=".7"/><circle cx="14.5" cy="10" r=".7"/>',
+      bond3:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+      aphoto8:'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
+      hist11:'<path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/>',
+      chlorin2:'<path d="M11 20A7 7 0 0 1 4 13C4 6 11 3 20 3c0 9-3 17-9 17z"/><path d="M4 21c3-5 7-8 12-11"/>',
+      rage:'<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><path d="M9 9l2 2M15 9l-2 2M9 15l2-2M15 15l-2-2"/>',
+      flimsy:'<path d="M4 11a8 8 0 0 1 16 0v3c0 2-1 3-2 3s-1 3-3 3-1.5-2-3-2-1 2-3 2-2-3-3-3-2-1-2-3z"/><path d="M9 10v.01M15 10v.01M9.5 14c1.5.8 3.5.8 5 0"/>',
+      c700:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-7 10 7z"/>'
+    };
+    const S2 = b => `<svg class="aic" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
+    const fix = () => { if(typeof ACH === 'undefined' || typeof RX_ACH_IC === 'undefined') return; ACH.forEach(a => { if(!/^<svg/.test(RX_ACH_IC[a.id] || '')) RX_ACH_IC[a.id] = A[a.id] ? S2(A[a.id]) : (RX_ACH_IC[a.id] && M[RX_ACH_IC[a.id].replace(/[️‍]/g, '')] ? S2(P[M[RX_ACH_IC[a.id].replace(/[️‍]/g, '')]]) : RX_ACH_IC[a.id]); }); };
+    fix(); setTimeout(fix, 1500); setTimeout(fix, 4000);
+  }catch(e){}
   window.rxIconSweep = () => sweep(document.body);
   // 덤: 헤더 도감 배지(n/전체)가 뒤에 붙은 모드 항목을 못 세고 있어서, 모드가 다 붙은 뒤 한 번 다시 세게 함
   setTimeout(() => { try{ applyStaticText(); }catch(e){} }, 0);
