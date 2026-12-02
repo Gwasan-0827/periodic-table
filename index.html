@@ -6301,7 +6301,7 @@ const CHANGELOG = [
     "주석 덩어리는 실제 백색 주석 구조로 나와요. 새 특수 발견: 회색 주석(Sn ×13). 13°C 아래에서 주석이 다이아몬드 구조로 바뀌며 부스러지는 주석 페스트예요",
     "새 합금: 니크롬 (Ni ×4 + Cr). 토스터 속에서 빨갛게 달아오르는 열선이에요",
     "덩어리 5개 더 실제 구조로: 셀레늄·텔루륨(나선 사슬), 망가니즈(원자 58개짜리 복잡한 입방), 인듐·프로트악티늄(체심 정방), 넵투늄·플루토늄(악티늄족 특유의 찌그러진 구조). 이제 원소 덩어리 중 가짜 격자는 하나도 없어요",
-    "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하며 불꽃과 아지랑이가 보여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요"],
+    "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하고, 아래 가스레인지 화구에서 파란 불꽃이 일렁여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6385,7 +6385,7 @@ const CHANGELOG = [
     "A pile of tin now shows real white tin. New special find: grey tin (Sn ×13), the diamond-structured tin that crumbles below 13 °C (tin pest)",
     "New alloy: nichrome (Ni ×4 + Cr), the wire that glows red inside a toaster",
     "Five more piles now show real structures: selenium and tellurium (spiral chains), manganese (a complex 58-atom cube), indium and protactinium (body-centred tetragonal), neptunium and plutonium (the lopsided structures typical of actinides). No element pile uses a fake grid any more",
-    "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, with flames and shimmer. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature"],
+    "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, over a gas burner ring of flickering blue flames. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature"],
     },
   },
   {
@@ -67920,24 +67920,65 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
     return M;
   }
 
+
+  // 가스레인지 버너: 둥근 화구 둘레에서 파란 불꽃 혀가 일렁인다 (원근 타원)
+  const BX = SX, BY = 556, BR = 150, BRY = 26;
+  function burner(c){
+    c.save();
+    let g = c.createLinearGradient(0, BY - 10, 0, BY + 30);
+    g.addColorStop(0, '#2b2f36'); g.addColorStop(1, '#0d0f13');
+    c.fillStyle = g; c.beginPath(); c.ellipse(BX, BY + 6, BR + 18, BRY + 8, 0, 0, 6.2832); c.fill();
+    c.strokeStyle = '#4a505a'; c.lineWidth = 2; c.beginPath(); c.ellipse(BX, BY, BR, BRY, 0, 0, 6.2832); c.stroke();
+    c.fillStyle = '#16191e'; c.beginPath(); c.ellipse(BX, BY, BR - 34, BRY - 6, 0, 0, 6.2832); c.fill();
+    c.restore();
+  }
+  function flames(c, now, heat){
+    burner(c);
+    const n = 26, H = 16 + 46 * heat;
+    const list = [];
+    for(let k = 0; k < n; k++){ const a = k / n * Math.PI * 2; list.push([a, Math.sin(a)]); }
+    list.sort((p, q) => p[1] - q[1]);   // 뒤쪽 불꽃부터
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for(const [a, sn] of list){
+      const x = BX + Math.cos(a) * BR, y = BY + sn * BRY;
+      const ph = now / 110 + a * 5.3, fl = 0.75 + 0.25 * Math.sin(ph) + 0.12 * Math.sin(ph * 2.7 + 1);
+      const h = H * fl * (0.85 + 0.15 * (sn + 1) / 2), w = 7 + 3 * heat;
+      const lean = Math.cos(a) * 6 + Math.sin(ph * 0.7) * 3;
+      // 바깥 불꽃 (흐린 청보라 → 끝은 주황)
+      let g = c.createLinearGradient(0, y, 0, y - h);
+      g.addColorStop(0, 'rgba(70,120,255,.55)'); g.addColorStop(0.55, 'rgba(110,110,255,.28)'); g.addColorStop(0.85, `rgba(255,150,70,${0.25 * heat})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(x - w, y);
+      c.bezierCurveTo(x - w, y - h * 0.45, x + lean - w * 0.3, y - h * 0.8, x + lean, y - h);
+      c.bezierCurveTo(x + lean + w * 0.3, y - h * 0.8, x + w, y - h * 0.45, x + w, y);
+      c.closePath(); c.fill();
+      // 안쪽 파란 원뿔 (밝음)
+      const h2 = h * 0.42;
+      g = c.createLinearGradient(0, y, 0, y - h2);
+      g.addColorStop(0, 'rgba(150,200,255,.9)'); g.addColorStop(1, 'rgba(60,110,255,.15)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(x - w * 0.55, y); c.quadraticCurveTo(x + lean * 0.3, y - h2 * 1.3, x + w * 0.55, y); c.closePath(); c.fill();
+    }
+    // 화구 둘레 푸른 빛
+    const gg = c.createRadialGradient(BX, BY, BR * 0.6, BX, BY, BR * 1.3);
+    gg.addColorStop(0, 'rgba(60,110,255,0)'); gg.addColorStop(0.75, `rgba(80,130,255,${0.18 * heat})`); gg.addColorStop(1, 'rgba(60,110,255,0)');
+    c.fillStyle = gg; c.beginPath(); c.ellipse(BX, BY, BR * 1.3, BRY * 2.4, 0, 0, 6.2832); c.fill();
+    c.restore();
+  }
+
   rxLfDraw = function(now){
     const cv = document.getElementById('lfCv'), c = cv.getContext('2d'), T = RX_LF.T, TT = rxLfT();
     c.clearRect(0, 0, 800, 600);
     const heat = Math.max(0, Math.min(1, (T - 40) / 260)), mode = rxLfMode(T);
     // 아래에서 올라오는 열기와 불꽃
     if(heat > 0){
-      const g = c.createRadialGradient(SX, 560, 30, SX, 520, 340);
-      g.addColorStop(0, `rgba(255,110,30,${0.45 * heat})`); g.addColorStop(0.5, `rgba(255,80,20,${0.16 * heat})`); g.addColorStop(1, 'rgba(255,60,10,0)');
+      const g = c.createRadialGradient(SX, 470, 30, SX, 470, 320);
+      g.addColorStop(0, `rgba(255,110,40,${0.28 * heat})`); g.addColorStop(0.5, `rgba(255,80,20,${0.1 * heat})`); g.addColorStop(1, 'rgba(255,60,10,0)');
       c.fillStyle = g; c.fillRect(0, 0, 800, 600);
-      c.save(); c.globalAlpha = 0.6 * heat;
-      for(let k = 0; k < 8; k++){
-        const x = SX - 175 + k * 50, h = 30 + 22 * Math.sin(now / 140 + k * 1.7) + 50 * heat;
-        const gg = c.createLinearGradient(0, 600, 0, 600 - h);
-        gg.addColorStop(0, 'rgba(90,150,255,.9)'); gg.addColorStop(0.4, 'rgba(255,150,60,.8)'); gg.addColorStop(1, 'rgba(255,90,30,0)');
-        c.fillStyle = gg; c.beginPath(); c.moveTo(x - 17, 600); c.quadraticCurveTo(x - 9, 600 - h * 0.6, x + 5 * Math.sin(now / 90 + k), 600 - h); c.quadraticCurveTo(x + 9, 600 - h * 0.6, x + 17, 600); c.fill();
-      }
+      flames(c, now, heat);
       c.restore();
     }
+    if(heat <= 0) burner(c);
     const M = spoon(c, T, now, heat);
     // 아지랑이
     if(T > 110){
