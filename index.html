@@ -68242,8 +68242,9 @@ void main(){
     key = k;
     const L = RX_L[sub.l], rad = rxRadial(sub.n, L), A = RX_ANG[sub.l];
     const RB = rad.at(0.965) * 1.08;
+    const WR = L === 0 ? 0.5 : 0.7;
     const tab = new Float32Array(128); let mx = 0;
-    for(let i = 0; i < 128; i++){ const v = rad.R(i / 127 * RB); tab[i] = v; if(i > 10) mx = Math.max(mx, Math.abs(v)); }   // s는 핵에서 제일 크다 → 안쪽 8%는 빼고 맞춰서 바깥 껍질도 보이게(안쪽은 잘림)
+    for(let i = 0; i < 128; i++){ const x = i / 127, v = rad.R(x * RB) * Math.pow(x, WR); tab[i] = v; mx = Math.max(mx, Math.abs(v)); }   // 바깥 덩이는 부피가 커서 |ψ|²가 묽다 → r^WR을 곱해 안·바깥 덩이 밝기를 비슷하게(지름 방향 확률 쪽으로)
     const bytes = new Uint8Array(128 * 4);
     for(let i = 0; i < 128; i++){ const u = Math.round((Math.max(-1, Math.min(1, tab[i] / mx)) + 1) / 2 * 65535); bytes[i * 4] = u >> 8; bytes[i * 4 + 1] = u & 255; bytes[i * 4 + 3] = 255; }
     gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
