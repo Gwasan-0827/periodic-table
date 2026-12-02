@@ -6303,7 +6303,8 @@ const CHANGELOG = [
     "덩어리 5개 더 실제 구조로: 셀레늄·텔루륨(나선 사슬), 망가니즈(원자 58개짜리 복잡한 입방), 인듐·프로트악티늄(체심 정방), 넵투늄·플루토늄(악티늄족 특유의 찌그러진 구조). 이제 원소 덩어리 중 가짜 격자는 하나도 없어요",
     "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하고, 아래 가스레인지 화구에서 파란 불꽃이 일렁여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요",
     "오비탈 크게 보기에 「볼륨」 보기 추가: 확장 주기율표 g 오비탈처럼 부드러운 3D 구름으로 그려요. 오비탈 하나를 고르면 파동의 + / − 부분이 다른 색으로 보여요",
-    "확장 주기율표에 프리케 1971 ↔ 퓌쾨 2011 전환 버튼 추가. 퓌쾨 모형은 전자가 채워지는 순서(8s → 5g → 8p½ → 6f → 7d → 9s → 9p½ → 8p3/2)대로 칸을 놓아서, 누르면 칸들이 새 자리로 미끄러져 가요"],
+    "확장 주기율표에 프리케 1971 ↔ 퓌쾨 2011 전환 버튼 추가. 퓌쾨 모형은 전자가 채워지는 순서(8s → 5g → 8p½ → 6f → 7d → 9s → 9p½ → 8p3/2)대로 칸을 놓아서, 누르면 칸들이 새 자리로 미끄러져 가요",
+    "새 Q&A 카드: 비스무트는 왜 이렇게 오래 버티나요? (중성자 126개 마법수, 반감기 2×10¹⁹년, 납-208 이중 마법수)"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6389,7 +6390,8 @@ const CHANGELOG = [
     "Five more piles now show real structures: selenium and tellurium (spiral chains), manganese (a complex 58-atom cube), indium and protactinium (body-centred tetragonal), neptunium and plutonium (the lopsided structures typical of actinides). No element pile uses a fake grid any more",
     "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, over a gas burner ring of flickering blue flames. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature",
     "The big orbital view gets a new Volume mode: a smooth volume like the g orbitals in the extended table. Pick a single orbital to see its + and − parts in different colours",
-    "The extended periodic table can now switch between Fricke 1971 and Pyykkö 2011. The Pyykkö layout places each element by the order its electrons fill (8s → 5g → 8p½ → 6f → 7d → 9s → 9p½ → 8p3/2), and the squares slide to their new spots when you switch"],
+    "The extended periodic table can now switch between Fricke 1971 and Pyykkö 2011. The Pyykkö layout places each element by the order its electrons fill (8s → 5g → 8p½ → 6f → 7d → 9s → 9p½ → 8p3/2), and the squares slide to their new spots when you switch",
+    "New Q&A card: why does bismuth last so long? (126 neutrons is a magic number, a half-life of 2×10¹⁹ years, doubly magic lead-208)"],
     },
   },
   {
@@ -68452,6 +68454,25 @@ void main(){
     try{ SFX.pick(); }catch(e){}
   }
   window.rxExtModel = swap;
+})();
+</script>
+<script>
+/* ── BI209 4.4.0: 비스무트 Q&A 「비스무트는 왜 이렇게 안정한가요?」 (과산: 중성자 126 = 마법수) ── */
+(function(){
+  if(typeof RX_EL_Q === 'undefined') return;
+  const L = RX_EL_Q.Bi = RX_EL_Q.Bi || [];
+  if(L.some(x => x.q[0].includes('안정'))) return;
+  L.push({
+    q: ['비스무트는 왜 이렇게 오래 버티나요?', 'Why does bismuth last so long?'],
+    a: [['자연의 비스무트는 거의 다 <b>비스무트-209</b>예요. 양성자 83개, 중성자 <b>126개</b>인데, 126은 원자핵이 유난히 튼튼해지는 <b>마법수</b>예요. 전자가 껍질을 꽉 채우면 안정해지듯, 원자핵 속 양성자와 중성자도 2·8·20·28·50·82·126개에서 껍질이 꽉 차요.',
+         '바로 옆 <b>납-208</b>은 양성자 82개, 중성자 126개로 둘 다 마법수인 <b>이중 마법수</b>라서 더 단단해요. 무거운 원소들이 방사성 붕괴를 거듭하다 결국 납에서 멈추는 이유이기도 해요.',
+         '그런데 반전이 있어요. 비스무트-209도 사실은 방사성이에요. 2003년 프랑스 연구진이 아주 차갑게 식힌 결정으로 알파 붕괴를 처음 잡았는데, 반감기가 약 <b>2×10¹⁹년</b>이었어요. 우주 나이의 10억 배가 넘으니 사실상 안정하지만, 그래서 "안정한 원소 중 가장 무거운 것"이라는 자리는 <b>납(82번)</b>으로 넘어갔어요.',
+         '마법수는 아직 못 만든 원소에도 나와요. 양성자 <b>126개</b>도 마법수 후보라서, 확장 주기율표의 126번은 이웃보다 오래 버틸지도 몰라요.'],
+        ['Almost all natural bismuth is <b>bismuth-209</b>: 83 protons and <b>126 neutrons</b>. 126 is a <b>magic number</b> that makes a nucleus unusually sturdy. Just as electrons are stable when they fill a shell, protons and neutrons in a nucleus fill shells at 2, 8, 20, 28, 50, 82 and 126.',
+         'Its neighbour <b>lead-208</b> has 82 protons and 126 neutrons, so both are magic, making it <b>doubly magic</b> and even sturdier. That is also why chains of radioactive decay in heavy elements end up stopping at lead.',
+         'Here is the twist: bismuth-209 is actually radioactive too. In 2003 a French team chilled a crystal very cold and caught its alpha decay for the first time, with a half-life of about <b>2×10¹⁹ years</b>, over a billion times the age of the universe. It is stable for all practical purposes, but the title of "heaviest stable element" passed to <b>lead (82)</b>.',
+         'Magic numbers show up in elements nobody has made yet, too. <b>126 protons</b> is a magic number candidate, so element 126 in the extended table might outlast its neighbours.']]
+  });
 })();
 </script>
 </body>
