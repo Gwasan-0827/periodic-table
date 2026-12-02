@@ -6302,7 +6302,7 @@ const CHANGELOG = [
     "새 합금: 니크롬 (Ni ×4 + Cr). 토스터 속에서 빨갛게 달아오르는 열선이에요",
     "덩어리 5개 더 실제 구조로: 셀레늄·텔루륨(나선 사슬), 망가니즈(원자 58개짜리 복잡한 입방), 인듐·프로트악티늄(체심 정방), 넵투늄·플루토늄(악티늄족 특유의 찌그러진 구조). 이제 원소 덩어리 중 가짜 격자는 하나도 없어요",
     "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하고, 아래 가스레인지 화구에서 파란 불꽃이 일렁여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요",
-    "오비탈 크게 보기에 「입체」 보기 추가: 확장 주기율표 g 오비탈처럼 부드러운 3D 구름으로 그려요. 오비탈 하나를 고르면 파동의 + / − 부분이 다른 색으로 보여요"],
+    "오비탈 크게 보기에 「볼륨」 보기 추가: 확장 주기율표 g 오비탈처럼 부드러운 3D 구름으로 그려요. 오비탈 하나를 고르면 파동의 + / − 부분이 다른 색으로 보여요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6387,7 +6387,7 @@ const CHANGELOG = [
     "New alloy: nichrome (Ni ×4 + Cr), the wire that glows red inside a toaster",
     "Five more piles now show real structures: selenium and tellurium (spiral chains), manganese (a complex 58-atom cube), indium and protactinium (body-centred tetragonal), neptunium and plutonium (the lopsided structures typical of actinides). No element pile uses a fake grid any more",
     "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, over a gas burner ring of flickering blue flames. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature",
-    "The big orbital view gets a new 3D mode: a smooth volume like the g orbitals in the extended table. Pick a single orbital to see its + and − parts in different colours"],
+    "The big orbital view gets a new Volume mode: a smooth volume like the g orbitals in the extended table. Pick a single orbital to see its + and − parts in different colours"],
     },
   },
   {
@@ -68320,10 +68320,10 @@ void main(){
       let b = st.querySelector('[data-s="vol"]');
       if(!b){ b = document.createElement('button'); b.type = 'button'; b.dataset.s = 'vol'; st.appendChild(b); }
       st.querySelectorAll('button').forEach(x => { const on = (O.style || 'fog') === x.dataset.s; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-      b.textContent = EN() ? '3D' : '입체';
+      b.textContent = EN() ? 'Volume' : '볼륨';
       if(O.style === 'vol'){
         const d = document.getElementById('orbDesc');
-        if(d && !rxOrbSubOf()) d.insertAdjacentHTML('beforeend', `<em style="color:#a5d8ff">${EN() ? 'Pick a subshell below to see it in 3D' : '아래에서 오비탈을 고르면 입체로 보여요'}</em>`);
+        if(d && !rxOrbSubOf()) d.insertAdjacentHTML('beforeend', `<em style="color:#a5d8ff">${EN() ? 'Pick a subshell below to see it as a volume' : '아래에서 오비탈을 고르면 볼륨으로 보여요'}</em>`);
         else if(d && ((O.m != null && O.m !== 'side') || RX_ANG[rxOrbSubOf().l].length === 1)) d.insertAdjacentHTML('beforeend', `<em style="color:#ff9db3">${EN() ? 'Colour shows the wave’s sign (phase): shell colour +, pink −' : '색은 파동의 부호(위상)예요: 껍질 색 +, 분홍 −'}</em>`);
       }
     }catch(e){}
