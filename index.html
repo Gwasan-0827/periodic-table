@@ -67553,7 +67553,7 @@ const RX_OSX_F = [4,0,0,1,2,3,3,0,2,4,5,3,0,6,7,8,4,0,9,10,11,7,3,0,6,9,7,3,0,12
   const NM = '오스뮴 결정';
   let cache = null;
   function rxOsmiumCrystal(){
-    const mats = [{ c: [118, 128, 140], metal: 1 }, { c: [150, 162, 176], metal: 1 }];
+    const mats = [{ c: [96, 106, 122], osm: 1, k: 0.8 }, { c: [128, 140, 158], osm: 1, k: 1 }];
     const faces = rxCluster(RX_OSX_V, RX_OSX_F, { seg: 999, mats, noClip: true });
     return { atoms: [], bonds: [], faces, crystal: true, mineral: true, tilt: -0.3, yaw0: 0.5, maxScale: 1.5, boxCenter: true, col: '#9aa6b4' };
   }
@@ -67564,6 +67564,23 @@ const RX_OSX_F = [4,0,0,1,2,3,3,0,2,4,5,3,0,6,7,8,4,0,9,10,11,7,3,0,6,9,7,3,0,12
     return r;
   };
   window.rxOsmiumCrystal = rxOsmiumCrystal;
+  // 거울 같은 금속: 면 방향에 따라 주변(밝은 하늘·어두운 바닥)이 비친 것처럼 아주 밝거나 아주 어둡게, 푸른빛 회색
+  if(typeof rxMatFill === 'function'){
+    const _f = rxMatFill;
+    rxMatFill = function(fc, nx1, ny1, nz2, dif, spec, yaw, back){
+      const M = fc.m;
+      if(!M || !M.osm) return _f.apply(this, arguments);
+      const seed = fc.seed || 0;
+      const sky = Math.max(0, -ny1);                          // 위를 보는 면은 하늘(밝음)이 비침
+      const band = 0.5 + 0.5 * Math.sin(nx1 * 4.2 + nz2 * 2.6 + yaw * 1.7 + seed * 0.3);
+      let env = Math.min(1, sky * 0.7 + Math.pow(band, 4) * 0.9);
+      if(back) env *= 0.3;
+      const col = rxMix(rxMix(M.c, [38, 44, 56], 0.45), [236, 242, 252], env);
+      const lum = (0.55 + Math.max(0, dif) * 0.35) * M.k + env * 0.25;
+      const sp = back ? 0 : Math.min(1, Math.pow(Math.max(0, spec), 0.7) * 1.2);
+      return rxShade(col, lum, sp);
+    };
+  }
   try{
     (SINGLE.Os = SINGLE.Os || []).unshift([50, 149, 'Os', NM, '기체에서 자라난 바늘 같은 금속 결정']);
     REC_EN[NM] = ['Osmium crystals', 'Needle-like metal crystals grown from vapour'];
