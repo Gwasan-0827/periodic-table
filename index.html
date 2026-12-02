@@ -6301,7 +6301,7 @@ const CHANGELOG = [
     "주석 덩어리는 실제 백색 주석 구조로 나와요. 새 특수 발견: 회색 주석(Sn ×13). 13°C 아래에서 주석이 다이아몬드 구조로 바뀌며 부스러지는 주석 페스트예요",
     "새 합금: 니크롬 (Ni ×4 + Cr). 토스터 속에서 빨갛게 달아오르는 열선이에요",
     "덩어리 5개 더 실제 구조로: 셀레늄·텔루륨(나선 사슬), 망가니즈(원자 58개짜리 복잡한 입방), 인듐·프로트악티늄(체심 정방), 넵투늄·플루토늄(악티늄족 특유의 찌그러진 구조). 이제 원소 덩어리 중 가짜 격자는 하나도 없어요",
-    "뜨거운 숟가락 리워크: 숟가락을 옆에서 본 모습으로 바꾸고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하며 불꽃과 아지랑이가 보여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요"],
+    "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하며 불꽃과 아지랑이가 보여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6385,7 +6385,7 @@ const CHANGELOG = [
     "A pile of tin now shows real white tin. New special find: grey tin (Sn ×13), the diamond-structured tin that crumbles below 13 °C (tin pest)",
     "New alloy: nichrome (Ni ×4 + Cr), the wire that glows red inside a toaster",
     "Five more piles now show real structures: selenium and tellurium (spiral chains), manganese (a complex 58-atom cube), indium and protactinium (body-centred tetragonal), neptunium and plutonium (the lopsided structures typical of actinides). No element pile uses a fake grid any more",
-    "Hot spoon reworked: the spoon is now seen from the side and turns straw, brown, purple and blue as it heats, with flames and shimmer. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature"],
+    "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, with flames and shimmer. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature"],
     },
   },
   {
@@ -67822,7 +67822,7 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
 </script>
 <script>
 /* ── LEIDEN2 4.4.0: 뜨거운 숟가락 리워크 (UI 리워크 8, 과산 "전부")
-   1) 옆에서 본 숟가락 단면: 온도에 따라 은색 → 밀짚색 → 갈색 → 보라 → 파랑(산화 빛깔), 밑에서 열기, 위로 아지랑이
+   1) 3/4 시점 숟가락(테두리·오목면·바깥 배·손잡이): 온도에 따라 은색 → 밀짚색 → 갈색 → 보라 → 파랑(산화 빛깔), 밑에서 열기, 위로 아지랑이
    2) 오른쪽 위 클로즈업: 마지막 물방울 단면 — 직접 닿아 끓음 / 증기 방석 위에 뜸 (증기가 옆으로 빠져나감)
    3) 그래프: 실제 곡선을 처음부터 흐리게 깔고, 지금 온도 세로선 + 곡선 위 점
    물리(rxLfLoop)는 그대로 쓰고, 숟가락 타원 좌표의 x만 옆모습으로 옮겨 그린다 ── */
@@ -67838,11 +67838,15 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
     z0: 'Drop some water to see it up close here', z1: 'It just sits there', z2: 'Touching the metal and boiling · heat flows in fast', z3: 'Floating on a steam cushion · heat flows in slowly',
     zv: 'steam layer', zm: 'metal', zoom: 'Close-up' });
 
-  const SX = 360, HW = 250, RIM = 318, BOT = 402;                    // 옆모습 숟가락 오목한 곳
-  const sx = x => SX + (x - RX_LF_B.cx) / RX_LF_B.rx * HW;          // 물리 x → 그림 x
-  const surf = x => { const u = (x - SX) / HW; return BOT - (BOT - RIM) * u * u; };
+  // 3/4 시점 숟가락: 테두리 타원(가장자리) + 안쪽 오목면 + 아래 볼록한 바깥면 + 손잡이. 물리 좌표(타원)를 그대로 원근으로 옮겨서 물방울이 앞뒤로도 움직인다
+  const SX = 330, CY = 320, RX = 228, RY = 118, DEP = 44;
+  // 숟가락 머리는 달걀 모양: 손잡이 쪽(오른쪽)이 좁아진다
+  const egg = (t, k = 0) => { const cs = Math.cos(t); return [SX + (RX - k) * cs, CY + (RY - k) * Math.sin(t) * (1 - 0.28 * Math.max(0, cs))]; };
+  const rim = (c, k = 0, a0 = 0, a1 = Math.PI * 2, move = true) => { for(let i = 0; i <= 64; i++){ const t = a0 + (a1 - a0) * i / 64, [x, y] = egg(t, k); (i || !move) ? c.lineTo(x, y) : c.moveTo(x, y); } };
+  const px = d => SX + (d.x - RX_LF_B.cx) / RX_LF_B.rx * RX * 0.82;
+  const pyOf = (x, y) => { const u = (x - RX_LF_B.cx) / RX_LF_B.rx, v = (y - RX_LF_B.cy) / RX_LF_B.ry; return CY + v * RY * 0.75 * (1 - 0.28 * Math.max(0, u)) + 14 * Math.max(0, 1 - u * u - v * v); };
   const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const STOPS = [[20, [200, 206, 216]], [200, [200, 206, 216]], [225, [214, 186, 120]], [250, [168, 110, 66]], [272, [128, 78, 150]], [300, [70, 104, 200]]];
+  const STOPS = [[20, [196, 203, 214]], [200, [196, 203, 214]], [225, [214, 184, 116]], [250, [170, 110, 64]], [272, [126, 78, 152]], [300, [66, 102, 204]]];
   function metal(T){
     for(let i = 1; i < STOPS.length; i++) if(T <= STOPS[i][0]){ const [t0, c0] = STOPS[i - 1], [t1, c1] = STOPS[i]; return lerp(c0, c1, (T - t0) / (t1 - t0)); }
     return STOPS[STOPS.length - 1][1];
@@ -67850,94 +67854,142 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
   const rgb = (c, k = 1, a = 1) => `rgba(${c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`;
   let lastChart = 0;
 
+  function spoon(c, T, now, heat){
+    const M = metal(T);
+    const warm = (k, a) => rgb(lerp(M, [255, 150, 80], Math.min(0.35, heat * 0.4) * k), 1, a);
+    // ── 손잡이 (뒤쪽에 깔리는 옆면 → 윗면) ──
+    const H0 = [SX + RX - 14, CY - 2], H1 = [786, CY - 120];
+    const handle = (dy, w0, w1) => {
+      c.beginPath();
+      c.moveTo(H0[0], H0[1] - w0 + dy);
+      c.bezierCurveTo(SX + RX + 70, CY - 20 - w0 + dy, 690, H1[1] + 18 - w1 + dy, H1[0] - 20, H1[1] - w1 + dy);
+      c.arc(H1[0] - 20, H1[1] + dy, w1, -Math.PI / 2, Math.PI / 2);
+      c.bezierCurveTo(690, H1[1] + 18 + w1 + dy, SX + RX + 70, CY - 20 + w0 + dy, H0[0], H0[1] + w0 + dy);
+      c.closePath();
+    };
+    handle(7, 7, 13); c.fillStyle = rgb(M, 0.32); c.fill();
+    handle(0, 7, 13);
+    let g = c.createLinearGradient(0, CY - 120, 0, CY + 10);
+    g.addColorStop(0, rgb(M, 1.22)); g.addColorStop(0.5, rgb(M, 0.9)); g.addColorStop(1, rgb(M, 0.55));
+    c.fillStyle = g; c.fill();
+    // 손잡이 윗면 반사 줄
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(H0[0] + 20, H0[1] - 5); c.bezierCurveTo(SX + RX + 75, CY - 26, 690, H1[1] + 12, H1[0] - 24, H1[1] - 8); c.stroke();
+    // ── 바깥 볼록면 (테두리 아래로 보이는 배) ──
+    c.beginPath(); rim(c, 0, Math.PI, 0);
+    for(let a = 0; a <= 180; a += 4){ const t = a / 180 * Math.PI, [x, y] = egg(t); c.lineTo(x, y + Math.sin(t) * DEP); }
+    c.closePath();
+    g = c.createLinearGradient(0, CY, 0, CY + DEP + 30);
+    g.addColorStop(0, rgb(M, 0.7)); g.addColorStop(0.6, rgb(M, 0.36)); g.addColorStop(1, rgb(lerp(M, [255, 120, 50], Math.min(0.55, heat * 0.7)), 0.3 + heat * 0.6));
+    c.fillStyle = g; c.fill();
+    // 바깥면 반사 (세로로 길쭉한 빛)
+    c.save(); c.clip();
+    g = c.createRadialGradient(SX - RX * 0.45, CY + DEP * 0.55, 4, SX - RX * 0.45, CY + DEP * 0.55, 90);
+    g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(SX - RX, CY, RX * 2, DEP + 40);
+    if(heat > 0){ g = c.createLinearGradient(0, CY + DEP * 0.4, 0, CY + DEP + 40); g.addColorStop(0, 'rgba(255,120,40,0)'); g.addColorStop(1, `rgba(255,120,40,${0.45 * heat})`); c.fillStyle = g; c.fillRect(SX - RX, CY, RX * 2, DEP + 40); }
+    c.restore();
+    // ── 안쪽 오목면 ──
+    c.save();
+    c.beginPath(); rim(c, 6); c.closePath(); c.clip();
+    g = c.createLinearGradient(0, CY - RY, 0, CY + RY);
+    g.addColorStop(0, rgb(M, 0.42)); g.addColorStop(0.45, rgb(M, 0.78)); g.addColorStop(1, rgb(M, 1.1));
+    c.fillStyle = g; c.fillRect(SX - RX, CY - RY, RX * 2, RY * 2);
+    // 오목면 바닥의 둥근 반사 + 뒤쪽 벽의 반사 띠
+    g = c.createRadialGradient(SX + 30, CY + 18, 6, SX + 30, CY + 18, RX * 0.7);
+    g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(0.35, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(SX - RX, CY - RY, RX * 2, RY * 2);
+    c.fillStyle = 'rgba(255,255,255,.22)';
+    c.beginPath(); c.ellipse(SX - 40, CY - RY * 0.6, RX * 0.5, 10, -0.03, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    c.beginPath(); c.ellipse(SX - RX * 0.5, CY + RY * 0.2, 26, 8, -0.6, 0, Math.PI * 2); c.fill();
+    if(heat > 0){ c.fillStyle = `rgba(255,140,60,${0.12 * heat})`; c.fillRect(SX - RX, CY, RX * 2, RY); }
+    c.restore();
+    // ── 테두리 (앞쪽은 두껍고 밝게, 뒤쪽은 가늘게) ──
+    c.lineCap = 'round';
+    c.strokeStyle = rgb(M, 0.55); c.lineWidth = 3;
+    c.beginPath(); rim(c, 2, Math.PI, Math.PI * 2); c.stroke();
+    c.strokeStyle = rgb(M, 1.25); c.lineWidth = 1.2;
+    c.beginPath(); rim(c, 4, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+    g = c.createLinearGradient(SX - RX, 0, SX + RX, 0);
+    g.addColorStop(0, rgb(M, 0.6)); g.addColorStop(0.3, rgb(M, 1.3)); g.addColorStop(0.7, rgb(M, 1.05)); g.addColorStop(1, rgb(M, 0.55));
+    c.strokeStyle = g; c.lineWidth = 6;
+    c.beginPath(); rim(c, 2, 0, Math.PI); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.4;
+    c.beginPath(); rim(c, 5, Math.PI * 0.3, Math.PI * 0.8); c.stroke();
+    return M;
+  }
+
   rxLfDraw = function(now){
     const cv = document.getElementById('lfCv'), c = cv.getContext('2d'), T = RX_LF.T, TT = rxLfT();
     c.clearRect(0, 0, 800, 600);
     const heat = Math.max(0, Math.min(1, (T - 40) / 260)), mode = rxLfMode(T);
-    // 아래에서 올라오는 열기
+    // 아래에서 올라오는 열기와 불꽃
     if(heat > 0){
-      const g = c.createRadialGradient(SX, 540, 30, SX, 520, 340);
+      const g = c.createRadialGradient(SX, 560, 30, SX, 520, 340);
       g.addColorStop(0, `rgba(255,110,30,${0.45 * heat})`); g.addColorStop(0.5, `rgba(255,80,20,${0.16 * heat})`); g.addColorStop(1, 'rgba(255,60,10,0)');
       c.fillStyle = g; c.fillRect(0, 0, 800, 600);
-      // 불꽃 혀
-      c.save(); c.globalAlpha = 0.55 * heat;
-      for(let k = 0; k < 7; k++){
-        const x = SX - 150 + k * 50, h = 40 + 30 * Math.sin(now / 140 + k * 1.7) + 60 * heat;
+      c.save(); c.globalAlpha = 0.6 * heat;
+      for(let k = 0; k < 8; k++){
+        const x = SX - 175 + k * 50, h = 30 + 22 * Math.sin(now / 140 + k * 1.7) + 50 * heat;
         const gg = c.createLinearGradient(0, 600, 0, 600 - h);
         gg.addColorStop(0, 'rgba(90,150,255,.9)'); gg.addColorStop(0.4, 'rgba(255,150,60,.8)'); gg.addColorStop(1, 'rgba(255,90,30,0)');
-        c.fillStyle = gg; c.beginPath(); c.moveTo(x - 18, 600); c.quadraticCurveTo(x - 10, 600 - h * 0.6, x + 6 * Math.sin(now / 90 + k), 600 - h); c.quadraticCurveTo(x + 10, 600 - h * 0.6, x + 18, 600); c.fill();
+        c.fillStyle = gg; c.beginPath(); c.moveTo(x - 17, 600); c.quadraticCurveTo(x - 9, 600 - h * 0.6, x + 5 * Math.sin(now / 90 + k), 600 - h); c.quadraticCurveTo(x + 9, 600 - h * 0.6, x + 17, 600); c.fill();
       }
       c.restore();
     }
-    // 숟가락 단면 (오목한 머리 + 손잡이)
-    const M = metal(T), x0 = SX - HW, x1 = SX + HW;
-    c.save();
-    c.beginPath();
-    for(let x = x0; x <= x1; x += 4) x === x0 ? c.moveTo(x, surf(x)) : c.lineTo(x, surf(x));
-    c.bezierCurveTo(x1 + 60, RIM - 6, 700, RIM - 40, 792, RIM - 58);
-    c.lineTo(792, RIM - 40);
-    c.bezierCurveTo(700, RIM - 20, x1 + 60, RIM + 16, x1 - 6, RIM + 22);
-    for(let x = x1 - 6; x >= x0 + 6; x -= 4){ const u = (x - SX) / HW; c.lineTo(x, surf(x) + 16 + 10 * (1 - u * u)); }
-    c.closePath();
-    let g = c.createLinearGradient(0, RIM - 50, 0, BOT + 30);
-    g.addColorStop(0, rgb(M, 1.18)); g.addColorStop(0.5, rgb(M, 0.82)); g.addColorStop(1, rgb(M, 0.38));
-    c.fillStyle = g; c.fill();
-    c.strokeStyle = rgb(M, 1.25, 0.8); c.lineWidth = 1.5;
-    c.beginPath(); for(let x = x0; x <= x1; x += 4) x === x0 ? c.moveTo(x, surf(x)) : c.lineTo(x, surf(x)); c.stroke();
-    // 윗면 반사
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3;
-    c.beginPath(); for(let x = x0 + 40; x <= SX - 30; x += 4) x === x0 + 40 ? c.moveTo(x, surf(x) + 4) : c.lineTo(x, surf(x) + 4); c.stroke();
-    c.restore();
+    const M = spoon(c, T, now, heat);
     // 아지랑이
     if(T > 110){
-      c.save(); c.globalAlpha = Math.min(0.3, (T - 110) / 500); c.strokeStyle = '#ffd8b0'; c.lineWidth = 2;
+      c.save(); c.globalAlpha = Math.min(0.28, (T - 110) / 520); c.strokeStyle = '#ffd8b0'; c.lineWidth = 2;
       for(let k = 0; k < 6; k++){
-        const xx = SX - 200 + k * 80, ph = now / 520 + k * 1.3;
+        const xx = SX - 190 + k * 76, ph = now / 520 + k * 1.3;
         c.beginPath();
-        for(let y = surf(xx) - 30; y > 70; y -= 8){ const x = xx + Math.sin(ph + y / 28) * 7; y === surf(xx) - 30 ? c.moveTo(x, y) : c.lineTo(x, y); }
+        for(let y = CY - 20; y > 60; y -= 8){ const x = xx + Math.sin(ph + y / 28) * 7; y === CY - 20 ? c.moveTo(x, y) : c.lineTo(x, y); }
         c.stroke();
       }
       c.restore();
     }
-    // 물방울 (옆모습)
+    // 물방울 (뒤에 있는 것부터)
     let focus = null;
-    RX_LF.drops.forEach(d => {
-      const r = 22 * Math.cbrt(Math.max(0.05, d.v)), x = sx(d.x), y0 = surf(x);
+    const D = RX_LF.drops.slice().sort((a, b) => a.y - b.y);
+    D.forEach(d => {
+      const r = 20 * Math.cbrt(Math.max(0.05, d.v)), x = px(d), y0 = pyOf(d.x, d.y);
       if(d.fall > 0){
         const h = d.fall / 0.28;
-        c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y0 + 2, r * (1 - h * 0.5), 4, 0, 0, 6.2832); c.fill();
-        ball(x, y0 - r - h * 300, r * 0.85, 1);
+        c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, y0, r * (1 - h * 0.5), r * 0.32 * (1 - h * 0.5), 0, 0, 6.2832); c.fill();
+        ball(x, y0 - r - h * 320, r * 0.85, 1);
         return;
       }
       focus = d;
       const dm = rxLfMode(T);
       if(dm === 3){
-        const lift = 7 + Math.sin(now / 90 + d.seed) * 2, wob = 1 + Math.sin(now / 70 + d.seed) * 0.06;
-        // 증기 층 (밑에 얇게 빛나는 틈)
-        c.fillStyle = 'rgba(225,240,255,.28)'; c.beginPath(); c.ellipse(x, y0 - lift / 2, r * 0.9, lift / 2 + 1, 0, 0, 6.2832); c.fill();
-        c.strokeStyle = 'rgba(235,245,255,.55)'; c.lineWidth = 1.2;
-        for(const s of [-1, 1]){ const t = ((now / 300 + d.seed) % 1); c.beginPath(); c.moveTo(x + s * r * 0.8, y0 - 3); c.lineTo(x + s * (r * 0.8 + 18 * t + 6), y0 - 3 - 6 * t); c.stroke(); }
-        ball(x, y0 - lift - r * 0.85, r, wob, 0.85);
+        const lift = 8 + Math.sin(now / 90 + d.seed) * 2, wob = 1 + Math.sin(now / 70 + d.seed) * 0.06;
+        c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + 2, y0, r * 0.95, r * 0.3, 0, 0, 6.2832); c.fill();
+        c.fillStyle = 'rgba(225,240,255,.22)'; c.beginPath(); c.ellipse(x, y0 - lift / 2, r * 0.85, lift / 2 + r * 0.12, 0, 0, 6.2832); c.fill();
+        c.strokeStyle = 'rgba(235,245,255,.5)'; c.lineWidth = 1.2;
+        for(const s of [-1, 1]){ const t = ((now / 300 + d.seed) % 1); c.beginPath(); c.moveTo(x + s * r * 0.8, y0 - 2); c.lineTo(x + s * (r * 0.8 + 18 * t + 6), y0 - 2 - 4 * t); c.stroke(); }
+        ball(x, y0 - lift - r * 0.85, r, wob, 0.8);
       } else {
-        const w = r * (dm === 0 ? 1.9 : 1.6), h = r * (dm === 0 ? 0.6 : 0.75), jx = dm ? (Math.random() - 0.5) * 3 : 0;
+        const w = r * (dm === 0 ? 1.9 : 1.55), h = r * (dm === 0 ? 0.5 : 0.65), jx = dm ? (Math.random() - 0.5) * 3 : 0;
         c.save(); c.translate(x + jx, y0);
-        c.beginPath(); c.moveTo(-w, 0); c.bezierCurveTo(-w * 0.9, -h * 1.3, w * 0.9, -h * 1.3, w, 0); c.closePath();
-        const gg = c.createLinearGradient(0, -h, 0, 0); gg.addColorStop(0, 'rgba(210,235,255,.75)'); gg.addColorStop(1, 'rgba(120,180,235,.45)');
-        c.fillStyle = gg; c.fill(); c.strokeStyle = 'rgba(230,245,255,.85)'; c.lineWidth = 1.4; c.stroke();
+        c.beginPath(); c.ellipse(0, 0, w, w * 0.32, 0, 0, Math.PI); c.bezierCurveTo(-w * 0.9, -h * 1.2, w * 0.9, -h * 1.2, w, 0); c.closePath();
+        const gg = c.createLinearGradient(0, -h, 0, w * 0.32); gg.addColorStop(0, 'rgba(215,238,255,.8)'); gg.addColorStop(1, 'rgba(110,175,235,.4)');
+        c.fillStyle = gg; c.fill(); c.strokeStyle = 'rgba(230,245,255,.85)'; c.lineWidth = 1.3; c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-w * 0.35, -h * 0.55, w * 0.22, h * 0.14, -0.2, 0, 6.2832); c.fill();
         if(dm){
-          c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.1;
-          for(let k = 0; k < (dm === 2 ? 9 : 5); k++){ const bx = (Math.random() - 0.5) * w * 1.5, by = -Math.random() * h * 0.9; c.beginPath(); c.arc(bx, by, 1.4 + Math.random() * 2.6, 0, 6.2832); c.stroke(); }
+          c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.1;
+          for(let k = 0; k < (dm === 2 ? 9 : 5); k++){ const bx = (Math.random() - 0.5) * w * 1.4, by = -Math.random() * h * 0.8 + w * 0.1; c.beginPath(); c.arc(bx, by, 1.3 + Math.random() * 2.4, 0, 6.2832); c.stroke(); }
         }
         c.restore();
       }
-      c.fillStyle = 'rgba(255,255,255,.9)'; c.font = '700 20px system-ui, sans-serif'; c.textAlign = 'center';
-      c.fillText(d.age.toFixed(1) + TT.sec, x, y0 - r * 2.2 - 14);
+      c.fillStyle = 'rgba(255,255,255,.92)'; c.font = '700 20px system-ui, sans-serif'; c.textAlign = 'center';
+      c.fillText(d.age.toFixed(1) + TT.sec, x, y0 - r * 2.3 - 14);
     });
-    // 튄 물·김 (옆모습: 위로)
+    // 튄 물·김
     RX_LF.parts.forEach(p => {
-      const k = 1 - p.t / p.L, x = sx(p.x);
-      const yy = surf(x) - 10 + (p.y - (RX_LF_B.cy)) * 0.6 - (p.k === 'st' ? p.t * 60 : 0);
-      if(p.k === 'sp'){ c.fillStyle = `rgba(200,230,255,${0.9 * k})`; c.beginPath(); c.arc(x, yy - 20 * Math.sin(p.t * 9), 2.2, 0, 6.2832); c.fill(); }
+      const k = 1 - p.t / p.L, x = SX + (p.x - RX_LF_B.cx) / RX_LF_B.rx * RX * 0.86, yy = pyOf(Math.max(RX_LF_B.cx - RX_LF_B.rx, Math.min(RX_LF_B.cx + RX_LF_B.rx, p.x)), RX_LF_B.cy) - 8 - p.t * (p.k === 'st' ? 70 : 0);
+      if(p.k === 'sp'){ c.fillStyle = `rgba(200,230,255,${0.9 * k})`; c.beginPath(); c.arc(x, yy - 24 * Math.sin(p.t * 9), 2.2, 0, 6.2832); c.fill(); }
       else { c.fillStyle = `rgba(235,240,245,${0.2 * k})`; c.beginPath(); c.arc(x, yy - 20, 10 + (1 - k) * 22, 0, 6.2832); c.fill(); }
     });
     if((mode === 1 || mode === 2) && RX_LF.drops.some(d => d.fall <= 0)){
@@ -68060,9 +68112,10 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
     const st = document.getElementById('lfStage');
     if(!st || !st.contains(e.target)) return;
     e.stopPropagation();
-    const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 800;
-    if(Math.abs(x - SX) > HW - 30) return;
-    const ex = RX_LF_B.cx + (x - SX) / HW * RX_LF_B.rx, ey = RX_LF_B.cy + (Math.random() - 0.5) * 40;
+    const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 800, y = (e.clientY - r.top) / r.height * 600;
+    const u = (x - SX) / (RX * 0.82), v = (y - CY) / (RY * 0.75);
+    if(u * u + v * v > 0.95) return;
+    const ex = RX_LF_B.cx + u * RX_LF_B.rx, ey = RX_LF_B.cy + v * RX_LF_B.ry;
     rxLfDrop(ex, ey);
   }, true);
   const st = document.getElementById('lfStage'); if(st) st.style.cursor = 'pointer';
