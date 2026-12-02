@@ -67553,8 +67553,9 @@ const RX_OSX_F = [4,0,0,1,2,3,3,0,2,4,5,3,0,6,7,8,4,0,9,10,11,7,3,0,6,9,7,3,0,12
   const NM = '오스뮴 결정';
   let cache = null;
   function rxOsmiumCrystal(){
-    const mats = [{ c: [70, 92, 136], osm: 1, k: 0.8 }, { c: [96, 124, 176], osm: 1, k: 1 }];
+    const mats = [{ c: [70, 92, 136], osm: 1, glit: 1 }, { c: [96, 124, 176], osm: 1 }];
     const faces = rxCluster(RX_OSX_V, RX_OSX_F, { seg: 999, mats, noClip: true });
+    faces.forEach((f, i) => { const h = Math.sin(i * 12.9898 + 4.1) * 43758.5453; f.seed = (h - Math.floor(h)) * 40; });
     return { atoms: [], bonds: [], faces, crystal: true, mineral: true, tilt: -0.3, yaw0: 0.5, maxScale: 1.5, boxCenter: true, col: '#9aa6b4' };
   }
   const _p = rxPickModel;
@@ -67564,21 +67565,33 @@ const RX_OSX_F = [4,0,0,1,2,3,3,0,2,4,5,3,0,6,7,8,4,0,9,10,11,7,3,0,6,9,7,3,0,12
     return r;
   };
   window.rxOsmiumCrystal = rxOsmiumCrystal;
-  // 거울 같은 금속: 면 방향에 따라 주변(밝은 하늘·어두운 바닥)이 비친 것처럼 아주 밝거나 아주 어둡게, 푸른빛 회색
+  // 거울 금속 (나무위키 오스뮴 사진처럼): 거의 검정 ↔ 거의 흰색 대비 + 사이에 푸른빛. 바탕은 반짝이 가루처럼 면마다 따로 번쩍
   if(typeof rxMatFill === 'function'){
     const _f = rxMatFill;
+    const DK = [10, 14, 26], BL = [58, 104, 168], WH = [232, 242, 255];
     rxMatFill = function(fc, nx1, ny1, nz2, dif, spec, yaw, back){
       const M = fc.m;
       if(!M || !M.osm) return _f.apply(this, arguments);
       const seed = fc.seed || 0;
-      const sky = Math.max(0, -ny1);                          // 위를 보는 면은 하늘(밝음)이 비침
-      const band = 0.5 + 0.5 * Math.sin(nx1 * 4.2 + nz2 * 2.6 + yaw * 1.7 + seed * 0.3);
-      let env = Math.min(1, sky * 0.7 + Math.pow(band, 4) * 0.9);
-      if(back) env *= 0.3;
-      const col = rxMix(rxMix(M.c, [24, 34, 66], 0.35), [196, 218, 255], env);
-      const lum = (0.55 + Math.max(0, dif) * 0.35) * M.k + env * 0.25;
-      const sp = back ? 0 : Math.min(1, Math.pow(Math.max(0, spec), 0.7) * 1.2);
-      return rxShade(col, lum, sp);
+      let col;
+      if(M.glit){
+        // 바탕 알갱이: 면마다 각도가 맞으면 번쩍
+        const g = 0.5 + 0.5 * Math.sin(seed * 12.9 + yaw * 2.2 + nx1 * 3.1 + ny1 * 2.3);
+        const flash = Math.pow(g, 10);
+        const blue = 0.5 + 0.5 * Math.sin(seed * 5.1 + 1.3);
+        col = rxMix(rxMix(DK, BL, 0.25 + blue * 0.55), WH, flash);
+        if(back) col = rxMix(col, DK, 0.6);
+        return rxShade(col, 1, back ? 0 : flash * 0.6);
+      }
+      // 기둥: 주변이 비친 띠 (하늘은 밝게, 바닥은 어둡게)
+      const sky = Math.max(0, -ny1);
+      const b1 = 0.5 + 0.5 * Math.sin(nx1 * 3.6 + nz2 * 2.4 + yaw * 1.6 + seed * 0.2);
+      const b2 = 0.5 + 0.5 * Math.sin(nx1 * 1.7 - nz2 * 3.3 + yaw * 0.9 + 2.0);
+      const env = Math.min(1, Math.pow(b1, 5) * 1.1 + sky * sky * 0.8);
+      const mid = Math.pow(b2, 2);
+      col = rxMix(rxMix(DK, BL, mid * 0.8), WH, env);
+      if(back) col = rxMix(col, DK, 0.7);
+      return rxShade(col, 1, back ? 0 : Math.min(1, Math.pow(Math.max(0, spec), 0.6) * 1.3));
     };
   }
   try{
