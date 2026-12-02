@@ -6287,7 +6287,8 @@ const CHANGELOG = [
     "웅황의 원자 구조를 실제 결정(COD)으로 바꿨어요. As–S가 주름진 층으로 쌓여 있어서 얇게 벗겨져요",
     "헬륨네온 레이저 손봄: 합금이 아니라 혼합물로 고치고, 헬륨 사이에 네온이 섞인 기체 모형으로 바꿨어요. 결과 창 레이저관 버튼을 누르면 들뜬 헬륨이 네온에 에너지를 넘기고, 거울 사이에서 불어난 빨간 빛이 빔으로 나가는 원리를 볼 수 있어요",
     "황산구리 광물 모형을 새로 만들었어요: 넓적한 파란 결정 12개가 비스듬히 겹친 덩어리 (ChatGPT 블렌더 모델)",
-    "새 특수 발견: 오스뮴 결정 (Os ×50~149). 기체에서 자라난 길쭉한 금속 결정 덩어리예요 (ChatGPT 블렌더 모델)"],
+    "새 특수 발견: 오스뮴 결정 (Os ×50~149). 기체에서 자라난 길쭉한 금속 결정 덩어리예요 (ChatGPT 블렌더 모델)",
+    "같은 원소만 넣은 「OO 덩어리」가 가짜 격자 대신 실제 결정 구조로 나와요: 체심 입방(나트륨·철·텅스텐…), 면심 입방(니켈·금·납…), 육방 조밀(마그네슘·타이타늄·아연…), 다이아몬드형(저마늄), 단순 입방(폴로늄). 오스뮴 150개가 큐브 대신 결정으로 나오던 것도 고쳤어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6364,7 +6365,8 @@ const CHANGELOG = [
     "Orpiment now shows its real crystal structure (COD): puckered As–S layers stacked up, which is why it peels into thin flakes",
     "Helium-neon laser reworked: it is now a mixture instead of an alloy, shown as helium gas with a little neon. Tap Laser tube in the result window to watch excited helium pass energy to neon and the red light build up between the mirrors into a beam",
     "New copper sulfate mineral model: a cluster of 12 broad blue crystals overlapping at an angle (Blender model by ChatGPT)",
-    "New special find: osmium crystals (Os ×50–149), a cluster of long metal crystals grown from vapour (Blender model by ChatGPT)"],
+    "New special find: osmium crystals (Os ×50–149), a cluster of long metal crystals grown from vapour (Blender model by ChatGPT)",
+    "Piles of a single element now show their real crystal structure instead of a fake grid: body-centred cubic (sodium, iron, tungsten…), face-centred cubic (nickel, gold, lead…), hexagonal close-packed (magnesium, titanium, zinc…), diamond (germanium) and simple cubic (polonium). Also fixed 150 osmium giving crystals instead of the cube"],
     },
   },
   {
@@ -67483,6 +67485,86 @@ const RX_OSX_F = [4,0,0,1,2,3,3,0,2,4,5,3,0,6,7,8,4,0,9,10,11,7,3,0,6,9,7,3,0,12
     REC_EN[NM] = ['Osmium crystals', 'Needle-like metal crystals grown from vapour'];
     RX_TMI[NM] = '사진으로 자주 보는 반짝이는 오스뮴 결정은 대부분 사람이 키운 거예요. 오스뮴을 기체 상태로 만들었다가 천천히 식히면(화학 기상 수송) 이렇게 길쭉한 육방정 결정이 자라요. 오스뮴은 <b>밀도 1등</b>(22.59 g/cm³) 원소라, 손톱만 한 결정 하나도 손에 올리면 묵직해요. 덩어리 금속은 괜찮지만 가루나 증기는 공기와 만나 독한 <b>사산화 오스뮴</b>이 돼요.';
     RX_TMI_EN[NM] = 'Most shiny osmium crystals you see in photos were grown in a lab. Turn osmium into a vapour and let it cool slowly (chemical vapour transport), and long hexagonal crystals grow like these. Osmium is the <b>densest element</b> (22.59 g/cm³), so even a fingernail-sized crystal feels heavy. The solid metal is fine, but powder or vapour meets air and turns into toxic <b>osmium tetroxide</b>.';
+  }catch(e){}
+})();
+</script>
+<script>
+/* ── ELXTAL 4.4.0: 같은 원소만 N개 → 「X 덩어리」가 가짜 격자였던 것을 실제 결정 구조로 (bcc·fcc·hcp·다이아몬드형·단순 입방).
+   격자 상수는 ASE reference_states. 가까운 원자 약 50개를 껍질째 잘라 그리고, 가장 가까운 이웃끼리만 잇는다 ── */
+const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],"Mg":["hcp",3.21,1.624],"Al":["fcc",4.05],"Si":["diamond",5.43],"K":["bcc",5.23],"Ca":["fcc",5.58],"Sc":["hcp",3.31,1.594],"Ti":["hcp",2.95,1.588],"V":["bcc",3.02],"Cr":["bcc",2.88],"Fe":["bcc",2.87],"Co":["hcp",2.51,1.622],"Ni":["fcc",3.52],"Cu":["fcc",3.61],"Zn":["hcp",2.66,1.856],"Ge":["diamond",5.66],"Rb":["bcc",5.59],"Sr":["fcc",6.08],"Y":["hcp",3.65,1.571],"Zr":["hcp",3.23,1.593],"Nb":["bcc",3.3],"Mo":["bcc",3.15],"Tc":["hcp",2.74,1.604],"Ru":["hcp",2.7,1.584],"Rh":["fcc",3.8],"Pd":["fcc",3.89],"Ag":["fcc",4.09],"Cd":["hcp",2.98,1.886],"Cs":["bcc",6.05],"Ba":["bcc",5.02],"La":["hcp",3.75,1.619],"Ce":["fcc",5.16],"Pr":["hcp",3.67,1.614],"Nd":["hcp",3.66,1.614],"Eu":["bcc",4.61],"Gd":["hcp",3.64,1.588],"Tb":["hcp",3.6,1.581],"Dy":["hcp",3.59,1.573],"Ho":["hcp",3.58,1.57],"Er":["hcp",3.56,1.57],"Tm":["hcp",3.54,1.57],"Yb":["fcc",5.49],"Lu":["hcp",3.51,1.585],"Hf":["hcp",3.2,1.582],"Ta":["bcc",3.31],"W":["bcc",3.16],"Re":["hcp",2.76,1.615],"Os":["hcp",2.74,1.579],"Ir":["fcc",3.84],"Pt":["fcc",3.92],"Au":["fcc",4.08],"Tl":["hcp",3.46,1.599],"Pb":["fcc",4.95],"Po":["sc",3.35],"Ac":["fcc",5.31],"Th":["fcc",5.08],"Fr":["bcc",5.0],"Ra":["bcc",5.15],"Pm":["hcp",3.65,1.61],"Am":["hcp",3.47,1.62],"Cm":["hcp",3.5,1.62],"Bk":["hcp",3.42,1.62],"Cf":["hcp",3.38,1.62],"Sm":["hcp",3.62,1.61],"Es":["fcc",5.75]};
+(function(){
+  if(typeof rxCrystal !== 'function' || typeof rxAt !== 'function') return;
+  const K = 15;
+  function cells(type, a, ca){
+    const r3 = Math.sqrt(3);
+    if(type === 'hcp'){
+      const c = a * ca, V = [[a, 0, 0], [-a / 2, a * r3 / 2, 0], [0, 0, c]];
+      return { V, B: [[0, 0, 0], [1 / 3, 2 / 3, 0.5]] };
+    }
+    const V = [[a, 0, 0], [0, a, 0], [0, 0, a]];
+    const fcc = [[0, 0, 0], [0, .5, .5], [.5, 0, .5], [.5, .5, 0]];
+    if(type === 'bcc') return { V, B: [[0, 0, 0], [.5, .5, .5]] };
+    if(type === 'fcc') return { V, B: fcc };
+    if(type === 'sc') return { V, B: [[0, 0, 0]] };
+    if(type === 'diamond') return { V, B: fcc.concat(fcc.map(p => [p[0] + .25, p[1] + .25, p[2] + .25])) };
+    return null;
+  }
+  function build(sym){
+    const t = RX_EL_XTAL[sym]; if(!t) return null;
+    const L = cells(t[0], t[1], t[2] || 1.633); if(!L) return null;
+    const P = [];
+    for(let i = -4; i <= 4; i++) for(let j = -4; j <= 4; j++) for(let k = -1; k <= 3; k++) for(const b of L.B){
+      const f = [i + b[0], j + b[1], k + b[2]];
+      P.push([0, 1, 2].map(d => f[0] * L.V[0][d] + f[1] * L.V[1][d] + f[2] * L.V[2][d]));
+    }
+    // 모양으로 자르기: 입방 계열은 정육면체(n칸), hcp는 육각기둥 3층
+    const eps = 1e-6;
+    let keep;
+    if(t[0] === 'hcp'){
+      const c = t[1] * (t[2] || 1.633);
+      keep = P.filter(p => Math.hypot(p[0], p[1]) <= t[1] * 1.05 + eps && p[2] >= -eps && p[2] <= c + eps)
+              .map(p => [p[0], p[1], p[2] - c / 2]);
+    } else {
+      const n = t[0] === 'fcc' ? 1 : t[0] === 'diamond' ? 1 : 2;   // 정육면체 한 변 = n칸
+      const h = n * t[1];
+      keep = P.filter(p => p.every(v => v >= -eps && v <= h + eps)).map(p => p.map(v => v - h / 2));
+    }
+    const sorted = (() => { const d = []; for(let a = 1; a < Math.min(keep.length, 40); a++) d.push(Math.hypot(keep[a][0] - keep[0][0], keep[a][1] - keep[0][1], keep[a][2] - keep[0][2])); return d.sort((x, y) => x - y); })();
+    let nn = 1e9;
+    const nnT = { bcc: Math.sqrt(3) / 2, fcc: Math.SQRT1_2, sc: 1, diamond: Math.sqrt(3) / 4 };
+    nn = t[0] === 'hcp' ? t[1] : t[1] * nnT[t[0]];
+    const atoms = keep.map(p => rxAt(sym, p[0] * K, -p[2] * K, p[1] * K, 6.5));
+    const bonds = [];
+    for(let a = 0; a < keep.length; a++) for(let b = a + 1; b < keep.length; b++){
+      const d = Math.hypot(keep[a][0] - keep[b][0], keep[a][1] - keep[b][1], keep[a][2] - keep[b][2]);
+      // 입방 계열은 칸 모서리(a)도 그어서 정육면체가 보이게
+      if(d < nn * 1.06 || (t[0] !== 'hcp' && t[0] !== 'diamond' && Math.abs(d - t[1]) < 0.05)) bonds.push([a, b]);
+    }
+    // 결합 하나 없이 떠 있는 원자는 뺀다 (다이아몬드형 모서리 등)
+    const deg = atoms.map(() => 0); bonds.forEach(([a, b]) => { deg[a]++; deg[b]++; });
+    if(deg.some(d => !d)){
+      const map = [], A2 = [];
+      atoms.forEach((q, i) => { if(deg[i]){ map[i] = A2.length; A2.push(q); } });
+      atoms.length = 0; atoms.push(...A2);
+      bonds.forEach(b => { b[0] = map[b[0]]; b[1] = map[b[1]]; });
+    }
+    const ext = Math.max(...atoms.map(q => Math.hypot(q.x, q.y, q.z)));
+    return { atoms, bonds, crystal: true, tilt: t[0] === 'hcp' ? -0.3 : -0.4, yaw0: 0.45, maxScale: Math.min(2.2, 118 / ext) };
+  }
+  const isPile = nm => typeof nm === 'string' && (/ 덩어리$/.test(nm) || /^Pile of /.test(nm));
+  const _c = rxCrystal;
+  rxCrystal = function(formula, name, atoms){
+    try{
+      const f = String(formula || '').trim();
+      if(isPile(name) && RX_EL_XTAL[f]){ const m = build(f); if(m) return m; }
+    }catch(e){}
+    return _c.apply(this, arguments);
+  };
+  window.rxElXtal = build;
+  // 오스뮴 결정(50~149)이 큐브(150) 줄보다 먼저 걸리던 것: 큐브를 먼저 보도록 순서 바꿈
+  try{
+    const L = SINGLE.Os, i = L.findIndex(r => r[3] === '오스뮴 결정');
+    if(i >= 0){ const [r] = L.splice(i, 1); L.push(r); }
   }catch(e){}
 })();
 </script>
