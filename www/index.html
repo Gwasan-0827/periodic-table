@@ -6294,7 +6294,8 @@ const CHANGELOG = [
     "주석 덩어리는 실제 백색 주석 구조로 나와요. 새 특수 발견: 회색 주석(Sn ×13). 13°C 아래에서 주석이 다이아몬드 구조로 바뀌며 부스러지는 주석 페스트예요",
     "새 합금: 니크롬 (Ni ×4 + Cr). 토스터 속에서 빨갛게 달아오르는 열선이에요",
     "덩어리 5개 더 실제 구조로: 셀레늄·텔루륨(나선 사슬), 망가니즈(원자 58개짜리 복잡한 입방), 인듐·프로트악티늄(체심 정방), 넵투늄·플루토늄(악티늄족 특유의 찌그러진 구조). 이제 원소 덩어리 중 가짜 격자는 하나도 없어요",
-    "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하고, 아래 가스레인지 화구에서 파란 불꽃이 일렁여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요"],
+    "뜨거운 숟가락 리워크: 숟가락을 비스듬히 위에서 본 입체 모습(달걀 모양 머리, 테두리, 손잡이)으로 다시 그리고, 달굴수록 밀짚색·갈색·보라·파랑으로 변하고, 아래 가스레인지 화구에서 파란 불꽃이 일렁여요. 오른쪽 위 확대 창에서 물방울이 금속에 닿아 끓는지, 수증기 방석 위에 떠 있는지 단면으로 보여 줘요. 그래프엔 실제 곡선이 처음부터 흐리게 깔리고 지금 온도가 표시돼요",
+    "오비탈 크게 보기에 「입체」 보기 추가: 확장 주기율표 g 오비탈처럼 부드러운 3D 구름으로 그려요. 오비탈 하나를 고르면 파동의 + / − 부분이 다른 색으로 보여요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6378,7 +6379,8 @@ const CHANGELOG = [
     "A pile of tin now shows real white tin. New special find: grey tin (Sn ×13), the diamond-structured tin that crumbles below 13 °C (tin pest)",
     "New alloy: nichrome (Ni ×4 + Cr), the wire that glows red inside a toaster",
     "Five more piles now show real structures: selenium and tellurium (spiral chains), manganese (a complex 58-atom cube), indium and protactinium (body-centred tetragonal), neptunium and plutonium (the lopsided structures typical of actinides). No element pile uses a fake grid any more",
-    "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, over a gas burner ring of flickering blue flames. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature"],
+    "Hot spoon reworked: the spoon is redrawn in 3D from above at an angle (egg-shaped bowl, rim and handle) and turns straw, brown, purple and blue as it heats, over a gas burner ring of flickering blue flames. A close-up in the top right shows whether the drop is boiling against the metal or floating on a steam cushion. The chart now always shows the real curve faintly and marks the current temperature",
+    "The big orbital view gets a new 3D mode: a smooth volume like the g orbitals in the extended table. Pick a single orbital to see its + and − parts in different colours"],
     },
   },
   {
@@ -68037,6 +68039,175 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
     rxLfDrop(ex, ey);
   }, true);
   const st = document.getElementById('lfStage'); if(st) st.style.cursor = 'pointer';
+})();
+</script>
+<script>
+/* ── ORBVOL 4.4.0: 오비탈 크게 보기에 세 번째 보기 「입체」 (과산: g 오비탈 그리는 방식이 괜찮다 → 하나만 추가)
+   확장 주기율표 5g와 같은 WebGL 볼륨 렌더링으로 아무 오비탈이나. 화면 픽셀마다 광선을 쏴서 ψ = R(r)·Y(방향)의 |ψ|²를 모은다.
+   오비탈 하나(m)를 고르면 +는 껍질 색, −는 분홍(위상). 껍질 전체(m 없음)는 |ψ|²를 m마다 더해 한 색.
+   원자 전체(껍질 안 고름)·나란히·채우기 재생·저전력·WebGL 안 됨이면 원래 안개로. R(r)은 128칸 표(16비트 두 바이트로 텍스처) ── */
+(function(){
+  if(typeof rxOrbTick !== 'function' || typeof RX_ORB === 'undefined' || typeof rxRadial !== 'function') return;
+  const O = RX_ORB;
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en';
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `precision highp float;
+uniform vec4 V;uniform vec3 CT;uniform float RB;uniform float DM;uniform float LO;uniform float TM;uniform float LL;uniform float MM;
+uniform float AN[7];uniform vec3 CP;uniform vec3 CN;uniform sampler2D RT;
+float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float tex(float i){ vec4 c=texture2D(RT,vec2((i+.5)/128.,.5)); return (c.r*255.*256.+c.g*255.)/65535.*2.-1.; }
+float rad(float r){ float f=clamp(r/RB,0.,1.)*127.; float i=floor(f); return mix(tex(i),tex(min(127.,i+1.)),f-i); }
+float ang(int l,int m,vec3 d){ float x=d.x,y=d.y,z=d.z;
+  if(l==0) return 1.;
+  if(l==1){ if(m==0) return z; if(m==1) return x; return y; }
+  if(l==2){ if(m==0) return 3.*z*z-1.; if(m==1) return x*z; if(m==2) return y*z; if(m==3) return x*y; return x*x-y*y; }
+  if(m==0) return z*(5.*z*z-3.); if(m==1) return x*(5.*z*z-1.); if(m==2) return y*(5.*z*z-1.);
+  if(m==3) return z*(x*x-y*y); if(m==4) return x*y*z; if(m==5) return x*(x*x-3.*y*y); return y*(3.*x*x-y*y); }
+float an(int m){ for(int k=0;k<7;k++){ if(k==m) return AN[k]; } return 1.; }
+void main(){
+  vec2 uv=(gl_FragCoord.xy-CT.xy)/(CT.z*V.z); uv.y=-uv.y;
+  float cY=cos(V.x),sY=sin(V.x),cX=cos(V.y),sX=sin(V.y);
+  int l=int(LL+.5), m=int(MM+.5); bool sum=MM<-.5;
+  vec3 acc=vec3(0.); float aa=0.; const int NS=__NS__;
+  for(int i=0;i<NS;i++){
+    float t=(float(i)+.5)/float(NS)*2.-1.;
+    float y=uv.y*cX+t*sX, z1=-uv.y*sX+t*cX, x=uv.x*cY-z1*sY, z=uv.x*sY+z1*cY;
+    if(x*x+y*y+z*z>1.) continue;
+    vec3 q=vec3(x,z,-y); float r=length(q)+1e-4; vec3 dn=q/r;
+    float R=rad(r*RB); float d; float v=1.;
+    if(sum){ float s=0.; for(int k=0;k<7;k++){ if(k>=2*l+1) break; float a=ang(l,k,dn)*an(k); s+=a*a; } d=R*R*s/DM; }
+    else { v=R*ang(l,m,dn)*an(m); d=v*v/DM; }
+    float rim=exp(-pow((d-.22)/.07,2.))*.9;
+    float g=.72+.56*n3(q*RB*.35+vec3(0.,TM*.35,TM*.2));
+    vec3 c=(sum||v>=0.)?CP:CN;
+    float w=(sqrt(d)*1.1+d*.8+rim)*g*(2./float(NS))*(.65+.35*(t+1.)*.5);
+    acc+=c*w; aa+=w;
+  }
+  vec3 col=1.-exp(-acc*LO); float al=1.-exp(-aa*LO*.9);
+  gl_FragColor=vec4(col,al);
+}`;
+  let gl = null, prog = null, cvG = null, U = {}, failed = false, tx = null, NSv = 0, key = '', P = null;
+  function init(){
+    if(failed) return false; if(gl) return true;
+    try{
+      cvG = document.createElement('canvas'); cvG.id = 'orbVolGL'; cvG.setAttribute('aria-hidden', 'true');
+      cvG.style.cssText = 'position:absolute;pointer-events:none;z-index:1';
+      gl = cvG.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
+      if(!gl) throw 0;
+      NSv = innerWidth < 700 ? 64 : 96;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS.replace('__NS__', NSv))); gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw 0;
+      gl.useProgram(prog);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ['V', 'CT', 'RB', 'DM', 'LO', 'TM', 'LL', 'MM', 'AN', 'CP', 'CN', 'RT'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(U.RT, 0);
+      cvG.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; if(cvG) cvG.style.display = 'none'; });
+      return true;
+    }catch(e){ console.warn('orbVol gl', e); failed = true; gl = null; return false; }
+  }
+  // 오비탈마다 한 번: 반지름 표, 상자 크기, 밝기 기준
+  function prep(sub, m){
+    const k = sub.n + sub.l + '|' + m;
+    if(k === key) return P;
+    key = k;
+    const L = RX_L[sub.l], rad = rxRadial(sub.n, L), A = RX_ANG[sub.l];
+    const RB = rad.at(0.965) * 1.08;
+    const tab = new Float32Array(128); let mx = 0;
+    for(let i = 0; i < 128; i++){ const v = rad.R(i / 127 * RB); tab[i] = v; if(i > 10) mx = Math.max(mx, Math.abs(v)); }   // s는 핵에서 제일 크다 → 안쪽 8%는 빼고 맞춰서 바깥 껍질도 보이게(안쪽은 잘림)
+    const bytes = new Uint8Array(128 * 4);
+    for(let i = 0; i < 128; i++){ const u = Math.round((Math.max(-1, Math.min(1, tab[i] / mx)) + 1) / 2 * 65535); bytes[i * 4] = u >> 8; bytes[i * 4 + 1] = u & 255; bytes[i * 4 + 3] = 255; }
+    gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    const AN = A.map((a, j) => 1 / Math.sqrt(rxAngMax(sub.l, j) / 1.04));
+    while(AN.length < 7) AN.push(1);
+    let DM = 1;
+    if(m == null && A.length > 1){
+      let sm = 0;
+      for(let i = 0; i < 2000; i++){ const u = (i + .5) / 2000 * 2 - 1, a = i * 2.399963, sn = Math.sqrt(1 - u * u);
+        const x = Math.cos(a) * sn, y = Math.sin(a) * sn, z = u; let q = 0; A.forEach((f, j) => { const v = f[1](x, y, z) * AN[j]; q += v * v; }); if(q > sm) sm = q; }
+      DM = sm;
+    }
+    // 마디가 많은 바깥 껍질일수록 안쪽 봉우리가 작아서 조금 밝게
+    P = { RB, AN, DM, LO: (m == null && A.length > 1 ? 1.3 : 2.6) * (1 + 0.12 * (sub.n - L - 1)), L, col: RX_SUB_COL[sub.l] || [110, 232, 232] };
+    return P;
+  }
+  function hide(){ if(cvG) cvG.style.display = 'none'; }
+  function draw(now){
+    const sub = rxOrbSubOf(); if(!sub || sub.l === 'g') return false;
+    if(window.RX_LOWPOW_ON || !init()) return false;
+    const cv2 = document.getElementById('orbCv'); if(!cv2) return false;
+    const box = cv2.parentNode;
+    if(cvG.parentNode !== box){ box.insertBefore(cvG, cv2); if(getComputedStyle(box).position === 'static') box.style.position = 'relative'; }
+    const w = cv2.clientWidth, h = cv2.clientHeight; if(!w || !h) return false;
+    const dpr = Math.min(1.5, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr);
+    cvG.style.display = ''; cvG.style.left = cv2.offsetLeft + 'px'; cvG.style.top = cv2.offsetTop + 'px'; cvG.style.width = w + 'px'; cvG.style.height = h + 'px';
+    if(cvG.width !== W || cvG.height !== H){ cvG.width = W; cvG.height = H; }
+    const m = (O.m == null || O.m === 'side') ? null : +O.m;
+    const p = prep(sub, m), Vw = O.view;
+    gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.uniform4f(U.V, Vw.yaw, Vw.pitch, Vw.zoom || 1, 0);
+    gl.uniform3f(U.CT, W / 2, H / 2, Math.min(W, H) * .46);
+    gl.uniform1f(U.RB, p.RB); gl.uniform1f(U.DM, p.DM); gl.uniform1f(U.LO, p.LO); gl.uniform1f(U.TM, now / 1000);
+    gl.uniform1f(U.LL, p.L); gl.uniform1f(U.MM, m == null ? (RX_ANG[sub.l].length > 1 ? -1 : 0) : m);
+    gl.uniform1fv(U.AN, new Float32Array(p.AN));
+    gl.uniform3f(U.CP, p.col[0] / 255, p.col[1] / 255, p.col[2] / 255);
+    let nc = [1, .47, .63];
+    try{ const s = localStorage.getItem('pt_orbneg'); if(s && /^#[0-9a-f]{6}$/i.test(s)) nc = [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255); }catch(e){}
+    gl.uniform3f(U.CN, nc[0], nc[1], nc[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // 위 2D 캔버스: 핵만
+    const c = cv2.getContext('2d'), d2 = Math.min(2, devicePixelRatio || 1);
+    if(cv2.width !== Math.round(w * d2) || cv2.height !== Math.round(h * d2)){ cv2.width = Math.round(w * d2); cv2.height = Math.round(h * d2); }
+    c.setTransform(d2, 0, 0, d2, 0, 0); c.clearRect(0, 0, w, h);
+    const col = hex2rgb(cssv(CAT[O.el.c].v)), cx = w / 2, cy = h / 2;
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, 14);
+    g.addColorStop(0, `rgba(${col.join(',')},.9)`); g.addColorStop(.3, `rgba(${col.join(',')},.3)`); g.addColorStop(1, `rgba(${col.join(',')},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 14, 0, Math.PI * 2); c.fill();
+    return true;
+  }
+  const _tick = rxOrbTick;
+  rxOrbTick = function(now){
+    if(O.on && O.style === 'vol' && !O.playing && O.m !== 'side'){
+      let ok = false;
+      try{ ok = draw(now); }catch(e){ failed = true; ok = false; }
+      if(ok){
+        const fb = document.getElementById('orbFogGL'); if(fb) fb.style.display = 'none';
+        rxCloudSpin(O.view, now);
+        O.raf = requestAnimationFrame(rxOrbTick);
+        return;
+      }
+    }
+    hide();
+    return _tick.apply(this, arguments);
+  };
+  // 버튼 하나 더 + 글자
+  const _ui = rxOrbUI;
+  rxOrbUI = function(){
+    const r = _ui.apply(this, arguments);
+    try{
+      const st = document.getElementById('orbStyle'); if(!st) return r;
+      let b = st.querySelector('[data-s="vol"]');
+      if(!b){ b = document.createElement('button'); b.type = 'button'; b.dataset.s = 'vol'; st.appendChild(b); }
+      st.querySelectorAll('button').forEach(x => { const on = (O.style || 'fog') === x.dataset.s; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      b.textContent = EN() ? '3D' : '입체';
+      if(O.style === 'vol'){
+        const d = document.getElementById('orbDesc');
+        if(d && !rxOrbSubOf()) d.insertAdjacentHTML('beforeend', `<em style="color:#a5d8ff">${EN() ? 'Pick a subshell below to see it in 3D' : '아래에서 오비탈을 고르면 입체로 보여요'}</em>`);
+        else if(d && ((O.m != null && O.m !== 'side') || RX_ANG[rxOrbSubOf().l].length === 1)) d.insertAdjacentHTML('beforeend', `<em style="color:#ff9db3">${EN() ? 'Colour shows the wave’s sign (phase): shell colour +, pink −' : '색은 파동의 부호(위상)예요: 껍질 색 +, 분홍 −'}</em>`);
+      }
+    }catch(e){}
+    return r;
+  };
+  const _close = typeof rxOrbClose === 'function' ? rxOrbClose : null;
+  if(_close) rxOrbClose = function(){ hide(); return _close.apply(this, arguments); };
 })();
 </script>
 </body>
