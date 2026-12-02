@@ -67841,10 +67841,10 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
   // 3/4 시점 숟가락: 테두리 타원(가장자리) + 안쪽 오목면 + 아래 볼록한 바깥면 + 손잡이. 물리 좌표(타원)를 그대로 원근으로 옮겨서 물방울이 앞뒤로도 움직인다
   const SX = 330, CY = 320, RX = 228, RY = 118, DEP = 44;
   // 숟가락 머리는 달걀 모양: 손잡이 쪽(오른쪽)이 좁아진다
-  const egg = (t, k = 0) => { const cs = Math.cos(t); return [SX + (RX - k) * cs, CY + (RY - k) * Math.sin(t) * (1 - 0.28 * Math.max(0, cs))]; };
+  const egg = (t, k = 0) => { const cs = Math.cos(t); return [SX + (RX - k) * cs - 10 * Math.sin(t) * Math.sin(t) * cs, CY + (RY - k) * Math.sin(t) * (1 - 0.2 * cs)]; };
   const rim = (c, k = 0, a0 = 0, a1 = Math.PI * 2, move = true) => { for(let i = 0; i <= 64; i++){ const t = a0 + (a1 - a0) * i / 64, [x, y] = egg(t, k); (i || !move) ? c.lineTo(x, y) : c.moveTo(x, y); } };
   const px = d => SX + (d.x - RX_LF_B.cx) / RX_LF_B.rx * RX * 0.82;
-  const pyOf = (x, y) => { const u = (x - RX_LF_B.cx) / RX_LF_B.rx, v = (y - RX_LF_B.cy) / RX_LF_B.ry; return CY + v * RY * 0.75 * (1 - 0.28 * Math.max(0, u)) + 14 * Math.max(0, 1 - u * u - v * v); };
+  const pyOf = (x, y) => { const u = (x - RX_LF_B.cx) / RX_LF_B.rx, v = (y - RX_LF_B.cy) / RX_LF_B.ry; return CY + v * RY * 0.75 * (1 - 0.2 * u) + 14 * Math.max(0, 1 - u * u - v * v); };
   const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const STOPS = [[20, [196, 203, 214]], [200, [196, 203, 214]], [225, [214, 184, 116]], [250, [170, 110, 64]], [272, [126, 78, 152]], [300, [66, 102, 204]]];
   function metal(T){
