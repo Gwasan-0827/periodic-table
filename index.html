@@ -6291,7 +6291,8 @@ const CHANGELOG = [
     "아황산칼륨, 차아염소산나트륨은 가짜 격자 대신 이온 쌍으로 보여 줘요: 나트륨 이온 옆에 O–Cl 이온, 칼륨 이온 둘 사이에 피라미드 모양 아황산 이온",
     "페로브스카이트의 결정 구조를 실제 상온 구조(사방정, COD)로 바꿨어요. TiO₆ 팔면체가 서로 기울어진 모습이 보여요",
     "휘안석의 원자 구조를 실제 결정(COD)으로 바꿨어요. Sb–S 띠가 바늘 방향으로 길게 이어진 모습이 보여요",
-    "웅황의 원자 구조를 실제 결정(COD)으로 바꿨어요. As–S가 주름진 층으로 쌓여 있어서 얇게 벗겨져요"],
+    "웅황의 원자 구조를 실제 결정(COD)으로 바꿨어요. As–S가 주름진 층으로 쌓여 있어서 얇게 벗겨져요",
+    "헬륨네온 레이저 손봄: 합금이 아니라 혼합물로 고치고, 헬륨 사이에 네온이 섞인 기체 모형으로 바꿨어요. 결과 창 레이저관 버튼을 누르면 들뜬 헬륨이 네온에 에너지를 넘기고, 거울 사이에서 불어난 빨간 빛이 빔으로 나가는 원리를 볼 수 있어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6365,7 +6366,8 @@ const CHANGELOG = [
     "Potassium sulfite and sodium hypochlorite now show ion pairs instead of a fake lattice: Na⁺ beside the O–Cl ion, and two K⁺ around a pyramid-shaped sulfite ion",
     "Perovskite now shows its real room-temperature structure (orthorhombic, COD), with the TiO₆ octahedra tilted against each other",
     "Stibnite now shows its real crystal structure (COD): Sb–S ribbons running along the needle direction",
-    "Orpiment now shows its real crystal structure (COD): puckered As–S layers stacked up, which is why it peels into thin flakes"],
+    "Orpiment now shows its real crystal structure (COD): puckered As–S layers stacked up, which is why it peels into thin flakes",
+    "Helium-neon laser reworked: it is now a mixture instead of an alloy, shown as helium gas with a little neon. Tap Laser tube in the result window to watch excited helium pass energy to neon and the red light build up between the mirrors into a beam"],
     },
   },
   {
@@ -67310,6 +67312,214 @@ em.hz-t{background:rgba(255,107,107,.18);color:#ff8a8a}em.hz-r{background:rgba(2
     if(f === "As2S3" && name === "\uc6c5\ud669") return rxXtal("AS2S3");
     return _c.apply(this, arguments);
   };
+})();
+</script>
+<script>
+/* ── HENE 4.4.0: 헬륨네온 레이저 — 기체 혼합물 분류 + He:Ne 기체 모형 + 레이저관 원리 애니메이션 ── */
+(function(){
+  const NM = '헬륨네온 레이저';
+  const EN = () => (typeof LANG !== 'undefined' && LANG === 'en');
+  const P = (k, e) => EN() ? e : k;
+
+  // 1. 분류: 'He-Ne' 화학식이 합금 규칙에 걸리던 것 → 혼합물
+  if(typeof rxKindOf === 'function'){
+    const _k = rxKindOf;
+    rxKindOf = function(name, formula, kind){
+      if(name === NM && kind !== 'fail') return 'kMix';
+      return _k.apply(this, arguments);
+    };
+  }
+
+  // 1. 모형: 헬륨 사이에 네온이 드문드문 (실제 약 10:1)
+  function gas(rnd){
+    const A = [], add = (s, n) => { for(let i = 0; i < n; i++){
+      const a = rnd() * Math.PI * 2, sp = 1.5 + rnd() * 2.5 * (s === 'He' ? 1.4 : 0.8);
+      A.push({ s, x: (rnd() - .5) * 320, y: (rnd() - .5) * 220, z: 0, r: 13 * rxSize(s), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+    } };
+    add('He', 22); add('Ne', 3);
+    return { atoms: A, bonds: [], kin: true, gas: true,
+             phys: { g: 0, rest: 0.96, floorRest: 0.9, damp: 0.999, brown: 0.22, friction: 1, maxV: 5 } };
+  }
+  if(typeof rxPickModel === 'function'){
+    const _p = rxPickModel;
+    rxPickModel = function(kind, formula, fromMix, rawName){
+      const r = _p.apply(this, arguments);
+      try{
+        if(rawName === NM && kind !== 'fail' && !(typeof RX_REDUCED !== 'undefined' && RX_REDUCED)) r.model = gas(rxRand('hene'));
+      }catch(e){}
+      return r;
+    };
+  }
+
+  // 2·3. 레이저관 + 원리 애니메이션 (결과 창 도구 버튼)
+  const CSS = `
+  #heneOv{position:absolute;inset:0;z-index:6;border-radius:inherit;overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#1a0f1c,#07060c 75%)}
+  #heneOv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #heneOv .hn-cap{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;gap:2px;align-items:center;pointer-events:none;font-size:12px;line-height:1.35;padding:0 10px}
+  #heneOv .hn-cap span{color:#8a8096;transition:color .25s,text-shadow .25s;text-align:center;word-break:keep-all}
+  #heneOv .hn-cap span.on{color:#ffe3e3;text-shadow:0 0 8px #ff4d4d}
+  #heneOv .hn-top{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.08em;color:#b9a9c9;pointer-events:none}
+  #heneOv .hn-x{position:absolute;right:10px;top:8px;background:#1c1726;border:1px solid #3a3148;color:#d9cfe6;border-radius:8px;font-size:12px;padding:4px 9px;cursor:pointer}
+  @media (max-width:520px){ #heneOv .hn-cap{font-size:10px;line-height:1.25} #heneOv .hn-top{font-size:9.5px} }`;
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+
+  let OV = null, raf = 0;
+  function close(){ if(raf) cancelAnimationFrame(raf); raf = 0; if(OV){ OV.remove(); OV = null; } }
+
+  function open(){
+    const stage = document.getElementById('mStage'); if(!stage) return;
+    close();
+    OV = document.createElement('div'); OV.id = 'heneOv';
+    OV.innerHTML = `<canvas></canvas>
+      <div class="hn-top">HE–NE LASER · 632.8 nm</div>
+      <button type="button" class="hn-x">${P('닫기', 'Close')}</button>
+      <div class="hn-cap">
+        <span data-s="0">${P('1. 전기가 흐르면서 헬륨이 들떠요', '1. The electric discharge excites helium')}</span>
+        <span data-s="1">${P('2. 들뜬 헬륨이 네온에 부딪혀 에너지를 넘겨요', '2. Excited helium bumps into neon and hands over its energy')}</span>
+        <span data-s="2">${P('3. 네온이 빨간 빛을 내고, 그 빛이 다른 네온도 똑같이 빛나게 해요', '3. Neon gives off red light, which makes other neon glow the same way')}</span>
+        <span data-s="3">${P('4. 거울 사이를 오가며 불어난 빛이 한쪽으로 빠져나와요', '4. The light grows between the mirrors and leaks out one end')}</span>
+      </div>`;
+    stage.appendChild(OV);
+    OV.addEventListener('pointerdown', e => e.stopPropagation());
+    OV.querySelector('.hn-x').addEventListener('click', e => { e.stopPropagation(); close(); });
+    run(OV.querySelector('canvas'));
+  }
+
+  function run(cv){
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, dpr = 1;
+    const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; };
+    size();
+    // 관 안쪽 좌표 (0~1)
+    const capH = () => { const c = OV && OV.querySelector('.hn-cap'); return c ? c.offsetHeight + 10 : 70; };
+    const T = () => { const top = 30, av = Math.max(80, H - capH() - top), w = Math.min(W * 0.74, 520), h = Math.max(34, Math.min(av * 0.38, 84)); return { x: (W - w) / 2, y: top + av * 0.42 - h / 2, w, h, bot: H - capH() }; };
+    const rnd = Math.random;
+    const P0 = [];
+    for(let i = 0; i < 30; i++) P0.push({ s: 'He', u: rnd(), v: rnd(), du: (rnd() - .5) * .006, dv: (rnd() - .5) * .02, ex: 0 });
+    for(let i = 0; i < 8; i++) P0.push({ s: 'Ne', u: rnd(), v: rnd(), du: (rnd() - .5) * .003, dv: (rnd() - .5) * .01, ex: 0, wait: 0 });
+    const ph = [];   // 빛알: u, v, d(±1)
+    let beam = 0, t = 0;
+    const light = [0, 0, 0, 0];
+    const flash = k => { light[k] = 1; };
+
+    function step(){
+      const tb = T();
+      t++;
+      // 1. 방전: 헬륨 가끔 들뜸
+      if(rnd() < 0.18){ const he = P0.filter(p => p.s === 'He' && !p.ex); if(he.length){ he[Math.floor(rnd() * he.length)].ex = 1; flash(0); } }
+      for(const p of P0){
+        p.u += p.du; p.v += p.dv;
+        if(p.u < 0.03 || p.u > 0.97) p.du *= -1;
+        if(p.v < 0.12 || p.v > 0.88) p.dv *= -1;
+        p.u = Math.max(0.03, Math.min(0.97, p.u)); p.v = Math.max(0.12, Math.min(0.88, p.v));
+        if(p.s === 'Ne' && p.ex){ p.wait--; if(p.wait <= 0){ p.ex = 0; ph.push({ u: p.u, v: 0.5 + (p.v - 0.5) * 0.15, d: rnd() < .5 ? -1 : 1 }); flash(2); } }
+      }
+      // 2. 들뜬 He → Ne 에너지 넘기기
+      for(const a of P0) if(a.s === 'He' && a.ex) for(const b of P0) if(b.s === 'Ne' && !b.ex){
+        const dx = (a.u - b.u) * tb.w, dy = (a.v - b.v) * tb.h;
+        if(dx * dx + dy * dy < 30 * 30){ a.ex = 0; b.ex = 1; b.wait = 15 + Math.floor(rnd() * 35); flash(1); break; }
+      }
+      // 3. 빛알: 거울 반사, 들뜬 Ne 옆을 지나면 같은 방향 빛알 하나 더 (유도 방출)
+      for(let i = ph.length - 1; i >= 0; i--){
+        const q = ph[i]; q.u += q.d * 0.012;
+        for(const b of P0) if(b.s === 'Ne' && b.ex && Math.abs(b.u - q.u) < 0.02 && ph.length < 70){ b.ex = 0; ph.push({ u: q.u, v: q.v + (rnd() - .5) * 0.06, d: q.d }); flash(2); }
+        if(q.u <= 0){ q.u = 0; q.d = 1; }
+        if(q.u >= 1){
+          if(rnd() < 0.08){ ph.splice(i, 1); beam = Math.min(1, beam + 0.08); flash(3); continue; }
+          q.u = 1; q.d = -1;
+        }
+      }
+      if(ph.length > 70) ph.splice(0, ph.length - 70);
+      beam *= 0.985;
+      for(let k = 0; k < 4; k++) light[k] *= 0.94;
+    }
+
+    function draw(){
+      const tb = T();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // 방전 빛 (분홍)
+      const g = ctx.createLinearGradient(tb.x, 0, tb.x + tb.w, 0);
+      g.addColorStop(0, 'rgba(255,90,140,.10)'); g.addColorStop(.5, 'rgba(255,120,160,.22)'); g.addColorStop(1, 'rgba(255,90,140,.10)');
+      ctx.fillStyle = g; rr(tb.x, tb.y, tb.w, tb.h, tb.h / 2); ctx.fill();
+      // 유리관
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(210,200,235,.55)'; rr(tb.x - 6, tb.y - 6, tb.w + 12, tb.h + 12, (tb.h + 12) / 2); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(tb.x + tb.h / 2, tb.y - 1); ctx.lineTo(tb.x + tb.w - tb.h / 2, tb.y - 1); ctx.stroke();
+      // 거울 (왼쪽 전반사, 오른쪽 일부 투과)
+      ctx.fillStyle = '#cfd6e6'; ctx.fillRect(tb.x - 16, tb.y - 2, 6, tb.h + 4);
+      ctx.fillStyle = 'rgba(207,214,230,.55)'; ctx.fillRect(tb.x + tb.w + 10, tb.y - 2, 6, tb.h + 4);
+      ctx.fillStyle = '#8a8096'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(P('거울', 'mirror'), tb.x - 13, tb.y + tb.h + 18);
+      ctx.fillText(P('반투명 거울', 'output mirror'), tb.x + tb.w + 13, tb.y + tb.h + 18);
+      // 전극
+      ctx.fillStyle = '#5b5368'; ctx.fillRect(tb.x + tb.w * 0.12, tb.y - 16, 8, 10); ctx.fillRect(tb.x + tb.w * 0.84, tb.y - 16, 8, 10);
+      ctx.fillStyle = '#8a8096'; ctx.fillText('+', tb.x + tb.w * 0.12 + 4, tb.y - 20); ctx.fillText('−', tb.x + tb.w * 0.84 + 4, tb.y - 20);
+      // 빔
+      const by = tb.y + tb.h / 2;
+      if(beam > 0.02){
+        ctx.save(); ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 14 * beam;
+        ctx.strokeStyle = `rgba(255,40,40,${0.35 + 0.65 * beam})`; ctx.lineWidth = 2 + 2.5 * beam;
+        ctx.beginPath(); ctx.moveTo(tb.x + tb.w + 16, by); ctx.lineTo(W, by); ctx.stroke(); ctx.restore();
+      }
+      // 원자
+      for(const p of P0){
+        const x = tb.x + p.u * tb.w, y = tb.y + p.v * tb.h, r = p.s === 'He' ? 5 : 8;
+        if(p.ex){ ctx.save(); ctx.shadowColor = p.s === 'He' ? '#c69cff' : '#ff3b3b'; ctx.shadowBlur = 12; }
+        ctx.fillStyle = p.s === 'He' ? (p.ex ? '#e2c8ff' : '#8f86a3') : (p.ex ? '#ff6b5a' : '#e0703f');
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        if(p.ex) ctx.restore();
+        if(p.s === 'Ne'){ ctx.fillStyle = '#1a0d08'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Ne', x, y + .5); ctx.textBaseline = 'alphabetic'; }
+      }
+      // 빛알
+      ctx.save(); ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 8; ctx.fillStyle = '#ff4d4d';
+      for(const q of ph){ const x = tb.x + q.u * tb.w, y = tb.y + q.v * tb.h; ctx.fillRect(x - 6, y - 1.5, 12, 3); }
+      ctx.restore();
+      // 범례
+      ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
+      const ly = tb.y + tb.h + 38, lx = tb.x;
+      if(ly + 6 < tb.bot){
+      dot(lx, ly, '#8f86a3', 5); ctx.fillStyle = '#b9a9c9'; ctx.fillText('He', lx + 10, ly + 4);
+      dot(lx + 44, ly, '#e0703f', 7); ctx.fillText('Ne', lx + 56, ly + 4);
+      ctx.fillText(P('들뜸', 'excited'), lx + 92, ly + 4); ctx.save(); ctx.shadowColor = '#ff3b3b'; ctx.shadowBlur = 10; dot(lx + 84, ly, '#ff6b5a', 4); ctx.restore();
+      ctx.fillStyle = '#ff4d4d'; ctx.fillRect(lx + 140, ly - 1, 10, 2); ctx.fillStyle = '#b9a9c9'; ctx.fillText(P('빛 632.8 nm', 'light 632.8 nm'), lx + 156, ly + 4); }
+      // 단계 글자 밝히기
+      OV && OV.querySelectorAll('.hn-cap span').forEach((s, k) => s.classList.toggle('on', light[k] > 0.35));
+    }
+    function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function dot(x, y, c, r){ ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+
+    const loop = () => {
+      if(!OV || !OV.isConnected || !(typeof RX !== 'undefined' && RX && RX.raw === NM)){ close(); return; }
+      const r = cv.getBoundingClientRect(); if(Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1) size();
+      if(r.width > 0){ step(); draw(); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  // 도구 버튼
+  if(typeof rxToolsHTML === 'function' && typeof rxTool === 'function'){
+    const _html = rxToolsHTML;
+    rxToolsHTML = function(){
+      let h = _html.apply(this, arguments);
+      if(!(typeof RX !== 'undefined' && RX && RX.raw === NM)){ close(); return h; }
+      const lab = P('레이저관', 'Laser tube');
+      h += `<button type="button" class="rtool" data-act="henetube" title="${lab}" aria-label="${lab}"><span aria-hidden="true"><svg class="rx-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="9" width="13" height="6" rx="3"/><path d="M17 12h5M19 9.5l2.5 2.5L19 14.5"/></svg></span><em>${lab}</em></button>`;
+      return h;
+    };
+    const _tool = rxTool;
+    rxTool = function(act){
+      if(act === 'henetube'){ if(OV) close(); else open(); return; }
+      return _tool.apply(this, arguments);
+    };
+  }
+
+  // TMI 보강
+  try{
+    RX_TMI[NM] = '옛날 마트 바코드 스캐너의 빨간 빛이 이 레이저였어요. 유리관 속에 <b>헬륨과 네온을 약 10:1</b>로 섞어 넣고 전기를 흘려요. 전기로 들뜬 헬륨이 네온에 부딪혀 에너지를 넘기면, 네온이 <b>632.8 nm</b> 빨간 빛을 내요. 관 양쪽 거울 사이를 오가며 빛이 불어나고, 한쪽 거울이 아주 조금 빛을 통과시켜서 레이저 빔이 나와요. 1960년 벨 연구소에서 처음 만든 <b>기체 레이저</b>예요.';
+    RX_TMI_EN[NM] = 'The red light in old supermarket barcode scanners came from this laser. A glass tube holds <b>helium and neon at about 10:1</b>, and an electric discharge runs through it. Helium excited by the current bumps into neon and hands over its energy, and neon then gives off <b>632.8 nm</b> red light. The light grows as it bounces between mirrors at both ends, and one mirror lets a tiny bit through as the beam. It was the first <b>gas laser</b>, built at Bell Labs in 1960.';
+  }catch(e){}
+  try{ if(typeof RX_SMILES_LOOSE !== 'undefined') RX_SMILES_LOOSE.add(NM); }catch(e){}
 })();
 </script>
 </body>
