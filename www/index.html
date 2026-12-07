@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 830종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 832종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 830종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 832종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6304,7 +6304,8 @@ const CHANGELOG = [
     "빈 자리에 새 물질: 풀발렌 (C ×10 + H ×8). 나프탈렌·아줄렌의 셋째 형제예요",
     "코발라민 2D 구조식 정리: 코발트가 코린 고리 한가운데, 뉴클레오타이드 꼬리는 옆으로",
     "도감 정렬 고르기가 폰 기본 선택 창 대신 앱 안 팝업으로 떠요",
-    "다른 고르기 창(비교 창, 오비탈 고르기, 결합 판별기, 원소 비교 카드 등)도 전부 앱 안 팝업으로 바꿨어요. 항목이 많으면 검색칸이 생겨요"],
+    "다른 고르기 창(비교 창, 오비탈 고르기, 결합 판별기, 원소 비교 카드 등)도 전부 앱 안 팝업으로 바꿨어요. 항목이 많으면 검색칸이 생겨요",
+    "새 물질 2종: 액정 분자 5CB (C ×18 + H ×19 + N), 그리고 그걸로 만드는 슬픈 혼합물 하나"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6398,7 +6399,8 @@ const CHANGELOG = [
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
     "Cleaned up the cobalamin 2D structure: cobalt sits in the middle of the corrin ring, with the nucleotide tail off to the side",
     "The codex sort picker now opens as an in-app popup instead of the phone’s default picker",
-    "All other pickers (compare, orbital pick, bond checker, element cards and more) now use the in-app popup too, with a search box for long lists"],
+    "All other pickers (compare, orbital pick, bond checker, element cards and more) now use the in-app popup too, with a search box for long lists",
+    "2 new substances: the liquid-crystal molecule 5CB (C ×18 + H ×19 + N), plus a sad mixture you can make with it"],
     },
   },
   {
@@ -68617,6 +68619,24 @@ select.sp-hid{position:absolute!important;opacity:0!important;pointer-events:non
   const scan = () => { q = 0; document.querySelectorAll('select').forEach(s => { if(s._spBtn){ if(!s.isConnected){ s._spBtn.remove(); } else sync(s); } else enhance(s); }); };
   new MutationObserver(() => { if(!q){ q = 1; requestAnimationFrame(scan); } }).observe(document.documentElement, { childList: true, subtree: true });
   scan();
+})();
+</script>
+<script>
+/* ── 5CB + 깨진 액정 (LCD 4.4.0, 과산 "깨진 액정의 화학식: C18H19N + SiO2 + H₂O&NaCl(aq)(슬픔)" → "ㄱㄱ"): 도감 830 → 832 ── */
+(function(){
+  (EXACT["C18+H19+N1"] ? (RX_ISOMERS["C18+H19+N1"] = RX_ISOMERS["C18+H19+N1"] || []).push(["C₁₈H₁₉N", "5CB", "액체인데 결정임"]) : (EXACT["C18+H19+N1"] = ["C₁₈H₁₉N", "5CB", "액체인데 결정임"]));
+  REC_EN["5CB"] = ["5CB (pentylcyanobiphenyl)", "A liquid that is also a crystal"]; RX_SMILES["5CB"] = "CCCCCc1ccc(cc1)-c1ccc(cc1)C#N";
+  RX_TMI["5CB"] = "1972년 영국의 조지 그레이 연구팀이 만든 액정 분자예요. 길쭉한 막대 모양이라 실온(약 22~35 ℃)에서 액체처럼 흐르면서도 분자들이 한 방향으로 줄을 서 있어요. 이걸 \"액정\"이라고 불러요. 전기를 걸면 줄 선 방향이 바뀌면서 빛을 막았다 통과시켰다 해서, 이 분자 덕분에 계산기·전자시계 LCD가 널리 퍼졌어요."; RX_TMI_EN["5CB"] = "A liquid-crystal molecule made in 1972 by George Gray’s team in the UK. It is a long rod, so at room temperature (about 22–35 °C) it flows like a liquid while the molecules still line up in one direction: a \"liquid crystal\". An electric field turns that alignment, switching light on and off, and this molecule helped make LCDs in calculators and digital watches common.";
+  try{ RX_TAGSET.ring.add("5CB"); }catch(e){}
+  try{ RX_TAGSET.aro.add("5CB"); }catch(e){}
+  try{ RX_TAGSET.mat.add("5CB"); }catch(e){}
+  try{ RX_DEX_ALIAS["5CB"] = "5cb 액정 liquid crystal lcd 시아노바이페닐 cyanobiphenyl 펜틸"; }catch(e){}
+  (EXACT["C18+Cl1+H21+N1+Na1+O3+Si1"] ? (RX_ISOMERS["C18+Cl1+H21+N1+Na1+O3+Si1"] = RX_ISOMERS["C18+Cl1+H21+N1+Na1+O3+Si1"] || []).push(["C₁₈H₁₉N + SiO₂ + H₂O + NaCl", "깨진 액정", "아 ㅅㅂ"]) : (EXACT["C18+Cl1+H21+N1+Na1+O3+Si1"] = ["C₁₈H₁₉N + SiO₂ + H₂O + NaCl", "깨진 액정", "아 ㅅㅂ"]));
+  REC_EN["깨진 액정"] = ["Cracked screen", "Oh no."]; RX_SMILES["깨진 액정"] = "CCCCCc1ccc(cc1)-c1ccc(cc1)C#N.O=[Si]=O.O.[Na+].[Cl-]";
+  RX_TMI["깨진 액정"] = "액정 분자(5CB, C₁₈H₁₉N) + 깨진 화면 유리(SiO₂) + 눈물(H₂O + NaCl)을 섞은 혼합물이에요. 눈물에는 소금이 약 0.9% 녹아 있어서 살짝 짜요. 그런데 요즘 폰 화면은 대부분 OLED라 액정이 아예 없는데도, 다들 여전히 \"액정 깨졌다\"고 해요."; RX_TMI_EN["깨진 액정"] = "A mixture of liquid-crystal molecules (5CB, C₁₈H₁₉N), shattered screen glass (SiO₂) and tears (H₂O + NaCl). Tears carry about 0.9% salt, so they taste a little salty. Most phone screens today are OLED and contain no liquid crystal at all, yet people still say they \"cracked the LCD\".";
+  try{ SAFE_REC["깨진 액정"] = [null, "아…"]; }catch(e){}
+  try{ RX_WEIRD.add("깨진 액정"); }catch(e){}
+  try{ RX_DEX_ALIAS["깨진 액정"] = "깨진 액정 액정 깨짐 cracked screen 폰 화면 눈물 슬픔 수리비"; }catch(e){}
 })();
 </script>
 </body>
