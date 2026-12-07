@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 834종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 846종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 834종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 846종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6260,7 +6260,8 @@ const CHANGELOG = [
     "833번째 물질: 수산화루비듐 (Rb + O + H). 리튬·나트륨·칼륨·세슘 수산화물은 있었는데 루비듐만 빠져 있었어요",
     "새 꼬리표 「알칼로이드」: 카페인·니코틴·모르핀·퀴닌·테오브로민·피페린 등 식물이 만드는 질소 화합물 11종. 그리고 834번째 물질 네오헤스페리딘: 네오헤스페리딘 DC의 쓴맛 원조예요",
     "위쪽 도감 버튼의 전체 개수가 820에 멈춰 있던 것을 고쳤어요",
-    "새 꼬리표 「아미노산」: 글라이신·알라닌·세린·류신·라이신·히스티딘·트립토판·글루탐산 8종"],
+    "새 꼬리표 「아미노산」: 글라이신·알라닌·세린·류신·라이신·히스티딘·트립토판·글루탐산 8종",
+    "단백질을 만드는 아미노산 20종을 다 채웠어요: 발린·아이소류신·페닐알라닌·타이로신·시스테인·메싸이오닌·프롤린·트레오닌·아스파라긴·아스파르트산·글루타민·아르지닌 12종 추가"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6283,7 +6284,8 @@ const CHANGELOG = [
     "Entry 833: rubidium hydroxide (Rb + O + H). Lithium, sodium, potassium and caesium hydroxide were there, but rubidium was missing",
     "New tag \"Alkaloid\": 11 nitrogen compounds made by plants, like caffeine, nicotine, morphine, quinine, theobromine and piperine. Plus entry 834, neohesperidin: the bitter original behind neohesperidin DC",
     "Fixed the codex button in the header stuck at 820 total",
-    "New tag \"Amino acid\": glycine, alanine, serine, leucine, lysine, histidine, tryptophan and glutamic acid"],
+    "New tag \"Amino acid\": glycine, alanine, serine, leucine, lysine, histidine, tryptophan and glutamic acid",
+    "All 20 protein amino acids are in: valine, isoleucine, phenylalanine, tyrosine, cysteine, methionine, proline, threonine, asparagine, aspartic acid, glutamine and arginine join the codex"],
     },
   },
   {
@@ -69150,6 +69152,22 @@ body.w95 .cp-lb{color:#333}
   try{ RX_HAZ_T.ko.tags.amino = '아미노산'; RX_HAZ_T.en.tags.amino = 'Amino acid'; }catch(e){}
   ["글라이신","알라닌","세린","류신","라이신","히스티딘","트립토판","글루탐산"].forEach(n => S.add(n));
   try{ S.forEach(n => { RX_DEX_ALIAS[n] = ((RX_DEX_ALIAS[n] || '') + ' 아미노산 amino acid').trim(); }); }catch(e){}
+})();
+</script>
+<script>
+/* ── AA12 4.5.0 (과산 "ㅇㅇ"): 단백질 아미노산 20종 채우기 — 남은 12종 추가, 전부 아미노산 꼬리표 (도감 834 → 846) ── */
+(function(){
+  if(typeof EXACT === 'undefined') return;
+  const D = [{"n": "발린", "en": "Valine", "smi": "CC(C)[C@H](N)C(=O)O", "raw": "가지 하나 달린 근육 연료", "safe": null, "esub": "Muscle fuel with one branch", "tk": "가지 달린 사슬 아미노산(BCAA) 셋 중 하나예요. 류신·아이소류신과 함께 근육에서 바로 연료로 쓰여서 운동 보충제에 들어가요. 몸이 못 만드는 필수 아미노산이라 음식으로 먹어야 해요.", "te": "One of the three branched-chain amino acids (BCAAs). With leucine and isoleucine it is burned directly in muscle, which is why it shows up in workout supplements. It is essential: your body cannot make it.", "tags": ["body", "food"], "alias": "valine val v bcaa 필수 아미노산", "key": "C5+H11+N1+O2", "f": "C₅H₁₁NO₂"}, {"n": "아이소류신", "en": "Isoleucine", "smi": "CC[C@H](C)[C@H](N)C(=O)O", "raw": "류신이랑 원자 수 똑같음. 가지 위치만 다름", "safe": null, "esub": "Same atoms as leucine. Branch moved", "tk": "류신과 원자 구성이 똑같은 쌍둥이(이성질체)예요. 가지가 붙은 자리만 달라요. 역시 BCAA라서 근육 연료로 쓰이고, 몸이 못 만드는 필수 아미노산이에요.", "te": "Leucine's twin with exactly the same atoms; only the branch sits in a different spot. Another BCAA used as muscle fuel, and essential in the diet.", "tags": ["body", "food"], "alias": "isoleucine ile i bcaa 필수 아미노산 류신", "key": "C6+H13+N1+O2", "f": "C₆H₁₃NO₂"}, {"n": "페닐알라닌", "en": "Phenylalanine", "smi": "N[C@@H](Cc1ccccc1)C(=O)O", "raw": "제로 콜라 뒷면에 경고 적힌 그놈", "safe": "제로 콜라 뒷면에 경고 적힌 그 분자", "esub": "The one warned about on diet soda cans", "tk": "알라닌에 벤젠 고리를 단 필수 아미노산이에요. 몸에서 타이로신으로 바뀌어요. 아스파탐이 분해되면 페닐알라닌이 나오기 때문에, 이걸 분해하지 못하는 페닐케톤뇨증 환자를 위해 제로 음료에 경고 문구가 붙어 있어요.", "te": "An essential amino acid: alanine with a benzene ring attached. The body turns it into tyrosine. Aspartame breaks down into phenylalanine, so diet drinks carry a warning for people with phenylketonuria, who cannot process it.", "tags": ["body", "food", "ring", "aro"], "alias": "phenylalanine phe f 필수 아미노산 아스파탐 pku 페닐케톤뇨증", "key": "C9+H11+N1+O2", "f": "C₉H₁₁NO₂"}, {"n": "타이로신", "en": "Tyrosine", "smi": "N[C@@H](Cc1ccc(O)cc1)C(=O)O", "raw": "도파민 재료. 이름은 치즈에서", "safe": null, "esub": "Dopamine's raw material. Named after cheese", "tk": "페닐알라닌에 OH가 하나 붙은 아미노산이에요. 몸에서 도파민·아드레날린 같은 신경 전달 물질과 갑상선 호르몬, 멜라닌 색소로 바뀌어요. 이름은 처음 발견된 치즈(그리스어 tyros)에서 왔어요. 오래 숙성된 치즈의 하얀 알갱이가 이거예요.", "te": "Phenylalanine with one extra OH. The body turns it into dopamine, adrenaline, thyroid hormones and melanin. It is named after cheese (Greek tyros), where it was first found; the crunchy white crystals in aged cheese are tyrosine.", "tags": ["body", "food", "ring", "aro"], "alias": "tyrosine tyr y 도파민 치즈 멜라닌", "key": "C9+H11+N1+O3", "f": "C₉H₁₁NO₃"}, {"n": "시스테인", "en": "Cysteine", "smi": "N[C@@H](CS)C(=O)O", "raw": "황 들고 다니다 옆놈이랑 다리 놓음", "safe": null, "esub": "Carries sulfur, builds bridges", "tk": "황(S)을 가진 아미노산이에요. 시스테인 둘이 만나면 황끼리 다리(이황화 결합)를 놓아서 단백질 모양을 단단히 고정해요. 머리카락 파마가 이 다리를 끊었다 다시 붙이는 원리고, 머리카락 태울 때 냄새도 이 황 때문이에요.", "te": "The amino acid with sulfur. Two cysteines can link their sulfurs into a disulfide bridge that locks a protein's shape. Perms work by breaking and re-forming these bridges, and burnt hair smells because of this sulfur.", "tags": ["body", "food"], "alias": "cysteine cys c 이황화 결합 파마 머리카락", "key": "C3+H7+N1+O2+S1", "f": "C₃H₇NO₂S"}, {"n": "메싸이오닌", "en": "Methionine", "smi": "CSCC[C@H](N)C(=O)O", "raw": "모든 단백질의 1번 타자", "safe": null, "esub": "Batter number one for every protein", "tk": "단백질을 만들 때 거의 항상 맨 처음 끼우는 아미노산이에요. 유전 암호의 시작 신호(AUG)가 바로 메싸이오닌이거든요. 황이 들어 있는 필수 아미노산이에요.", "te": "Almost every protein starts with it, because the genetic start signal (AUG) codes for methionine. An essential amino acid that contains sulfur.", "tags": ["body", "food"], "alias": "methionine met m 시작 코돈 aug 필수 아미노산", "key": "C5+H11+N1+O2+S1", "f": "C₅H₁₁NO₂S"}, {"n": "프롤린", "en": "Proline", "smi": "OC(=O)[C@@H]1CCCN1", "raw": "고리 껴서 사슬 꺾어버림", "safe": null, "esub": "Has a ring, bends the chain", "tk": "20가지 아미노산 중 유일하게 질소가 고리 안에 묶여 있어요. 그래서 단백질 사슬에 끼면 사슬이 꺾여요. 피부·뼈를 이루는 콜라겐에 아주 많이 들어 있어요.", "te": "The only one of the 20 whose nitrogen is locked inside a ring, so it kinks the protein chain. Collagen, the protein of skin and bone, is packed with it.", "tags": ["body", "food", "ring"], "alias": "proline pro p 콜라겐 고리", "key": "C5+H9+N1+O2", "f": "C₅H₉NO₂"}, {"n": "트레오닌", "en": "Threonine", "smi": "C[C@@H](O)[C@H](N)C(=O)O", "raw": "20개 중 막내로 발견됨", "safe": null, "esub": "Last of the 20 to be found", "tk": "단백질 아미노산 20가지 중 가장 늦게(1935년) 발견됐어요. OH가 달려 있어서 세포 신호 스위치(인산화) 자리로 쓰여요. 몸이 못 만드는 필수 아미노산이에요.", "te": "The last of the 20 protein amino acids to be discovered, in 1935. Its OH group is a switch site for cell signals (phosphorylation). Essential in the diet.", "tags": ["body", "food"], "alias": "threonine thr t 필수 아미노산 1935", "key": "C4+H9+N1+O3", "f": "C₄H₉NO₃"}, {"n": "아스파라긴", "en": "Asparagine", "smi": "N[C@@H](CC(N)=O)C(=O)O", "raw": "아스파라거스에서 처음 뽑음. 오줌 냄새는 얘 탓 아님", "safe": "아스파라거스에서 처음 뽑음", "esub": "First pulled from asparagus", "tk": "1806년 아스파라거스 즙에서 결정으로 처음 뽑아낸, 맨 처음 발견된 아미노산이에요. 감자튀김을 고온에 튀길 때 생기는 아크릴아마이드가 이 아미노산과 당이 만나서 생겨요.", "te": "The very first amino acid ever isolated, crystallized from asparagus juice in 1806. Acrylamide in fried potatoes forms when it meets sugars at high heat.", "tags": ["body", "food"], "alias": "asparagine asn n 아스파라거스 1806 아크릴아마이드", "key": "C4+H8+N2+O3", "f": "C₄H₈N₂O₃"}, {"n": "아스파르트산", "en": "Aspartic acid", "smi": "N[C@@H](CC(=O)O)C(=O)O", "raw": "아스파탐의 반쪽", "safe": null, "esub": "Half of aspartame", "tk": "산성 아미노산이에요. 페닐알라닌과 붙이면 감미료 아스파탐이 돼요. 몸에서는 신경 신호를 전달하는 흥분성 물질로도 쓰여요.", "te": "An acidic amino acid. Join it to phenylalanine and you get the sweetener aspartame. In the body it also works as an excitatory nerve signal.", "tags": ["body", "food"], "alias": "aspartic acid aspartate asp d 아스파탐 아스파르테이트", "key": "C4+H7+N1+O4", "f": "C₄H₇NO₄"}, {"n": "글루타민", "en": "Glutamine", "smi": "N[C@@H](CCC(N)=O)C(=O)O", "raw": "글루탐산 동생. 감칠맛은 형이 다 가져감", "safe": null, "esub": "Glutamic acid's little brother. Big bro took the umami", "tk": "몸속 피에 가장 많이 녹아 있는 아미노산이에요. 글루탐산의 산 부분이 아마이드로 바뀐 모양이라 감칠맛은 거의 없어요. 창자 세포와 면역 세포의 연료로 많이 쓰여요.", "te": "The most abundant amino acid in blood. It is glutamic acid with the acid end turned into an amide, so it has almost no umami taste. Gut and immune cells burn it as fuel.", "tags": ["body", "food"], "alias": "glutamine gln q 글루탐산", "key": "C5+H10+N2+O3", "f": "C₅H₁₀N₂O₃"}, {"n": "아르지닌", "en": "Arginine", "smi": "N[C@@H](CCCNC(N)=N)C(=O)O", "raw": "혈관 넓히는 일산화 질소 공장", "safe": null, "esub": "The nitric oxide factory that widens blood vessels", "tk": "질소가 네 개나 들어 있는, 20가지 중 가장 염기성이 센 아미노산이에요. 몸에서 일산화 질소(NO)를 만드는 재료라서 혈관을 넓히는 데 관여해요. 이름은 은(라틴어 argentum)과 결정을 만들어서 붙었어요.", "te": "With four nitrogens, the most basic of the 20. The body makes nitric oxide (NO) from it, which helps blood vessels widen. It was named for forming crystals with silver (Latin argentum).", "tags": ["body", "food"], "alias": "arginine arg r 일산화 질소 no", "key": "C6+H14+N4+O2", "f": "C₆H₁₄N₄O₂"}];
+  const S = RX_TAGSET.amino = RX_TAGSET.amino || new Set();
+  D.forEach(d => {
+    if(EXACT[d.key]){ const L = RX_ISOMERS[d.key] = RX_ISOMERS[d.key] || []; if(EXACT[d.key][1] !== d.n && !L.some(x => x[1] === d.n)) L.push([d.f, d.n, d.raw]); }
+    else EXACT[d.key] = [d.f, d.n, d.raw];
+    try{ REC_EN[d.n] = [d.en, d.esub]; RX_SMILES[d.n] = d.smi; RX_TMI[d.n] = d.tk; RX_TMI_EN[d.n] = d.te; RX_DEX_ALIAS[d.n] = d.alias + ' 아미노산 amino acid'; }catch(e){}
+    if(d.safe){ try{ SAFE_REC[d.n] = [null, d.safe]; }catch(e){} }
+    S.add(d.n);
+    d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
+  });
 })();
 </script>
 </body>
