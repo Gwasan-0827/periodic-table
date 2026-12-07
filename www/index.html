@@ -6272,7 +6272,8 @@ const CHANGELOG = [
     "새 꼬리표 「비단백질 아미노산」: β-알라닌·GABA·α-아미노뷰티르산·α-아미노아이소뷰티르산·하이드록시프롤린·피로글루탐산·사르코신·글리실글라이신 8종 추가 + 타우린",
     "생활·향기·몸·실험실 물질 16종: 똑딱이 손난로 아세트산나트륨, 햄 발색제 아질산나트륨, 싸이오황산나트륨, 물유리, 프로피온산, 리날룰(라벤더), 제라니올(장미), 시트랄(레몬그라스), α-피넨(숲), 팔미트산, 리놀레산, 테스토스테론, 에스트라디올, 자일렌, 브로민화 수소, 아이오딘화 수소",
     "새 꼬리표 「피톤치드」: 숲 냄새 테르펜 10종 추가(β-피넨·캠펜·미르센·사비넨·δ-3-카렌·테르피놀렌·보르네올·1,8-시네올·아세트산 보르닐·β-카리오필렌) + α-피넨·리모넨·캠퍼. C₁₀H₁₆ 이성질체만 8개예요",
-    "도감 900종 달성: 티몰(백리향·가글)과 카르본(뒤집으면 스피어민트 ↔ 캐러웨이 냄새), 둘 다 피톤치드"],
+    "도감 900종 달성: 티몰(백리향·가글)과 카르본(뒤집으면 스피어민트 ↔ 캐러웨이 냄새), 둘 다 피톤치드",
+    "결과 창 「자세히 알아보기」는 읽을거리가 있는 물질(물, 비스무트 결정 등)에만 나와요. 나머지는 몰질량이 요약 줄에 바로 보이고, 틀린 내용 제보도 옆에 있어요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6311,7 +6312,8 @@ const CHANGELOG = [
     "New tag \"Non-protein amino acid\": β-alanine, GABA, α-aminobutyric acid, α-aminoisobutyric acid, hydroxyproline, pyroglutamic acid, sarcosine and glycylglycine join the codex, plus taurine",
     "16 everyday, scent, body and lab substances: click-warmer sodium acetate, ham-pink sodium nitrite, sodium thiosulfate, water glass, propionic acid, linalool (lavender), geraniol (rose), citral (lemongrass), α-pinene (forest), palmitic and linoleic acid, testosterone, estradiol, xylene, hydrogen bromide and hydrogen iodide",
     "New tag \"Phytoncide\": 10 forest-scent terpenes (β-pinene, camphene, myrcene, sabinene, δ-3-carene, terpinolene, borneol, 1,8-cineole, bornyl acetate, β-caryophyllene) plus α-pinene, limonene and camphor. Eight C₁₀H₁₆ isomers alone",
-    "Codex hits 900: thymol (thyme, mouthwash) and carvone (spearmint or caraway depending on its mirror form), both phytoncides"],
+    "Codex hits 900: thymol (thyme, mouthwash) and carvone (spearmint or caraway depending on its mirror form), both phytoncides",
+    "The result window's \"Learn more\" now only appears when there is something extra to read (water, bismuth crystal…). Otherwise the molar mass sits right in the summary line, with Report next to it"],
     },
   },
   {
@@ -69577,6 +69579,43 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     '거울에 비친 것처럼 좌우만 뒤집힌 두 가지 모양이 있는데, 냄새가 완전히 달라요. 한쪽(R형)은 스피어민트 껌 냄새, 다른 쪽(S형)은 캐러웨이 씨(호밀빵에 뿌리는 향신료) 냄새예요. 코의 냄새 수용체도 왼손·오른손을 구별한다는 걸 보여 주는 유명한 예시예요.',
     'It comes in two mirror-image forms that smell completely different: the R form is spearmint gum, the S form is caraway seed (the spice on rye bread). A famous example showing that the nose’s receptors can tell left from right.',
     'carvone 카르본 스피어민트 spearmint 캐러웨이 caraway 거울상 카이랄 chiral 피톤치드 phytoncide', ['smell','food','ring','phyto']);
+})();
+</script>
+<style>
+/* ── MOREBTN 4.5.0 (과산 "그냥 뺄까, 물·비스무트 결정 같은 놈들 빼고"): 읽을거리(설명 칸)가 없는 결과는 「자세히 알아보기」 숨기고 몰질량만 요약 줄에 ── */
+#card .rx-mw{font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8f97c8;letter-spacing:.04em;white-space:nowrap}
+#card .rx-mw b{color:#c9d0ff;font-weight:800}
+#card .rx-mw::before{content:"·";margin-right:7px;color:#5a6090}
+#card .rx-fbmini{margin-left:auto;font:inherit;font-size:11px;color:#8087b8;background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#card .rx-fbmini:hover{color:#c9d0ff}
+#card.rx-nomore #mMoreBtn{display:none!important}
+</style>
+<script>
+(function(){
+  if(typeof rxDex !== 'function' || typeof rxMoreHtml !== 'function') return;
+  const PLAIN = new Set(['몰질량', '질량 구성', 'Molar mass', 'Mass composition']);
+  const _d = rxDex;
+  rxDex = function(){
+    const r = _d.apply(this, arguments);
+    try{
+      const card = document.getElementById('card'), dex = document.getElementById('mDex');
+      card.classList.remove('rx-nomore');
+      if(typeof RX === 'undefined' || !RX || RX.kind === 'fail') return r;
+      const tmp = document.createElement('div'); tmp.innerHTML = rxMoreHtml();
+      const hs = [...tmp.querySelectorAll('.mm-h')];
+      const extra = hs.some(h => !PLAIN.has(h.textContent.trim()));
+      if(extra) return r;
+      card.classList.add('rx-nomore');
+      try{ if(typeof RX_OPEN !== 'undefined' && RX_OPEN) rxShowMore(false); }catch(_){}
+      const mh = hs.find(h => /몰질량|Molar mass/.test(h.textContent));
+      let mw = '';
+      if(mh){ const sec = mh.parentElement; const t = (sec.textContent || '').replace(mh.textContent, '').replace(/\s+/g, ' ').trim(); const m = t.match(/[\d.,]+/); if(m) mw = m[0]; }
+      if(mw && dex && !dex.querySelector('.rx-mw')){ const s = document.createElement('span'); s.className = 'rx-mw'; s.innerHTML = `<b>${mw}</b> g/mol`; dex.appendChild(s); }
+      const fb = tmp.querySelector('.fb-link');
+      if(fb && dex && !dex.querySelector('.rx-fbmini')){ const b = fb.cloneNode(true); b.classList.add('rx-fbmini'); b.textContent = LANG === 'en' ? 'Report' : '제보'; dex.appendChild(b); }
+    }catch(e){ console.warn('morebtn', e); }
+    return r;
+  };
 })();
 </script>
 </body>
