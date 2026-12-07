@@ -3030,6 +3030,7 @@ window.rxDexCmp = (a, b, loc) => rxDexBase(a).localeCompare(rxDexBase(b), loc) |
   .dxk.weird.nm{color:#e5dbff;border-color:#9775fa;transform:rotate(2deg)}
   .cki{width:1em;height:1em;vertical-align:-.15em;flex:none}
   #mbFx .done .cake .cki{width:1em;height:1em}
+  .tgi{width:1em;height:1em;vertical-align:-.14em;margin-right:2px;flex:none}
 </style>
 <style>
   /* ══════════ 원소 기호·화학식 글꼴: Kanit (SIL Open Font License 1.1) ══════════
@@ -6261,7 +6262,8 @@ const CHANGELOG = [
     "학습 › 작용기 탭 리워크: 위쪽 작용기 칩 줄, 작용기만 빛나는 3D 예시 분자, R 자리에 메틸·에틸·프로필·페닐을 골라 끼워 보는 실험(에틸 + –OH = 에탄올)",
     "작용기 그림도 광택 구슬 막대-공 모형으로: 빛 반사 원자, 그라데이션 결합, 작용기 색으로 빛나는 유리판과 모서리 괄호",
     "작용기 8개 추가 (10 → 18): 나이트로기·나이트릴기·아조기·이민기·설폰산기·설폰기·인산 에스터기·다이설파이드 결합. 나이트로기는 질산 에스터(–ONO₂)와 어떻게 다른지도 적었어요",
-    "생일 화면의 케이크 이모지를 선 아이콘으로 바꿨어요"],
+    "생일 화면의 케이크 이모지를 선 아이콘으로 바꿨어요",
+    "오늘의 미션(출석 팝업·학습 홈·미션 완료 창)의 과녁 이모지도 선 아이콘으로 바꿨어요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6290,7 +6292,8 @@ const CHANGELOG = [
     "Learn › Functional groups reworked: a chip row up top, 3D example molecules with the group glowing, and a snap-it-on lab where you pick methyl, ethyl, propyl or phenyl for R (ethyl + –OH = ethanol)",
     "The functional group diagrams are now glossy ball-and-stick: shiny atoms, gradient bonds, and a glowing glass panel with corner brackets in the group colour",
     "8 more functional groups (10 → 18): nitro, nitrile, azo, imine, sulfonic acid, sulfone, phosphate ester and disulfide. The nitro card explains how it differs from a nitrate ester (–ONO₂)",
-    "The birthday screens now use a line-icon cake instead of the emoji"],
+    "The birthday screens now use a line-icon cake instead of the emoji",
+    "The target emoji on daily missions (check-in popup, Learn home, mission clear) is now a line icon"],
     },
   },
   {
@@ -58583,10 +58586,10 @@ RX_SMILES_PRE["Oc1ccc(O)cc1"] = {"a":[["O",-76.9,-0.0,0.0,16],["C",-38.7,0.7,0.0
   function cardHTML(){
     const m = today(); if(!m) return '';
     const a = load(), t = TODAY(), done = a.d[t], hn = Math.max(1, a.h[t] || 1), s = stats(a), H = hints(m);
-    if(done) return `<div class="msn done"><div class="hd"><b>🎯 ${P('오늘의 조합 미션 · 완료', 'DAILY MIX · CLEARED')}</b><span>${t}</span></div>
+    if(done) return `<div class="msn done"><div class="hd"><b><svg class="tgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> ${P('오늘의 조합 미션 · 완료', 'DAILY MIX · CLEARED')}</b><span>${t}</span></div>
       <div class="won"><div class="f">${m.formula}</div><div class="n">${nameOf(m)}</div><div class="stars">${starHTML(done.s)}</div></div>
       <div class="st"><span>${P('미션 연속', 'Streak')} <b>${s.streak}</b>${P('일', 'd')}</span><span>${P('총 완료', 'Cleared')} <b>${s.total}</b></span><span>${P('내일 새 미션이 열려요', 'New mission tomorrow')}</span></div></div>`;
-    return `<div class="msn"><div class="hd"><b>🎯 ${P('오늘의 조합 미션', 'DAILY MIX MISSION')}</b><span>${t}</span></div>
+    return `<div class="msn"><div class="hd"><b><svg class="tgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> ${P('오늘의 조합 미션', 'DAILY MIX MISSION')}</b><span>${t}</span></div>
       <div class="q">${P('오늘의 물질을 조합해서 만들어 보세요!', 'Make today\'s mystery substance!')}</div>
       <div class="hs">${H.slice(0, hn).map(x => `<div class="h"><i>${x.k}</i><div>${x.h}</div></div>`).join('')}</div>
       <div class="bt"><button type="button" class="more"${hn >= 3 ? ' disabled' : ''}>💡 ${P(`힌트 더 보기 (${hn}/3)`, `More hints (${hn}/3)`)}</button><button type="button" class="go">⚗ ${P('조합하러 가기', 'Go mix')}</button></div>
@@ -58627,7 +58630,7 @@ RX_SMILES_PRE["Oc1ccc(O)cc1"] = {"a":[["O",-76.9,-0.0,0.0,16],["C",-38.7,0.7,0.0
   function celebrate(m, stars, s){
     document.getElementById('msnFx')?.remove();
     const fx = document.createElement('div'); fx.id = 'msnFx';
-    fx.innerHTML = `<div class="c"><div class="k">🎯 ${P('오늘의 미션 완료!', 'MISSION CLEAR!')}</div><div class="t">${nameOf(m)}</div><div class="s">${starHTML(stars)}</div><div class="m">${P(`미션 ${s.streak}일 연속 · 총 ${s.total}개`, `${s.streak}-day streak · ${s.total} total`)}</div></div>`;
+    fx.innerHTML = `<div class="c"><div class="k"><svg class="tgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> ${P('오늘의 미션 완료!', 'MISSION CLEAR!')}</div><div class="t">${nameOf(m)}</div><div class="s">${starHTML(stars)}</div><div class="m">${P(`미션 ${s.streak}일 연속 · 총 ${s.total}개`, `${s.streak}-day streak · ${s.total} total`)}</div></div>`;
     document.documentElement.appendChild(fx); setTimeout(() => fx.remove(), 2700);
     try{ rxBell(988, .3, .06, 0); rxBell(1319, .35, .05, .1); rxBell(1568, .5, .05, .2); }catch(_){ try{ SFX.ok(); }catch(__){} }
   }
@@ -58637,7 +58640,7 @@ RX_SMILES_PRE["Oc1ccc(O)cc1"] = {"a":[["O",-76.9,-0.0,0.0,16],["C",-38.7,0.7,0.0
     const m = today(); if(!m || load().d[TODAY()]) return;
     const sub = EN() ? ((REC_EN[m.name] || [])[1] || m.sub) : m.sub;
     const row = c.querySelector('.row'); if(!row) return;
-    const ch = document.createElement('div'); ch.className = 'msn-chip'; ch.innerHTML = `🎯 ${P('오늘의 미션', 'Today\'s mission')}: "${sub}"`;
+    const ch = document.createElement('div'); ch.className = 'msn-chip'; ch.innerHTML = `<svg class="tgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> ${P('오늘의 미션', 'Today\'s mission')}: "${sub}"`;
     row.after(ch);
   }).observe(document.body, { childList: true });
   window.rxMission = { today, load, refresh };
@@ -62296,7 +62299,7 @@ function rxOrgOf(name, formula){
       g.addEventListener('input', () => { draw(false); st.querySelector('.tr-res').innerHTML = ''; });
       st.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { k = +b.dataset.t; st.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); g.value = 500; draw(false); st.querySelector('.tr-res').innerHTML = ''; pick(); }));
       st.querySelector('[data-a="chk"]').addEventListener('click', () => { const t = T[k], v = t[1] + (t[5] - t[1]) * g.value / 1000, av = (t[1] + t[5]) / 2, err = Math.abs(v - t[3]);
-        draw(true); st.querySelector('.tr-res').innerHTML = `${L('내 답', 'You')} ${v.toFixed(1)} · ${L('실제', 'Real')} <em>${t[3]}</em> · ${L('양쪽 평균', 'Average of ends')} <em>${av.toFixed(1)}</em><br>${err < 3 ? L('🎯 거의 정확해요! 되베라이너도 이렇게 놀랐어요', '🎯 Spot on! Döbereiner was just as surprised') : L('평균이랑 실제값이 거의 같죠? 이게 세쌍원소 규칙이에요', 'See how the average almost equals the real value? That is the triad rule')}`;
+        draw(true); st.querySelector('.tr-res').innerHTML = `${L('내 답', 'You')} ${v.toFixed(1)} · ${L('실제', 'Real')} <em>${t[3]}</em> · ${L('양쪽 평균', 'Average of ends')} <em>${av.toFixed(1)}</em><br>${err < 3 ? L('거의 정확해요! 되베라이너도 이렇게 놀랐어요', 'Spot on! Döbereiner was just as surprised') : L('평균이랑 실제값이 거의 같죠? 이게 세쌍원소 규칙이에요', 'See how the average almost equals the real value? That is the triad rule')}`;
         tone(err < 3 ? 880 : 520, .3); });
       draw(false); } };
 
@@ -62357,7 +62360,7 @@ function rxOrgOf(name, formula){
       : [['원자량', '72', '72.6'], ['밀도 (g/cm³)', '5.5', '5.32'], ['산화물', 'EsO₂', 'GeO₂'], ['산화물 밀도', '4.7', '4.70'], ['염화물', 'EsCl₄, 액체, 100 ℃ 아래서 끓음', 'GeCl₄, 액체, 84 ℃에서 끓음'], ['색', '어두운 회색', '회백색']];
       return `<table class="cmp"><tr><th></th><th>${L('에카규소 (1871 예언)', 'Eka-silicon (1871)')}</th><th>${L('저마늄 (1886 발견)', 'Germanium (1886)')}</th></tr>${R.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r h">${r[2]}</td></tr>`).join('')}</table>
         <div class="h2x-ctl"><button type="button" data-a="all">${L('전부 공개', 'Reveal all')}</button><span class="m" data-m></span></div>`; },
-    bind(st){ const upd = () => { const n = st.querySelectorAll('td.r:not(.h)').length; st.querySelector('[data-m]').textContent = n === 6 ? L('🎯 15년 전 예언이 거의 그대로!', '🎯 A 15-year-old prediction, almost exact!') : `${n}/6`; };
+    bind(st){ const upd = () => { const n = st.querySelectorAll('td.r:not(.h)').length; st.querySelector('[data-m]').textContent = n === 6 ? L('15년 전 예언이 거의 그대로!', ' A 15-year-old prediction, almost exact!') : `${n}/6`; };
       st.querySelectorAll('td.r').forEach(td => td.addEventListener('click', () => { if(!td.classList.contains('h')) return; td.classList.remove('h'); tone(660 + Math.random() * 200, .25); upd(); }));
       st.querySelector('[data-a="all"]').addEventListener('click', () => { st.querySelectorAll('td.r.h').forEach((td, i) => setTimeout(() => { td.classList.remove('h'); tone(700 + i * 60, .2); upd(); }, i * 160)); }); upd(); } };
 
@@ -69410,6 +69413,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
