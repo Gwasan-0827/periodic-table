@@ -6311,7 +6311,8 @@ const CHANGELOG = [
     "말장난 12종 추가: CAt, SHArK, ICeCReAm, CuP, SiNe, CoSiNe, HeLiCoPtEr, WIFI, CArNiVAl, STiCKY, GeNeSiS, 그리고 P·Er·I·O·Dy·C·Ta·B로 쓰는 PErIODyCTaB (L이랑 E는 품절)",
     "말장난 SHUTUP 추가: T는 삼중수소라 수소를 넷 넣어야 해요 (황 + 수소 ×4 + 우라늄 ×2 + 인)",
     "도감 왼쪽 메뉴에 「말장난」 칸이 생겼어요. 찾은 단어는 원소 칸으로 철자가 보이고, 못 찾은 건 몇 글자인지만 보여요. 도감 숫자엔 안 들어가요",
-    "오비탈 크게 보기 안내 문구가 오비탈 고르는 칸이 아래에 있다고 잘못 말하던 것을 고쳤어요"],
+    "오비탈 크게 보기 안내 문구가 오비탈 고르는 칸이 아래에 있다고 잘못 말하던 것을 고쳤어요",
+    "색 고르기 칸을 누르면 브라우저 기본 창 대신 앱 스타일 팝업이 떠요. 색 사각형·무지개 막대·HEX 입력, 견본 16색, 최근에 고른 색 8개까지"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6412,7 +6413,8 @@ const CHANGELOG = [
     "12 new puns: CAt, SHArK, ICeCReAm, CuP, SiNe, CoSiNe, HeLiCoPtEr, WIFI, CArNiVAl, STiCKY, GeNeSiS, and PErIODyCTaB from P, Er, I, O, Dy, C, Ta, B (L and E are sold out)",
     "New pun SHUTUP: T is tritium, so it takes four hydrogens (S + H ×4 + U ×2 + P)",
     "The index has a new Puns tab. Found words show their element tiles; missing ones only show how many symbols they take. Not counted in the index",
-    "Fixed the orbital viewer hint that said the subshell picker was below"],
+    "Fixed the orbital viewer hint that said the subshell picker was below",
+    "Color pickers now open an in-app popup instead of the browser one: color square, hue bar, HEX input, 16 swatches and your 8 most recent colors"],
     },
   },
   {
@@ -68773,5 +68775,148 @@ body.w95 #punRow .pn{border-radius:0;background:#fff;border:2px solid #808080}
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<style>
+/* COLPOP: 브라우저 기본 색 고르기 창 대신 앱 스타일 팝업 (모든 input[type=color]) */
+.cp-pop{position:fixed;z-index:100000;width:248px;padding:12px;border-radius:16px;box-sizing:border-box;
+  background:rgba(16,19,32,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(154,168,255,.26);box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.3);
+  color:#e6e9f5;font:13px/1.3 inherit;animation:cpIn .16s cubic-bezier(.2,1.2,.4,1);touch-action:none;user-select:none;-webkit-user-select:none}
+@keyframes cpIn{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+.cp-sv{position:relative;height:140px;border-radius:10px;cursor:crosshair;overflow:hidden;
+  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent);background-color:hsl(var(--h),100%,50%)}
+.cp-sv i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.cp-hue{position:relative;height:12px;margin-top:12px;border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}
+.cp-hue i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:hsl(var(--h),100%,50%);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.cp-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.cp-now{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 12px var(--c)}
+.cp-hex{flex:1;min-width:0;font:600 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#e6e9f5;text-transform:uppercase;
+  background:rgba(8,10,16,.6);border:1px solid rgba(154,168,255,.22);border-radius:8px;padding:8px 10px;outline:none;user-select:text;-webkit-user-select:text}
+.cp-hex:focus{border-color:#9aa8ff}
+.cp-hex.bad{border-color:#ff8787}
+.cp-eye{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid rgba(154,168,255,.22);background:rgba(154,168,255,.06);color:#c9d0ff;cursor:pointer;padding:0}
+.cp-eye:hover{border-color:#9aa8ff;color:#fff}
+.cp-eye svg{width:16px;height:16px}
+.cp-lb{margin:12px 0 6px;font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.16em;color:rgba(201,208,255,.5)}
+.cp-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cp-sw button{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:var(--c);cursor:pointer;padding:0;transition:transform .12s}
+.cp-sw button:hover{transform:scale(1.15)}
+.cp-sw button.on{box-shadow:0 0 0 2px #10131f,0 0 0 3.5px #fff}
+.cp-sw:empty::after{content:attr(data-empty);grid-column:1/-1;font-size:11px;color:rgba(201,208,255,.4)}
+input[type=color].cp-on{outline:2px solid #9aa8ff;outline-offset:2px}
+body.w95 .cp-pop{border-radius:0;background:#c0c0c0;color:#111;border:2px outset #fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.w95 .cp-hex{background:#fff;color:#111;border-radius:0}
+body.w95 .cp-lb{color:#333}
+</style>
+<script>
+(function(){
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en';
+  const SW = ['#7cc4ff','#6b70ff','#9aa8ff','#b197fc','#e599f7','#ff78a0','#ff6b6b','#ff922b',
+              '#ffd43b','#a9e34b','#69db7c','#5bffa7','#38d9a9','#66d9e8','#ffffff','#868e96'];
+  const LSR = 'pt_colrecent';
+  const recent = () => { try{ const a = JSON.parse(localStorage.getItem(LSR) || '[]'); return Array.isArray(a) ? a.slice(0, 8) : []; }catch(e){ return []; } };
+  const pushRecent = c => { try{ const a = recent().filter(x => x !== c); a.unshift(c); localStorage.setItem(LSR, JSON.stringify(a.slice(0, 8))); }catch(e){} };
+  const hex2rgb = h => { h = h.replace('#', ''); if(h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const rgb2hex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  function rgb2hsv(r, g, b){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
+    if(d){ h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if(h < 0) h += 360; }
+    return [h, mx ? d / mx : 0, mx]; }
+  function hsv2rgb(h, s, v){ const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0;
+    if(h < 60) [r, g, b] = [c, x, 0]; else if(h < 120) [r, g, b] = [x, c, 0]; else if(h < 180) [r, g, b] = [0, c, x];
+    else if(h < 240) [r, g, b] = [0, x, c]; else if(h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x];
+    return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>';
+
+  let pop = null, inp = null, H = 0, S = 0, V = 1, startVal = '';
+  function emit(type){ try{ inp.dispatchEvent(new Event(type, { bubbles: true })); }catch(e){} }
+  function cur(){ const [r, g, b] = hsv2rgb(H, S, V); return rgb2hex(r, g, b); }
+  function paint(fromHex){
+    if(!pop) return;
+    const c = cur();
+    pop.style.setProperty('--h', H.toFixed(1));
+    const sv = pop.querySelector('.cp-sv i'); sv.style.left = (S * 100) + '%'; sv.style.top = ((1 - V) * 100) + '%'; sv.style.background = c;
+    pop.querySelector('.cp-hue i').style.left = (H / 360 * 100) + '%';
+    const now = pop.querySelector('.cp-now'); now.style.background = c; now.style.setProperty('--c', c);
+    const hx = pop.querySelector('.cp-hex'); if(!fromHex){ hx.value = c.toUpperCase(); hx.classList.remove('bad'); }
+    pop.querySelectorAll('.cp-sw button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  }
+  function apply(fromHex){
+    if(!inp) return;
+    const c = cur();
+    paint(fromHex);
+    if(inp.value !== c){ inp.value = c; emit('input'); }
+  }
+  function setHex(c){ const [h, s, v] = rgb2hsv(...hex2rgb(c)); if(s > 0 && v > 0) H = h; S = s; V = v; }
+  function close(commit){
+    if(!pop) return;
+    if(inp){ if(commit !== false && inp.value !== startVal){ emit('change'); pushRecent(inp.value); } inp.classList.remove('cp-on'); }
+    pop.remove(); pop = null; inp = null;
+    document.removeEventListener('pointerdown', outside, true);
+    window.removeEventListener('resize', place); document.removeEventListener('scroll', onScroll, true);
+    document.removeEventListener('keydown', onKey, true);
+  }
+  function outside(e){ if(pop && !pop.contains(e.target) && e.target !== inp) close(); }
+  function onScroll(e){ if(pop && !pop.contains(e.target)) place(); }
+  function onKey(e){ if(e.key === 'Escape'){ e.stopPropagation(); if(inp){ inp.value = startVal; emit('input'); } close(false); } else if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('cp-hex')){ close(); } }
+  function place(){
+    if(!pop || !inp) return;
+    const r = inp.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
+    if(y + h > vh - 8) y = Math.max(8, r.top - h - 8);
+    x = Math.max(8, Math.min(vw - w - 8, x));
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  function drag(el, fn){
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      const mv = ev => { const r = el.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))); apply(); };
+      mv(e);
+      const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  }
+  function open(el){
+    close();
+    inp = el; startVal = el.value || '#000000';
+    setHex(startVal);
+    el.classList.add('cp-on');
+    pop = document.createElement('div'); pop.className = 'cp-pop'; pop.setAttribute('role', 'dialog');
+    const sw = L => L.map(c => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('');
+    pop.innerHTML = `<div class="cp-sv"><i></i></div><div class="cp-hue"><i></i></div>
+      <div class="cp-row"><span class="cp-now"></span><input class="cp-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX">${window.EyeDropper ? `<button type="button" class="cp-eye" title="${EN() ? 'Pick from screen' : '화면에서 고르기'}">${EYE}</button>` : ''}</div>
+      <div class="cp-lb">${EN() ? 'SWATCHES' : '견본'}</div><div class="cp-sw">${sw(SW)}</div>
+      <div class="cp-lb">${EN() ? 'RECENT' : '최근'}</div><div class="cp-sw cp-rc" data-empty="${EN() ? 'Nothing yet' : '아직 없어요'}">${sw(recent())}</div>`;
+    document.body.appendChild(pop);
+    drag(pop.querySelector('.cp-sv'), (x, y) => { S = x; V = 1 - y; });
+    drag(pop.querySelector('.cp-hue'), x => { H = Math.min(359.9, x * 360); });
+    const hx = pop.querySelector('.cp-hex');
+    hx.addEventListener('input', () => {
+      let v = hx.value.trim(); if(v && v[0] !== '#') v = '#' + v;
+      if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)){ hx.classList.remove('bad'); setHex(v); apply(true); } else hx.classList.add('bad');
+    });
+    pop.addEventListener('click', e => {
+      const b = e.target.closest('.cp-sw button');
+      if(b){ setHex(b.dataset.c); apply(); return; }
+      if(e.target.closest('.cp-eye')){
+        try{ new EyeDropper().open().then(r => { if(r && r.sRGBHex && pop){ setHex(r.sRGBHex.startsWith('#') ? r.sRGBHex : rgb2hex(...(r.sRGBHex.match(/\d+/g) || [0, 0, 0]).map(Number))); apply(); } }).catch(() => {}); }catch(_){}
+      }
+    });
+    paint();
+    place();
+    setTimeout(() => { document.addEventListener('pointerdown', outside, true); }, 0);
+    window.addEventListener('resize', place); document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('keydown', onKey, true);
+  }
+  // 기본 창이 안 뜨게 click을 가로채고 우리 팝업을 연다
+  document.addEventListener('click', e => {
+    const el = e.target && e.target.closest && e.target.closest('input[type=color]');
+    if(!el || el.disabled) return;
+    e.preventDefault();
+    if(pop && inp === el){ close(); return; }
+    open(el);
+  }, true);
+  window.rxColorPop = { open, close };
+})();
+</script>
 </body>
 </html>
