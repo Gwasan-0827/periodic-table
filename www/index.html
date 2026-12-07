@@ -6256,7 +6256,8 @@ const CHANGELOG = [
     "새 꼬리표 「아미노산」: 글라이신·알라닌·세린·류신·라이신·히스티딘·트립토판·글루탐산 8종",
     "단백질을 만드는 아미노산 20종을 다 채웠어요: 발린·아이소류신·페닐알라닌·타이로신·시스테인·메싸이오닌·프롤린·트레오닌·아스파라긴·아스파르트산·글루타민·아르지닌 12종 추가",
     "결과 창 NEW 배지 리워크: 흰 상자 대신 민트색 // NEW 라벨, 처음 찾으면 민트 「NEW」 도장이 쾅 찍혀요",
-    "학습 › 작용기 탭 리워크: 위쪽 작용기 칩 줄, 작용기만 빛나는 3D 예시 분자, R 자리에 메틸·에틸·프로필·페닐을 골라 끼워 보는 실험(에틸 + –OH = 에탄올)"],
+    "학습 › 작용기 탭 리워크: 위쪽 작용기 칩 줄, 작용기만 빛나는 3D 예시 분자, R 자리에 메틸·에틸·프로필·페닐을 골라 끼워 보는 실험(에틸 + –OH = 에탄올)",
+    "작용기 그림도 광택 구슬 막대-공 모형으로: 빛 반사 원자, 그라데이션 결합, 작용기 색으로 빛나는 유리판과 모서리 괄호"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6282,7 +6283,8 @@ const CHANGELOG = [
     "New tag \"Amino acid\": glycine, alanine, serine, leucine, lysine, histidine, tryptophan and glutamic acid",
     "All 20 protein amino acids are in: valine, isoleucine, phenylalanine, tyrosine, cysteine, methionine, proline, threonine, asparagine, aspartic acid, glutamine and arginine join the codex",
     "Result NEW badge reworked: a mint // NEW label instead of the white box, plus a mint NEW stamp that thunks down on first finds",
-    "Learn › Functional groups reworked: a chip row up top, 3D example molecules with the group glowing, and a snap-it-on lab where you pick methyl, ethyl, propyl or phenyl for R (ethyl + –OH = ethanol)"],
+    "Learn › Functional groups reworked: a chip row up top, 3D example molecules with the group glowing, and a snap-it-on lab where you pick methyl, ethyl, propyl or phenyl for R (ethyl + –OH = ethanol)",
+    "The functional group diagrams are now glossy ball-and-stick: shiny atoms, gradient bonds, and a glowing glass panel with corner brackets in the group colour"],
     },
   },
   {
@@ -69095,7 +69097,8 @@ body.w95 .rx5-newst{color:#008000;border-color:#008000;box-shadow:none;backgroun
 .fg2-chips button.on{border-color:var(--gc);box-shadow:0 0 0 1px var(--gc),0 0 14px color-mix(in srgb,var(--gc) 35%,transparent);background:color-mix(in srgb,var(--gc) 18%,rgba(10,12,28,.6))}
 .fg2-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
 .fg2 .fg-det{position:static}
-.fg2 .fg-det svg.st{max-width:240px}
+.fg2 .fg-det svg.st{max-width:260px;margin:4px auto 8px;overflow:visible}
+.fg2 svg.fg2st .fg2a{transition:transform .2s}
 .fg2-v{--gc:#9aa8ff;border-radius:18px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 8%,rgba(255,255,255,.03)),rgba(255,255,255,.012));border:1px solid color-mix(in srgb,var(--gc) 26%,rgba(150,160,255,.14))}
 .fg2-mode{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(0,0,0,.25);margin-bottom:10px}
 .fg2-mode button{flex:1;font:inherit;font-size:12.5px;font-weight:800;padding:7px 8px;border:0;border-radius:9px;cursor:pointer;color:#a6addf;background:none}
@@ -69203,21 +69206,46 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   const RP = { co:['메틸','Methyl'], ether:['메틸','Methyl'], coo:['에틸','Ethyl'] };   // R′ 고정
   function draw(g){
     const pts = g.at, xs = pts.map(a => a[1]), ys = pts.map(a => a[2]);
-    const minX = Math.min(...xs) - 26, maxX = Math.max(...xs) + 26, minY = Math.min(...ys) - 26, maxY = Math.max(...ys) + 26;
+    const minX = Math.min(...xs) - 34, maxX = Math.max(...xs) + 34, minY = Math.min(...ys) - 44, maxY = Math.max(...ys) + 34;
+    const dk = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, gg = n >> 8 & 255, b = n & 255; const m = (c, t) => Math.round(c + (t - c) * k); return `rgb(${m(r, 22)},${m(gg, 24)},${m(b, 52)})`; };
+    const els = [...new Set(pts.map(a => a[0]).filter(e => !/^R/.test(e)))];
+    let defs = els.map(e => { const c = COL[e] || '#ccc'; return `<radialGradient id="fgA_${e}" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="${c}"/><stop offset=".78" stop-color="${dk(c, .45)}"/><stop offset="1" stop-color="${dk(c, .75)}"/></radialGradient>`; }).join('');
+    defs += `<radialGradient id="fgA_R" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4a4f9a"/><stop offset="1" stop-color="#191b42"/></radialGradient>`;
+    defs += `<filter id="fgGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter><filter id="fgSh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>`;
     const gi = pts.map((a, i) => a[3] ? i : -1).filter(i => i >= 0);
-    let hl = '';
-    if(gi.length){ const gx = gi.map(i => pts[i][1]), gy = gi.map(i => pts[i][2]); const x0 = Math.min(...gx) - 20, y0 = Math.min(...gy) - 20, x1 = Math.max(...gx) + 20, y1 = Math.max(...gy) + 20; hl = `<rect class="hl" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="16"/>`; }
+    let box = '';
+    if(gi.length){
+      const gx = gi.map(i => pts[i][1]), gy = gi.map(i => pts[i][2]);
+      const x0 = Math.min(...gx) - 24, y0 = Math.min(...gy) - 24, x1 = Math.max(...gx) + 24, y1 = Math.max(...gy) + 24, w = x1 - x0, h = y1 - y0, c = 11;
+      const br = (x, y, sx, sy) => `<path d="M${x} ${y + sy * c}V${y}H${x + sx * c}" fill="none" stroke="${g.gc}" stroke-width="2.6" stroke-linecap="round"/>`;
+      box = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="16" fill="${g.gc}" opacity=".28" filter="url(#fgGlow)"/>
+        <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="16" fill="${g.gc}" fill-opacity=".1" stroke="${g.gc}" stroke-opacity=".55" stroke-width="1.2"/>
+        <rect x="${x0 + 3}" y="${y0 + 3}" width="${w - 6}" height="${h * .42}" rx="13" fill="#fff" fill-opacity=".05"/>
+        ${br(x0 - 4, y0 - 4, 1, 1)}${br(x1 + 4, y0 - 4, -1, 1)}${br(x0 - 4, y1 + 4, 1, -1)}${br(x1 + 4, y1 + 4, -1, -1)}
+        <g transform="translate(${x1 + 4},${y0 - 14})"><rect x="${-g.f.length * 7.6 - 14}" y="-9" width="${g.f.length * 7.6 + 14}" height="18" rx="9" fill="${g.gc}"/><text x="${-(g.f.length * 7.6 + 14) / 2}" y="0.5" style="font:900 11px ui-monospace,monospace;fill:#10122a;text-anchor:middle;dominant-baseline:central">${g.f}</text></g>`;
+    }
     const bonds = g.bd.map(([i, j, o, gg]) => {
-      const a = pts[i], b = pts[j], dx = b[1] - a[1], dy = b[2] - a[2], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 3.6, ny = dx / L * 3.6;
-      const ln = (ox, oy) => `<line class="bd${gg ? ' g' : ''}" x1="${a[1] + ox}" y1="${a[2] + oy}" x2="${b[1] + ox}" y2="${b[2] + oy}"/>`;
-      return o === 2 ? ln(nx, ny) + ln(-nx, -ny) : ln(0, 0);
-    }).join('');
+      const a = pts[i], b = pts[j], dx = b[1] - a[1], dy = b[2] - a[2], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const ca = /^R/.test(a[0]) ? '#4a4f9a' : (COL[a[0]] || '#ccc'), cb = /^R/.test(b[0]) ? '#4a4f9a' : (COL[b[0]] || '#ccc');
+      const id = `fgB${i}_${j}`;
+      const lg = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}"><stop offset=".35" stop-color="${ca}"/><stop offset=".65" stop-color="${cb}"/></linearGradient>`;
+      const W = o === 2 ? 4.6 : 6.4;
+      const one = k => { const ox = nx * k, oy = ny * k; return `<line x1="${a[1] + ox}" y1="${a[2] + oy}" x2="${b[1] + ox}" y2="${b[2] + oy}" stroke="#0a0c1e" stroke-width="${W + 3}" stroke-linecap="round"/>
+        <line x1="${a[1] + ox}" y1="${a[2] + oy}" x2="${b[1] + ox}" y2="${b[2] + oy}" stroke="url(#${id})" stroke-width="${W}" stroke-linecap="round"/>
+        <line x1="${a[1] + ox - nx * W * .22}" y1="${a[2] + oy - ny * W * .22}" x2="${b[1] + ox - nx * W * .22}" y2="${b[2] + oy - ny * W * .22}" stroke="#fff" stroke-opacity=".38" stroke-width="${W * .28}" stroke-linecap="round"/>`; };
+      return lg + (o === 2 ? one(4.2) + one(-4.2) : one(0));
+    });
     const atoms = pts.map(a => {
-      const R = /^R/.test(a[0]), r = a[0] === 'H' ? 11 : 15;
-      return R ? `<g class="at r"><circle cx="${a[1]}" cy="${a[2]}" r="16"/><text x="${a[1]}" y="${a[2]}">${a[0]}</text></g>`
-               : `<g class="at"><circle cx="${a[1]}" cy="${a[2]}" r="${r}" fill="${COL[a[0]] || '#ccc'}"${a[3] ? ` stroke="${g.gc}" stroke-width="2.5"` : ''}/><text x="${a[1]}" y="${a[2]}"${a[0] === 'H' ? ' style="font-size:12px"' : ''}>${a[0]}</text></g>`;
+      const R = /^R/.test(a[0]), r = R ? 17 : a[0] === 'H' ? 12 : 17;
+      const sh = `<ellipse cx="${a[1] + 2}" cy="${a[2] + r * .78}" rx="${r * .8}" ry="${r * .28}" fill="#000" opacity=".45" filter="url(#fgSh)"/>`;
+      if(R) return `<g class="fg2a">${sh}<circle cx="${a[1]}" cy="${a[2]}" r="${r}" fill="url(#fgA_R)" stroke="rgba(170,180,255,.55)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${a[1]}" y="${a[2]}" style="font:900 14px system-ui,sans-serif;fill:#c9cdf2;text-anchor:middle;dominant-baseline:central">${a[0]}</text></g>`;
+      const ring = a[3] ? `<circle cx="${a[1]}" cy="${a[2]}" r="${r + 3.5}" fill="none" stroke="${g.gc}" stroke-width="2.2" opacity=".9"/><circle cx="${a[1]}" cy="${a[2]}" r="${r + 6}" fill="${g.gc}" opacity=".22" filter="url(#fgSh)"/>` : '';
+      const light = a[0] === 'H' || a[0] === 'C' || a[0] === 'S' || a[0] === 'Cl';
+      return `<g class="fg2a">${sh}${ring}<circle cx="${a[1]}" cy="${a[2]}" r="${r}" fill="url(#fgA_${a[0]})"/>
+        <ellipse cx="${a[1] - r * .32}" cy="${a[2] - r * .4}" rx="${r * .38}" ry="${r * .22}" fill="#fff" opacity=".55" transform="rotate(-28 ${a[1] - r * .32} ${a[2] - r * .4})"/>
+        <text x="${a[1]}" y="${a[2] + 1}" style="font:900 ${a[0] === 'H' ? 12 : 15}px system-ui,sans-serif;fill:${light ? '#14162e' : '#fff'};text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:${light ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'};stroke-width:2px">${a[0]}</text></g>`;
     }).join('');
-    return `<svg class="st" viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}">${hl}${bonds}${atoms}</svg>`;
+    return `<svg class="st fg2st" viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}"><defs>${defs}${bonds.map(b => b.slice(0, b.indexOf('</linearGradient>') + 17)).join('')}</defs>${box}${bonds.map(b => b.slice(b.indexOf('</linearGradient>') + 17)).join('')}${atoms}</svg>`;
   }
 
   const has = n => { try{ return found.has(n); }catch(e){ return false; } };
@@ -69325,5 +69353,6 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
