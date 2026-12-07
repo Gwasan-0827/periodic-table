@@ -6319,7 +6319,8 @@ const CHANGELOG = [
     "말장난 SHUTUP 추가: T는 삼중수소라 수소를 넷 넣어야 해요 (황 + 수소 ×4 + 우라늄 ×2 + 인)",
     "도감 왼쪽 메뉴에 「말장난」 칸이 생겼어요. 찾은 단어는 원소 칸으로 철자가 보이고, 못 찾은 건 몇 글자인지만 보여요. 도감 숫자엔 안 들어가요",
     "오비탈 크게 보기 안내 문구가 오비탈 고르는 칸이 아래에 있다고 잘못 말하던 것을 고쳤어요",
-    "색 고르기 칸을 누르면 브라우저 기본 창 대신 앱 스타일 팝업이 떠요. 색 사각형·무지개 막대·HEX 입력, 견본 16색, 최근에 고른 색 8개까지"],
+    "색 고르기 칸을 누르면 브라우저 기본 창 대신 앱 스타일 팝업이 떠요. 색 사각형·무지개 막대·HEX 입력, 견본 16색, 최근에 고른 색 8개까지",
+    "오비탈 볼륨 보기에서 폰으로 볼 때 덩이를 가로지르던 줄(이음매)을 줄였어요. 계산 정밀도를 높이고, 안개 질감 계산과 광선 단계를 폰에서도 안전하게 바꿨어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6421,7 +6422,8 @@ const CHANGELOG = [
     "New pun SHUTUP: T is tritium, so it takes four hydrogens (S + H ×4 + U ×2 + P)",
     "The index has a new Puns tab. Found words show their element tiles; missing ones only show how many symbols they take. Not counted in the index",
     "Fixed the orbital viewer hint that said the subshell picker was below",
-    "Color pickers now open an in-app popup instead of the browser one: color square, hue bar, HEX input, 16 swatches and your 8 most recent colors"],
+    "Color pickers now open an in-app popup instead of the browser one: color square, hue bar, HEX input, 16 swatches and your 8 most recent colors",
+    "Reduced the seams that cut across orbital volumes on phones: higher precision, a phone-safe noise, and jittered ray steps"],
     },
   },
   {
@@ -68208,13 +68210,13 @@ const RX_EL_XTAL = {"Li":["bcc",3.49],"Be":["hcp",2.29,1.567],"Na":["bcc",4.23],
   const O = RX_ORB;
   const EN = () => typeof LANG !== 'undefined' && LANG === 'en';
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FS = `precision highp float;
+  const FS = `precision highp float;precision highp sampler2D;
 uniform vec4 V;uniform vec3 CT;uniform float RB;uniform float DM;uniform float LO;uniform float TM;uniform float LL;uniform float MM;
 uniform float AN[7];uniform vec3 CP;uniform vec3 CN;uniform sampler2D RT;
-float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float h3(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
-float tex(float i){ vec4 c=texture2D(RT,vec2((i+.5)/128.,.5)); return (c.r*255.*256.+c.g*255.)/65535.*2.-1.; }
+float tex(float i){ highp vec4 c=texture2D(RT,vec2((i+.5)/128.,.5)); return (c.r*255.*256.+c.g*255.)/65535.*2.-1.; }
 float rad(float r){ float f=clamp(r/RB,0.,1.)*127.; float i=floor(f); return mix(tex(i),tex(min(127.,i+1.)),f-i); }
 float ang(int l,int m,vec3 d){ float x=d.x,y=d.y,z=d.z;
   if(l==0) return 1.;
@@ -68228,8 +68230,9 @@ void main(){
   float cY=cos(V.x),sY=sin(V.x),cX=cos(V.y),sX=sin(V.y);
   int l=int(LL+.5), m=int(MM+.5); bool sum=MM<-.5;
   vec3 acc=vec3(0.); float aa=0.; const int NS=__NS__;
+  float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   for(int i=0;i<NS;i++){
-    float t=(float(i)+.5)/float(NS)*2.-1.;
+    float t=(float(i)+jt)/float(NS)*2.-1.;
     float y=uv.y*cX+t*sX, z1=-uv.y*sX+t*cX, x=uv.x*cY-z1*sY, z=uv.x*sY+z1*cY;
     if(x*x+y*y+z*z>1.) continue;
     vec3 q=vec3(x,z,-y); float r=length(q)+1e-4; vec3 dn=q/r;
@@ -68313,7 +68316,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.uniform4f(U.V, Vw.yaw, Vw.pitch, Vw.zoom || 1, 0);
     gl.uniform3f(U.CT, W / 2, H / 2, Math.min(W, H) * .46);
-    gl.uniform1f(U.RB, p.RB); gl.uniform1f(U.DM, p.DM); gl.uniform1f(U.LO, p.LO); gl.uniform1f(U.TM, now / 1000);
+    gl.uniform1f(U.RB, p.RB); gl.uniform1f(U.DM, p.DM); gl.uniform1f(U.LO, p.LO); gl.uniform1f(U.TM, (now / 1000) % 600);
     gl.uniform1f(U.LL, p.L); gl.uniform1f(U.MM, m == null ? (RX_ANG[sub.l].length > 1 ? -1 : 0) : m);
     gl.uniform1fv(U.AN, new Float32Array(p.AN));
     gl.uniform3f(U.CP, p.col[0] / 255, p.col[1] / 255, p.col[2] / 255);
@@ -69041,5 +69044,6 @@ body.w95 .cp-lb{color:#333}
   window.rxColorPop = { open, close };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
