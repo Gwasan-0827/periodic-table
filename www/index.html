@@ -6305,7 +6305,8 @@ const CHANGELOG = [
     "코발라민 2D 구조식 정리: 코발트가 코린 고리 한가운데, 뉴클레오타이드 꼬리는 옆으로",
     "도감 정렬 고르기가 폰 기본 선택 창 대신 앱 안 팝업으로 떠요",
     "다른 고르기 창(비교 창, 오비탈 고르기, 결합 판별기, 원소 비교 카드 등)도 전부 앱 안 팝업으로 바꿨어요. 항목이 많으면 검색칸이 생겨요",
-    "새 물질 2종: 액정 분자 5CB (C ×18 + H ×19 + N), 그리고 그걸로 만드는 슬픈 혼합물 하나"],
+    "새 물질 2종: 액정 분자 5CB (C ×18 + H ×19 + N), 그리고 그걸로 만드는 슬픈 혼합물 하나",
+    "시작 화면 색을 과산 색(#6B70FF → #5BFFA7)으로 바꿨어요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6400,7 +6401,8 @@ const CHANGELOG = [
     "Cleaned up the cobalamin 2D structure: cobalt sits in the middle of the corrin ring, with the nucleotide tail off to the side",
     "The codex sort picker now opens as an in-app popup instead of the phone’s default picker",
     "All other pickers (compare, orbital pick, bond checker, element cards and more) now use the in-app popup too, with a search box for long lists",
-    "2 new substances: the liquid-crystal molecule 5CB (C ×18 + H ×19 + N), plus a sad mixture you can make with it"],
+    "2 new substances: the liquid-crystal molecule 5CB (C ×18 + H ×19 + N), plus a sad mixture you can make with it",
+    "The start screen now uses Gwasan’s colors (#6B70FF → #5BFFA7)"],
     },
   },
   {
@@ -45505,7 +45507,7 @@ void main(){
   }
 </style>
 <style>
-  /* ═══ 시작 화면: 페리윙클 모션 그래픽. 카메라가 확 빠지며 날카로운 조각들이 박자에 맞춰 모이고, "//"로 화면을 벤다 ═══ */
+  /* ═══ 시작 화면 (b778부터 과산 퍼스널 컬러 #6B70FF → #5BFFA7, 막힘 상태 주황은 그대로): 페리윙클 모션 그래픽. 카메라가 확 빠지며 날카로운 조각들이 박자에 맞춰 모이고, "//"로 화면을 벤다 ═══ */
   #rxIntro.pw{background:#0a0b1a;overflow:hidden}
   #rxIntro.pw canvas.pw-main{position:absolute;inset:0;width:100%;height:100%;display:block}
   .pw-half{position:absolute;inset:0;transition:transform .75s cubic-bezier(.7,0,.2,1),filter .75s;will-change:transform}
@@ -45514,12 +45516,12 @@ void main(){
   #rxIntro.pw.split .pw-main{display:none}
   #rxIntro.pw.hit .pw-main{filter:invert(1) hue-rotate(180deg) contrast(1.3)}
   .pw-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-  .pw-slash line.rc{stroke:#7df9ff;opacity:.75;transform:translateX(-4px);filter:none;stroke-width:2}
-  .pw-slash line.rm{stroke:#ff6ec7;opacity:.75;transform:translateX(4px);filter:none;stroke-width:2}
+  .pw-slash line.rc{stroke:#5bffa7;opacity:.75;transform:translateX(-4px);filter:none;stroke-width:2}
+  .pw-slash line.rm{stroke:#6b70ff;opacity:.75;transform:translateX(4px);filter:none;stroke-width:2}
   #rxIntro.pw.open .pw-slash line.core{stroke-width:16;transition:stroke-width .25s ease-out}
   .pw-slash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
   #rxIntro.pw.slice .pw-slash{opacity:1}
-  .pw-slash line{stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 20px #8c9eff);stroke-dasharray:1 1;stroke-dashoffset:1}
+  .pw-slash line{stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 20px #6b70ff);stroke-dasharray:1 1;stroke-dashoffset:1}
   #rxIntro.pw.slice .pw-slash line{animation:pwDraw .2s cubic-bezier(.6,0,.2,1) forwards}
   @keyframes pwDraw{to{stroke-dashoffset:0}}
   #rxIntro.pw.open .pw-slash{opacity:0;transition:opacity .4s .2s}
@@ -45531,23 +45533,23 @@ void main(){
   #rxIntro.pw .pw-load{width:min(460px,82vw)}
   .pw-lmsg{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px;font:600 12.5px/1.3 ui-monospace,Menlo,'IBM Plex Sans KR',monospace;letter-spacing:.04em}
   .pw-lmsg .in-msg{margin:0;color:#c5cbff;min-height:1.3em;text-align:left;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .pw-lmsg .in-msg::after{content:'▍';margin-left:2px;color:#8c9eff;animation:pwBlink .7s steps(1) infinite}
+  .pw-lmsg .in-msg::after{content:'▍';margin-left:2px;color:#6b70ff;animation:pwBlink .7s steps(1) infinite}
   @keyframes pwBlink{50%{opacity:0}}
   .pw-lmsg .in-msg.sw{animation:pwMsg .22s ease-out}
   @keyframes pwMsg{0%{opacity:0;transform:translateY(6px);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
-  .pw-lmsg b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(140,158,255,.8)}
-  .pw-lmsg b small{font-size:10px;color:#8c9eff;margin-left:1px}
-  .pw-lbar{position:relative;display:flex;align-items:center;gap:8px;font:700 15px/1 ui-monospace,monospace;color:#8c9eff}
+  .pw-lmsg b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(107,112,255,.8)}
+  .pw-lmsg b small{font-size:10px;color:#6b70ff;margin-left:1px}
+  .pw-lbar{position:relative;display:flex;align-items:center;gap:8px;font:700 15px/1 ui-monospace,monospace;color:#6b70ff}
   .pw-segs{flex:1;display:grid;grid-template-columns:repeat(28,1fr);gap:3px;height:13px;transform:skewX(-24deg)}
-  .pw-segs i{background:rgba(140,158,255,.12);border-radius:1px;transition:background .12s,box-shadow .12s}
-  .pw-segs i.on{background:linear-gradient(180deg,#c5cbff,#7f8ff0);box-shadow:0 0 8px rgba(140,158,255,.75)}
-  .pw-segs i.head{background:#fff;box-shadow:0 0 12px #fff,0 0 22px #8c9eff}
+  .pw-segs i{background:rgba(107,112,255,.12);border-radius:1px;transition:background .12s,box-shadow .12s}
+  .pw-segs i.on{background:linear-gradient(180deg,#5bffa7,#6b70ff);box-shadow:0 0 8px rgba(107,112,255,.75)}
+  .pw-segs i.head{background:#fff;box-shadow:0 0 12px #fff,0 0 22px #6b70ff}
   .pw-segs.full i.on{animation:pwFull .5s ease-out}
   @keyframes pwFull{0%{background:#fff;box-shadow:0 0 16px #fff}100%{}}
   .pw-lsub{display:flex;justify-content:space-between;margin-top:7px;font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.2em;color:rgba(197,203,255,.45)}
   #rxIntro.pw.stuck .pw-segs i.on{background:linear-gradient(180deg,#ffd8a8,#ff922b);box-shadow:0 0 8px rgba(255,146,43,.7)}
   #rxIntro.pw.stuck .pw-lmsg .in-msg{color:#ffb36b}
-  #rxIntro.pw .in-bar i{background:linear-gradient(90deg,#8c9eff,#c5cbff)}
+  #rxIntro.pw .in-bar i{background:linear-gradient(90deg,#6b70ff,#5bffa7)}
   #rxIntro.pw.open .in-foot{opacity:0;transition:opacity .2s}
   #rxIntro.pw.open .pw-hud{animation:none;opacity:0;transition:opacity .2s}
   #rxIntro.pw.stuck .pw-slash line{stroke:#ffb36b;filter:drop-shadow(0 0 6px #ff922b)}
@@ -45567,8 +45569,8 @@ void main(){
               en: { load: 'Aligning elements', fail: 'The blade bounced off', hint: 'Gently drag the nitroglycerin onto the logo', boom: 'Solved it physically' } };
   const tt = k => T[LANG === 'en' ? 'en' : 'ko'][k];
   const SYMS = EL.map(e => e.s);
-  const PW = '#8c9eff', PW_L = '#c5cbff', PW_D = '#5c6bc0';
-  const pw = a => `rgba(140,158,255,${a})`, pwl = a => `rgba(197,203,255,${a})`;
+  const PW = '#6b70ff', PW_L = '#c5cbff', PW_D = '#5c6bc0';
+  const pw = a => `rgba(107,112,255,${a})`, pwl = a => `rgba(197,203,255,${a})`;
   // ── 가감속 ──
   const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
   const seg = (t, a, b) => cl((t - a) / (b - a));
@@ -45823,14 +45825,14 @@ void main(){
         x.fillStyle = `rgba(226,230,255,${a})`; x.beginPath(); x.arc(sx, sy, s.r, 0, 6.283); x.fill();
         if(s.r > 1.4){ x.strokeStyle = `rgba(226,230,255,${a * .5})`; x.lineWidth = .8; x.beginPath(); x.moveTo(sx - 6, sy); x.lineTo(sx + 6, sy); x.moveTo(sx, sy - 6); x.lineTo(sx, sy + 6); x.stroke(); } });
       // 지평선 빛
-      const hg = x.createRadialGradient(ox, hy, 0, ox, hy, W * .6); hg.addColorStop(0, 'rgba(160,176,255,.38)'); hg.addColorStop(.4, 'rgba(140,158,255,.14)'); hg.addColorStop(1, 'rgba(140,158,255,0)');
+      const hg = x.createRadialGradient(ox, hy, 0, ox, hy, W * .6); hg.addColorStop(0, 'rgba(160,176,255,.38)'); hg.addColorStop(.4, 'rgba(107,112,255,.14)'); hg.addColorStop(1, 'rgba(107,112,255,0)');
       x.fillStyle = hg; x.fillRect(0, 0, W, H);
       x.fillStyle = 'rgba(214,220,255,.9)'; x.fillRect(0, hy - 1, W, 1.5);
       // 원근 격자 바닥: 소실점은 화면 가운데, 가로줄은 앞으로 흘러온다
       x.save(); x.beginPath(); x.rect(0, hy, W, H - hy); x.clip();
       const vx = ox - cam.cx * .15 * U, depth = H - hy;
       x.lineWidth = 1;
-      for(let k = -14; k <= 14; k++){ const bx = vx + k * W * .16; x.strokeStyle = `rgba(140,158,255,${.34 - Math.abs(k) * .012})`; x.beginPath(); x.moveTo(vx + k * 6, hy); x.lineTo(vx + (bx - vx) * 4, H + depth * 3); x.stroke(); }
+      for(let k = -14; k <= 14; k++){ const bx = vx + k * W * .16; x.strokeStyle = `rgba(107,112,255,${.34 - Math.abs(k) * .012})`; x.beginPath(); x.moveTo(vx + k * 6, hy); x.lineTo(vx + (bx - vx) * 4, H + depth * 3); x.stroke(); }
       const ph = RX_REDUCED ? 0 : (t * .0006) % 1;
       // 베기 직전 충격파: 바닥 격자가 가운데서부터 출렁인다
       const rp = charge && !RX_REDUCED ? seg(performance.now(), chargeAt + 300, chargeAt + 1300) : 0, rA = rp > 0 && rp < 1 ? (1 - rp) * depth * .09 : 0;
@@ -45944,7 +45946,7 @@ void main(){
       if(x.createConicGradient){
         // 원뿔 그라데이션: 꼭대기에서만 흰↔검이 딱 갈리고, 한 바퀴 돌며 부드럽게 이어진다
         const g = x.createConicGradient(-Math.PI / 2, 0, 0);
-        g.addColorStop(0, '#0b0d2a'); g.addColorStop(.06, '#1a1f55'); g.addColorStop(.25, '#4f5bb8'); g.addColorStop(.5, '#7f8ff0'); g.addColorStop(.75, '#b3bdff'); g.addColorStop(.94, '#e6e9ff'); g.addColorStop(1, '#f4f5ff');
+        g.addColorStop(0, '#0b0d2a'); g.addColorStop(.06, '#1a1f55'); g.addColorStop(.25, '#4f5bb8'); g.addColorStop(.5, '#6b70ff'); g.addColorStop(.75, '#b3bdff'); g.addColorStop(.94, '#e6e9ff'); g.addColorStop(1, '#f4f5ff');
         x.beginPath(); x.moveTo(T[0], T[1]); x.quadraticCurveTo(k, -k, Rt[0], Rt[1]); x.quadraticCurveTo(k, k, B[0], B[1]); x.quadraticCurveTo(-k, k, L[0], L[1]); x.quadraticCurveTo(-k, -k, T[0], T[1]); x.closePath();
         x.fillStyle = g; x.fill(); x.restore(); return;
       }
@@ -45985,7 +45987,7 @@ void main(){
           sl.push(mid);
           x.save(); x.shadowColor = charge ? '#fff' : PW; x.shadowBlur = (charge ? 40 : 22) * (DPR); x.fillStyle = charge ? '#fff' : PW_L; x.textAlign = 'center'; x.fillText('/', mid, 0); x.restore();
         } else if(glyph[i] === c){
-          x.fillStyle = chrome; x.textAlign = 'center'; x.shadowColor = 'rgba(140,158,255,.75)'; x.shadowBlur = 16 * DPR;
+          x.fillStyle = chrome; x.textAlign = 'center'; x.shadowColor = 'rgba(107,112,255,.75)'; x.shadowBlur = 16 * DPR;
           if(SMALL.has(i)){ x.save(); x.font = FS; x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else if(SMALL.size){ x.save(); x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else x.fillText(c, mid, 0);
         } else {
           x.save(); x.font = `600 ${F * (W < 700 ? .34 : .5)}px ui-monospace, Menlo, monospace`; x.fillStyle = PW; x.shadowColor = PW; x.shadowBlur = 12 * DPR; x.textAlign = 'center'; x.fillText(glyph[i], mid, 0); x.restore();
@@ -46155,9 +46157,9 @@ void main(){
       tiles.forEach(p => { const tt = t - p.d; if(tt < 0){ alive++; return; } if(tt > p.life) return; alive++;
         const k = tt / 16, a = 1 - Math.pow(tt / p.life, 2), px = p.x + p.vx * k * (1 - tt / p.life * .4), py = p.y + p.vy * k * (1 - tt / p.life * .4) + .0009 * tt * tt;
         g.save(); g.translate(px, py); g.rotate(p.r + p.vr * k); g.globalAlpha = a; const s = p.s;
-        g.fillStyle = 'rgba(140,158,255,.22)'; g.strokeStyle = 'rgba(197,203,255,.95)'; g.lineWidth = 1.4;
+        g.fillStyle = 'rgba(107,112,255,.22)'; g.strokeStyle = 'rgba(197,203,255,.95)'; g.lineWidth = 1.4;
         g.beginPath(); g.roundRect ? g.roundRect(-s / 2, -s / 2, s, s, s * .18) : g.rect(-s / 2, -s / 2, s, s); g.fill(); g.stroke();
-        g.fillStyle = 'rgba(140,158,255,.9)'; g.fillRect(-s * .32, s * .34, s * .64, 2);
+        g.fillStyle = 'rgba(107,112,255,.9)'; g.fillRect(-s * .32, s * .34, s * .64, 2);
         g.fillStyle = '#eef0ff'; g.font = `800 ${s * .38}px Orbit, system-ui, sans-serif`; g.fillText(p.sym, 0, -1); g.restore(); });
       // 바닥 충격파: 지평선 위로 납작한 고리가 퍼진다
       [[40, 1], [200, .55]].forEach(([dl, a0]) => { const p = Math.min(1, Math.max(0, (t - dl) / 900)); if(p <= 0 || p >= 1) return; const e = 1 - Math.pow(1 - p, 3), R = e * G.W * .9;
@@ -68639,5 +68641,6 @@ select.sp-hid{position:absolute!important;opacity:0!important;pointer-events:non
   try{ RX_DEX_ALIAS["깨진 액정"] = "깨진 액정 액정 깨짐 cracked screen 폰 화면 눈물 슬픔 수리비"; }catch(e){}
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
