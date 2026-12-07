@@ -6310,7 +6310,8 @@ const CHANGELOG = [
     "중복 정리: 아줄린과 아줄렌이 같은 분자라서 아줄렌 하나로 합쳤어요. 이미 찾은 기록은 그대로 남아요",
     "빈 자리에 새 물질: 풀발렌 (C ×10 + H ×8). 나프탈렌·아줄렌의 셋째 형제예요",
     "코발라민 2D 구조식 정리: 코발트가 코린 고리 한가운데, 뉴클레오타이드 꼬리는 옆으로",
-    "도감 정렬 고르기가 폰 기본 선택 창 대신 앱 안 팝업으로 떠요"],
+    "도감 정렬 고르기가 폰 기본 선택 창 대신 앱 안 팝업으로 떠요",
+    "다른 고르기 창(비교 창, 오비탈 고르기, 결합 판별기, 원소 비교 카드 등)도 전부 앱 안 팝업으로 바꿨어요. 항목이 많으면 검색칸이 생겨요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6403,7 +6404,8 @@ const CHANGELOG = [
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
     "Cleaned up the cobalamin 2D structure: cobalt sits in the middle of the corrin ring, with the nucleotide tail off to the side",
-    "The codex sort picker now opens as an in-app popup instead of the phone’s default picker"],
+    "The codex sort picker now opens as an in-app popup instead of the phone’s default picker",
+    "All other pickers (compare, orbital pick, bond checker, element cards and more) now use the in-app popup too, with a search box for long lists"],
     },
   },
   {
@@ -68633,6 +68635,111 @@ void main(){
   addEventListener('resize', close);
   document.addEventListener('scroll', close, true);
   let qd = 0; new MutationObserver(() => { if(qd) return; qd = 1; requestAnimationFrame(() => { qd = 0; const d = document.getElementById('dex'); if(d && d.classList.contains('on')) enhance(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<style>
+/* SELPOP: 앱 안의 모든 <select>를 폰 기본 선택 창 대신 앱 팝업으로 (도감 정렬은 DEXSEL이 따로) */
+select.sp-hid{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important}
+.sp-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;max-width:100%;font:inherit;font-size:13px;font-weight:700;color:#e6e9ff;padding:7px 10px 7px 12px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(154,168,255,.13),rgba(154,168,255,.05));border:1px solid rgba(154,168,255,.35);text-align:left;transition:border-color .15s,background .15s;box-sizing:border-box}
+.sp-btn:hover,.sp-btn.on{border-color:#9aa8ff;background:rgba(154,168,255,.2)}
+.sp-btn span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-btn svg{width:14px;height:14px;flex:none;transition:transform .2s}
+.sp-btn.on svg{transform:rotate(180deg)}
+.sp-pop{position:fixed;z-index:2147483100;display:flex;flex-direction:column;min-width:200px;max-width:min(340px,calc(100vw - 16px));max-height:min(62vh,460px);padding:6px;border-radius:14px;
+  background:rgba(16,19,40,.97);border:1px solid rgba(154,168,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:spIn .16s cubic-bezier(.2,1.2,.4,1)}
+@keyframes spIn{from{opacity:0;transform:scale(.94) translateY(-4px)}}
+.sp-pop input{margin:2px 2px 6px;padding:9px 11px;border-radius:9px;border:1px solid rgba(154,168,255,.3);background:rgba(10,12,30,.8);color:#fff;font:inherit;font-size:13.5px;outline:none}
+.sp-pop input:focus{border-color:#9aa8ff}
+.sp-list{overflow:auto;overscroll-behavior:contain}
+.sp-pop .sp-g{padding:9px 10px 4px;font:800 10px/1 ui-monospace,monospace;letter-spacing:.14em;color:#8e99c9}
+.sp-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border:0;border-radius:9px;background:none;color:#dfe3ff;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.sp-pop button:hover{background:rgba(154,168,255,.12)}
+.sp-pop button.on{background:rgba(154,168,255,.2);color:#fff}
+.sp-pop button:disabled{opacity:.4;cursor:default}
+.sp-pop button .ck{margin-left:auto;width:16px;height:16px;flex:none;opacity:0;color:#9aa8ff}
+.sp-pop button.on .ck{opacity:1}
+.sp-pop .sp-none{padding:14px;text-align:center;font-size:12.5px;color:#8e99c9}
+.setbg-light .sp-btn{color:#141821;background:rgba(255,255,255,.7);border-color:rgba(20,24,33,.2)}
+</style>
+<script>
+/* ── 선택 창 통일 (SELPOP 4.4.0, 과산 "ㄱㄱ"): 비교 창·오비탈 고르기·결합 판별기·원소 비교 카드·합성 창 등 <select>를 앱 팝업으로.
+   원래 <select>는 숨겨 두고 값을 바꾼 뒤 change 이벤트를 보냄 → 기존 코드 그대로 동작. 옵션 15개 넘으면 검색칸, optgroup은 머리글로 ── */
+(function(){
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+  const skip = s => s.closest('#dexProg') || s.multiple || s.size > 1 || s.closest('#dvpFx');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let pop = null, cur = null;
+  function label(sel){ const o = sel.options[sel.selectedIndex]; return o ? o.textContent : ''; }
+  function sync(sel){
+    const b = sel._spBtn; if(!b) return;
+    const l = label(sel); if(b._l !== l){ b._l = l; b.firstChild.textContent = l; }
+    b.disabled = sel.disabled;
+  }
+  function enhance(sel){
+    if(sel._spBtn || skip(sel)) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sp-btn';
+    b.innerHTML = `<span></span>${CHEV}`;
+    const ow = sel.offsetWidth; if(ow > 40) b.style.minWidth = ow + 'px';
+    const cs = sel.getAttribute('style') || '';
+    const mw = /min-width:\s*([^;]+)/.exec(cs); if(mw) b.style.minWidth = mw[1];
+    if(sel.getAttribute('aria-label')) b.setAttribute('aria-label', sel.getAttribute('aria-label'));
+    sel.classList.add('sp-hid'); sel.tabIndex = -1; sel._spBtn = b; sel.after(b);
+    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if(pop && cur === sel){ close(); return; } open(sel); });
+    sync(sel);
+  }
+  function close(){ if(pop){ pop.remove(); pop = null; } if(cur && cur._spBtn) cur._spBtn.classList.remove('on'); cur = null; }
+  function open(sel){
+    close(); cur = sel; const b = sel._spBtn; b.classList.add('on');
+    pop = document.createElement('div'); pop.className = 'sp-pop';
+    const opts = [...sel.options], big = opts.length > 15, en = typeof LANG !== 'undefined' && LANG === 'en';
+    pop.innerHTML = (big ? `<input type="search" placeholder="${en ? 'Search' : '검색'}" autocomplete="off">` : '') + '<div class="sp-list"></div>';
+    const list = pop.querySelector('.sp-list');
+    const draw = q => {
+      q = (q || '').trim().toLowerCase(); let h = '', lastG = null, n = 0;
+      opts.forEach((o, i) => {
+        if(q && !o.textContent.toLowerCase().includes(q) && !String(o.value).toLowerCase().includes(q)) return;
+        const g = o.parentElement && o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : null;
+        if(g !== lastG){ lastG = g; if(g) h += `<div class="sp-g">${esc(g)}</div>`; }
+        h += `<button type="button" data-i="${i}" class="${i === sel.selectedIndex ? 'on' : ''}"${o.disabled ? ' disabled' : ''}><span>${esc(o.textContent)}</span><span class="ck">${CK}</span></button>`; n++;
+      });
+      list.innerHTML = h || `<div class="sp-none">${en ? 'No match' : '없어요'}</div>`;
+    };
+    draw('');
+    document.body.appendChild(pop);
+    const r = b.getBoundingClientRect(), w = Math.max(pop.offsetWidth, r.width);
+    pop.style.minWidth = Math.min(r.width, innerWidth - 16) + 'px';
+    const h = pop.offsetHeight;
+    let x = Math.min(innerWidth - w - 8, Math.max(8, r.left)), y = r.bottom + 6;
+    if(y + h > innerHeight - 8) y = r.top - h - 6 >= 8 ? r.top - h - 6 : Math.max(8, innerHeight - h - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    const on = list.querySelector('button.on'); if(on) on.scrollIntoView({ block: 'center' });
+    const inp = pop.querySelector('input');
+    if(inp){ inp.addEventListener('input', () => draw(inp.value)); if(matchMedia('(pointer:fine)').matches) inp.focus(); }
+    pop.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = e.target.closest('button[data-i]'); if(!t || t.disabled) return;
+      const i = +t.dataset.i;
+      if(i !== sel.selectedIndex){ sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      const s = sel; close(); sync(s);
+    });
+  }
+  document.addEventListener('pointerdown', e => { if(pop && !pop.contains(e.target) && !(cur && cur._spBtn && cur._spBtn.contains(e.target))) close(); }, true);
+  addEventListener('keydown', e => { if(e.key === 'Escape' && pop){ e.stopPropagation(); close(); } }, true);
+  addEventListener('resize', close);
+  document.addEventListener('scroll', e => { if(pop && !pop.contains(e.target)) close(); }, true);
+  // 코드에서 값만 바꿔도 글자가 따라가게
+  try{
+    const P = HTMLSelectElement.prototype;
+    ['value', 'selectedIndex'].forEach(k => { const d = Object.getOwnPropertyDescriptor(P, k); if(!d || !d.set) return;
+      Object.defineProperty(P, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v){ d.set.call(this, v); if(this._spBtn) sync(this); } }); });
+  }catch(e){}
+  let q = 0;
+  const scan = () => { q = 0; document.querySelectorAll('select').forEach(s => { if(s._spBtn){ if(!s.isConnected){ s._spBtn.remove(); } else sync(s); } else enhance(s); }); };
+  new MutationObserver(() => { if(!q){ q = 1; requestAnimationFrame(scan); } }).observe(document.documentElement, { childList: true, subtree: true });
+  scan();
 })();
 </script>
 </body>
