@@ -6254,7 +6254,8 @@ const CHANGELOG = [
     "새 꼬리표 「알칼로이드」: 카페인·니코틴·모르핀·퀴닌·테오브로민·피페린 등 식물이 만드는 질소 화합물 11종. 그리고 834번째 물질 네오헤스페리딘: 네오헤스페리딘 DC의 쓴맛 원조예요",
     "위쪽 도감 버튼의 전체 개수가 820에 멈춰 있던 것을 고쳤어요",
     "새 꼬리표 「아미노산」: 글라이신·알라닌·세린·류신·라이신·히스티딘·트립토판·글루탐산 8종",
-    "단백질을 만드는 아미노산 20종을 다 채웠어요: 발린·아이소류신·페닐알라닌·타이로신·시스테인·메싸이오닌·프롤린·트레오닌·아스파라긴·아스파르트산·글루타민·아르지닌 12종 추가"],
+    "단백질을 만드는 아미노산 20종을 다 채웠어요: 발린·아이소류신·페닐알라닌·타이로신·시스테인·메싸이오닌·프롤린·트레오닌·아스파라긴·아스파르트산·글루타민·아르지닌 12종 추가",
+    "결과 창 NEW 배지 리워크: 흰 상자 대신 민트색 // NEW 라벨, 처음 찾으면 민트 「NEW」 도장이 쾅 찍혀요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6278,7 +6279,8 @@ const CHANGELOG = [
     "New tag \"Alkaloid\": 11 nitrogen compounds made by plants, like caffeine, nicotine, morphine, quinine, theobromine and piperine. Plus entry 834, neohesperidin: the bitter original behind neohesperidin DC",
     "Fixed the codex button in the header stuck at 820 total",
     "New tag \"Amino acid\": glycine, alanine, serine, leucine, lysine, histidine, tryptophan and glutamic acid",
-    "All 20 protein amino acids are in: valine, isoleucine, phenylalanine, tyrosine, cysteine, methionine, proline, threonine, asparagine, aspartic acid, glutamine and arginine join the codex"],
+    "All 20 protein amino acids are in: valine, isoleucine, phenylalanine, tyrosine, cysteine, methionine, proline, threonine, asparagine, aspartic acid, glutamine and arginine join the codex",
+    "Result NEW badge reworked: a mint // NEW label instead of the white box, plus a mint NEW stamp that thunks down on first finds"],
     },
   },
   {
@@ -69045,6 +69047,38 @@ body.w95 .cp-lb{color:#333}
     S.add(d.n);
     d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
   });
+})();
+</script>
+<style>
+/* ── NEWRW 4.5.0 (UI 리워크 9, 과산 "2,3"): 결과 창 NEW 배지 → "// NEW" 민트 라벨 + 처음 찾았을 때 민트 「NEW」 도장 ── */
+#card .rx-new{background:none!important;border:0!important;padding:0!important;border-radius:0!important;
+  font:700 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.16em!important;
+  color:#5bffa7!important;text-shadow:0 0 10px rgba(91,255,167,.55),0 0 2px rgba(91,255,167,.8)}
+#card .rx-new::before{content:"// ";color:rgba(91,255,167,.5)}
+#card.rx-anim .rx-new{animation:nwFade .5s .9s ease-out both!important}
+@keyframes nwFade{0%{opacity:0;letter-spacing:.6em;filter:blur(3px)}100%{opacity:1;letter-spacing:.16em;filter:none}}
+.rx5-newst{position:absolute;right:18px;top:34px;z-index:4;pointer-events:none;display:none;
+  font:900 22px/1 'IBM Plex Sans KR',system-ui,sans-serif;letter-spacing:.14em;color:#5bffa7;
+  padding:7px 12px 6px 14px;border:3px solid #5bffa7;border-radius:6px;rotate:-12deg;
+  background:rgba(91,255,167,.06);box-shadow:0 0 0 2px rgba(91,255,167,.22) inset,0 0 18px rgba(91,255,167,.35);
+  -webkit-mask:radial-gradient(circle at 70% 35%,#000 58%,rgba(0,0,0,.72) 60%,#000 74%);mask:radial-gradient(circle at 70% 35%,#000 58%,rgba(0,0,0,.72) 60%,#000 74%)}
+#card.is-new:not(.is-fail) .rx5-newst{display:block}
+#card.rx-anim.is-new:not(.is-fail) .rx5-newst{animation:nwThunk .42s .6s cubic-bezier(.3,1.5,.5,1) both}
+#card.rx-anim.is-new:not(.is-fail) .rx-stage{animation:nwBump .3s .78s ease-out both}
+@keyframes nwThunk{0%{opacity:0;scale:2.4}100%{opacity:1;scale:1}}
+@keyframes nwBump{0%,100%{translate:0}35%{translate:0 3px}}
+#mInfo>.rx5-newst{display:none!important}
+@media (max-width:700px){ #card>.rx5-newst{display:none!important} #mInfo{position:relative} #card.is-new:not(.is-fail) #mInfo>.rx5-newst{display:block!important;rotate:-12deg!important;font-size:17px;right:6px;top:4px} }
+@media (prefers-reduced-motion:reduce){ #card .rx-new,.rx5-newst{animation:none!important} }
+body.w95 #card .rx-new{color:#008000!important;text-shadow:none}
+body.w95 .rx5-newst{color:#008000;border-color:#008000;box-shadow:none;background:none}
+</style>
+<script>
+(function(){
+  const card = document.getElementById('card'); if(!card || card.querySelector('.rx5-newst')) return;
+  const mk = () => { const st = document.createElement('div'); st.className = 'rx5-newst'; st.textContent = 'NEW'; return st; };
+  card.appendChild(mk());
+  const info = document.getElementById('mInfo'); if(info) info.appendChild(mk());
 })();
 </script>
 </body>
