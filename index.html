@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 829종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 830종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 829종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 830종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6307,7 +6307,8 @@ const CHANGELOG = [
     "새 Q&A 카드: 비스무트는 왜 이렇게 오래 버티나요? (중성자 126개 마법수, 반감기 2×10¹⁹년, 납-208 이중 마법수)",
     "827번째 물질: 사파이린 (C ×24 + H ×17 + N ×5). 피롤 고리 5개가 별 모양으로 이어진 확장 포르피린이에요",
     "OLED RGB 삼인방 추가: Ir(pq)₂(acac) 빨강, Ir(ppy)₃ 초록, FIrpic 파랑. 이리듐 인광 착물이에요",
-    "중복 정리: 아줄린과 아줄렌이 같은 분자라서 아줄렌 하나로 합쳤어요. 이미 찾은 기록은 그대로 남아요"],
+    "중복 정리: 아줄린과 아줄렌이 같은 분자라서 아줄렌 하나로 합쳤어요. 이미 찾은 기록은 그대로 남아요",
+    "빈 자리에 새 물질: 풀발렌 (C ×10 + H ×8). 나프탈렌·아줄렌의 셋째 형제예요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6397,7 +6398,8 @@ const CHANGELOG = [
     "New Q&A card: why does bismuth last so long? (126 neutrons is a magic number, a half-life of 2×10¹⁹ years, doubly magic lead-208)",
     "Substance no. 827: sapphyrin (C ×24 + H ×17 + N ×5), an expanded porphyrin with five pyrrole rings joined in a star",
     "Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
-    "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over"],
+    "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
+    "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene"],
     },
   },
   {
@@ -68537,6 +68539,16 @@ void main(){
   try{ if(found.has('아줄린')){ found.delete('아줄린'); found.add('아줄렌'); saveFound(); } }catch(e){}
   try{ const p = JSON.parse(localStorage.getItem('pt_isopin') || '{}'); let ch = 0; for(const k in p) if(p[k] === '아줄린'){ p[k] = '아줄렌'; ch = 1; } if(ch) localStorage.setItem('pt_isopin', JSON.stringify(p)); }catch(e){}
   try{ RX_DEX_ALIAS['아줄렌'] = ((RX_DEX_ALIAS['아줄렌'] || '') + ' 아줄린 azulene').trim(); }catch(e){}
+})();
+</script>
+<script>
+/* ── 풀발렌 (FULVAL 4.4.0, 과산 "그런 김에 풀발렌으로"): 아줄렌 중복 정리로 빈 자리에 C10H8 셋째 이성질체. 도감 829 → 830 ── */
+(function(){
+  (EXACT["C10+H8"] ? (RX_ISOMERS["C10+H8"] = RX_ISOMERS["C10+H8"] || []).push(["C₁₀H₈", "풀발렌", "오각형 둘이 이중 결합으로 손잡음"]) : (EXACT["C10+H8"] = ["C₁₀H₈", "풀발렌", "오각형 둘이 이중 결합으로 손잡음"]));
+  REC_EN["풀발렌"] = ["Fulvalene", "Two pentagons holding hands by a double bond"]; RX_SMILES["풀발렌"] = "C1=CC(=C2C=CC=C2)C=C1"; RX_SMILES_PRE["C1=CC(=C2C=CC=C2)C=C1"] = {"a":[["C",-80.0,20.6,0.0,16],["C",-43.9,33.3,0.0,16],["C",-19.1,0.0,-0.0,16],["C",19.1,0.0,-0.0,16],["C",43.9,-33.3,-0.0,16],["C",80.0,-20.6,-0.0,16],["C",80.0,20.6,0.0,16],["C",43.9,33.3,-0.0,16],["C",-43.9,-33.3,0.0,16],["C",-80.0,-20.6,0.0,16],["H",-105.4,37.9,-0.0,9.9],["H",-34.9,62.7,0.0,9.9],["H",34.9,-62.7,0.0,9.9],["H",105.4,-37.9,-0.0,9.9],["H",105.4,37.9,0.0,9.9],["H",34.9,62.7,0.0,9.9],["H",-34.9,-62.7,0.0,9.9],["H",-105.4,-37.9,-0.0,9.9]],"b":[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,6,1],[6,7,2],[2,8,1],[8,9,2],[9,0,1],[7,3,1],[0,10,1],[1,11,1],[4,12,1],[5,13,1],[6,14,1],[7,15,1],[8,16,1],[9,17,1]]};
+  RX_TMI["풀발렌"] = "나프탈렌·아줄렌과 원자 구성이 똑같은(C₁₀H₈) 세 번째 형제예요. 오각형 고리 두 개가 가운데 이중 결합 하나로 맞붙어 있어요. 고리 속 전자가 방향족처럼 고르게 퍼지지 못해서 아주 불안정하고, 영하 50 ℃만 넘어도 두 분자가 서로 달라붙어 버려요. 그래서 실제로는 얼려서만 잠깐 볼 수 있어요. 벤젠을 붙인 다이벤조풀발렌은 원자힘 현미경 사진으로 유명해요."; RX_TMI_EN["풀발렌"] = "The third sibling with the same atoms as naphthalene and azulene (C₁₀H₈). Two five-membered rings are joined back to back by one central double bond. Its electrons cannot spread evenly like an aromatic ring, so it is very unstable: above about −50 °C two molecules glue together. It can only be seen briefly when frozen. Its benzene-fused cousin, dibenzofulvalene, is famous from atomic force microscope images.";
+  try{ RX_TAGSET.ring.add("풀발렌"); }catch(e){}
+  try{ RX_DEX_ALIAS["풀발렌"] = "fulvalene pentafulvalene 풀발렌 나프탈렌 아줄렌 이성질체"; }catch(e){}
 })();
 </script>
 </body>
