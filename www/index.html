@@ -6302,7 +6302,8 @@ const CHANGELOG = [
     "OLED RGB 삼인방 추가: Ir(pq)₂(acac) 빨강, Ir(ppy)₃ 초록, FIrpic 파랑. 이리듐 인광 착물이에요",
     "중복 정리: 아줄린과 아줄렌이 같은 분자라서 아줄렌 하나로 합쳤어요. 이미 찾은 기록은 그대로 남아요",
     "빈 자리에 새 물질: 풀발렌 (C ×10 + H ×8). 나프탈렌·아줄렌의 셋째 형제예요",
-    "코발라민 2D 구조식 정리: 코발트가 코린 고리 한가운데, 뉴클레오타이드 꼬리는 옆으로"],
+    "코발라민 2D 구조식 정리: 코발트가 코린 고리 한가운데, 뉴클레오타이드 꼬리는 옆으로",
+    "도감 정렬 고르기가 폰 기본 선택 창 대신 앱 안 팝업으로 떠요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6394,7 +6395,8 @@ const CHANGELOG = [
     "Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
-    "Cleaned up the cobalamin 2D structure: cobalt sits in the middle of the corrin ring, with the nucleotide tail off to the side"],
+    "Cleaned up the cobalamin 2D structure: cobalt sits in the middle of the corrin ring, with the nucleotide tail off to the side",
+    "The codex sort picker now opens as an in-app popup instead of the phone’s default picker"],
     },
   },
   {
@@ -68434,5 +68436,81 @@ void main(){
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<style>
+/* DEXSEL: 도감 정렬 고르기를 폰 기본 선택 창 대신 앱 안 팝업으로 */
+#dexProg select.dxs-hid{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important}
+.dxs-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:#e6e9ff;padding:6px 10px 6px 11px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(154,168,255,.14),rgba(154,168,255,.06));border:1px solid rgba(154,168,255,.35);white-space:nowrap;transition:border-color .15s,background .15s}
+.dxs-btn:hover,.dxs-btn.on{border-color:#9aa8ff;background:rgba(154,168,255,.2)}
+.dxs-btn svg{width:14px;height:14px;flex:none}
+.dxs-btn .dxs-chev{transition:transform .2s}
+.dxs-btn.on .dxs-chev{transform:rotate(180deg)}
+.dxs-pop{position:fixed;z-index:2147483000;min-width:190px;padding:6px;border-radius:14px;background:rgba(16,19,40,.97);border:1px solid rgba(154,168,255,.4);
+  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transform-origin:top right;animation:dxsIn .16s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dxsIn{from{opacity:0;transform:scale(.92) translateY(-4px)}}
+.dxs-pop .dxs-h{padding:6px 10px 6px;font:800 10px/1 ui-monospace,monospace;letter-spacing:.16em;color:#8e99c9}
+.dxs-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:9px;background:none;color:#dfe3ff;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.dxs-pop button:hover{background:rgba(154,168,255,.12)}
+.dxs-pop button.on{background:rgba(154,168,255,.2);color:#fff}
+.dxs-pop button svg{width:16px;height:16px;flex:none;opacity:.85}
+.dxs-pop button .ck{margin-left:auto;width:16px;height:16px;opacity:0}
+.dxs-pop button.on .ck{opacity:1;color:#9aa8ff}
+.setbg-light .dxs-btn{color:#141821;background:rgba(255,255,255,.7);border-color:rgba(20,24,33,.2)}
+</style>
+<script>
+/* ── 도감 정렬 고르기 UI (DEXSEL 4.4.0, 과산 "이거 UI 못 바꿔?"): #dexProg의 <select>는 숨겨 두고(정렬 로직은 그대로), 알약 버튼 + 앱 테마 팝업으로 고름 ── */
+(function(){
+  const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    name: S('<path d="M4 7h10M4 12h7M4 17h4"/><path d="M17 5v14m0 0-3-3m3 3 3-3"/>'),
+    found: S('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
+    atoms: S('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 14v5M14 16.5h5"/>'),
+    missing: S('<circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.1 2-2.1 3.2"/><path d="M12 17h.01"/>')
+  };
+  const icFor = (v, i) => IC[v] || [IC.name, IC.found, IC.elems, IC.missing][i] || IC.name;
+  const CHEV = S('<path d="m6 9 6 6 6-6"/>'), CK = S('<path d="m5 12 5 5 9-10"/>'), SORT = S('<path d="M3 6h13M3 12h9M3 18h5"/><path d="M18 9V20m0 0-3-3m3 3 3-3"/>');
+  let pop = null;
+  const close = () => { if(pop){ pop.remove(); pop = null; } document.querySelectorAll('.dxs-btn.on').forEach(b => b.classList.remove('on')); };
+  function enhance(){
+    const prog = document.getElementById('dexProg'); if(!prog) return;
+    const sel = prog.querySelector('select'); if(!sel) return;
+    sel.classList.add('dxs-hid'); sel.tabIndex = -1;
+    let btn = prog.querySelector('.dxs-btn');
+    if(!btn){
+      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dxs-btn';
+      sel.after(btn);
+      btn.addEventListener('click', e => { e.stopPropagation(); if(pop){ close(); return; } open(btn, sel); });
+    }
+    const o = sel.options[sel.selectedIndex];
+    const lab = o ? o.textContent : '';
+    if(btn.dataset.lab !== lab){ btn.dataset.lab = lab; btn.innerHTML = `${SORT}<span>${lab}</span><span class="dxs-chev">${CHEV}</span>`; }
+  }
+  function open(btn, sel){
+    close();
+    btn.classList.add('on');
+    pop = document.createElement('div'); pop.className = 'dxs-pop';
+    const en = typeof LANG !== 'undefined' && LANG === 'en';
+    pop.innerHTML = `<div class="dxs-h">${en ? 'SORT BY' : '정렬'}</div>` + [...sel.options].map((o, i) =>
+      `<button type="button" data-v="${o.value}" class="${o.selected ? 'on' : ''}">${icFor(o.value, i)}<span>${o.textContent}</span><span class="ck">${CK}</span></button>`).join('');
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = Math.min(innerWidth - w - 8, Math.max(8, r.right - w)), y = r.bottom + 6;
+    if(y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    pop.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button[data-v]'); if(!b) return;
+      sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      close(); enhance();
+    });
+  }
+  document.addEventListener('click', e => { if(pop && !pop.contains(e.target)) close(); }, true);
+  addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  addEventListener('resize', close);
+  document.addEventListener('scroll', close, true);
+  let qd = 0; new MutationObserver(() => { if(qd) return; qd = 1; requestAnimationFrame(() => { qd = 0; const d = document.getElementById('dex'); if(d && d.classList.contains('on')) enhance(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
