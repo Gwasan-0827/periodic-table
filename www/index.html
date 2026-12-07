@@ -6252,7 +6252,8 @@ const CHANGELOG = [
     "GeNeSiS TMI 맨 앞에 원소 창세기 한 줄: 태초에 저마늄이 있었고, 네온이 빛을 내었으며, 규소가 반도체를 만들고, 황이 옆에 있었다",
     "833번째 물질: 수산화루비듐 (Rb + O + H). 리튬·나트륨·칼륨·세슘 수산화물은 있었는데 루비듐만 빠져 있었어요",
     "새 꼬리표 「알칼로이드」: 카페인·니코틴·모르핀·퀴닌·테오브로민·피페린 등 식물이 만드는 질소 화합물 11종. 그리고 834번째 물질 네오헤스페리딘: 네오헤스페리딘 DC의 쓴맛 원조예요",
-    "위쪽 도감 버튼의 전체 개수가 820에 멈춰 있던 것을 고쳤어요"],
+    "위쪽 도감 버튼의 전체 개수가 820에 멈춰 있던 것을 고쳤어요",
+    "새 꼬리표 「아미노산」: 글라이신·알라닌·세린·류신·라이신·히스티딘·트립토판·글루탐산 8종"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6274,7 +6275,8 @@ const CHANGELOG = [
     "GeNeSiS now opens with an element creation story: in the beginning there was germanium, neon gave light, silicon made semiconductors, and sulfur was just there",
     "Entry 833: rubidium hydroxide (Rb + O + H). Lithium, sodium, potassium and caesium hydroxide were there, but rubidium was missing",
     "New tag \"Alkaloid\": 11 nitrogen compounds made by plants, like caffeine, nicotine, morphine, quinine, theobromine and piperine. Plus entry 834, neohesperidin: the bitter original behind neohesperidin DC",
-    "Fixed the codex button in the header stuck at 820 total"],
+    "Fixed the codex button in the header stuck at 820 total",
+    "New tag \"Amino acid\": glycine, alanine, serine, leucine, lysine, histidine, tryptophan and glutamic acid"],
     },
   },
   {
@@ -69015,6 +69017,16 @@ body.w95 .cp-lb{color:#333}
 (function(){
   const re = () => { try{ applyStaticText(); }catch(e){} };
   re(); window.addEventListener('load', () => setTimeout(re, 60));
+})();
+</script>
+<script>
+/* ── AMINO 4.5.0 (과산 "꼬리표(또) 추가: 아미노산"): 단백질을 만드는 아미노산 꼬리표. 타우린(아미노설폰산)·안트라닐산·크레아틴은 뺌 ── */
+(function(){
+  if(typeof RX_TAGSET === 'undefined') return;
+  const S = RX_TAGSET.amino = RX_TAGSET.amino || new Set();
+  try{ RX_HAZ_T.ko.tags.amino = '아미노산'; RX_HAZ_T.en.tags.amino = 'Amino acid'; }catch(e){}
+  ["글라이신","알라닌","세린","류신","라이신","히스티딘","트립토판","글루탐산"].forEach(n => S.add(n));
+  try{ S.forEach(n => { RX_DEX_ALIAS[n] = ((RX_DEX_ALIAS[n] || '') + ' 아미노산 amino acid').trim(); }); }catch(e){}
 })();
 </script>
 </body>
