@@ -6316,7 +6316,8 @@ const CHANGELOG = [
     "시작 화면 색을 과산 색(#6B70FF → #5BFFA7)으로 바꿨어요",
     "크레딧 디렉터 이름을 Gwasan // 로고(Audiowide)로 바꿨어요",
     "말장난 12종 추가: CAt, SHArK, ICeCReAm, CuP, SiNe, CoSiNe, HeLiCoPtEr, WIFI, CArNiVAl, STiCKY, GeNeSiS, 그리고 P·Er·I·O·Dy·C·Ta·B로 쓰는 PErIODyCTaB (L이랑 E는 품절)",
-    "말장난 SHUTUP 추가: T는 삼중수소라 수소를 넷 넣어야 해요 (황 + 수소 ×4 + 우라늄 ×2 + 인)"],
+    "말장난 SHUTUP 추가: T는 삼중수소라 수소를 넷 넣어야 해요 (황 + 수소 ×4 + 우라늄 ×2 + 인)",
+    "도감 왼쪽 메뉴에 「말장난」 칸이 생겼어요. 찾은 단어는 원소 칸으로 철자가 보이고, 못 찾은 건 몇 글자인지만 보여요. 도감 숫자엔 안 들어가요"],
       en: ["⚠️ New 'Never mix' tag: bleach + acidic cleaner (chlorine gas), bleach + ammonia (chloramine), hydrogen peroxide + vinegar (peracetic acid). Each one explains why it is dangerous and what to do if it already happened",
     "🚧 Warning-only series: 'Something hazardous' (H₂NO₂) gets 4 sequels. Add one more H and O each time and it pretends to be even more dangerous. New '🚧 Warning only' tag",
     "2 more Q&A cards in element info: neon, \"What is an excited state?\" and hydrogen, \"What is a node?\" (tap to open)",
@@ -6415,7 +6416,8 @@ const CHANGELOG = [
     "The start screen now uses Gwasan’s colors (#6B70FF → #5BFFA7)",
     "The director name in the credits is now the Gwasan // logo (Audiowide)",
     "12 new puns: CAt, SHArK, ICeCReAm, CuP, SiNe, CoSiNe, HeLiCoPtEr, WIFI, CArNiVAl, STiCKY, GeNeSiS, and PErIODyCTaB from P, Er, I, O, Dy, C, Ta, B (L and E are sold out)",
-    "New pun SHUTUP: T is tritium, so it takes four hydrogens (S + H ×4 + U ×2 + P)"],
+    "New pun SHUTUP: T is tritium, so it takes four hydrogens (S + H ×4 + U ×2 + P)",
+    "The index has a new Puns tab. Found words show their element tiles; missing ones only show how many symbols they take. Not counted in the index"],
     },
   },
   {
@@ -68789,6 +68791,106 @@ select.sp-hid{position:absolute!important;opacity:0!important;pointer-events:non
 /* PUN3: SHUTUP (T = 삼중수소, 수소 4) 순화 한줄평 */
 (function(){
   try{ SAFE_REC["닥쳐"] = [null, "조용히 해"]; REC_EN["닥쳐"] = ["Shut Up", "Tritium got in, so it's loud as hell"]; }catch(e){}
+})();
+</script>
+<style>
+/* PUNNAV: 도감 왼쪽 메뉴에 「말장난」 칸 (특수 발견처럼 따로, 도감 숫자엔 안 들어감) */
+#dexPane[data-cur="pun"] > #punRow{display:block!important}
+body:not(.w95) #dexPane[data-cur="pun"] > .dxh{display:none!important}
+#punRow{padding:14px 0 0}
+#punRow .pnrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+#punRow .pn{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  border:1px dashed rgba(154,168,255,.18);background:repeating-linear-gradient(135deg,rgba(154,168,255,.035) 0 6px,transparent 6px 12px),rgba(8,10,16,.38);transition:transform .18s,border-color .2s,box-shadow .2s}
+#punRow .pn::after{content:attr(data-no);position:absolute;right:10px;top:10px;font:700 9.5px/1 ui-monospace,monospace;color:rgba(201,208,255,.45)}
+#punRow .pn.on{cursor:pointer;border-style:solid;border-color:rgba(201,208,255,.28);background:radial-gradient(100% 70% at 50% 0%,rgba(154,168,255,.14),transparent 72%),rgba(8,10,16,.5)}
+#punRow .pn.on:hover{transform:translateY(-2px);border-color:#c9d0ff;box-shadow:0 8px 22px rgba(154,168,255,.12)}
+#punRow .pnv{min-height:92px;padding:26px 10px 12px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;border-bottom:1px solid rgba(154,168,255,.1)}
+#punRow .pnv i{--ec:#9aa8ff;font:600 15px/1 Kanit,system-ui,sans-serif;font-style:normal;min-width:26px;padding:7px 4px 6px;text-align:center;border-radius:6px;
+  color:var(--ec);background:color-mix(in srgb,var(--ec) 14%,rgba(8,10,16,.6));border:1px solid color-mix(in srgb,var(--ec) 45%,transparent)}
+#punRow .pn:not(.on) .pnv i{color:rgba(201,208,255,.28);background:rgba(154,168,255,.04);border-color:rgba(154,168,255,.14)}
+#punRow .pnt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+#punRow .pnw{font:600 17px/1.15 Kanit,system-ui,sans-serif;color:#e8f6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#punRow .pnn{font-size:13px;font-weight:800;word-break:keep-all}
+#punRow .pns{font-size:11px;line-height:1.45;color:var(--dim);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#punRow .pn:not(.on) .pnw, #punRow .pn:not(.on) .pnn{color:rgba(201,208,255,.35);letter-spacing:.25em}
+#dexPane.d-anim #punRow .pn:nth-child(-n+24){animation:dx2In .4s cubic-bezier(.2,1.2,.4,1) both}
+#dexPane.d-anim #punRow .pn:nth-child(n+7){animation-delay:.06s}
+#dexPane.d-anim #punRow .pn:nth-child(n+13){animation-delay:.12s}
+@media (max-width:700px){ #punRow .pnrow{grid-template-columns:1fr 1fr;gap:8px} #punRow .pnv{min-height:80px;padding:24px 6px 10px} #punRow .pnv i{min-width:22px;font-size:13px;padding:6px 3px 5px} }
+body.w95 #punRow .pn{border-radius:0;background:#fff;border:2px solid #808080}
+</style>
+<script>
+(function(){
+  if(typeof openDex !== 'function') return;
+  const P = (ko, en) => LANG === 'en' ? en : ko;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const col = s => { try{ return rxColor(s === 'T' ? 'H' : s); }catch(e){ return '#9aa8ff'; } };
+  const list = () => (window.RX_PUNS || []).map(name => { let e = null; try{ e = rxEntry(name); }catch(_){} return e ? { name, e } : null; }).filter(Boolean);
+  const cnt = L => [L.filter(x => found.has(x.name)).length, L.length];
+  function hero(got, tot){
+    const R = 34, C = 2 * Math.PI * R, f = tot ? got / tot : 0;
+    return `<div class="dx2-hero"><div class="rg"><svg viewBox="0 0 80 80"><defs><linearGradient id="pnGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#c9d0ff"/><stop offset="1" stop-color="#9aa8ff"/></linearGradient></defs><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" style="stroke:url(#pnGrad)" cx="40" cy="40" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-to="${(C * (1 - f)).toFixed(1)}"/></svg><b>${Math.round(f * 100)}%</b></div>
+      <div><div class="k">PUNS // ${P('말장난', 'WORDPLAY')}</div><div class="big">${got}<span>/ ${tot}</span></div><div class="sub">${P('원소 기호로 철자가 되는 단어들. 도감 숫자엔 안 들어가요', 'Words spelled with element symbols. Not counted in the index')}</div></div></div>`;
+  }
+  function render(){
+    const pane = document.getElementById('dexPane'); if(!pane) return;
+    let row = document.getElementById('punRow');
+    if(!row){ row = document.createElement('div'); row.id = 'punRow'; pane.appendChild(row); }
+    const L = list(), [got, tot] = cnt(L);
+    row.innerHTML = hero(got, tot) + '<div class="pnrow">' + L.map((x, i) => {
+      const on = found.has(x.name);
+      const syms = String(x.e.formula).match(/[A-Z][a-z]?/g) || [];
+      let r = [x.e.formula, x.name, x.e.sub]; try{ if(on) r = locRec(r); }catch(_){}
+      return `<div class="pn${on ? ' on' : ''}" data-name="${esc(x.name)}" data-no="PN.${String(i + 1).padStart(2, '0')}">
+        <div class="pnv">${syms.map(s => `<i style="--ec:${col(s)}">${on ? s : '?'}</i>`).join('')}</div>
+        <div class="pnt"><div class="pnw">${on ? esc(x.e.formula) : '???'}</div><div class="pnn">${on ? esc(r[1]) : '? ? ?'}</div>
+        <div class="pns">${on ? esc(r[2] || '') : P(`원소 ${syms.length}개로 쓰는 단어`, `A word spelled with ${syms.length} symbols`)}</div></div></div>`;
+    }).join('') + '</div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => row.querySelectorAll('.dx2-hero .fg').forEach(c => c.setAttribute('stroke-dashoffset', c.dataset.to))));
+  }
+  function navBtn(){
+    const nav = document.getElementById('dexNav'); if(!nav) return;
+    const L = list(), [got, tot] = cnt(L);
+    let b = nav.querySelector('.dn[data-t="pun"]');
+    const on = document.getElementById('dexPane') && document.getElementById('dexPane').dataset.cur === 'pun';
+    const html = `${P('말장난', 'Puns')}<small>${got} / ${tot}</small><i><b style="width:${tot ? got / tot * 100 : 0}%"></b></i>`;
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.className = 'dn'; b.dataset.t = 'pun';
+      const sp = nav.querySelector('.dn[data-t="sp"]');
+      if(sp) sp.after(b); else nav.appendChild(b);
+    }
+    if(b._h !== html){ b.innerHTML = html; b._h = html; }
+    b.classList.toggle('on', !!on);
+  }
+  function show(){
+    const pane = document.getElementById('dexPane'), nav = document.getElementById('dexNav'); if(!pane || !nav) return;
+    nav.querySelectorAll('.dn').forEach(x => x.classList.toggle('on', x.dataset.t === 'pun'));
+    pane.dataset.cur = 'pun'; pane.scrollTop = 0;
+    render();
+    pane.classList.remove('d-anim'); void pane.offsetWidth; pane.classList.add('d-anim');
+    clearTimeout(pane._t); pane._t = setTimeout(() => pane.classList.remove('d-anim'), 800);
+  }
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest;
+    if(!t) return;
+    const b = e.target.closest('#dexNav .dn[data-t="pun"]');
+    if(b){ e.stopImmediatePropagation(); e.preventDefault(); show(); return; }
+    const c = e.target.closest('#punRow .pn.on');
+    if(c){ try{ rxShowEntry(c.dataset.name); }catch(_){} }
+  }, true);
+  let mo = null;
+  const _od = openDex;
+  openDex = function(){
+    const r = _od.apply(this, arguments);
+    try{
+      navBtn();
+      const nav = document.getElementById('dexNav');
+      if(nav && !nav._pnmo){ nav._pnmo = 1; mo = new MutationObserver(() => { if(!nav.querySelector('.dn[data-t="pun"]')) navBtn(); }); mo.observe(nav, { childList: true }); }
+      const pane = document.getElementById('dexPane');
+      if(pane && pane.dataset.cur === 'pun') render();
+    }catch(e){ console.warn('punnav', e); }
+    return r;
+  };
 })();
 </script>
 </body>
