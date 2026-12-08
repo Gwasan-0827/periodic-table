@@ -6297,7 +6297,8 @@ const CHANGELOG = [
     "말장난 추가: HoHoHo (홀뮴 셋) · I LoVe YOU (아이오딘 · 란타넘 · 산소 · 바나듐 · 어븀 · 이트륨 · 산소 · 우라늄)",
     "말장난 추가: YOU (이트륨 · 산소 · 우라늄), 한줄평 「m9 ^p^」",
     "새 꼬리표 「산화막」 13종: 새 물질 산화 비스무트(III) · 오산화 나이오븀 · 오산화 탄탈럼 · 이산화 지르코늄 + 알루미나 · 이산화타이타늄 · 녹청 등 기존 9종. 덤으로 사산화 오스뮴도 추가",
-    "TMI에만 나오던 화합물 8종 입주: 이플루오린화 라돈 · 육플루오린화제논 · 오플루오린화 아이오딘 · 휘창연석 · 휘동석 · 칠산화 이레늄 · 과아세트산 · 육플루오린화 오가네손(계산상)"],
+    "TMI에만 나오던 화합물 8종 입주: 이플루오린화 라돈 · 육플루오린화제논 · 오플루오린화 아이오딘 · 휘창연석 · 휘동석 · 칠산화 이레늄 · 과아세트산 · 육플루오린화 오가네손(계산상)",
+    "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6354,7 +6355,8 @@ const CHANGELOG = [
     "New puns: HoHoHo (three holmiums) and I LoVe YOU (iodine, lanthanum, oxygen, vanadium, erbium, yttrium, oxygen, uranium)",
     "New pun: YOU (yttrium, oxygen, uranium), one-liner m9 ^p^",
     "New tag Oxide film, 13 entries: new bismuth(III) oxide, niobium pentoxide, tantalum pentoxide and zirconium dioxide, plus 9 existing ones like alumina, titanium dioxide and verdigris. Osmium tetroxide added too",
-    "8 compounds that only lived in TMI moved in: radon difluoride, xenon hexafluoride, iodine pentafluoride, bismuthinite, chalcocite, rhenium(VII) oxide, peracetic acid and oganesson hexafluoride (predicted)"],
+    "8 compounds that only lived in TMI moved in: radon difluoride, xenon hexafluoride, iodine pentafluoride, bismuthinite, chalcocite, rhenium(VII) oxide, peracetic acid and oganesson hexafluoride (predicted)",
+    "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged"],
     },
   },
   {
@@ -69915,6 +69917,99 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     if(d.haz){ try{ RX_HAZ[d.n] = d.haz; }catch(e){} }
     d.tags.forEach(t => { try{ if(t === 'inorg'){ RX_INORG_C && RX_INORG_C.add && RX_INORG_C.add(d.n); } RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
   });
+})();
+</script>
+<style>
+  /* BONDRW: 막대-공 결합을 굵은 원기둥 막대로 (원래 선은 좌표만 쓰고 숨김) */
+  #mMol .mol-bonds.brw > line{opacity:0 !important}
+  #mMol .mol-bonds.brw > line.bx.ar{opacity:.95 !important;stroke:#dfe8ff;stroke-width:2.4px;stroke-dasharray:4 3.4}
+  #mMol .mol-bonds .brw-g line{stroke-linecap:round;opacity:1;stroke-dasharray:none;animation:none}
+  #mMol .mol-bonds .brw-g line.bo{stroke:#070b16;stroke-opacity:.8}
+  #mMol .mol-bonds .brw-g line.bh{stroke:#fff;stroke-opacity:.45}
+  #mMol.eg .brw-g{display:none}
+  #mMol.eg .mol-bonds.brw > line{opacity:.9 !important}
+</style>
+<script>
+/* ── BONDRW 4.5.0 (UI 리워크, 과산 "결합이 잘 안 보임" → "ㅇㅇ"): 막대-공 결합 = 어두운 테두리 + 반반 원소색 + 광택 줄. 이중·삼중은 막대 여러 개, 방향족은 막대 + 고리 안쪽 점선 ── */
+(function(){
+  if(typeof rxDraw !== 'function' || typeof rxMount !== 'function') return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const lift = h => { const m = String(h).match(/^#?([0-9a-f]{6})$/i); if(!m) return h; const c = [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16));
+    const L = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, k = L < .55 ? .55 - L * .6 : .12;   // 어두운 색(탄소 등)은 배경에 묻히니 밝게
+    return 'rgb(' + c.map(v => Math.round(v + (255 - v) * k)).join(',') + ')'; };
+  const col = s => { let c; try{ c = rxCpk(s); }catch(e){ c = '#a5b0c2'; } return { base: lift(c) }; };
+  const skip = m => !m || m.stick || m.fill || m.crystal || m.faint || m.rods || m.polys || m.mesh || m.tiles || m.glyphs || m.liquid || m.kin || !m.lines || !m.lines.length;
+  const _mount = rxMount;
+  rxMount = function(model, svgEl){
+    const r = _mount.apply(this, arguments);
+    try{
+      const svg = svgEl || document.getElementById('mMol');
+      const bg = svg && svg.querySelector('.mol-bonds');
+      if(!bg || skip(model)) { if(model) model.brw = null; return r; }
+      bg.classList.add('brw');
+      const G = document.createElementNS(NS, 'g'); G.setAttribute('class', 'brw-g');
+      bg.insertBefore(G, bg.firstChild);
+      model.brw = model.bonds.map(([a, b, o]) => {
+        const n = o >= 3 ? 3 : o === 2 ? 2 : 1;
+        const CA = col(model.atoms[a].s), CB = col(model.atoms[b].s);
+        const lanes = [];
+        for(let k = 0; k < n; k++){
+          const mk = c => { const l = document.createElementNS(NS, 'line'); if(c) l.setAttribute('class', c); G.appendChild(l); return l; };
+          const lo = mk('bo'), la = mk(), lb = mk(), lh = mk('bh');
+          la.style.stroke = CA.base; lb.style.stroke = CB.base;
+          lanes.push({ lo, la, lb, lh, off: n === 1 ? 0 : (k - (n - 1) / 2) });
+        }
+        return { a, b, n, lanes };
+      });
+    }catch(e){ if(model) model.brw = null; }
+    return r;
+  };
+  const _draw = rxDraw;
+  rxDraw = function(yaw, pitch, mm){
+    const r = _draw.apply(this, arguments);
+    const m = mm || (typeof RX_M !== 'undefined' ? RX_M : null);
+    if(!m || !m.brw || !m.gAt) return r;
+    try{
+      const cY = Math.cos(yaw), sY = Math.sin(yaw), cX = Math.cos(pitch), sX = Math.sin(pitch), D = 420;
+      const P = m.atoms.map(a => {
+        const x1 = a.x * cY + a.z * sY, z1 = -a.x * sY + a.z * cY;
+        const y1 = a.y * cX - z1 * sX, z2 = a.y * sX + z1 * cX, f = D / (D - z2);
+        return { X: m.cx + x1 * m.sc * f, Y: m.cy + y1 * m.sc * f, f };
+      });
+      m.brw.forEach(bd => {
+        const A = P[bd.a], B = P[bd.b];
+        const dx = B.X - A.X, dy = B.Y - A.Y, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L;
+        const rmin = Math.min(m.atoms[bd.a].r || 10, m.atoms[bd.b].r || 10) * m.sc * (A.f + B.f) / 2;
+        const W0 = Math.max(3.2, Math.min(13, rmin * 0.5));
+        const W = bd.n === 1 ? W0 : W0 * (bd.n === 2 ? 0.62 : 0.48);
+        const gap = W * 1.35;
+        const mx = (A.X + B.X) / 2, my = (A.Y + B.Y) / 2;
+        bd.lanes.forEach(ln => {
+          const ox = px * gap * ln.off, oy = py * gap * ln.off;
+          const set = (el, x1, y1, x2, y2, w) => { el.setAttribute('x1', x1.toFixed(1)); el.setAttribute('y1', y1.toFixed(1)); el.setAttribute('x2', x2.toFixed(1)); el.setAttribute('y2', y2.toFixed(1)); el.style.strokeWidth = w.toFixed(2) + 'px'; };
+          set(ln.lo, A.X + ox, A.Y + oy, B.X + ox, B.Y + oy, W + 2.2);
+          set(ln.la, A.X + ox, A.Y + oy, mx + ox, my + oy, W);
+          set(ln.lb, mx + ox, my + oy, B.X + ox, B.Y + oy, W);
+          // 광택 줄: 빛이 오는 왼쪽 위 쪽으로 살짝
+          const s = (px * -0.7 + py * -0.7) >= 0 ? 1 : -1, hx = px * W * 0.22 * s, hy = py * W * 0.22 * s;
+          set(ln.lh, A.X + ox + hx + dx * 0.12, A.Y + oy + hy + dy * 0.12, B.X + ox + hx - dx * 0.12, B.Y + oy + hy - dy * 0.12, Math.max(1, W * 0.26));
+        });
+      });
+      // 방향족 점선: 원래 함수가 고른 '고리 안쪽' 방향은 그대로 쓰고, 굵어진 막대에 안 겹치게 더 안쪽으로
+      if(m.extra) m.extra.forEach(x => {
+        if(x.o !== 1.5 || !x.el) return;
+        const [a, b] = m.bonds[x.k], A = P[a], B = P[b];
+        const dx = B.X - A.X, dy = B.Y - A.Y, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L;
+        const ex = (+x.el.getAttribute('x1') + +x.el.getAttribute('x2')) / 2 - (A.X + B.X) / 2, ey = (+x.el.getAttribute('y1') + +x.el.getAttribute('y2')) / 2 - (A.Y + B.Y) / 2;
+        const sd = (ex * px + ey * py) >= 0 ? 1 : -1;
+        const rmin = Math.min(m.atoms[a].r || 10, m.atoms[b].r || 10) * m.sc * (A.f + B.f) / 2;
+        const d = Math.max(3.2, Math.min(13, rmin * 0.5)) * 1.25 * sd;
+        x.el.setAttribute('x1', (A.X + px * d + dx * 0.2).toFixed(1)); x.el.setAttribute('y1', (A.Y + py * d + dy * 0.2).toFixed(1));
+        x.el.setAttribute('x2', (B.X + px * d - dx * 0.2).toFixed(1)); x.el.setAttribute('y2', (B.Y + py * d - dy * 0.2).toFixed(1));
+      });
+    }catch(e){}
+    return r;
+  };
 })();
 </script>
 </body>
