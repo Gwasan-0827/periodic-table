@@ -6301,7 +6301,8 @@ const CHANGELOG = [
     "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로",
     "막대-공 결합 색 경계를 딱 끊기는 반반 대신 가운데에서 부드럽게 섞이는 그라데이션으로 (막대 탭처럼)",
     "결과 창 버튼 줄이 두 줄짜리 한줄평 칸을 가리던 것 고침: 버튼 줄과 안내 문구가 한줄평 칸 높이에 맞춰 올라감",
-    "공간 채움 리워크: 공끼리 맞닿는 곳에 부드러운 그늘이 져서, 칼로 자른 듯하던 경계가 붙어 있는 덩어리처럼 보임"],
+    "공간 채움 리워크: 공끼리 맞닿는 곳에 부드러운 그늘이 져서, 칼로 자른 듯하던 경계가 붙어 있는 덩어리처럼 보임",
+    "에너지 → 클래식으로 바꾸면 막대-공 원자가 반투명하게 남던 버그 고침"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6362,7 +6363,8 @@ const CHANGELOG = [
     "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged",
     "Ball-and-stick bonds now blend the two element colors with a soft gradient in the middle instead of a hard half-and-half split (like the Stick tab)",
     "Fixed the result toolbar covering two-line one-liners: the toolbar and the note now sit above the one-liner box, whatever its height",
-    "Space-filling rework: soft contact shadows where atoms meet, so the sharp cut-like seams now look like one connected lump"],
+    "Space-filling rework: soft contact shadows where atoms meet, so the sharp cut-like seams now look like one connected lump",
+    "Fixed atoms staying semi-transparent after switching the ball-and-stick model from Energy back to Classic"],
     },
   },
   {
@@ -48433,7 +48435,13 @@ void main(){
     try{
       const m = mm || RX_M;
       if(!m || mm || !m.gAt || m.fill || m.liquid || m.faces || !m.depth) return r;
-      const svg = document.getElementById('mMol'); if(!svg || !svg.classList.contains('eg')) return r;
+      const svg = document.getElementById('mMol'); if(!svg) return r;
+      if(!svg.classList.contains('eg')){
+        // 에너지 → 클래식으로 바꿀 때: 다시 그리는 순간 'eg'가 남아 있어 새 원자에 흐림이 묻는다 → 지운다
+        m.gAt.forEach(g => { if(g._eo != null){ g._eo = null; g.removeAttribute('opacity'); } });
+        if(m.lines) m.lines.forEach(ln => { if(ln._eo != null){ ln._eo = null; ln.style.opacity = ''; } });
+        return r;
+      }
       const cY = Math.cos(yaw), sY = Math.sin(yaw), cX = Math.cos(pitch), sX = Math.sin(pitch);
       const Z = m.atoms.map(a => { const z1 = -a.x * sY + a.z * cY; return a.y * sX + z1 * cX; });
       const dep = m.depth || 1;
@@ -70069,6 +70077,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   hook();
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
