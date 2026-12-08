@@ -6299,7 +6299,8 @@ const CHANGELOG = [
     "새 꼬리표 「산화막」 13종: 새 물질 산화 비스무트(III) · 오산화 나이오븀 · 오산화 탄탈럼 · 이산화 지르코늄 + 알루미나 · 이산화타이타늄 · 녹청 등 기존 9종. 덤으로 사산화 오스뮴도 추가",
     "TMI에만 나오던 화합물 8종 입주: 이플루오린화 라돈 · 육플루오린화제논 · 오플루오린화 아이오딘 · 휘창연석 · 휘동석 · 칠산화 이레늄 · 과아세트산 · 육플루오린화 오가네손(계산상)",
     "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로",
-    "막대-공 결합 색 경계를 딱 끊기는 반반 대신 가운데에서 부드럽게 섞이는 그라데이션으로 (막대 탭처럼)"],
+    "막대-공 결합 색 경계를 딱 끊기는 반반 대신 가운데에서 부드럽게 섞이는 그라데이션으로 (막대 탭처럼)",
+    "결과 창 버튼 줄이 두 줄짜리 한줄평 칸을 가리던 것 고침: 버튼 줄과 안내 문구가 한줄평 칸 높이에 맞춰 올라감"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6358,7 +6359,8 @@ const CHANGELOG = [
     "New tag Oxide film, 13 entries: new bismuth(III) oxide, niobium pentoxide, tantalum pentoxide and zirconium dioxide, plus 9 existing ones like alumina, titanium dioxide and verdigris. Osmium tetroxide added too",
     "8 compounds that only lived in TMI moved in: radon difluoride, xenon hexafluoride, iodine pentafluoride, bismuthinite, chalcocite, rhenium(VII) oxide, peracetic acid and oganesson hexafluoride (predicted)",
     "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged",
-    "Ball-and-stick bonds now blend the two element colors with a soft gradient in the middle instead of a hard half-and-half split (like the Stick tab)"],
+    "Ball-and-stick bonds now blend the two element colors with a soft gradient in the middle instead of a hard half-and-half split (like the Stick tab)",
+    "Fixed the result toolbar covering two-line one-liners: the toolbar and the note now sit above the one-liner box, whatever its height"],
     },
   },
   {
@@ -70023,5 +70025,41 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<script>
+/* ── TOOLFIT 4.5.0 (과산 이산화탄소 스샷: 버튼 줄이 한줄평 칸을 가림 → "ㅇㅇ"): #mTools·#mMolNote의 bottom을 실제 한줄평 칸(.rx-cap) 높이에 맞추고, 안내 문구가 버튼 줄과 옆으로 겹치면 버튼 줄 위로 올림 ── */
+(function(){
+  let busy = false;
+  const fit = () => {
+    if(busy) return; busy = true;
+    requestAnimationFrame(() => {
+      busy = false;
+      const st = document.getElementById('mStage'), tl = document.getElementById('mTools'), nt = document.getElementById('mMolNote');
+      if(!st || !tl || st.classList.contains('st-full')) return;
+      const cap = st.querySelector(':scope > .rx-cap');
+      if(!cap || cap.offsetParent === null){ tl.style.removeProperty('bottom'); if(nt) nt.style.removeProperty('bottom'); return; }
+      const sr = st.getBoundingClientRect(), cr = cap.getBoundingClientRect();
+      const base = Math.round(sr.bottom - cr.top + 6);     // 한줄평 칸 위로 6px
+      tl.style.setProperty('bottom', base + 'px', 'important');
+      if(nt){
+        nt.style.setProperty('bottom', base + 'px', 'important');
+        const a = nt.getBoundingClientRect(), b = tl.getBoundingClientRect();
+        const hit = nt.textContent.trim() && a.width && b.width && a.right > b.left - 4 && a.left < b.right;
+        if(hit) nt.style.setProperty('bottom', (base + b.height + 4) + 'px', 'important');
+      }
+    });
+  };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+  const hook = () => {
+    const st = document.getElementById('mStage'); if(!st) return;
+    const cap = st.querySelector(':scope > .rx-cap'), tl = document.getElementById('mTools');
+    if(ro){ [st, cap, tl].forEach(e => { if(e && !e._tfo){ e._tfo = 1; ro.observe(e); } }); }
+    fit();
+  };
+  new MutationObserver(ms => { for(const m of ms){ const t = m.target; if(t.id === 'mStage' || t.id === 'mTools' || t.id === 'mMolNote' || (t.classList && t.classList.contains('rx-cap')) || (t.closest && t.closest('#mStage > .rx-cap'))){ hook(); return; } } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  addEventListener('resize', fit);
+  hook();
+})();
+</script>
 </body>
 </html>
