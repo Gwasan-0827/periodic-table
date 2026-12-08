@@ -6303,7 +6303,8 @@ const CHANGELOG = [
     "결과 창 버튼 줄이 두 줄짜리 한줄평 칸을 가리던 것 고침: 버튼 줄과 안내 문구가 한줄평 칸 높이에 맞춰 올라감",
     "공간 채움 리워크: 공끼리 맞닿는 곳에 부드러운 그늘이 져서, 칼로 자른 듯하던 경계가 붙어 있는 덩어리처럼 보임",
     "에너지 → 클래식으로 바꾸면 막대-공 원자가 반투명하게 남던 버그 고침",
-    "막대-공(클래식) 퀄리티 업: 원자는 빛이 왼쪽 위에서 비치는 구슬로, 결합 막대는 막대 탭처럼 원기둥 명암으로"],
+    "막대-공(클래식) 퀄리티 업: 원자는 빛이 왼쪽 위에서 비치는 구슬로, 결합 막대는 막대 탭처럼 원기둥 명암으로",
+    "막대-공 원자 구슬을 은은하게: 검은 테두리 빼고 가장자리 덜 어둡게, 반사광도 작게 (막대와 따로 노는 느낌 줄임)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6366,7 +6367,8 @@ const CHANGELOG = [
     "Fixed the result toolbar covering two-line one-liners: the toolbar and the note now sit above the one-liner box, whatever its height",
     "Space-filling rework: soft contact shadows where atoms meet, so the sharp cut-like seams now look like one connected lump",
     "Fixed atoms staying semi-transparent after switching the ball-and-stick model from Energy back to Classic",
-    "Ball-and-stick (Classic) quality boost: atoms are now shaded spheres lit from the top left, and bonds get the same cylinder shading as the Stick tab"],
+    "Ball-and-stick (Classic) quality boost: atoms are now shaded spheres lit from the top left, and bonds get the same cylinder shading as the Stick tab",
+    "Softer ball-and-stick atoms: no dark outline, lighter edges and a smaller highlight so they blend with the sticks"],
     },
   },
   {
@@ -69949,8 +69951,8 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   #mMol .mol-bonds .brw-g line.bo{stroke:#070b16;stroke-opacity:.8}
   #mMol .mol-bonds .brw-g line.bh{stroke:#fff;stroke-opacity:.45}
   #mMol.eg .brw-g{display:none}
-  #mMol:not(.eg) .mol-ball.brw-b{stroke:rgba(4,7,16,.75);stroke-width:1.3}
-  #mMol:not(.eg) .mol-at:has(.brw-b) .mol-hi{opacity:.16}
+  #mMol:not(.eg) .mol-ball.brw-b{stroke:none}
+  #mMol:not(.eg) .mol-at:has(.brw-b) .mol-hi{opacity:0}
   #mMol.eg .mol-bonds.brw > line{opacity:.9 !important}
 </style>
 <script>
@@ -70009,8 +70011,9 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
           if(!id){
             const C = rxStickCol(c); id = made[c] = gid + 'b' + Object.keys(made).length;
             const rg = document.createElementNS(NS, 'radialGradient'); rg.id = id;
-            rg.setAttribute('cx', '.38'); rg.setAttribute('cy', '.34'); rg.setAttribute('r', '.72');
-            rg.innerHTML = `<stop offset="0" stop-color="${C.hi}"/><stop offset=".2" stop-color="${C.soft}"/><stop offset=".55" stop-color="${C.base}"/><stop offset="1" stop-color="${C.edge}"/>`;
+            rg.setAttribute('cx', '.4'); rg.setAttribute('cy', '.36'); rg.setAttribute('r', '.68');
+            // 은은하게: 작은 반사 → 본색이 넓게 → 가장자리는 살짝만 어둡게 (테두리 없음, 막대와 이어지게)
+            rg.innerHTML = `<stop offset="0" stop-color="${C.soft}"/><stop offset=".1" stop-color="${C.soft}"/><stop offset=".3" stop-color="${C.base}"/><stop offset=".78" stop-color="${C.base}"/><stop offset="1" stop-color="${C.shade}"/>`;
             defs.appendChild(rg);
           }
           b.style.fill = `url(#${id})`; b.classList.add('brw-b');
@@ -70107,6 +70110,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   hook();
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
