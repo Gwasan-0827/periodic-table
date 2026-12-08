@@ -6290,7 +6290,8 @@ const CHANGELOG = [
     "말장난 추가: YOU (이트륨 · 산소 · 우라늄), 한줄평 「m9 ^p^」",
     "새 꼬리표 「산화막」 13종: 새 물질 산화 비스무트(III) · 오산화 나이오븀 · 오산화 탄탈럼 · 이산화 지르코늄 + 알루미나 · 이산화타이타늄 · 녹청 등 기존 9종. 덤으로 사산화 오스뮴도 추가",
     "TMI에만 나오던 화합물 8종 입주: 이플루오린화 라돈 · 육플루오린화제논 · 오플루오린화 아이오딘 · 휘창연석 · 휘동석 · 칠산화 이레늄 · 과아세트산 · 육플루오린화 오가네손(계산상)",
-    "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로"],
+    "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로",
+    "막대-공 결합 색 경계를 딱 끊기는 반반 대신 가운데에서 부드럽게 섞이는 그라데이션으로 (막대 탭처럼)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6347,7 +6348,8 @@ const CHANGELOG = [
     "New pun: YOU (yttrium, oxygen, uranium), one-liner m9 ^p^",
     "New tag Oxide film, 13 entries: new bismuth(III) oxide, niobium pentoxide, tantalum pentoxide and zirconium dioxide, plus 9 existing ones like alumina, titanium dioxide and verdigris. Osmium tetroxide added too",
     "8 compounds that only lived in TMI moved in: radon difluoride, xenon hexafluoride, iodine pentafluoride, bismuthinite, chalcocite, rhenium(VII) oxide, peracetic acid and oganesson hexafluoride (predicted)",
-    "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged"],
+    "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged",
+    "Ball-and-stick bonds now blend the two element colors with a soft gradient in the middle instead of a hard half-and-half split (like the Stick tab)"],
     },
   },
   {
@@ -69804,7 +69806,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   #mMol.eg .mol-bonds.brw > line{opacity:.9 !important}
 </style>
 <script>
-/* ── BONDRW 4.5.0 (UI 리워크, 과산 "결합이 잘 안 보임" → "ㅇㅇ"): 막대-공 결합 = 어두운 테두리 + 반반 원소색 + 광택 줄. 이중·삼중은 막대 여러 개, 방향족은 막대 + 고리 안쪽 점선 ── */
+/* ── BONDRW 4.5.0 (UI 리워크, 과산 "결합이 잘 안 보임" → "ㅇㅇ"): 막대-공 결합 = 어두운 테두리 + 원소색 그라데이션(가운데에서 섞임) + 광택 줄. 이중·삼중은 막대 여러 개, 방향족은 막대 + 고리 안쪽 점선 ── */
 (function(){
   if(typeof rxDraw !== 'function' || typeof rxMount !== 'function') return;
   const NS = 'http://www.w3.org/2000/svg';
@@ -69822,16 +69824,23 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
       if(!bg || skip(model)) { if(model) model.brw = null; return r; }
       bg.classList.add('brw');
       const G = document.createElementNS(NS, 'g'); G.setAttribute('class', 'brw-g');
+      const defs = document.createElementNS(NS, 'defs'); G.appendChild(defs);
       bg.insertBefore(G, bg.firstChild);
+      const gid = 'brw' + (rxMount.brwN = (rxMount.brwN || 0) + 1) + '_';
       model.brw = model.bonds.map(([a, b, o]) => {
         const n = o >= 3 ? 3 : o === 2 ? 2 : 1;
         const CA = col(model.atoms[a].s), CB = col(model.atoms[b].s);
         const lanes = [];
         for(let k = 0; k < n; k++){
           const mk = c => { const l = document.createElementNS(NS, 'line'); if(c) l.setAttribute('class', c); G.appendChild(l); return l; };
-          const lo = mk('bo'), la = mk(), lb = mk(), lh = mk('bh');
-          la.style.stroke = CA.base; lb.style.stroke = CB.base;
-          lanes.push({ lo, la, lb, lh, off: n === 1 ? 0 : (k - (n - 1) / 2) });
+          const lo = mk('bo'), lc = mk(), lh = mk('bh');
+          // 가운데 경계를 그라데이션으로: 자기 색 → 38~62% 구간에서 상대 색으로 스르륵
+          const gr = document.createElementNS(NS, 'linearGradient');
+          gr.id = gid + defs.childNodes.length; gr.setAttribute('gradientUnits', 'userSpaceOnUse');
+          gr.innerHTML = `<stop offset="0" stop-color="${CA.base}"/><stop offset=".36" stop-color="${CA.base}"/><stop offset=".64" stop-color="${CB.base}"/><stop offset="1" stop-color="${CB.base}"/>`;
+          defs.appendChild(gr);
+          lc.style.stroke = `url(#${gr.id})`;
+          lanes.push({ lo, lc, gr, lh, off: n === 1 ? 0 : (k - (n - 1) / 2) });
         }
         return { a, b, n, lanes };
       });
@@ -69862,8 +69871,9 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
           const ox = px * gap * ln.off, oy = py * gap * ln.off;
           const set = (el, x1, y1, x2, y2, w) => { el.setAttribute('x1', x1.toFixed(1)); el.setAttribute('y1', y1.toFixed(1)); el.setAttribute('x2', x2.toFixed(1)); el.setAttribute('y2', y2.toFixed(1)); el.style.strokeWidth = w.toFixed(2) + 'px'; };
           set(ln.lo, A.X + ox, A.Y + oy, B.X + ox, B.Y + oy, W + 2.2);
-          set(ln.la, A.X + ox, A.Y + oy, mx + ox, my + oy, W);
-          set(ln.lb, mx + ox, my + oy, B.X + ox, B.Y + oy, W);
+          set(ln.lc, A.X + ox, A.Y + oy, B.X + ox, B.Y + oy, W);
+          ln.gr.setAttribute('x1', (A.X + ox).toFixed(1)); ln.gr.setAttribute('y1', (A.Y + oy).toFixed(1));
+          ln.gr.setAttribute('x2', (B.X + ox).toFixed(1)); ln.gr.setAttribute('y2', (B.Y + oy).toFixed(1));
           // 광택 줄: 빛이 오는 왼쪽 위 쪽으로 살짝
           const s = (px * -0.7 + py * -0.7) >= 0 ? 1 : -1, hx = px * W * 0.22 * s, hy = py * W * 0.22 * s;
           set(ln.lh, A.X + ox + hx + dx * 0.12, A.Y + oy + hy + dy * 0.12, B.X + ox + hx - dx * 0.12, B.Y + oy + hy - dy * 0.12, Math.max(1, W * 0.26));
@@ -69886,5 +69896,6 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
