@@ -6292,7 +6292,8 @@ const CHANGELOG = [
     "TMI에만 나오던 화합물 8종 입주: 이플루오린화 라돈 · 육플루오린화제논 · 오플루오린화 아이오딘 · 휘창연석 · 휘동석 · 칠산화 이레늄 · 과아세트산 · 육플루오린화 오가네손(계산상)",
     "막대-공 리워크: 결합이 배경에 묻히던 가는 선 → 어두운 테두리가 있는 굵은 막대(양쪽 원소색 반반 + 광택 줄). 이중·삼중 결합은 막대 2·3개, 방향족은 고리 안쪽 점선. 에너지 모드는 그대로",
     "막대-공 결합 색 경계를 딱 끊기는 반반 대신 가운데에서 부드럽게 섞이는 그라데이션으로 (막대 탭처럼)",
-    "결과 창 버튼 줄이 두 줄짜리 한줄평 칸을 가리던 것 고침: 버튼 줄과 안내 문구가 한줄평 칸 높이에 맞춰 올라감"],
+    "결과 창 버튼 줄이 두 줄짜리 한줄평 칸을 가리던 것 고침: 버튼 줄과 안내 문구가 한줄평 칸 높이에 맞춰 올라감",
+    "공간 채움 리워크: 공끼리 맞닿는 곳에 부드러운 그늘이 져서, 칼로 자른 듯하던 경계가 붙어 있는 덩어리처럼 보임"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6351,7 +6352,8 @@ const CHANGELOG = [
     "8 compounds that only lived in TMI moved in: radon difluoride, xenon hexafluoride, iodine pentafluoride, bismuthinite, chalcocite, rhenium(VII) oxide, peracetic acid and oganesson hexafluoride (predicted)",
     "Ball-and-stick rework: bonds that blended into the background are now thick outlined sticks (half and half in each element's color, with a shine line). Double and triple bonds get two or three sticks, aromatic rings a dashed inner line. Energy mode is unchanged",
     "Ball-and-stick bonds now blend the two element colors with a soft gradient in the middle instead of a hard half-and-half split (like the Stick tab)",
-    "Fixed the result toolbar covering two-line one-liners: the toolbar and the note now sit above the one-liner box, whatever its height"],
+    "Fixed the result toolbar covering two-line one-liners: the toolbar and the note now sit above the one-liner box, whatever its height",
+    "Space-filling rework: soft contact shadows where atoms meet, so the sharp cut-like seams now look like one connected lump"],
     },
   },
   {
@@ -13700,28 +13702,34 @@ function rxFillRender(m, P){
   {
     const Rs = C.filter(b => !b.clr).map(b => b.R).sort((a, b) => a - b);
     const rr = Math.max(2, Math.round((Rs[Rs.length >> 1] || 10) * 0.42));
-    const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([a, b]) => [Math.round(a * rr), Math.round(b * rr)]);
+    const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]];
+    // FILLAO: 두 겹 고리(가까운 0.45 · 먼 1.0)로 보고, 맞닿은 공 사이 골짜기(깊이 차가 작은 이웃)도 그늘지게
+    const D = [], DW = [];
+    DIR.forEach(([a, b], q) => { D.push([Math.round(a * rr * .45), Math.round(b * rr * .45)]); DW.push(1.25); D.push([Math.round(a * rr), Math.round(b * rr)]); DW.push(.85); });
     const ao = RX_FB.ao && RX_FB.ao.length === W * H ? RX_FB.ao : (RX_FB.ao = new Float32Array(W * H));
-    const NQ = W * H > 260000 || n > 60 ? 4 : 8;   // 큰 그림·큰 분자는 4방향만 (폰에서도 부드럽게)
+    const NQ = W * H > 260000 || n > 60 ? 8 : 16;   // 큰 그림·큰 분자는 4방향 × 두 겹만 (폰에서도 부드럽게)
     for(let y = 0; y < H; y++){
       let k = y * W;
       for(let x = 0; x < W; x++, k++){
         const me = idb[k]; if(me < 0){ ao[k] = 0; continue; }
-        const z0 = zb[k]; let occ = 0;
+        const z0 = zb[k]; let occ = 0, wsum = 0;
         for(let q = 0; q < NQ; q++){
+          wsum += DW[q];
           const xx = x + D[q][0], yy = y + D[q][1];
           if(xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
           const kk = yy * W + xx; if(idb[kk] < 0 || idb[kk] === me) continue;
-          const dz = zb[kk] - z0; if(dz > 0) occ += Math.min(1, dz / rr);
+          const dz = zb[kk] - z0;
+          if(dz > 0) occ += Math.min(1, dz / rr) * DW[q];
+          else if(dz > -rr * .9) occ += (1 + dz / (rr * .9)) * .55 * DW[q];   // 맞닿은 골짜기: 뒤에 있어도 가까우면 살짝
         }
-        ao[k] = occ / NQ;
+        ao[k] = occ / wsum;
       }
     }
     for(let k = 0, j = 0; k < W * H; k++, j += 4){
       if(idb[k] < 0) continue;
       // 경계 한 줄은 살짝 더 진하게 (공의 윤곽이 또렷하게)
       const x = k % W, edge = (x + 1 < W && idb[k + 1] >= 0 && idb[k + 1] !== idb[k]) || (k + W < W * H && idb[k + W] >= 0 && idb[k + W] !== idb[k]);
-      const f = (1 - 0.62 * Math.min(1, ao[k] * 1.4)) * (edge ? 0.82 : 1);
+      const f = (1 - 0.66 * Math.min(1, ao[k] * 1.55)) * (edge ? 0.9 : 1);
       px[j] *= f; px[j + 1] *= f; px[j + 2] *= f;
     }
   }
@@ -69935,5 +69943,6 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   hook();
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
