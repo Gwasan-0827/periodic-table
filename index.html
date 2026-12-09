@@ -6317,7 +6317,8 @@ const CHANGELOG = [
     "새 광물 2종: 래브라도라이트 (돌리면 파랗게 번쩍이는 장석) · 퍼퓨라이트 (보라색 인산 망가니즈)",
     "새 광물 9종: 말라카이트 · 유퍼라이트 · Ce:YAG · 비취 · 문스톤 · 차로아이트 · 라리마 · 철운석 · 호박",
     "지르콘 원석/가공 버튼 없앰, 이제 가공본만 보여요",
-    "문스톤이 매끈한 타원 카보숑으로 바뀌었어요. 돌리면 속에서 푸른빛이 미끄러지듯 움직여요"],
+    "문스톤이 매끈한 타원 카보숑으로 바뀌었어요. 돌리면 속에서 푸른빛이 미끄러지듯 움직여요",
+    "방해석 색을 크림색에서 흰 기 도는 투명으로 (광물 모형·겹쳐 보기)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6394,7 +6395,8 @@ const CHANGELOG = [
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
     "9 new minerals: malachite, yooperlite, Ce:YAG, jadeite, moonstone, charoite, larimar, iron meteorite, amber",
     "Zircon rough/cut button removed: cut stone only",
-    "Moonstone is now a smooth oval cabochon, with a blue glow that glides inside as you turn it"],
+    "Moonstone is now a smooth oval cabochon, with a blue glow that glides inside as you turn it",
+    "Calcite recoloured from cream to clear with a white tint (mineral model and double-image view)"],
     },
   },
   {
@@ -11660,7 +11662,7 @@ const RX_MINERALS = {
   '사파이어': { habit: 'corundum', n: 1, mat: { c: [34, 74, 206], clear: 0.74, gem: 1 } },
   '노란색 사파이어': { habit: 'corundum', n: 1, mat: { c: [242, 192, 44], clear: 0.7, gem: 1 } },
   '석회석':   { habit: 'rhomb', n: 3, mat: { c: [242, 228, 194], clear: 0.55 } },
-  '방해석 / 아라고나이트': { habit: 'rhomb', n: 3, mat: { c: [242, 228, 194], clear: 0.55 } },
+  '방해석 / 아라고나이트': { habit: 'rhomb', n: 3, mat: { c: [232, 237, 244], clear: 0.42 } },
   '황산구리': { habit: 'rhomb', n: 2, mat: { c: [34, 112, 224], clear: 0.72, gem: 1 } },
   '지르콘':   { habit: 'zircon', n: 2, mat: { c: [204, 112, 52], clear: 0.7, gem: 1 } },
   // 세상에 한 조각뿐인 광물이라 결정도 딱 하나
@@ -70282,13 +70284,13 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
       const nx = (b[1] - a[1]), ny = -(b[0] - a[0]), vis = nx * off[0] + ny * off[1];   // 바깥쪽이 두께 방향과 같으면 보이는 옆면
       if(vis <= 0) continue;
       const g = c.createLinearGradient(a[0], a[1], a[0] + off[0], a[1] + off[1]);
-      g.addColorStop(0, 'rgba(232,220,190,.42)'); g.addColorStop(1, 'rgba(150,138,110,.32)');
+      g.addColorStop(0, 'rgba(226,232,240,.40)'); g.addColorStop(1, 'rgba(128,138,152,.30)');
       c.fillStyle = g; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + off[0], b[1] + off[1]); c.lineTo(a[0] + off[0], a[1] + off[1]); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(255,246,225,.25)'; c.lineWidth = 1; c.stroke();
+      c.strokeStyle = 'rgba(245,248,255,.25)'; c.lineWidth = 1; c.stroke();
     }
     c.save(); path(c, P); c.clip();
     c.fillStyle = '#171b28'; c.fillRect(0, 0, 400, 300);
-    c.fillStyle = 'rgba(240,225,195,.07)'; c.fillRect(0, 0, 400, 300);   // 크림빛 결정
+    c.fillStyle = 'rgba(232,238,248,.07)'; c.fillRect(0, 0, 400, 300);   // 흰 기 도는 투명 결정
     c.strokeStyle = LINE; for(let y = 40; y < 300; y += 28){ c.beginPath(); c.moveTo(0, y); c.lineTo(400, y); c.stroke(); }
     const e = [Math.cos(M.th + 1.05) * 15, Math.sin(M.th + 1.05) * 15];
     let io = 0.5, ie = 0.5;
@@ -70296,7 +70298,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     paper(c, 0, 0, Math.max(.04, io * 1.25), OC);
     paper(c, e[0], e[1], Math.max(.04, ie * 1.25), EC);
     const gl = c.createLinearGradient(P[0][0], P[0][1], P[2][0], P[2][1]);
-    gl.addColorStop(0, 'rgba(255,250,235,.2)'); gl.addColorStop(.4, 'rgba(255,250,235,0)'); gl.addColorStop(.75, 'rgba(255,250,235,0)'); gl.addColorStop(1, 'rgba(255,250,235,.1)');
+    gl.addColorStop(0, 'rgba(248,251,255,.2)'); gl.addColorStop(.4, 'rgba(248,251,255,0)'); gl.addColorStop(.75, 'rgba(248,251,255,0)'); gl.addColorStop(1, 'rgba(248,251,255,.1)');
     c.fillStyle = gl; c.fillRect(0, 0, 400, 300);
     // 긴 반사 줄
     c.globalCompositeOperation = 'lighter';
@@ -70306,8 +70308,8 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     c.restore();
     // 깎인 모서리: 테두리 안쪽 띠
     const B = inset(P, .93);
-    c.save(); path(c, P); path(c, B.slice().reverse()); c.fillStyle = 'rgba(255,248,230,.16)'; c.fill('evenodd'); c.restore();
-    c.strokeStyle = 'rgba(255,248,230,.55)'; c.lineWidth = 1.2; path(c, P); c.stroke();
+    c.save(); path(c, P); path(c, B.slice().reverse()); c.fillStyle = 'rgba(246,249,255,.16)'; c.fill('evenodd'); c.restore();
+    c.strokeStyle = 'rgba(246,249,255,.55)'; c.lineWidth = 1.2; path(c, P); c.stroke();
     c.strokeStyle = 'rgba(255,248,230,.22)'; c.lineWidth = 1; path(c, B); c.stroke();
     // 3. 편광 필터 원판
     if(M.pol){
@@ -70581,5 +70583,6 @@ function rxMoonGem(){
   rxMineral = function(name){ if(name === '문스톤') return rxMoonGem(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
