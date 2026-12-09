@@ -6386,7 +6386,8 @@ const CHANGELOG = [
     "문스톤 아랫면도 얕게 볼록하게 (옆에서 보면 반쪽 잘린 것처럼 보였음)",
     "문스톤 모양을 새 모델 비율에 맞춤 (돔이 조금 낮아지고 아랫면은 더 얕게)",
     "문스톤 이름을 월장석으로",
-    "월장석 윗면과 아랫면 사이 이음매 없앰 (아랫면도 같은 우윳빛으로)"],
+    "월장석 윗면과 아랫면 사이 이음매 없앰 (아랫면도 같은 우윳빛으로)",
+    "월장석 양옆 둘레에 생기던 턱 없앰"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6488,7 +6489,8 @@ const CHANGELOG = [
     "Moonstone now has a shallow domed underside (from the side it looked cut in half)",
     "Moonstone shape matched to the new model (a slightly lower dome and a shallower underside)",
     "Moonstone renamed in Korean (moonstone is still in search)",
-    "Removed the seam between the moonstone's top and underside"],
+    "Removed the seam between the moonstone's top and underside",
+    "Removed the notch on the moonstone's left and right edges"],
     },
   },
   {
@@ -41504,12 +41506,13 @@ float fbm(vec3 p){return .55*vn(p)+.3*vn(p*2.1+5.)+.15*vn(p*4.3+11.);}
 // b873: 위 돔(AX) + 아래 얕은 돔(높이 0.3배) — 옆에서 봐도 반쪽 잘린 것처럼 안 보이게
 void mHalf(vec3 o,vec3 d,vec3 A,float sg,inout float tb,inout vec3 Pb,inout vec3 Nb,inout float al,inout bool bt){
   vec3 os=o/A,ds=d/A;float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;float disc=b*b-a*c;
-  float px=1.6/(SC*MAP.z*MAP.w*min(A.x,min(A.y,A.z)));
   float dmin=sqrt(max(0.,c+1.-b*b/a));
+  // b877: 가장자리 부드럽게를 픽셀 단위로 (예전엔 짧은 축 기준이라 얕은 아랫면 가장자리만 몇 픽셀 안으로 깎여 둘레에 턱이 생겼음)
+  vec3 Pc=o+d*(-b/a);vec3 u=Pc/A;float rr=length(normalize(u+1e-6)*A);
+  float k=clamp(.5-(dmin-1.)*rr*SC*MAP.z*MAP.w,0.,1.);
   if(disc>=0.){float t0=(-b-sqrt(disc))/a;vec3 P=o+d*t0;
-    if(P.y*sg>=0.&&t0<tb){tb=t0;Pb=P;Nb=normalize(P/(A*A));bt=sg>0.;al=max(al,smoothstep(1.,1.-px,dmin));return;}}
-  vec3 Pc=o+d*(-b/a);
-  if(tb>1e8&&Pc.y*sg>=0.){float k=smoothstep(1.,1.-px,dmin);if(k>al){al=k;Pb=Pc;Nb=normalize(Pc/(A*A));bt=sg>0.;}}
+    if(P.y*sg>=0.&&t0<tb){tb=t0;Pb=P;Nb=normalize(P/(A*A));bt=sg>0.;al=max(al,k);return;}}
+  if(tb>1e8&&Pc.y*sg>=0.&&k>al){al=k;Pb=Pc;Nb=normalize(Pc/(A*A));bt=sg>0.;}
 }
 vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   float tb=1e9,alpha=0.;vec3 P=vec3(0.),Nm=vec3(0.,-1.,0.);bool bot=false;
@@ -71040,6 +71043,7 @@ function rxJadeGem(){
   rxMineral = function(name){ if(name === '제이드') return rxJadeGem(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
