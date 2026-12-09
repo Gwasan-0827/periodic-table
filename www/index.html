@@ -3071,7 +3071,7 @@ window.rxDexCmp = (a, b, loc) => rxDexBase(a).localeCompare(rxDexBase(b), loc) |
 
 <header>
   <h1>페리오딕//테이블</h1>
-  <span class="sub" title="원소를 누르면 원자 모형이 나옴 · 족/주기 번호를 누르면 강조">교과서보다 더 깊게.</span>
+  <span class="sub" title="원소를 누르면 원자 모형이 나옴 · 족/주기 번호를 누르면 강조">과학적으로 정확한 헛소리를 지향합니다.</span>
   <div class="legend" id="legend"></div>
   <div id="tools">
     <input id="search" placeholder="원소 검색…" autocomplete="off">
@@ -3091,7 +3091,45 @@ window.rxDexCmp = (a, b, loc) => rxDexBase(a).localeCompare(rxDexBase(b), loc) |
 </div>
 
 <main>
-  <div id="tableWrap"><div id="grid"></div></div>
+  <div id="tableWrap"><div id="grid"></div><div id="bootSk" aria-hidden="true"><div id="bootGrid"></div><div id="bootTxt"><b id="bootLine"></b><i id="bootHint"></i></div></div>
+<style>
+/* ── BOOTSK 4.5.0 (과산 "로딩 전 맨 HTML 화면 리워크" → "전부ㄱㄱ"): 스크립트가 뜨기 전 빈 표 자리에 주기율표 뼈대 + 과산이 지은 큰 문구(랜덤) + 오래 걸리면 새로고침 안내. #grid에 칸이 생기면 사라짐 ── */
+#tableWrap{position:relative}
+#bootSk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;transition:opacity .45s}
+#bootSk.out{opacity:0}
+#bootGrid{position:absolute;inset:14px 18px;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,1fr) .45fr repeat(2,1fr);gap:4px;opacity:.9}
+#bootGrid i{border-radius:6px;border:1px solid rgba(140,160,255,.09);background:linear-gradient(110deg,rgba(120,140,220,.035) 30%,rgba(150,170,255,.11) 50%,rgba(120,140,220,.035) 70%);background-size:300% 100%;animation:bootSh 2.4s ease-in-out infinite}
+@keyframes bootSh{0%{background-position:120% 0}100%{background-position:-60% 0}}
+#bootTxt{position:relative;text-align:center;padding:18px 26px;border-radius:14px;background:radial-gradient(closest-side,rgba(8,12,26,.92),rgba(8,12,26,.55) 70%,rgba(8,12,26,0));max-width:min(80%,760px)}
+#bootLine{display:block;font-size:clamp(18px,2.4vw,34px);font-weight:700;color:#dfe5ff;letter-spacing:-.01em;word-break:keep-all;line-height:1.35}
+#bootHint{display:block;margin-top:10px;font-style:normal;font-size:13px;color:#8f9bc4;opacity:0;transition:opacity .6s}
+#bootHint.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#bootGrid i{animation:none}}
+</style>
+<script>
+(function(){
+  var lang = 'ko';
+  try{ var v = localStorage.getItem('pt_lang'); if(v) lang = v.replace(/"/g, ''); else if(!/^ko/i.test(navigator.language || '')) lang = 'en'; }catch(e){}
+  var en = lang === 'en';
+  var KO = ['이 화면을 발견하셨군요. 딱히 보상은 없습니다.', '어쩌다 이 지경까지', '어쩌겠어요. 기다려야죠.', '고장 난 거 아닙니다', '응애.', '열심히 뭔가 하는 중.', '아무튼 로딩 중.', '저도 왜 느린지 모릅니다.', '귀한 화면을 보셨군요.', '정확한 프레임에 멈추는 거 좋아하시나요?', '이걸 읽을 시간이 있다고요?', '잠시만요~', '님아?', '뭐요.', '엥?', '어이쿠.', '아무것도 없죠?', '뭘 기대하셨나요?', '가끔은 비어 있어도 괜찮잖아요.', '아무튼 정상인데요', 'ㅁㄴㅇㄹ', '로딩 화면을 로딩하는 중입니다.', 'ㅋ?'];
+  var EN = ['You found this screen. There is no reward.', 'How did it come to this', 'What can you do. We wait.', 'It is not broken', 'Waah.', 'Working hard on something.', 'Anyway, loading.', 'I do not know why it is slow either.', 'You have seen a rare screen.', 'Do you like freezing on the exact frame?', 'You have time to read this?', 'Just a sec~', 'Hello?', 'What.', 'Huh?', 'Whoops.', 'Nothing here, right?', 'What were you expecting?', 'Sometimes empty is fine.', 'Anyway, this is normal', 'asdf', 'Loading the loading screen.', 'lol?'];
+  var L = en ? EN : KO;
+  var sk = document.getElementById('bootSk'), g = document.getElementById('bootGrid');
+  document.getElementById('bootLine').textContent = L[Math.floor(Math.random() * L.length)];
+  try{ var sub = document.querySelector('header .sub'); if(sub) sub.textContent = en ? 'Quality over quantity.' : '과학적으로 정확한 헛소리를 지향합니다.'; }catch(e){}
+  // 칸 자리: [행, 시작 열, 끝 열]
+  var R = [[1,1,1],[1,18,18],[2,1,2],[2,13,18],[3,1,2],[3,13,18],[4,1,18],[5,1,18],[6,1,18],[7,1,18],[9,3,17],[10,3,17]], h = '';
+  for(var i = 0; i < R.length; i++) for(var c = R[i][1]; c <= R[i][2]; c++) h += '<i style="grid-row:' + R[i][0] + ';grid-column:' + c + ';animation-delay:' + (c * 0.07 + R[i][0] * 0.05).toFixed(2) + 's"></i>';
+  g.innerHTML = h;
+  var done = false;
+  function gone(){ if(done) return; done = true; sk.classList.add('out'); setTimeout(function(){ if(sk.parentNode) sk.parentNode.removeChild(sk); }, 500); }
+  function check(){ var gr = document.getElementById('grid'); if(gr && gr.children.length) gone(); }
+  try{ new MutationObserver(check).observe(document.getElementById('grid'), { childList: true }); }catch(e){}
+  addEventListener('load', function(){ setTimeout(check, 50); });
+  setTimeout(function(){ if(done) return; var hn = document.getElementById('bootHint'); hn.textContent = en ? 'Still stuck after a while? Try refreshing.' : '한참 이대로면 새로고침해 보세요'; hn.className = 'on'; }, 8000);
+})();
+</script>
+</div>
   <aside id="detail">
     <div id="atomBox"><canvas id="atom"></canvas><div id="atomTag"></div></div>
     <div id="info"><div id="empty">원소를 선택하세요</div></div>
@@ -6312,7 +6350,8 @@ const CHANGELOG = [
     "문스톤이 매끈한 타원 카보숑으로 바뀌었어요. 돌리면 속에서 푸른빛이 미끄러지듯 움직여요",
     "방해석 색을 크림색에서 흰 기 도는 투명으로 (광물 모형·겹쳐 보기)",
     "방해석 광물 모형을 이 앱 디렉터가 블렌더로 만든 모서리 깎인 결정으로 교체",
-    "첫걸음 미션 완료 알림의 도감 숫자가 550종에 멈춰 있던 것 고침 (지금 도감 수로 나와요)"],
+    "첫걸음 미션 완료 알림의 도감 숫자가 550종에 멈춰 있던 것 고침 (지금 도감 수로 나와요)",
+    "불러오는 중 화면 리워크: 주기율표 뼈대가 반짝이고, 가운데에 아무 말 대잔치 문구 23개 중 하나가 떠요. 오래 걸리면 새로고침 안내도 나와요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6391,7 +6430,8 @@ const CHANGELOG = [
     "Moonstone is now a smooth oval cabochon, with a blue glow that glides inside as you turn it",
     "Calcite recoloured from cream to clear with a white tint (mineral model and double-image view)",
     "Calcite mineral model replaced with the app director’s chamfered Blender crystal",
-    "First-steps completion toast no longer says 550 entries: it shows the current codex count"],
+    "First-steps completion toast no longer says 550 entries: it shows the current codex count",
+    "Loading screen rework: a shimmering periodic table outline with one of 23 random lines in the middle, plus a refresh hint if it takes too long"],
     },
   },
   {
@@ -70478,6 +70518,7 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   rxMineral = function(name){ if(name === '방해석 / 아라고나이트') return rxCalciteMin(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
