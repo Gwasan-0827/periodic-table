@@ -6319,7 +6319,8 @@ const CHANGELOG = [
     "지르콘 원석/가공 버튼 없앰, 이제 가공본만 보여요",
     "문스톤이 매끈한 타원 카보숑으로 바뀌었어요. 돌리면 속에서 푸른빛이 미끄러지듯 움직여요",
     "방해석 색을 크림색에서 흰 기 도는 투명으로 (광물 모형·겹쳐 보기)",
-    "방해석 광물 모형을 Gwasan이 블렌더로 만든 모서리 깎인 결정으로 교체"],
+    "방해석 광물 모형을 Gwasan이 블렌더로 만든 모서리 깎인 결정으로 교체",
+    "첫걸음 미션 완료 알림의 도감 숫자가 550종에 멈춰 있던 것 고침 (지금 도감 수로 나와요)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6398,7 +6399,8 @@ const CHANGELOG = [
     "Zircon rough/cut button removed: cut stone only",
     "Moonstone is now a smooth oval cabochon, with a blue glow that glides inside as you turn it",
     "Calcite recoloured from cream to clear with a white tint (mineral model and double-image view)",
-    "Calcite mineral model replaced with Gwasan’s chamfered Blender crystal"],
+    "Calcite mineral model replaced with Gwasan’s chamfered Blender crystal",
+    "First-steps completion toast no longer says 550 entries: it shows the current codex count"],
     },
   },
   {
@@ -43986,7 +43988,7 @@ void main(){
       if(!cur()){
         S.on = false; S.all = true; save(S); hide();
         try{ rxConfetti(); }catch(e){}
-        try{ rxToast(P('첫걸음 미션', 'First steps'), P('전부 완료!', 'All clear!'), P('이제 진짜 실험 시작이에요. 도감 550종에 도전해 보세요', 'Now the real lab begins. Go for all 550 entries')); }catch(e){}
+        try{ rxToast(P('첫걸음 미션', 'First steps'), P('전부 완료!', 'All clear!'), (() => { let n = 0; try{ n = allEntries().length; }catch(e){} return n ? P('이제 진짜 실험 시작이에요. 도감 ' + n + '종에 도전해 보세요', 'Now the real lab begins. Go for all ' + n + ' entries') : P('이제 진짜 실험 시작이에요. 도감을 전부 채워 보세요', 'Now the real lab begins. Go fill the whole codex'); })()); }catch(e){}
         try{ rxEvt('questAll'); }catch(e){}
         return;
       }
@@ -70602,5 +70604,6 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   rxMineral = function(name){ if(name === '방해석 / 아라고나이트') return rxCalciteMin(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
