@@ -6308,7 +6308,8 @@ const CHANGELOG = [
     "효모 한줄평은 원본도 욕 없이 같은 문구로",
     "새 광물 2종: 래브라도라이트 (돌리면 파랗게 번쩍이는 장석) · 퍼퓨라이트 (보라색 인산 망가니즈)",
     "새 광물 9종: 말라카이트 · 유퍼라이트 · Ce:YAG · 비취 · 문스톤 · 차로아이트 · 라리마 · 철운석 · 호박",
-    "지르콘 원석/가공 버튼 없앰, 이제 가공본만 보여요"],
+    "지르콘 원석/가공 버튼 없앰, 이제 가공본만 보여요",
+    "문스톤이 매끈한 타원 카보숑으로 바뀌었어요. 돌리면 속에서 푸른빛이 미끄러지듯 움직여요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6383,7 +6384,8 @@ const CHANGELOG = [
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
     "9 new minerals: malachite, yooperlite, Ce:YAG, jadeite, moonstone, charoite, larimar, iron meteorite, amber",
-    "Zircon rough/cut button removed: cut stone only"],
+    "Zircon rough/cut button removed: cut stone only",
+    "Moonstone is now a smooth oval cabochon, with a blue glow that glides inside as you turn it"],
     },
   },
   {
@@ -41390,6 +41392,62 @@ function rxCardPreview(blob, file, name, tier, share){
 uniform vec2 R;uniform vec4 MAP;uniform vec3 CEN;uniform vec3 AX;uniform mat3 M;uniform vec3 L;uniform float SC;uniform float T;uniform float LOW;uniform vec3 OC;
 vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 vec3 spec(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}
+uniform float MOON;
+// ── 문스톤(월장석, b851): 바닥이 평평한 타원 카보숑 + 애듈러레선스 ──
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  float a=h3(i).x,b=h3(i+vec3(1,0,0)).x,c=h3(i+vec3(0,1,0)).x,d=h3(i+vec3(1,1,0)).x,e=h3(i+vec3(0,0,1)).x,g=h3(i+vec3(1,0,1)).x,h=h3(i+vec3(0,1,1)).x,k=h3(i+vec3(1,1,1)).x;
+  return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,k,f.x),f.y),f.z);}
+float fbm(vec3 p){return .55*vn(p)+.3*vn(p*2.1+5.)+.15*vn(p*4.3+11.);}
+vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  vec3 os=o/AX,ds=d/AX;
+  float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
+  float disc=b*b-a*c;
+  float px=1.6/(SC*MAP.z*MAP.w*min(AX.x,min(AX.y,AX.z)));
+  float sq=sqrt(max(disc,0.));
+  float t0=(-b-sq)/a,t1=(-b+sq)/a;
+  vec3 P=o+d*t0;vec3 Nm;float alpha=0.;bool bot=false;
+  float dmin=sqrt(max(0.,c+1.-b*b/a));
+  if(disc>=0.&&P.y<=0.){Nm=normalize(P/(AX*AX));alpha=smoothstep(1.,1.-px,dmin);}
+  else{
+    float tp=-o.y/d.y;vec3 Q=o+d*tp;
+    if(disc>=0.&&tp>=t0&&tp<=t1){P=Q;Nm=vec3(0.,1.,0.);alpha=1.;bot=true;}
+    else{
+      vec3 Pc=o+d*(-b/a);
+      if(Pc.y<=0.){alpha=smoothstep(1.,1.-px,dmin);P=Pc;Nm=normalize(Pc/(AX*AX));}
+    }
+  }
+  if(alpha<=0.)return vec4(0.);
+  vec3 N=normalize(M*Nm);
+  vec3 V=normalize(ro-(M*(P+OC)));
+  vec3 Vo=Mi*V;
+  float ndv=max(0.,dot(N,V));
+  float fres=pow(1.-ndv,3.);
+  float dif=max(0.,dot(N,L));
+  vec3 q=P/AX;
+  // 우윳빛 몸통: 가운데는 밝고 가장자리는 살짝 비치는 회청색
+  float cl=fbm(q*2.6+vec3(3.1,0.,1.7));
+  vec3 body=mix(vec3(.30,.33,.40),vec3(.66,.69,.76),pow(ndv,.7));
+  body=mix(body,body*vec3(.93,.95,1.02),cl*.5);
+  body*=.70+.30*dif;
+  if(bot)body*=.62;
+  // 애듈러레선스: 층 방향 G와 보는 방향 사이로 기운 법선을 가진 곳에 푸른빛이 떠오른다 (돌리면 미끄러짐)
+  vec3 G=normalize(vec3(.12,-1.,.08));
+  vec3 B=normalize(Vo+G*1.15);
+  float e=1.-dot(Nm,B);
+  float glow=exp(-e*16.)*(bot?0.:1.);
+  float bil=fbm(q*3.4+B*1.3+T*.04);
+  glow*=.35+.95*bil;
+  float halo=exp(-e*4.)*.10*(bot?0.:1.);
+  vec3 gc=vec3(.30,.55,1.);
+  vec3 C=body+gc*glow*1.0+gc*halo;
+  C=mix(C,vec3(.72,.80,.95),fres*.3);
+  vec3 H=normalize(L+V);
+  float s1=pow(max(0.,dot(N,H)),160.)*.9;
+  vec3 L2=normalize(vec3(.55,-.55,.63));vec3 H2=normalize(L2+V);
+  float s2=pow(max(0.,dot(N,H2)),36.)*.16;
+  C+=vec3(1.)*(s1+s2);
+  return vec4(C*alpha,alpha);
+}
 // 3D 보로노이: 가장 가까운 칸 id, 두 번째와의 거리 차
 void vor(vec3 p,out vec3 id,out float edge){
   vec3 b=floor(p),f=fract(p);float d1=9.,d2=9.;id=vec3(0.);
@@ -41408,7 +41466,9 @@ void main(){
   // 보기 좌표 → 물체 좌표 (회전의 역 = 전치)
   mat3 Mi=mat3(M[0][0],M[1][0],M[2][0],M[0][1],M[1][1],M[2][1],M[0][2],M[1][2],M[2][2]);
   vec3 o=Mi*ro,d=Mi*rd;
-  o-=OC;vec3 os=o/AX,ds=d/AX;
+  o-=OC;
+  if(MOON>.5){gl_FragColor=moonShade(o,d,Mi,ro);return;}
+  vec3 os=o/AX,ds=d/AX;
   float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
   float disc=b*b-a*c;
   // 가장자리 부드럽게: 단위구 기준 최근접 거리
@@ -41479,7 +41539,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -41532,6 +41592,7 @@ void main(){
     gl.uniform1f(U.T, performance.now() / 1000);
     gl.uniform1f(U.LOW, lowp ? 1 : 0);
     gl.uniform3f(U.OC, ax.c[0], ax.c[1], ax.c[2]);
+    gl.uniform1f(U.MOON, m.moonGL ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
@@ -70368,5 +70429,31 @@ var RX_FUL_FORM = 0;
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<script>
+/* ── MOONGL 4.5.0 (과산 ChatGPT 월장석 카보숑 → "오팔처럼 렌더링"): 문스톤 광물 모형 = 바닥 평평한 타원 카보숑.
+   크기 비율은 과산이 받은 moonstone.obj(가로 2.56 · 세로 3.36 · 높이 1.08)에서. WebGL은 오팔 셰이더 안의 MOON 분기(moonShade):
+   반타원체 + 바닥면 광선 추적, 우윳빛 몸통 + 보는 각도 따라 미끄러지는 푸른빛(애듈러레선스). WebGL이 안 되면 아래 면 모형(labra 재질) ── */
+function rxMoonGem(){
+  const AXX = 64, AZ = 84, HH = 54, YB = 27, NU = 36, NV = 12, faces = [];
+  const mat = { c: [208, 214, 228], clear: 0.45, labra: 1, lt: [150, 190, 255] };
+  const pt = (u, v) => { const th = u / NU * Math.PI * 2, ph = v / NV * Math.PI / 2; return [AXX * Math.sin(ph) * Math.cos(th), YB - HH * Math.cos(ph), AZ * Math.sin(ph) * Math.sin(th)]; };
+  for(let v = 0; v < NV; v++) for(let u = 0; u < NU; u++){
+    const a = pt(u, v), b = pt(u + 1, v), c = pt(u + 1, v + 1), d = pt(u, v + 1);
+    const p = v === 0 ? [a, c, d] : [a, b, c, d];
+    const m = p.reduce((s, q) => [s[0] + q[0], s[1] + q[1] - YB, s[2] + q[2]], [0, 0, 0]);
+    const l = Math.hypot(...m) || 1;
+    faces.push({ p, n: m.map(x => x / l), m: mat, seed: (u * 7 + v * 13) % 40 });
+  }
+  const base = []; for(let u = NU - 1; u >= 0; u--) base.push(pt(u, NV));
+  faces.push({ p: base, n: [0, 1, 0], m: mat, seed: 3 });
+  return { atoms: [], bonds: [], faces, crystal: true, mineral: true, twoSided: true, opalGL: true, moonGL: true,
+           _oax: { c: [0, YB, 0], a: [AXX, HH, AZ] }, tilt: -0.55, yaw0: 0.4, maxScale: 1.5, col: '#cfd8ec' };
+}
+(function(){
+  if(typeof rxMineral !== 'function') return;
+  const _m = rxMineral;
+  rxMineral = function(name){ if(name === '문스톤') return rxMoonGem(); return _m.apply(this, arguments); };
+})();
+</script>
 </body>
 </html>
