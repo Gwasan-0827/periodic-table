@@ -6382,7 +6382,8 @@ const CHANGELOG = [
     "구조 이상한 놈 4종: 트라이앵귤렌 · 피라미데인 · 하이퍼큐베인 · 트라이메틸렌메테인 (도감 955종)",
     "겨울 8종 (프로필렌 글리콜 · 아세트산 칼륨 · 진저롤 · 쇼가올 · 트레할로스 · 오셀타미비르 · 헤스페리딘 · 일회용 핫팩) + 우주 분자 5종 (HC₅N · HC₇N · 1-시아노나프탈렌 · 다이메틸 에테르 · 폼산 메틸)",
     "HC₇N TMI가 HC₉N이랑 같은 크로토 이야기를 반복해서, 탄소 막대 사다리 이야기로 바꿈",
-    "새 물질 20종: 냄새(잔디 깎은 냄새 헥세날, 헌책 냄새 퍼퓨랄, 피망 냄새 IBMP, 노넨알, tert-뷰틸싸이올, 복숭아 향 γ-데카락톤, 쇠 냄새 1-옥텐-3-온), 색소(베타닌, 지아잔틴, 멍 색 삼총사 빌리버딘·빌리루빈·유로빌린, 식용색소 타트라진·알루라 레드·브릴리언트 블루 FCF), 독(코니인, 무스카린, 시큐톡신, 콜키신, 아플라톡신 B1). 도감 988종"],
+    "새 물질 20종: 냄새(잔디 깎은 냄새 헥세날, 헌책 냄새 퍼퓨랄, 피망 냄새 IBMP, 노넨알, tert-뷰틸싸이올, 복숭아 향 γ-데카락톤, 쇠 냄새 1-옥텐-3-온), 색소(베타닌, 지아잔틴, 멍 색 삼총사 빌리버딘·빌리루빈·유로빌린, 식용색소 타트라진·알루라 레드·브릴리언트 블루 FCF), 독(코니인, 무스카린, 시큐톡신, 콜키신, 아플라톡신 B1). 도감 988종",
+    "결과 창 떨림 리워크: 버튼은 켜고 끄기만, 모형 옆 온도계 막대로 0~1000 K를 끌어서 조절(폰은 설명 상자 안 막대), 10배 과장 버튼. 어떤 분자든 진동 방식을 직접 계산해서 「O–H 늘기」「H–C–H 구부러지기」처럼 골라 볼 수 있고, 적외선 흡수 띠 그래프의 막대를 눌러도 돼요. 고른 진동은 노란 화살표로 보여 주고, 뜨거워지면 결합이 달아올라요. 설명 상자가 더는 TMI를 가리지 않아요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6488,7 +6489,8 @@ const CHANGELOG = [
     "4 weird structures: triangulene, pyramidane, hypercubane, trimethylenemethane (955 entries)",
     "8 winter entries (propylene glycol, potassium acetate, gingerol, shogaol, trehalose, oseltamivir, hesperidin, hand warmer) and 5 space molecules (HC₅N, HC₇N, 1-cyanonaphthalene, dimethyl ether, methyl formate)",
     "HC₇N fact no longer repeats the Kroto story from HC₉N; it now describes the carbon-rod ladder",
-    "20 new substances: smells (cut-grass hexenal, old-book furfural, bell-pepper IBMP, nonenal, tert-butylthiol, peach γ-decalactone, metallic 1-octen-3-one), colours (betanin, zeaxanthin, the bruise trio biliverdin, bilirubin and urobilin, food dyes tartrazine, Allura Red and Brilliant Blue FCF) and poisons (coniine, muscarine, cicutoxin, colchicine, aflatoxin B1). Codex now 988"],
+    "20 new substances: smells (cut-grass hexenal, old-book furfural, bell-pepper IBMP, nonenal, tert-butylthiol, peach γ-decalactone, metallic 1-octen-3-one), colours (betanin, zeaxanthin, the bruise trio biliverdin, bilirubin and urobilin, food dyes tartrazine, Allura Red and Brilliant Blue FCF) and poisons (coniine, muscarine, cicutoxin, colchicine, aflatoxin B1). Codex now 988",
+    "Vibration in the result window is reworked: the button just toggles, a thermometer beside the model sets 0 to 1000 K (a slider inside the info box on phones), plus a 10× exaggeration button. Vibration modes are now computed for any molecule, so you can pick ones like 「O–H stretch」 or 「H–C–H bend」, or tap a bar on the infrared absorption strip. The chosen mode shows yellow arrows, and bonds glow when hot. The info box no longer hides the TMI"],
     },
   },
   {
@@ -70976,6 +70978,487 @@ function rxJadeGem(){
     if(d.haz){ try{ RX_HAZ[d.n] = d.haz; }catch(e){} }
     d.tags.forEach(t => { try{ if(t === 'inorg'){ RX_INORG_C && RX_INORG_C.add && RX_INORG_C.add(d.n); } RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
   });
+})();
+</script>
+<style>
+/* VIB2 4.5.0 (과산 "전부" = 떨림 리워크: 온도계 막대 + 10배 과장 + 화살표 + 적외선 띠 + 모든 분자 진동 방식 계산) */
+#vibTh{position:absolute;left:10px;top:62px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;width:46px;touch-action:none;user-select:none;-webkit-user-select:none}
+#vibTh[hidden]{display:none}
+#vibTh .vt-v{font:700 11.5px/1.1 var(--sym,system-ui);color:#fff;text-align:center;white-space:nowrap}
+#vibTh .vt-c{display:block;font-size:9.5px;font-weight:500;color:#9aa4b5;margin-top:1px}
+#vibTh .vt-tube{position:relative;width:12px;height:var(--vth,150px);border-radius:7px;background:rgba(255,255,255,.06);border:1px solid #4a5266;cursor:ns-resize;margin-top:2px}
+#vibTh .vt-tube::before{content:"";position:absolute;inset:-6px -14px}
+#vibTh .vt-fill{position:absolute;left:2px;right:2px;bottom:2px;border-radius:5px;background:linear-gradient(0deg,#78beff,#ffd43b 55%,#ff6b4a)}
+#vibTh .vt-knob{position:absolute;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:2px solid #0b0d11;box-shadow:0 0 0 1px #4a5266,0 2px 6px rgba(0,0,0,.5)}
+#vibTh .vt-tick{position:absolute;left:15px;font:500 9px/1 system-ui;color:#7d879a;transform:translateY(50%);cursor:pointer;white-space:nowrap}
+#vibTh .vt-tick::before{content:"";display:inline-block;width:4px;height:1px;background:#7d879a;vertical-align:middle;margin-right:2px}
+#vibTh .vt-bulb{width:20px;height:20px;border-radius:50%;margin-top:-8px;background:radial-gradient(circle at 38% 35%,#fff7,transparent 45%),var(--vtb,#78beff);border:1px solid #4a5266}
+#vibTh .vt-x{font:650 10.5px/1 system-ui;padding:4px 6px;border-radius:6px;cursor:pointer;color:#dfe5ee;background:rgba(255,255,255,.05);border:1px solid #3a4050;margin-top:3px;white-space:nowrap}
+#vibTh .vt-x.on{background:#ffd43b;color:#0b0d11;border-color:#ffd43b}
+#vib2{box-sizing:border-box;width:100%;max-width:420px;align-self:center;animation:none!important;opacity:1!important;margin:8px 0 0;font-size:11.5px;line-height:1.5;color:#dfe5ee;text-align:left;background:rgba(255,255,255,.04);border:1px solid #3a4050;border-radius:8px;padding:7px 10px;word-break:keep-all}
+#vib2[hidden]{display:none}
+#vib2 .v2-h b{font-family:var(--sym,inherit);font-weight:650;color:#fff}
+#vib2 .v2-h span{color:#9aa4b5}
+#vib2 .v2-sp{display:block;width:100%;height:66px;margin-top:6px;touch-action:manipulation}
+#vib2 .v2-sp text{font:500 9px system-ui;fill:#7d879a}
+#vib2 .v2-sp .bar{cursor:pointer}
+#vib2 .v2-chips{display:flex;gap:4px;margin-top:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+#vib2 .v2-chips::-webkit-scrollbar{display:none}
+#vib2 .v2-chips button{flex:none;font:inherit;font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer;color:#dfe5ee;background:rgba(255,255,255,.05);border:1px solid #3a4050;white-space:nowrap}
+#vib2 .v2-chips button.on{background:#ffd43b;color:#0b0d11;border-color:#ffd43b;font-weight:650}
+#vib2 .v2-n{margin-top:5px;color:#c9d3e3}
+#vib2 .v2-n b{color:#ffd43b}
+#vib2 .v2-f{margin-top:4px;font-size:10.5px;color:#7d879a}
+#vib2 .v2-t{display:none;align-items:center;gap:8px;margin-top:6px}
+#vib2 .v2-t input{flex:1;min-width:0;accent-color:#ffd43b;height:22px}
+#vib2 .v2-t button{flex:none;font:650 11px/1 system-ui;padding:5px 8px;border-radius:6px;color:#dfe5ee;background:rgba(255,255,255,.05);border:1px solid #3a4050}
+#vib2 .v2-t button.on{background:#ffd43b;color:#0b0d11;border-color:#ffd43b}
+@media (max-width:700px){ #vib2{font-size:11px;padding:6px 9px} #vib2 .v2-sp{height:58px} #vibTh{display:none!important} #vib2 .v2-t{display:flex} }
+</style>
+<script>
+/* ═══════════════════════════════════════════════════
+   VIB2: 결과 창 떨림 리워크
+   - 떨림 버튼은 켜고 끄기만. 켜면 모형 왼쪽에 온도계 막대(0~1000 K, 끌어서 조절)와 10배 과장 버튼
+   - 진동 방식은 결합(늘기)·결합각(구부러지기)·평면 밖(뒤집기)을 용수철로 보고 정규 모드를 직접 계산 (원자 60개까지)
+     힘 상수는 어림값(mdyn/Å), 파수 = 1302.8·√λ. 물·이산화탄소는 실제 측정값으로 덮어씀
+   - 섞어서 떨 때도 모드마다 실제 떨림 폭(영점 진동 + 온도, 양자 조화 진동자 <q²> = 33.71/ν̃ · coth(1.4388ν̃/2T))
+   - 적외선 세기는 전기 음성도로 만든 부분 전하의 쌍극자 변화로 어림 (대칭이라 안 변하면 '못 잡아요')
+   - 고른 진동은 원자마다 노란 화살표, 뜨거우면(450 K 넘게) 결합이 달아오름
+   - 설명 상자는 TMI를 접지 않고 태그 줄 아래에
+   ═══════════════════════════════════════════════════ */
+const RX_VIB2 = { on: false, T: 300, x10: false, sel: -1 };
+(() => {
+  try{ const s = JSON.parse(localStorage.getItem('pt_vib2') || 'null'); if(s){ RX_VIB2.T = +s.T || 300; RX_VIB2.x10 = !!s.x; } }catch(e){}
+  const save = () => { try{ localStorage.setItem('pt_vib2', JSON.stringify({ T: RX_VIB2.T, x: RX_VIB2.x10 })); }catch(e){} };
+  const L = () => (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ko';
+  const TX = {
+    ko: { btn:'떨림', x10:'×10', x10t:'10배 과장', all:'전부 섞어서',
+      h: T => T <= 0 ? ['절대 영도에서도 안 멈춰요. 영점 진동이에요.'] : T < 150 ? ['아주 차가워도 영점 진동은 남아요.'] : T < 450 ? ['지금 우리 주변 분자가 이래요. 가벼운 원자일수록 크게 떨려요.'] : T < 1000 ? ['뜨거울수록 세게 떨려요. 결합이 달아올라요.'] : ['더 올리면 결합이 끊어지기 시작해요.'],
+      room:'실온', st:'늘기', bd:'구부러지기', op:'평면 밖으로 뒤집기', sym:'대칭 ', asym:'엇갈린 ', ring:'고리 ',
+      ir: ['적외선을 <b>잘 흡수해요</b>.', '적외선을 조금 흡수해요.', '적외선을 <b>못 잡아요</b>. 떨어도 전기가 한쪽으로 쏠리지 않아서예요.'],
+      deg:'(같은 모양이 방향만 다르게 2개)', est:'숫자는 용수철 모형으로 어림한 값이에요.', meas:'숫자는 실제 측정값이에요.',
+      big:'원자가 너무 많아서 진동 방식은 계산하지 않았어요.', none:'결합이 없어서 진동 방식이 없어요.',
+      ft1:'떨림 폭은 실제 비율(어림값), 속도만 늦췄어요. 실제로는 1초에 10조~100조 번 떨려요.', ft10:'지금은 떨림 폭을 10배 과장해서 보여 줘요.',
+      sp:'적외선 흡수 (cm⁻¹) · 막대를 누르면 그 진동만', pick:'진동' },
+    en: { btn:'Vibrate', x10:'×10', x10t:'Exaggerate 10×', all:'All mixed',
+      h: T => T <= 0 ? ['It never stops, even at absolute zero. This is zero-point motion.'] : T < 150 ? ['Even very cold, zero-point motion stays.'] : T < 450 ? ['Molecules around us right now. Lighter atoms shake more.'] : T < 1000 ? ['Hotter means harder shaking. The bonds glow.'] : ['Any hotter and bonds start to break.'],
+      room:'room temp', st:'stretch', bd:'bend', op:'out-of-plane flip', sym:'symmetric ', asym:'asymmetric ', ring:'ring ',
+      ir: ['It <b>absorbs infrared strongly</b>.', 'It absorbs a little infrared.', 'It <b>cannot catch infrared</b>: the charge never shifts to one side.'],
+      deg:'(two copies of the same shape, just turned)', est:'Numbers are spring-model estimates.', meas:'Numbers are measured values.',
+      big:'Too many atoms, so vibration modes are not computed.', none:'No bonds, so no vibration modes.',
+      ft1:'The shake is at true scale (an estimate); only the speed is slowed. Really it is 10 to 100 trillion times a second.', ft10:'The shake is exaggerated 10× right now.',
+      sp:'Infrared absorption (cm⁻¹) · tap a bar to see just that vibration', pick:'Vibration' },
+  };
+  const EN = { H:2.2, Li:.98, Be:1.57, B:2.04, C:2.55, N:3.04, O:3.44, F:3.98, Na:.93, Mg:1.31, Al:1.61, Si:1.9, P:2.19, S:2.58, Cl:3.16, K:.82, Ca:1, Ti:1.54, V:1.63, Cr:1.66, Mn:1.55, Fe:1.83, Co:1.88, Ni:1.91, Cu:1.9, Zn:1.65, Ga:1.81, Ge:2.01, As:2.18, Se:2.55, Br:2.96, Kr:3, Rb:.82, Sr:.95, Ag:1.93, Sn:1.96, Sb:2.05, Te:2.1, I:2.66, Xe:2.6, Cs:.79, Ba:.89, Pt:2.28, Au:2.54, Hg:2, Pb:2.33, Bi:2.02 };
+  const HEAVY = new Set(['H','He','Li','Be','B','C','N','O','F','Ne']);
+  const mass = s => { try{ return rxVibMass(s) || 12; }catch(e){ return 12; } };
+
+  /* ── 대칭 행렬 고윳값 (Householder 3중 대각화 + QL) ── */
+  function eig(a, n){
+    const d = new Float64Array(n), e = new Float64Array(n);
+    for(let i = n - 1; i > 0; i--){
+      const l = i - 1; let h = 0, scale = 0;
+      if(l > 0){
+        for(let k = 0; k <= l; k++) scale += Math.abs(a[i][k]);
+        if(scale === 0) e[i] = a[i][l];
+        else{
+          for(let k = 0; k <= l; k++){ a[i][k] /= scale; h += a[i][k] * a[i][k]; }
+          let f = a[i][l], g = f >= 0 ? -Math.sqrt(h) : Math.sqrt(h);
+          e[i] = scale * g; h -= f * g; a[i][l] = f - g; f = 0;
+          for(let j = 0; j <= l; j++){
+            a[j][i] = a[i][j] / h; g = 0;
+            for(let k = 0; k <= j; k++) g += a[j][k] * a[i][k];
+            for(let k = j + 1; k <= l; k++) g += a[k][j] * a[i][k];
+            e[j] = g / h; f += e[j] * a[i][j];
+          }
+          const hh = f / (h + h);
+          for(let j = 0; j <= l; j++){
+            f = a[i][j]; e[j] = g = e[j] - hh * f;
+            for(let k = 0; k <= j; k++) a[j][k] -= (f * e[k] + g * a[i][k]);
+          }
+        }
+      } else e[i] = a[i][l];
+      d[i] = h;
+    }
+    d[0] = 0; e[0] = 0;
+    for(let i = 0; i < n; i++){
+      const l = i - 1;
+      if(d[i]){ for(let j = 0; j <= l; j++){ let g = 0; for(let k = 0; k <= l; k++) g += a[i][k] * a[k][j]; for(let k = 0; k <= l; k++) a[k][j] -= g * a[k][i]; } }
+      d[i] = a[i][i]; a[i][i] = 1;
+      for(let j = 0; j <= l; j++) a[j][i] = a[i][j] = 0;
+    }
+    for(let i = 1; i < n; i++) e[i - 1] = e[i];
+    e[n - 1] = 0;
+    for(let l = 0; l < n; l++){
+      let iter = 0, m;
+      do{
+        for(m = l; m < n - 1; m++){ const dd = Math.abs(d[m]) + Math.abs(d[m + 1]); if(Math.abs(e[m]) <= 1e-13 * dd) break; }
+        if(m !== l){
+          if(iter++ > 60) break;
+          let g = (d[l + 1] - d[l]) / (2 * e[l]), r = Math.hypot(g, 1);
+          g = d[m] - d[l] + e[l] / (g + (g >= 0 ? Math.abs(r) : -Math.abs(r)));
+          let s = 1, c = 1, p = 0, i;
+          for(i = m - 1; i >= l; i--){
+            let f = s * e[i]; const b = c * e[i];
+            e[i + 1] = (r = Math.hypot(f, g));
+            if(r === 0){ d[i + 1] -= p; e[m] = 0; break; }
+            s = f / r; c = g / r; g = d[i + 1] - p; r = (d[i] - g) * s + 2 * c * b; d[i + 1] = g + (p = s * r); g = c * r - b;
+            for(let k = 0; k < n; k++){ f = a[k][i + 1]; a[k][i + 1] = s * a[k][i] + c * f; a[k][i] = c * a[k][i] - s * f; }
+          }
+          if(r === 0 && i >= l) continue;
+          d[l] -= p; e[l] = g; e[m] = 0;
+        }
+      } while(m !== l);
+    }
+    return { d, v: a };
+  }
+
+  /* ── 진동 방식 계산 ── */
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], len = a => Math.hypot(a[0], a[1], a[2]);
+  const unit = a => mul(a, 1 / (len(a) || 1));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function kStretch(sa, sb, o){
+    if(sa === 'H' || sb === 'H'){
+      const p = sa === 'H' ? sb : sa;
+      return p === 'H' ? 5.7 : ({ C: 4.8, N: 6.4, O: 7.6, F: 9.6, S: 4.1, Cl: 5.2, Si: 2.9, P: 3.2, B: 3.5 })[p] || 3;
+    }
+    let k = o >= 2.5 ? 16 : o >= 1.9 ? 10 : o > 1.1 ? 7 : 4.5;
+    if(o >= 1.9 && (sa === 'O' || sb === 'O')) k = 11.5;
+    if(!HEAVY.has(sa) || !HEAVY.has(sb)) k *= 0.6;
+    return k;
+  }
+  function compute(m){
+    if(m._vib2 !== undefined) return m._vib2;
+    m._vib2 = null;
+    const idx = []; m.atoms.forEach((a, i) => { if(a.s && !a.ghost && !a.lp) idx.push(i); });
+    const n = idx.length;
+    if(n < 2) return m._vib2 = { err: 'none' };
+    if(n > 60) return m._vib2 = { err: 'big' };
+    const pos = new Map(idx.map((i, k) => [i, k]));
+    const S = idx.map(i => m.atoms[i].s), M = S.map(mass), P = idx.map(i => [m.atoms[i].x / 28, m.atoms[i].y / 28, m.atoms[i].z / 28]);
+    const bonds = [], nb = S.map(() => []);
+    (m.bonds || []).forEach(b => { const [a, c, o] = b; if(!(o > 0) || !pos.has(a) || !pos.has(c)) return; const x = pos.get(a), y = pos.get(c); if(x === y || nb[x].includes(y)) return; bonds.push([x, y, o]); nb[x].push(y); nb[y].push(x); });
+    if(!bonds.length) return m._vib2 = { err: 'none' };
+    // 내부 좌표: [종류, 힘 상수, [[원자, 벡터]…], 이름표]
+    const Q = [];
+    bonds.forEach(([x, y, o]) => {
+      const u = unit(sub(P[y], P[x]));
+      const sym = o >= 2.5 ? '≡' : o >= 1.9 ? '=' : '–';
+      const pr = [S[x], S[y]].sort((p, q) => (p === 'H') - (q === 'H') || (p < q ? -1 : 1));
+      Q.push(['st', kStretch(S[x], S[y], o), [[x, mul(u, -1)], [y, u]], (o > 1.1 && o < 1.9 ? 'R' : '') + pr[0] + sym + pr[1]]);
+    });
+    for(let b = 0; b < n; b++){
+      const L = nb[b];
+      for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++){
+        const a = L[i], c = L[j], ra = sub(P[a], P[b]), rc = sub(P[c], P[b]), la = len(ra), lc = len(rc);
+        const ea = mul(ra, 1 / la), ec = mul(rc, 1 / lc), cs = dot(ea, ec), sn = Math.sqrt(Math.max(0, 1 - cs * cs));
+        const k = (S[a] === 'H' || S[c] === 'H') ? 0.5 : 0.9;
+        const ends = [S[a], S[c]].sort().join('');
+        const lab = `${[S[a], S[c]].sort()[0]}–${S[b]}–${[S[a], S[c]].sort()[1]}`;
+        if(sn < 0.05){
+          const p1 = unit(cross(ea, Math.abs(ea[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), p2 = unit(cross(ea, p1));
+          [p1, p2].forEach(p => { const ga = mul(p, 1 / la), gc = mul(p, 1 / lc); Q.push(['bd', k, [[a, ga], [c, gc], [b, mul(sub(ga, mul(gc, -1)), -1)]], lab]); });
+          // 위에서 b 쪽은 −(ga+gc)
+          const q1 = Q[Q.length - 2], q2 = Q[Q.length - 1];
+          [q1, q2].forEach(q => { const ga = q[2][0][1], gc = q[2][1][1]; q[2][2][1] = mul([ga[0] + gc[0], ga[1] + gc[1], ga[2] + gc[2]], -1); });
+        } else {
+          const ga = mul(sub(mul(ea, cs), ec), 1 / (la * sn)), gc = mul(sub(mul(ec, cs), ea), 1 / (lc * sn));
+          Q.push(['bd', k, [[a, ga], [c, gc], [b, mul([ga[0] + gc[0], ga[1] + gc[1], ga[2] + gc[2]], -1)]], lab]);
+        }
+        void ends;
+      }
+      if(L.length === 3){
+        const nrm = cross(sub(P[L[1]], P[L[0]]), sub(P[L[2]], P[L[0]])), nl = len(nrm);
+        if(nl > 1e-6){
+          const nu = mul(nrm, 1 / nl), cen = mul([P[L[0]][0] + P[L[1]][0] + P[L[2]][0], P[L[0]][1] + P[L[1]][1] + P[L[2]][1], P[L[0]][2] + P[L[1]][2] + P[L[2]][2]], 1 / 3);
+          if(Math.abs(dot(sub(P[b], cen), nu)) < 0.15) Q.push(['op', 0.35, [[b, nu], ...L.map(x => [x, mul(nu, -1 / 3)])], S[b]]);
+        }
+      }
+    }
+    // 헤세 행렬 (질량 가중)
+    const N3 = 3 * n, H = Array.from({ length: N3 }, () => new Float64Array(N3));
+    Q.forEach(([, k, G]) => {
+      for(const [i, gi] of G) for(const [j, gj] of G) for(let p = 0; p < 3; p++) for(let q = 0; q < 3; q++) H[3 * i + p][3 * j + q] += k * gi[p] * gj[q];
+    });
+    for(let i = 0; i < N3; i++) for(let j = 0; j < N3; j++) H[i][j] /= Math.sqrt(M[(i / 3) | 0] * M[(j / 3) | 0]);
+    const A = H.map(r => Array.from(r));
+    const { d, v } = eig(A, N3);
+    // 부분 전하 (전기 음성도 차이)
+    const ch = S.map(() => 0);
+    bonds.forEach(([x, y]) => { const dx = ((EN[S[y]] || 2) - (EN[S[x]] || 2)) * 0.2; ch[x] += dx; ch[y] -= dx; });
+    let modes = [];
+    for(let c = 0; c < N3; c++){
+      if(!(d[c] > 0)) continue;
+      const wn = 1302.8 * Math.sqrt(d[c]);
+      if(wn < 120) continue;
+      const D = []; let mx = 0;
+      for(let i = 0; i < n; i++){ const s = 1 / Math.sqrt(M[i]); const w = [v[3 * i][c] * s, v[3 * i + 1][c] * s, v[3 * i + 2][c] * s]; D.push(w); mx = Math.max(mx, len(w)); }
+      // 쌍극자 변화
+      let dm = [0, 0, 0]; D.forEach((w, i) => { dm = [dm[0] + w[0] * ch[i], dm[1] + w[1] * ch[i], dm[2] + w[2] * ch[i]]; });
+      // 에너지 나눔으로 이름 붙이기
+      const grp = new Map();
+      Q.forEach(([t, k, G, lab]) => { let dq = 0; G.forEach(([i, g]) => { dq += dot(g, D[i]); }); const e = k * dq * dq; const key = t + '|' + lab; const o = grp.get(key) || { t, lab, e: 0, sg: [] }; o.e += e; o.sg.push([e, dq]); grp.set(key, o); });
+      let best = null, tot = 0; grp.forEach(o => { tot += o.e; if(!best || o.e > best.e) best = o; });
+      let pre = '';
+      if(best && best.t === 'st'){
+        const big = best.sg.filter(s => s[0] > best.e * 0.15);
+        if(big.length >= 2) pre = big.every(s => Math.sign(s[1]) === Math.sign(big[0][1])) ? 'sym' : 'asym';
+      }
+      modes.push({ wn, D: D.map(w => mul(w, 1 / (mx || 1))), Dr: D, ir: len(dm) ** 2, t: best ? best.t : 'st', lab: best ? best.lab : '', pre });
+    }
+    modes.sort((a, b) => b.wn - a.wn);
+    // 겹치는 진동(같은 이름·같은 파수) 하나로
+    const out = [];
+    modes.forEach(md => { const o = out.find(q => q.lab === md.lab && q.t === md.t && q.pre === md.pre && Math.abs(q.wn - md.wn) < 4); if(o){ o.deg = (o.deg || 1) + 1; o.ir += md.ir; } else out.push(md); });
+    const imax = Math.max(0, ...out.map(q => q.ir));
+    out.forEach(q => { q.rel = imax > 1e-9 ? q.ir / imax : 0; q.cls = q.rel > 0.2 ? 0 : q.rel > 0.004 ? 1 : 2; });
+    // 물·이산화탄소: 측정값으로
+    try{
+      const info = RX_VIB_INFO[RX && RX.raw];
+      if(info && n === 3){
+        out.forEach(q => {
+          const bk = q.t === 'bd' ? 'bend' : q.pre === 'sym' ? 'sym' : q.pre === 'asym' ? 'asym' : null;
+          if(bk && info[bk]){ q.wn = info[bk].wn; q.info = info[bk]; q.meas = true; }
+        });
+        out.sort((a, b) => b.wn - a.wn);
+      }
+    }catch(e){}
+    const res = { idx, M, modes: out, n };
+    // 모드별 실제 떨림 (온도마다 다시 계산)
+    return m._vib2 = res;
+  }
+  function getV(m){
+    if(!m.fill) return compute(m);
+    if(m._vib2f !== undefined) return m._vib2f;
+    m._vib2f = null;
+    const bm = RX && RX.views && RX.views.ball; if(!bm || !bm.atoms || bm === m) return null;
+    const V = compute(bm); if(!V || !V.modes) return m._vib2f = V;
+    const idx = []; m.atoms.forEach((a, i) => { if(a.s && !a.ghost && !a.lp) idx.push(i); });
+    if(idx.length !== V.idx.length || idx.some((ai, j) => m.atoms[ai].s !== bm.atoms[V.idx[j]].s)) return null;
+    return m._vib2f = Object.assign({}, V, { idx });
+  }
+  function modeName(q){
+    const T = TX[L()];
+    if(q.t === 'op') return `${q.lab} ${T.op}`;
+    let lab = q.lab, ring = false;
+    if(lab[0] === 'R'){ ring = true; lab = lab.slice(1); }
+    if(q.t === 'bd') return `${lab} ${T.bd}`;
+    return (q.pre ? T[q.pre] : '') + (ring ? T.ring : '') + `${lab} ${T.st}`;
+  }
+  // 영점 + 온도 떨림 폭 (질량 가중 좌표, amu^½·Å)
+  const qrms = (wn, T) => { const x = 1.4388 * wn / (2 * Math.max(T, 0.5)); const coth = x > 20 ? 1 : 1 / Math.tanh(x); return Math.sqrt(33.71 / wn * coth); };
+  const aOld = T => Math.sqrt(0.0036 + T * 0.000022);   // 진동 방식을 못 구한 분자: 수소 기준 떨림 폭(Å)
+
+  /* ── 그리기 ── */
+  let ARW = null;
+  {
+    const _draw = rxDraw;
+    rxDraw = function(yaw, pitch, mm){
+      const m = mm || RX_M;
+      if(!RX_VIB2.on || m !== RX_M || !rxVibOk(m)){ if(ARW && ARW.parentNode && (!RX_VIB2.on || m === RX_M)) ARW.remove(); return _draw.apply(this, arguments); }
+      const A = m.atoms, t = performance.now() / 1000, keep = A.map(a => [a.x, a.y, a.z]);
+      const X = RX_VIB2.x10 ? 10 : 1, T = RX_VIB2.T, V = getV(m);
+      const sel = V && V.modes && V.modes[RX_VIB2.sel];
+      if(V && V.modes && V.modes.length){
+        const list = sel ? [sel] : V.modes;
+        list.forEach((q, k) => {
+          const amp = qrms(q.wn, T) * Math.SQRT2 * X * 28, w = 2.2 + q.wn / 420, ph = sel ? Math.sin(t * w) : Math.sin(t * w + k * 2.399 + (q.wn % 7));
+          V.idx.forEach((ai, j) => { const r = q.Dr[j]; A[ai].x += r[0] * amp * ph; A[ai].y += r[1] * amp * ph; A[ai].z += r[2] * amp * ph; });
+        });
+      } else {
+        const base = aOld(T) * 28 * X;
+        A.forEach((a, i) => {
+          if(!a.s) return;
+          const ms = mass(a.s), amp = base / Math.pow(ms, 0.25), w = 7 + 16 / Math.pow(ms, 0.3), p = i * 2.399;
+          a.x += amp * (Math.sin(t * w + p) * 0.62 + Math.sin(t * w * 1.63 + p * 1.7) * 0.38);
+          a.y += amp * (Math.sin(t * w * 1.17 + p * 2.3) * 0.62 + Math.sin(t * w * 0.71 + p * 0.9) * 0.38);
+          a.z += amp * (Math.sin(t * w * 0.89 + p * 3.1) * 0.62 + Math.sin(t * w * 1.41 + p * 1.3) * 0.38);
+        });
+      }
+      let r;
+      try{ r = _draw.apply(this, arguments); }
+      finally{ A.forEach((a, i) => { a.x = keep[i][0]; a.y = keep[i][1]; a.z = keep[i][2]; }); }
+      try{ arrows(m, yaw, pitch, sel && !m.fill ? V : null, sel); if(!m.fill) glow(T); }catch(e){}
+      return r;
+    };
+  }
+  function proj(m, yaw, pitch, x, y, z){
+    const cY = Math.cos(yaw), sY = Math.sin(yaw), cX = Math.cos(pitch), sX = Math.sin(pitch), D = 420;
+    const x1 = x * cY + z * sY, z1 = -x * sY + z * cY, y1 = y * cX - z1 * sX, z2 = y * sX + z1 * cX, f = D / (D - z2);
+    return [m.cx + x1 * m.sc * f, m.cy + y1 * m.sc * f];
+  }
+  function arrows(m, yaw, pitch, V, q){
+    const svg = document.getElementById('mMol'); if(!svg) return;
+    if(!V || !q){ if(ARW) ARW.remove(); return; }
+    if(!ARW){ ARW = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ARW.setAttribute('class', 'vib-arw'); ARW.setAttribute('pointer-events', 'none'); }
+    if(ARW.parentNode !== svg || svg.lastChild !== ARW) svg.appendChild(ARW);
+    const seg = [];
+    let mx = 0;
+    V.idx.forEach((ai, j) => {
+      const a = m.atoms[ai], d = q.D[j], p0 = proj(m, yaw, pitch, a.x, a.y, a.z), p1 = proj(m, yaw, pitch, a.x + d[0] * 20, a.y + d[1] * 20, a.z + d[2] * 20);
+      const v = [p1[0] - p0[0], p1[1] - p0[1]]; mx = Math.max(mx, Math.hypot(v[0], v[1])); seg.push([p0, v]);
+    });
+    const k = mx > 0 ? 34 / mx : 0;
+    let h = '';
+    seg.forEach(([p, v]) => {
+      const vx = v[0] * k, vy = v[1] * k, l = Math.hypot(vx, vy); if(l < 5) return;
+      const ux = vx / l, uy = vy / l, ex = p[0] + vx, ey = p[1] + vy, hl = Math.min(8, l * 0.45), hw = hl * 0.6;
+      const bx = ex - ux * hl, by = ey - uy * hl;
+      const tri = `${ex.toFixed(1)},${ey.toFixed(1)} ${(bx - uy * hw).toFixed(1)},${(by + ux * hw).toFixed(1)} ${(bx + uy * hw).toFixed(1)},${(by - ux * hw).toFixed(1)}`;
+      h += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:#0b0d11;stroke-width:5;stroke-linecap:round"/>`
+        + `<polygon points="${tri}" style="fill:#ffd43b;stroke:#0b0d11;stroke-width:1.6;stroke-linejoin:round"/>`
+        + `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:#ffd43b;stroke-width:2.6;stroke-linecap:round"/>`;
+    });
+    ARW.innerHTML = h;
+  }
+  let GL = -1;
+  function glow(T){
+    const B = document.querySelectorAll('#mMol .mol-bonds, #mMol .eg-beams'); if(!B.length) return;
+    const a = Math.max(0, Math.min(1, (T - 450) / 550)), key = Math.round(a * 20);
+    if(key === GL && [...B].every(b => (b.style.filter !== '') === (key > 0))) return;
+    GL = key;
+    const fl = key > 0 ? `drop-shadow(0 0 ${(1.5 + 4 * a).toFixed(1)}px rgba(255,${Math.round(140 - 80 * a)},40,${(0.35 + 0.55 * a).toFixed(2)})) saturate(${(1 + a * 0.6).toFixed(2)})` : '';
+    B.forEach(b => { b.style.filter = fl; });
+  }
+  function glowOff(){ document.querySelectorAll('#mMol .mol-bonds, #mMol .eg-beams').forEach(b => { b.style.filter = ''; }); GL = -1; }
+
+  /* ── 온도계 ── */
+  function thermo(){
+    const st = document.getElementById('mStage'); if(!st) return null;
+    let th = document.getElementById('vibTh');
+    if(!th){
+      th = document.createElement('div'); th.id = 'vibTh';
+      th.innerHTML = '<div class="vt-v"></div><div class="vt-tube"><div class="vt-fill"></div><div class="vt-knob"></div>' +
+        [0, 300, 1000].map(t => `<span class="vt-tick" data-t="${t}" style="bottom:${t / 10}%">${t}</span>`).join('') + '</div><div class="vt-bulb"></div><button type="button" class="vt-x"></button>';
+      const tube = th.querySelector('.vt-tube');
+      const setY = e => { const r = tube.getBoundingClientRect(); let T = (1 - (e.clientY - r.top) / r.height) * 1000; T = Math.max(0, Math.min(1000, Math.round(T / 10) * 10)); if(T !== RX_VIB2.T){ RX_VIB2.T = T; paint(); note(); } };
+      let drag = null;
+      th.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        const tk = e.target.closest('.vt-tick');
+        if(tk){ RX_VIB2.T = +tk.dataset.t; paint(); note(); save(); return; }
+        if(e.target.closest('.vt-x')) return;
+        if(e.target.closest('.vt-tube')){ drag = e.pointerId; try{ tube.setPointerCapture(e.pointerId); }catch(_){} setY(e); }
+      });
+      tube.addEventListener('pointermove', e => { if(drag === e.pointerId){ e.stopPropagation(); setY(e); } });
+      const end = e => { if(drag === e.pointerId){ drag = null; save(); } };
+      tube.addEventListener('pointerup', end); tube.addEventListener('pointercancel', end);
+      th.addEventListener('click', e => { e.stopPropagation(); if(e.target.closest('.vt-x')){ RX_VIB2.x10 = !RX_VIB2.x10; save(); paint(); note(); } });
+      th.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); RX_VIB2.T = Math.max(0, Math.min(1000, RX_VIB2.T + (e.deltaY < 0 ? 50 : -50))); paint(); note(); save(); }, { passive: false });
+    }
+    if(th.parentElement !== st) st.appendChild(th);
+    return th;
+  }
+  function paint(){
+    const th = document.getElementById('vibTh'); if(!th){ try{ rxStart(); }catch(e){} return; }
+    const T = RX_VIB2.T, f = T / 1000, X = TX[L()];
+    th.querySelector('.vt-v').innerHTML = `${T} K<span class="vt-c">${T - 273} ℃</span>`;
+    th.querySelector('.vt-fill').style.height = `calc(${(f * 100).toFixed(1)}% - 4px + ${(1 - f) * 4}px)`;
+    th.querySelector('.vt-knob').style.top = `${((1 - f) * 100).toFixed(1)}%`;
+    const col = T < 300 ? '#78beff' : T < 650 ? '#ffd43b' : '#ff6b4a';
+    th.style.setProperty('--vtb', col);
+    const x = th.querySelector('.vt-x'); x.textContent = X.x10; x.title = X.x10t; x.setAttribute('aria-label', X.x10t); x.classList.toggle('on', RX_VIB2.x10); x.setAttribute('aria-pressed', RX_VIB2.x10 ? 'true' : 'false');
+    try{ rxStart(); }catch(e){}
+  }
+
+  /* ── 설명 상자 ── */
+  function spectrum(V){
+    const W = 300, H = 66, x0 = 6, x1 = W - 6, base = 50, xs = wn => x0 + (4000 - Math.min(4000, Math.max(400, wn))) / 3600 * (x1 - x0);
+    let s = `<svg class="v2-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${TX[L()].sp}">`;
+    s += `<line x1="${x0}" y1="${base}" x2="${x1}" y2="${base}" style="stroke:#3a4050;stroke-width:1"/>`;
+    [4000, 3000, 2000, 1000, 400].forEach(w => { const x = xs(w); s += `<line x1="${x}" y1="${base}" x2="${x}" y2="${base + 3}" style="stroke:#3a4050"/><text x="${x}" y="${base + 13}" text-anchor="${w === 4000 ? 'start' : w === 400 ? 'end' : 'middle'}">${w}</text>`; });
+    V.modes.forEach((q, i) => {
+      const x = xs(q.wn), on = i === RX_VIB2.sel, hgt = q.cls === 2 ? 8 : 6 + 38 * Math.sqrt(q.rel);
+      const col = on ? '#ffd43b' : q.cls === 2 ? '#5a6275' : '#9fd0ff';
+      s += `<g class="bar" data-i="${i}"><rect x="${x - 5}" y="2" width="10" height="${base - 2}" style="fill:transparent"/>` +
+        `<line x1="${x}" y1="${base}" x2="${x}" y2="${base - hgt}" style="stroke:${col};stroke-width:${on ? 3 : 2};stroke-linecap:round${q.cls === 2 ? ';stroke-dasharray:2 2' : ''}"/></g>`;
+    });
+    return s + '</svg>';
+  }
+  function note(){
+    const n0 = document.getElementById('vib2');
+    const ok = RX_VIB2.on && RX_M && rxVibOk(RX_M);
+    const ok2 = RX_VIB2.on && RX_M && rxVibOk(RX_M);
+    const th = ok2 ? thermo() : document.getElementById('vibTh');
+    if(th){ th.hidden = !ok2; if(ok2) paint(); }
+    if(!ok2){ if(n0) n0.hidden = true; glowOff(); return; }
+    let n = n0;
+    if(!n){ n = document.createElement('div'); n.id = 'vib2'; n.addEventListener('click', onClick); n.addEventListener('input', onInput); n.addEventListener('change', e => { if(e.target.matches('.v2-t input')){ save(); note(); } }); }
+    const row = document.getElementById('mKinds'), st = document.getElementById('mStage');
+    if(row){ if(n.previousElementSibling !== row) row.after(n); } else if(!n.parentElement && st) st.after(n);
+    n.hidden = false;
+    const X = TX[L()], T = RX_VIB2.T;
+    if(RX_VIB2.raw !== (RX && RX.raw)){ RX_VIB2.raw = RX && RX.raw; RX_VIB2.sel = -1; }
+    let h = `<div class="v2-h">${head(T)}</div>` +
+      `<div class="v2-t"><input type="range" min="0" max="1000" step="10" value="${T}" aria-label="K"><button type="button" class="v2-x${RX_VIB2.x10 ? ' on' : ''}" aria-pressed="${RX_VIB2.x10}">${X.x10}</button></div>`;
+    const V = ok ? getV(RX_M) : null;
+    if(V && V.modes && V.modes.length){
+      if(RX_VIB2.sel >= V.modes.length) RX_VIB2.sel = -1;
+      h += spectrum(V);
+      let order = V.modes.map((q, i) => i);
+      if(order.length > 7){ order.sort((a, b) => V.modes[b].ir - V.modes[a].ir); const seen = new Set(); order = order.filter(i => { const k = modeName(V.modes[i]); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6).sort((a, b) => V.modes[b].wn - V.modes[a].wn); if(RX_VIB2.sel >= 0 && !order.includes(RX_VIB2.sel)) order.push(RX_VIB2.sel); }
+      h += `<div class="v2-chips"><button type="button" data-i="-1"${RX_VIB2.sel < 0 ? ' class="on"' : ''}>${X.all}</button>` +
+        order.map(i => `<button type="button" data-i="${i}"${RX_VIB2.sel === i ? ' class="on"' : ''}>${modeName(V.modes[i])}</button>`).join('') + '</div>';
+      const q = V.modes[RX_VIB2.sel];
+      if(q){
+        const lg = L();
+        h += `<div class="v2-n"><b>${modeName(q)}</b> · ${q.meas ? '' : '≈ '}${Math.round(q.wn)} cm⁻¹ ${q.deg ? X.deg : ''}<br>` +
+          (q.info ? q.info[lg] : X.ir[q.cls]) + ` <span style="color:#7d879a">${q.meas ? X.meas : X.est}</span></div>`;
+      } else h += `<div class="v2-f">${X.sp}</div>`;
+    } else if(ok){
+      h += `<div class="v2-f">${V && V.err === 'big' ? X.big : X.none}</div>`;
+    }
+    h += `<div class="v2-f">${RX_VIB2.x10 ? X.ft10 : X.ft1}</div>`;
+    n.innerHTML = h;
+    const on = n.querySelector('.v2-chips button.on'), ch = n.querySelector('.v2-chips');
+    if(on && ch && on.dataset.i !== '-1') ch.scrollLeft = Math.max(0, on.offsetLeft - ch.offsetLeft - 40);
+    if(!(T > 450) || RX_M.fill) glowOff();
+  }
+  function head(T){ const X = TX[L()]; return `<b>${T} K</b> <span>(${T - 273} ℃${T >= 280 && T <= 310 ? ', ' + X.room : ''})</span> ${X.h(T)[0]}`; }
+  function onInput(e){
+    if(!e.target.matches('.v2-t input')) return;
+    RX_VIB2.T = +e.target.value; paint();
+    const hd = document.querySelector('#vib2 .v2-h'); if(hd) hd.innerHTML = head(RX_VIB2.T);
+    try{ rxStart(); }catch(_){}
+  }
+  function onClick(e){
+    if(e.target.closest('.v2-x')){ e.stopPropagation(); RX_VIB2.x10 = !RX_VIB2.x10; save(); paint(); note(); return; }
+    const b = e.target.closest('[data-i]'); if(!b) return;
+    e.stopPropagation();
+    const i = +b.dataset.i;
+    RX_VIB2.sel = (i === RX_VIB2.sel && i >= 0) ? -1 : i;
+    note();
+    try{ rxStart(); }catch(_){}
+  }
+  window.rxVib2Compute = compute;
+
+  /* ── 버튼 ── */
+  const _html = rxToolsHTML;
+  rxToolsHTML = function(){
+    let h = _html.apply(this, arguments) || '';
+    h = h.replace(/<button[^>]*data-act="vib"[\s\S]*?<\/button>/, '');
+    if(RX_M && rxVibOk(RX_M)){
+      const T = TX[L()];
+      h += `<button type="button" class="rtool${RX_VIB2.on ? ' on' : ''}" data-act="vib" title="${T.btn}" aria-label="${T.btn}" aria-pressed="${RX_VIB2.on ? 'true' : 'false'}"><span aria-hidden="true">〰</span><em>${T.btn}</em></button>`;
+    }
+    return h;
+  };
+  const _sync = rxToolsSync;
+  rxToolsSync = function(){ const r = _sync.apply(this, arguments); try{ RX_VIB.lv = 0; note(); }catch(e){} return r; };
+  const _tool = rxTool;
+  rxTool = function(act, btn){
+    if(act === 'vib'){
+      RX_VIB.lv = 0;
+      RX_VIB2.on = !RX_VIB2.on;
+      if(!RX_VIB2.on){ glowOff(); if(ARW) ARW.remove(); }
+      rxToolsSync();
+      try{ rxStart(); }catch(e){}
+      try{ if(RX_VIB2.on) rxEvt('vib'); }catch(e){}
+      return;
+    }
+    return _tool.apply(this, arguments);
+  };
 })();
 </script>
 </body>
