@@ -6357,7 +6357,8 @@ const CHANGELOG = [
     "불러오는 중 화면 문구 3개 추가: 예? · 엄. · 줴줴이야 (총 26개)",
     "줴줴이야의 영어 문구를 GGyea로",
     "불러오는 중 화면 문구 대량 추가 (PC·모바일 전용 문구도)",
-    "말장난 추가: XeNoN (제논 · 노벨륨 · 질소), 한줄평 「자기 이름 쓰려고 남의 원소 둘 빌림」"],
+    "말장난 추가: XeNoN (제논 · 노벨륨 · 질소), 한줄평 「자기 이름 쓰려고 남의 원소 둘 빌림」",
+    "원소 정보 「이 원소가 들어가는 조합」 리워크: 진행 막대, 꼬리표로 걸러 보기, 전부 펼쳐 보기, 찾은 조합은 누르면 바로 열림. 최근에 넣은 물질이 목록에서 빠지던 것도 고침"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6442,7 +6443,8 @@ const CHANGELOG = [
     "3 more loading-screen lines (26 total)",
     "The English version of the newest loading line is now GGyea",
     "Lots more loading-screen lines, including PC-only and mobile-only ones",
-    "New pun: XeNoN (xenon, nobelium, nitrogen), one-liner Borrowed two elements just to spell its own name"],
+    "New pun: XeNoN (xenon, nobelium, nitrogen), one-liner Borrowed two elements just to spell its own name",
+    "Element info 「Compounds with it」 rework: progress bar, tag filters, show-all, and found entries open on tap. Recently added compounds now show up too"],
     },
   },
   {
@@ -70536,5 +70538,97 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<style>
+/* ── LIN2 4.5.0 (과산 원소 정보 「이 원소가 들어가는 조합」 → "전부(카드형 빼고)") ── */
+.lin2 .lp{display:flex;align-items:center;gap:9px;margin:2px 0 9px}
+.lin2 .lp .bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.lin2 .lp .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cc,#6b70ff),#5bffa7)}
+.lin2 .lp b{font-size:11px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lin2 .lp b small{color:var(--dim);font-weight:400}
+.lin2 .lf{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding-bottom:1px}
+.lin2 .lf::-webkit-scrollbar{display:none}
+.lin2 .lf button{font:inherit;font-size:10.5px;white-space:nowrap;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--dim);cursor:pointer}
+.lin2 .lf button em{font-style:normal;opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+.lin2 .lf button.on{color:var(--text);border-color:var(--cc,#6b70ff);background:color-mix(in srgb,var(--cc,#6b70ff) 16%,transparent)}
+.lin2 .uses.all{max-height:300px;overflow-y:auto;padding-right:2px;overscroll-behavior:contain}
+.lin2 .lu.go{cursor:pointer;transition:background .15s,border-color .15s}
+.lin2 .lu.go:hover{background:color-mix(in srgb,var(--cc,#6b70ff) 10%,transparent);border-color:color-mix(in srgb,var(--cc,#6b70ff) 45%,transparent)}
+.lin2 .lu.go::after{content:'›';margin-left:auto;color:var(--dim);padding-left:6px}
+.lin2 .lmore{display:block;width:100%;margin-top:7px;font:inherit;font-size:11px;padding:6px;border-radius:9px;border:1px dashed var(--line2);background:none;color:var(--dim);cursor:pointer}
+.lin2 .lmore:hover{color:var(--text);border-color:var(--cc,#6b70ff)}
+.lin2 .lnone{font-size:11px;color:var(--dim);padding:6px 2px}
+</style>
+<script>
+(function(){
+  if(typeof lineageHTML !== 'function' || typeof buildUses !== 'function') return;
+  // 1) 버그: USES를 앱 켜질 때 한 번만 만들어서 뒤에 모드로 들어온 물질이 빠졌음 → 도감 수가 바뀌면 다시 만든다
+  let usesN = -1;
+  const _bu = buildUses;
+  buildUses = function(){
+    let n = 0; try{ n = allEntries().length; }catch(e){}
+    if(n !== usesN){ USES = null; usesN = n; }
+    return _bu.apply(this, arguments);
+  };
+  const L = () => typeof LANG !== 'undefined' && LANG === 'en';
+  const TL = k => { try{ const T = RX_HAZ_T[L() ? 'en' : 'ko'].tags; return T[k] || k; }catch(e){ return k; } };
+  const tagsOf = x => {
+    const out = [];
+    try{ for(const k in RX_TAGSET){ if(RX_TAGSET[k] && RX_TAGSET[k].has && RX_TAGSET[k].has(x.name)) out.push(k); } }catch(e){}
+    try{ if(typeof rxIsMineral === 'function' && rxIsMineral(x.name)) out.push('min'); }catch(e){}
+    return out;
+  };
+  const ST = {};   // 원소 기호 → { f: 꼬리표, all: 펼침 }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function body(sym){
+    const list = buildUses()[sym] || [];
+    const st = ST[sym] || (ST[sym] = { f: '', all: false });
+    const got = list.filter(x => found.has(x.name));
+    const pct = list.length ? got.length / list.length * 100 : 0;
+    // 꼬리표 (2개 이상 있는 것만, 많은 순)
+    const cnt = {};
+    list.forEach(x => { if(!x.single) tagsOf(x).forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); });
+    const tags = Object.keys(cnt).filter(k => cnt[k] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 10);
+    if(st.f && !cnt[st.f]) st.f = '';
+    const pool = st.f ? list.filter(x => !x.single && tagsOf(x).includes(st.f)) : list;
+    const ord = pool.filter(x => found.has(x.name)).concat(pool.filter(x => !found.has(x.name)));
+    const SHOW = st.all ? ord.length : (typeof USES_SHOWN === 'number' ? USES_SHOWN : 8);
+    const rows = ord.slice(0, SHOW).map(x => {
+      if(found.has(x.name)){
+        const r = locRec([x.formula, x.name, x.sub]);
+        return `<div class="lu go" data-lin2go="${esc(x.name)}" role="button" tabindex="0"><span class="luf">${fmtFormula(r[0])}</span><span class="lun">${r[1]}</span></div>`;
+      }
+      const hint = x.single ? x.key : x.key.replace(/(\d+)/g, '×$1').split('+').join(' + ');
+      const loose = (!x.single && !x.exact) ? ` <em>${t('anyRatio')}</em>` : '';
+      return `<div class="lu locked"><span class="luf">???</span><span class="lun">${hint}${loose}</span></div>`;
+    });
+    const rest = ord.length - SHOW;
+    let h = `<div class="lp"><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span><b>${got.length} <small>/ ${list.length}</small></b></div>`;
+    if(tags.length) h += `<div class="lf"><button type="button" data-lin2f="" class="${st.f ? '' : 'on'}">${TL('all')}<em>${list.length}</em></button>` +
+      tags.map(k => `<button type="button" data-lin2f="${k}" class="${st.f === k ? 'on' : ''}">${esc(TL(k))}<em>${cnt[k]}</em></button>`).join('') + `</div>`;
+    h += rows.length ? `<div class="uses${st.all ? ' all' : ''}">${rows.join('')}</div>` : `<div class="lnone">${L() ? 'Nothing here' : '여기엔 없어요'}</div>`;
+    if(rest > 0) h += `<button type="button" class="lmore" data-lin2all="1">${L() ? 'Show all ' + ord.length : '전부 보기 (' + ord.length + '개)'}</button>`;
+    else if(st.all && ord.length > 8) h += `<button type="button" class="lmore" data-lin2all="0">${L() ? 'Fold' : '접기'}</button>`;
+    return h;
+  }
+  lineageHTML = function(e){
+    const list = buildUses()[e.s];
+    if(!list || !list.length) return '';
+    return `<div class="shellTitle">${t('useTitle')}<span class="usecnt">${list.filter(x => found.has(x.name)).length} / ${list.length}</span></div><div class="lin2" data-sym="${e.s}">${body(e.s)}</div>`;
+  };
+  const redraw = el => { const w = el.closest('.lin2'); if(w) w.innerHTML = body(w.dataset.sym); };
+  document.addEventListener('click', ev => {
+    const t0 = ev.target; if(!t0.closest) return;
+    const f = t0.closest('[data-lin2f]'), a = t0.closest('[data-lin2all]'), g = t0.closest('[data-lin2go]');
+    if(!f && !a && !g) return;
+    const w = t0.closest('.lin2'); if(!w) return;
+    const st = ST[w.dataset.sym] || (ST[w.dataset.sym] = { f: '', all: false });
+    if(f){ st.f = f.dataset.lin2f; st.all = false; redraw(f); }
+    else if(a){ st.all = a.dataset.lin2all === '1'; redraw(a); }
+    else if(g){ try{ rxShowEntry(g.dataset.lin2go); }catch(e){} }
+    ev.stopPropagation();
+  }, true);
+  document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.closest && ev.target.closest('[data-lin2go]')){ try{ rxShowEntry(ev.target.dataset.lin2go); }catch(e){} } }, true);
+})();
+</script>
 </body>
 </html>
