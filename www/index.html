@@ -4741,6 +4741,8 @@ try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_dexseen'].forE
 try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"선스톤"')) localStorage.setItem(k, v.split('"선스톤"').join('"일장석"')); }); }catch(e){}
 // b872: 비취 → 제이드 (과산, 어감)
 try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_isopin'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"비취"')) localStorage.setItem(k, v.split('"비취"').join('"제이드"')); }); }catch(e){}
+// b875: 문스톤 → 월장석 (과산)
+try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_isopin'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"문스톤"')) localStorage.setItem(k, v.split('"문스톤"').join('"월장석"')); }); }catch(e){}
 let found = new Set();
 try{
   const raw = localStorage.getItem('pt_found');
@@ -6373,7 +6375,8 @@ const CHANGELOG = [
     "새 물질: 알루민산 스트론튬 (SrAl₂O₄:Eu,Dy), 요즘 야광 스티커 재료. 진짜 결정 구조 포함",
     "비취 이름을 제이드로 바꾸고, 광택 낸 조약돌 모양으로 새로 그렸어요. 얇은 가장자리로 갈수록 빛이 비쳐 밝아져요",
     "문스톤 아랫면도 얕게 볼록하게 (옆에서 보면 반쪽 잘린 것처럼 보였음)",
-    "문스톤 모양을 새 모델 비율에 맞춤 (돔이 조금 낮아지고 아랫면은 더 얕게)"],
+    "문스톤 모양을 새 모델 비율에 맞춤 (돔이 조금 낮아지고 아랫면은 더 얕게)",
+    "문스톤 이름을 월장석으로"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6472,7 +6475,8 @@ const CHANGELOG = [
     "New substance: strontium aluminate (SrAl₂O₄:Eu,Dy), the material in modern glow stickers, with its real crystal structure",
     "Jadeite is now called Jade in Korean and redrawn as a polished pebble that glows lighter at its thin edges",
     "Moonstone now has a shallow domed underside (from the side it looked cut in half)",
-    "Moonstone shape matched to the new model (a slightly lower dome and a shallower underside)"],
+    "Moonstone shape matched to the new model (a slightly lower dome and a shallower underside)",
+    "Moonstone renamed in Korean (moonstone is still in search)"],
     },
   },
   {
@@ -70498,10 +70502,10 @@ var RX_FUL_FORM = 0;
  try{ REC_EN["제이드"] = ["Jadeite", "Calling it jade is half right"]; RX_TMI["제이드"] = "비취·경옥이라고도 불러요. 「제이드(jade)」는 원래 경옥(제다이트)과 연옥(네프라이트) 두 광물을 함께 부르는 이름이라, 이 이름은 사실 반만 맞는 셈이에요. 휘석 무리 광물이라 규산염 사슬이 길게 늘어선 구조이고, 작은 결정이 촘촘히 얽혀서 망치로 때려도 잘 안 깨질 만큼 질겨요. 초록색은 크로뮴이나 철이 조금 섞여서 나와요. 높은 압력과 낮은 온도에서 생겨서, 판이 섭입하는 곳 근처에서 나와요."; RX_TMI_EN["제이드"] = "Jade is really a name for two different minerals, jadeite and nephrite, so calling this one jade is only half right. It is a pyroxene, built from long chains of silicate, and its tiny crystals interlock so tightly that it is extremely tough to break. The green comes from traces of chromium or iron. It forms at high pressure and low temperature, near subduction zones."; RX_DEX_ALIAS["제이드"] = "제이드 비취 jadeite 경옥 옥 jade 휘석 pyroxene"; }catch(e){}
  try{ RX_TAGSET.color && RX_TAGSET.color.add("제이드"); }catch(e){}
  try{ RX_MINERALS["제이드"] = {"habit": "lump", "mat": {"c": [104, 168, 104], "clear": 0.35, "vein": [196, 222, 190]}}; }catch(e){}
- (RX_ISOMERS["Al1+K1+O8+Si3"] = RX_ISOMERS["Al1+K1+O8+Si3"] || []).push(["KAlSi₃O₈", "문스톤", "속에 달 들어 있음 (얇은 층임)"]);
- try{ REC_EN["문스톤"] = ["Moonstone", "There is a moon inside (it is thin layers)"]; RX_TMI["문스톤"] = "월장석이라고도 불러요. 정장석(칼륨 장석) 속에 조장석(나트륨 장석)이 아주 얇은 층으로 번갈아 끼어 있는 돌이에요. 그 층 두께가 빛의 파장과 비슷해서 빛이 산란되고, 돌을 움직이면 푸르스름한 빛이 안에서 둥둥 떠다니는 것처럼 보여요. 이걸 「애듈러레선스」라고 불러요. 래브라도라이트의 번쩍임과 원리가 비슷하지만, 문스톤은 은은하게 퍼지는 쪽이에요."; RX_TMI_EN["문스톤"] = "Orthoclase (potassium feldspar) with extremely thin layers of albite (sodium feldspar) stacked inside it. The layers are about as thick as a wavelength of light, so they scatter it, and a bluish glow seems to float inside the stone as you move it. This is called adularescence. It works much like the flash of labradorite, but moonstone glows softly rather than flashing."; RX_DEX_ALIAS["문스톤"] = "문스톤 moonstone 월장석 장석 feldspar 정장석 orthoclase 애듈러레선스 adularescence"; }catch(e){}
- try{ RX_TAGSET.color && RX_TAGSET.color.add("문스톤"); }catch(e){}
- try{ RX_MINERALS["문스톤"] = {"habit": "lump", "mat": {"c": [208, 214, 228], "clear": 0.45, "labra": 1, "lt": [150, 190, 255]}}; }catch(e){}
+ (RX_ISOMERS["Al1+K1+O8+Si3"] = RX_ISOMERS["Al1+K1+O8+Si3"] || []).push(["KAlSi₃O₈", "월장석", "속에 달 들어 있음 (얇은 층임)"]);
+ try{ REC_EN["월장석"] = ["Moonstone", "There is a moon inside (it is thin layers)"]; RX_TMI["월장석"] = "문스톤(moonstone)이라고도 불러요. 정장석(칼륨 장석) 속에 조장석(나트륨 장석)이 아주 얇은 층으로 번갈아 끼어 있는 돌이에요. 그 층 두께가 빛의 파장과 비슷해서 빛이 산란되고, 돌을 움직이면 푸르스름한 빛이 안에서 둥둥 떠다니는 것처럼 보여요. 이걸 「애듈러레선스」라고 불러요. 래브라도라이트의 번쩍임과 원리가 비슷하지만, 문스톤은 은은하게 퍼지는 쪽이에요."; RX_TMI_EN["월장석"] = "Orthoclase (potassium feldspar) with extremely thin layers of albite (sodium feldspar) stacked inside it. The layers are about as thick as a wavelength of light, so they scatter it, and a bluish glow seems to float inside the stone as you move it. This is called adularescence. It works much like the flash of labradorite, but moonstone glows softly rather than flashing."; RX_DEX_ALIAS["월장석"] = "문스톤 moonstone 월장석 장석 feldspar 정장석 orthoclase 애듈러레선스 adularescence"; }catch(e){}
+ try{ RX_TAGSET.color && RX_TAGSET.color.add("월장석"); }catch(e){}
+ try{ RX_MINERALS["월장석"] = {"habit": "lump", "mat": {"c": [208, 214, 228], "clear": 0.45, "labra": 1, "lt": [150, 190, 255]}}; }catch(e){}
  if(!EXACT["Ca2+H3+K1+O12+Si4"]) EXACT["Ca2+H3+K1+O12+Si4"] = ["KCa₂Si₄O₁₀(OH)·H₂O", "차로아이트", "러시아 강 하나에서만 나옴"];
  try{ REC_EN["차로아이트"] = ["Charoite", "Only found by one river in Russia"]; RX_TMI["차로아이트"] = "보라색 소용돌이 무늬가 특징인 광물이에요. 전 세계에서 러시아 시베리아 차라 강 근처 딱 한 곳에서만 나와서 이름도 강에서 따왔어요. 1978년에야 새 광물로 정식 등록됐어요. 실제 화학식은 K(Ca,Na)₂Si₄O₁₀(OH,F)·H₂O처럼 섞여 있고, 결정 속엔 규산염이 세 종류의 관(튜브) 모양으로 엮여 있어서 구조가 무척 복잡해요. 여기 원자 모형은 규산 사슬 하나와 이온만 단순하게 보여 줘요."; RX_TMI_EN["차로아이트"] = "A purple mineral known for its swirling patterns. It is found in only one place in the world, near the Chara River in Siberia, which gave it its name. It was officially recognised as a new mineral only in 1978. The real formula is mixed, roughly K(Ca,Na)₂Si₄O₁₀(OH,F)·H₂O, and inside the crystal the silicate is woven into three different kinds of tubes, so the structure is very complex. The atom model here is a simplified view: one silicate chain and the ions around it."; RX_DEX_ALIAS["차로아이트"] = "차로아이트 charoite 차라 강 chara 러시아 시베리아 보라"; }catch(e){}
  try{ RX_TAGSET.color && RX_TAGSET.color.add("차로아이트"); }catch(e){}
@@ -70536,7 +70540,7 @@ var RX_FUL_FORM = 0;
      if(name === '라리마') return rxXtal('pectolite');
      if(name === '철운석') return rxXtal('kamacite');
      if(name === '차로아이트'){ const m = rxXtal('charoite'); if(m){ m.tilt = -0.2; m.yaw0 = 0.3; m.maxScale = Math.min(1.6, m.maxScale * 1.5); } return m; }
-     if(name === '문스톤' && RX_XTAL.KAlSi3O8) return rxXtal('KAlSi3O8', ['K', 'Na', 2]);
+     if(name === '월장석' && RX_XTAL.KAlSi3O8) return rxXtal('KAlSi3O8', ['K', 'Na', 2]);
      if(name === '유퍼라이트' && RX_XTAL.Na8Al6Si6O24S4) return ren(rxXtal('Na8Al6Si6O24S4'), 'S', 'Cl');
      if(name === 'Ce:YAG'){ const m = yag(); if(m) return m; }
      return _c.apply(this, arguments);
@@ -70569,7 +70573,7 @@ function rxMoonGem(){
 (function(){
   if(typeof rxMineral !== 'function') return;
   const _m = rxMineral;
-  rxMineral = function(name){ if(name === '문스톤') return rxMoonGem(); return _m.apply(this, arguments); };
+  rxMineral = function(name){ if(name === '월장석') return rxMoonGem(); return _m.apply(this, arguments); };
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
@@ -70904,6 +70908,7 @@ function rxJadeGem(){
   rxMineral = function(name){ if(name === '제이드') return rxJadeGem(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
