@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 939종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 941종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 939종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="교과서보다 더 깊게. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 941종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6313,7 +6313,8 @@ const CHANGELOG = [
     "풀러렌 모양마다 한줄평도 바뀜 (예: C₇₀ 「축구공 늘려서 럭비공 만듦」, C₈₂ 「대칭은 거의 포기함」)",
     "말장난 추가: No U (노벨륨 · 우라늄), 한줄평 「반사」",
     "새 물질: 효모 (CH₁.₈O₀.₅N₀.₂를 10배 한 C₁₀H₁₈N₂O₅), 한줄평 「빵 부풀리는 건 사실 이 녀석들 방귀임」",
-    "효모 한줄평은 원본도 욕 없이 같은 문구로"],
+    "효모 한줄평은 원본도 욕 없이 같은 문구로",
+    "새 광물 2종: 래브라도라이트 (돌리면 파랗게 번쩍이는 장석) · 퍼퓨라이트 (보라색 인산 망가니즈)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6386,7 +6387,8 @@ const CHANGELOG = [
     "Each fullerene shape now has its own one-liner (e.g. C₇₀: Stretched the soccer ball into a rugby ball)",
     "New pun: No U (nobelium, uranium), one-liner No u",
     "New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
-    "Yeast one-liner: same wording in both tones, no swearing"],
+    "Yeast one-liner: same wording in both tones, no swearing",
+    "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)"],
     },
   },
   {
@@ -70355,5 +70357,68 @@ var RX_FUL_FORM = 0;
 })();
 </script>
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<script>
+/* ── LABPUR 4.5.0 (과산 잼스기타 피크 짤 → "ㅇㅇ"): 래브라도라이트 Al8+Ca3+Na2+O40+Si12 ((Ca,Na)(Al,Si)₄O₈, 사장석 An60을 ×5) + 퍼퓨라이트 Mn1+O4+P1 (Mn³⁺PO₄)
+   광물 모형: RX_MINERALS lump + 래브라도라이트는 labra 재질(어두운 회색 바탕에 보는 각도에 따라 파랑 번쩍)
+   결정: 래브라도라이트 = 일장석에 쓴 albite 틀에서 Na 6→Ca, Si 6→Al / 퍼퓨라이트 = LiFePO4(감람석형)에서 Li 빼고 Fe→Mn (헤테로사이트–퍼퓨라이트 구조) ── */
+(function(){
+  if(typeof EXACT === 'undefined') return;
+  const LB = '래브라도라이트', PP = '퍼퓨라이트';
+  if(!EXACT['Al8+Ca3+Na2+O40+Si12']) EXACT['Al8+Ca3+Na2+O40+Si12'] = ['(Ca,Na)(Al,Si)₄O₈', LB, '돌리면 파란불 들어옴'];
+  if(!EXACT['Mn1+O4+P1']) EXACT['Mn1+O4+P1'] = ['MnPO₄', PP, '보라색 원조집'];
+  try{ REC_EN[LB] = ['Labradorite', 'Tilt it and the blue light turns on']; REC_EN[PP] = ['Purpurite', 'The original purple']; }catch(e){}
+  try{
+    RX_TMI[LB] = '장석 가운데 칼슘과 나트륨이 섞인 사장석의 한 종류예요. 겉보기엔 칙칙한 회색 돌인데, 각도를 돌리면 파랑·초록·금빛이 확 번쩍여요. 이걸 래브라도레선스라고 불러요. 식을 때 성분이 조금 다른 아주 얇은 층(수백 나노미터)이 겹겹이 갈라져 생겨서, 그 층 사이에서 빛이 간섭을 일으키는 거예요. 반도체 웨이퍼의 무지개나 비스무트 산화막 색과 같은 원리라 색소가 아니라 구조색이에요. 1770년쯤 캐나다 래브라도 지방에서 유럽에 알려져서 이 이름이 붙었어요.';
+    RX_TMI_EN[LB] = 'A plagioclase feldspar, the kind where calcium and sodium are mixed. It looks like a dull grey rock until you tilt it, and then blue, green or gold flashes across it. This is called labradorescence. As the crystal cooled it split into stacks of extremely thin layers (a few hundred nanometres) with slightly different compositions, and light interferes between them. It is the same idea as the rainbow on a silicon wafer or the oxide colours on bismuth: structural colour, not pigment. It reached Europe around 1770 from the Labrador region of Canada, hence the name.';
+    RX_TMI[PP] = '인산 망가니즈(III) 광물이에요. 진한 보라색은 Mn³⁺ 이온 때문에 나와요. 원래는 리튬이 들어간 광물(리티오필라이트)이었는데, 오랜 세월 동안 리튬이 빠져나가고 망가니즈가 산화되면서 이렇게 바뀌어요. 그래서 결정 구조가 배터리 재료인 리튬인산철(LiFePO₄)에서 리튬만 뺀 모양과 거의 같아요. 이름은 라틴어 purpura(보라)에서 왔고, 표면은 산화돼서 갈색으로 덮여 있는 경우가 많아요.';
+    RX_TMI_EN[PP] = 'A manganese(III) phosphate mineral. The deep purple comes from Mn³⁺ ions. It starts life as a lithium mineral (lithiophilite); over a very long time the lithium leaches out and the manganese oxidises. That is why its crystal structure is almost the same as the battery material lithium iron phosphate (LiFePO₄) with the lithium taken out. The name comes from the Latin purpura, purple, and the surface is often coated in a brown oxidised crust.';
+  }catch(e){}
+  try{ RX_DEX_ALIAS[LB] = '래브라도라이트 labradorite 래브라도레선스 labradorescence 사장석 plagioclase 장석 feldspar 구조색'; RX_DEX_ALIAS[PP] = '퍼퓨라이트 purpurite 인산 망가니즈 manganese phosphate 보라 purple 헤테로사이트 heterosite'; }catch(e){}
+  try{ RX_TAGSET.color && (RX_TAGSET.color.add(LB), RX_TAGSET.color.add(PP)); }catch(e){}
+  try{
+    if(typeof RX_MINERALS !== 'undefined'){
+      RX_MINERALS[LB] = { habit: 'lump', mat: { c: [62, 70, 82], labra: 1 } };
+      RX_MINERALS[PP] = { habit: 'lump', mat: { c: [118, 52, 176], vein: [84, 58, 46] } };
+    }
+  }catch(e){}
+  // 래브라도레선스: 특정 방향을 보는 면만 파랑~청록~금빛으로 번쩍
+  try{
+    const _f = rxMatFill;
+    rxMatFill = function(fc, nx1, ny1, nz2, dif, spec, yaw, back){
+      const M = fc && fc.m;
+      if(!M || !M.labra || back) return _f.apply(this, arguments);
+      const d = Math.max(0, nx1 * 0.55 - ny1 * 0.45 + nz2 * 0.7);
+      const fl = Math.pow(d, 9);
+      const hue = 0.5 + 0.5 * Math.sin((fc.seed || 0) * 1.7 + yaw * 1.3);
+      const blue = [40, 120, 255], teal = [40, 210, 190], gold = [235, 190, 70];
+      const tint = hue < 0.92 ? rxMix(blue, teal, hue * 0.35) : rxMix(blue, gold, 0.5);
+      const base = rxShade(M.c, 0.38 + dif * 0.5, spec * 0.45);
+      const c = rxMix(M.c, tint, Math.min(1, fl * 1.3));
+      return fl > 0.02 ? rxShade(c, 0.5 + dif * 0.4 + fl * 0.8, spec * 0.5) : base;
+    };
+  }catch(e){}
+  try{
+    if(typeof rxCrystal === 'function' && typeof rxXtal === 'function' && typeof RX_XTAL !== 'undefined'){
+      const swap = (m, from, to, n) => {
+        const ids = m.atoms.map((a, i) => [i, Math.hypot(a.x, a.y, a.z)]).filter(([i]) => m.atoms[i].s === from).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+        const step = Math.max(1, Math.floor(ids.length / n));
+        for(let k = 0; k < n && k * step < ids.length; k++){ const a = m.atoms[ids[k * step]]; a.s = to; a.r = 6.5 * rxSize(to); }
+      };
+      const _c = rxCrystal;
+      rxCrystal = function(formula, name, atoms){
+        if(name === LB && RX_XTAL.albite){ const m = rxXtal('albite', ['Na', 'Ca', 6]); if(m) swap(m, 'Si', 'Al', 6); return m; }
+        if(name === PP && RX_XTAL.LiFePO4){
+          const m = rxXtal('LiFePO4'); if(!m) return _c.apply(this, arguments);
+          const keep = [], map = {};
+          m.atoms.forEach((a, i) => { if(a.s !== 'Li'){ map[i] = keep.length; if(a.s === 'Fe'){ a.s = 'Mn'; a.r = 6.5 * rxSize('Mn'); } keep.push(a); } });
+          m.bonds = m.bonds.filter(b => map[b[0]] !== undefined && map[b[1]] !== undefined).map(b => { const c = b.slice(); c[0] = map[b[0]]; c[1] = map[b[1]]; return c; });
+          m.atoms = keep; return m;
+        }
+        return _c.apply(this, arguments);
+      };
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
