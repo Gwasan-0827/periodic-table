@@ -6366,7 +6366,8 @@ const CHANGELOG = [
     "휘창연석이 분자 모양 대신 진짜 결정 구조로 (휘안석과 같은 바늘 결정 틀)",
     "비스무트 실제 색을 어두운 은회색으로, 무지개는 흐린 줄무늬로 바꿈",
     "리워크한 막대-공 결합(테두리·그라데이션·광택)이 결정 구조에도 적용돼요 (결합 320개 이하)",
-    "비스무트가 실제 색일 때 결합선 비스무트 쪽에도 흐린 무지개 산화막"],
+    "비스무트가 실제 색일 때 결합선 비스무트 쪽에도 흐린 무지개 산화막",
+    "녹청도 진짜 결정 구조로 (말라카이트와 같은 염기성 탄산구리). 이제 산화막 꼬리표 13종 전부 결정 모형"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6460,7 +6461,8 @@ const CHANGELOG = [
     "Bismuthinite now shows its real crystal structure (the same needle framework as stibnite) instead of a molecule",
     "Bismuth real colour is now a darker silver-grey with faint rainbow bands",
     "The reworked ball-and-stick bonds now apply to crystal structures too (up to 320 bonds)",
-    "When bismuth uses its real colour, the bismuth half of each bond gets a faint rainbow sheen too"],
+    "When bismuth uses its real colour, the bismuth half of each bond gets a faint rainbow sheen too",
+    "Verdigris now shows a real crystal structure too (the same basic copper carbonate as malachite). All 13 oxide-film entries are now crystals"],
     },
   },
   {
@@ -70800,5 +70802,17 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
+<script>
+/* ── VERDX 4.5.0 (과산 "녹청 먼저"): 녹청 = 염기성 탄산구리 Cu₂CO₃(OH)₂, 말라카이트(RX_XTAL.malachite, Süsse 1967)와 같은 결정. 분자 SMILES 지우고 결정으로 ── */
+(function(){
+  if(typeof RX_XTAL === 'undefined' || typeof rxXtal !== 'function' || typeof rxCrystal !== 'function' || !RX_XTAL.malachite) return;
+  try{ delete RX_SMILES['녹청']; }catch(e){}
+  const _c = rxCrystal;
+  rxCrystal = function(formula, name, atoms){
+    if(name === '녹청'){ const m = rxXtal('malachite'); if(m) return m; }
+    return _c.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
