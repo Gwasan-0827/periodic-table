@@ -6363,7 +6363,8 @@ const CHANGELOG = [
     "오산화 나이오븀도 진짜 결정 구조로 (ζ-Nb₂O₅)",
     "오산화 탄탈럼도 진짜 결정 구조로 (β-Ta₂O₅)",
     "설정 › 모형 › 원소 색에 비스무트 추가. 실제 색은 핑크빛 도는 은백색이고, 모형에서는 무지개 산화막이 덧칠돼요",
-    "휘창연석이 분자 모양 대신 진짜 결정 구조로 (휘안석과 같은 바늘 결정 틀)"],
+    "휘창연석이 분자 모양 대신 진짜 결정 구조로 (휘안석과 같은 바늘 결정 틀)",
+    "비스무트 실제 색을 어두운 은회색으로, 무지개는 흐린 줄무늬로 바꿈"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6454,7 +6455,8 @@ const CHANGELOG = [
     "Niobium pentoxide now shows a real crystal structure too (ζ-Nb₂O₅)",
     "Tantalum pentoxide now shows a real crystal structure too (β-Ta₂O₅)",
     "Bismuth added to Settings › Model › Element colours. Its real colour is a pinkish silver-white with a rainbow oxide sheen on the model",
-    "Bismuthinite now shows its real crystal structure (the same needle framework as stibnite) instead of a molecule"],
+    "Bismuthinite now shows its real crystal structure (the same needle framework as stibnite) instead of a molecule",
+    "Bismuth real colour is now a darker silver-grey with faint rainbow bands"],
     },
   },
   {
@@ -70683,14 +70685,16 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
 <style>
 /* ── BIIRIS 4.5.0 (과산 "설정 › 원소 색에 비스무트가 없음 → 핑크빛 은백색 + 산화막 무지개"): 원소 색 편집기에 Bi 추가, 실제 색일 때 비스무트 원자에 무지개 산화막 덧칠 ── */
 .mc-it.bi i{position:relative;overflow:hidden}
-.mc-it.bi.real i::after,.mc-it.bi.auto i::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,#f2c14e,#e8508c,#7a5cff,#33b5e5,#3fd6a5,#f2c14e);mix-blend-mode:overlay;opacity:.85}
-#mMol .bi-iris{pointer-events:none;mix-blend-mode:overlay}
+.mc-it.bi.real i::after,.mc-it.bi.auto i::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(80deg,#c0392b,#d35400,#c9a227,#2e8b57,#1f8fb3,#3949ab,#7b3fa0);mix-blend-mode:color;opacity:.75}
+#mMol .bi-iris{pointer-events:none;mix-blend-mode:color}
 </style>
 <script>
 (function(){
   if(typeof renderSettings !== 'function') return;
   // 1) 편집기 원소 목록에 Bi 추가 (Pb 다음): ELS는 클로저 안 배열이라 renderSettings 뒤에 항목을 직접 끼운다
-  const REAL = (typeof RX_REAL !== 'undefined' && RX_REAL.Bi) || '#cdb9c4';
+  // b867 과산 스케치: 어두운 은회색(분홍기 살짝) 공에 흐린 무지개 줄무늬
+  try{ if(typeof RX_REAL !== 'undefined') RX_REAL.Bi = '#958b93'; }catch(e){}
+  const REAL = (typeof RX_REAL !== 'undefined' && RX_REAL.Bi) || '#958b93';
   function addBi(){
     const grid = document.querySelector('#mcEd .mc-grid'); if(!grid || grid.querySelector('[data-s="Bi"]')) return;
     const ref = grid.querySelector('.mc-it input[data-s="Pb"]'); if(!ref) return;
@@ -70722,8 +70726,8 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   function ensureDefs(svg){
     if(svg.querySelector('#biIrisG')) return;
     const ns = 'http://www.w3.org/2000/svg', d = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
-    const g = document.createElementNS(ns, 'linearGradient'); g.id = 'biIrisG'; g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
-    [['0', '#f2c14e'], ['.28', '#e8508c'], ['.52', '#7a5cff'], ['.74', '#33b5e5'], ['1', '#3fd6a5']].forEach(([o, c]) => { const s = document.createElementNS(ns, 'stop'); s.setAttribute('offset', o); s.setAttribute('stop-color', c); g.appendChild(s); });
+    const g = document.createElementNS(ns, 'linearGradient'); g.id = 'biIrisG'; g.setAttribute('x1', '0'); g.setAttribute('y1', '.15'); g.setAttribute('x2', '1'); g.setAttribute('y2', '-.05');
+    [['.08', '#c0392b'], ['.24', '#d35400'], ['.38', '#c9a227'], ['.52', '#2e8b57'], ['.66', '#1f8fb3'], ['.8', '#3949ab'], ['.94', '#7b3fa0']].forEach(([o, c]) => { const s = document.createElementNS(ns, 'stop'); s.setAttribute('offset', o); s.setAttribute('stop-color', c); g.appendChild(s); });
     d.appendChild(g);
   }
   function tag(){
@@ -70736,7 +70740,7 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
       const inn = g.querySelector('.mol-in') || g, ball = inn.querySelector('.mol-ball'); if(!ball) return;
       let o = inn.querySelector('.bi-iris');
       if(on){ any = true; if(!o){ o = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); o.setAttribute('class', 'bi-iris'); ball.after(o); }
-        o.setAttribute('r', ball.getAttribute('r') || '6'); o.setAttribute('fill', 'url(#biIrisG)'); o.setAttribute('opacity', '.62'); }
+        o.setAttribute('r', ball.getAttribute('r') || '6'); o.setAttribute('fill', 'url(#biIrisG)'); o.setAttribute('opacity', '.5'); }
       else if(o) o.remove();
     });
     if(any) ensureDefs(svg);
@@ -70757,5 +70761,6 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
