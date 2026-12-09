@@ -6306,7 +6306,8 @@ const CHANGELOG = [
     "막대-공(클래식) 퀄리티 업: 원자는 빛이 왼쪽 위에서 비치는 구슬로, 결합 막대는 막대 탭처럼 원기둥 명암으로",
     "막대-공 원자 구슬을 은은하게: 검은 테두리 빼고 가장자리 덜 어둡게, 반사광도 작게 (막대와 따로 노는 느낌 줄임)",
     "사계절 물질 8종: 시스-3-헥센올(잔디 냄새) · 쿠마린(건초 냄새) · 지오스민(비 냄새) · 옥시벤존 · 아보벤존(선크림) · 이카리딘(모기 기피제) · 1-옥텐-3-올(송이버섯) · 살리실산 메틸(파스 냄새)",
-    "방해석 겹쳐 보기 리워크: 어두운 종이, 옆면과 깎인 모서리가 있는 두툼한 결정, 손잡이로 돌리는 편광 필터 원판, 정상광·이상광 색 구분과 밝기 막대, 지금 하는 동작에 맞는 한 줄 안내"],
+    "방해석 겹쳐 보기 리워크: 어두운 종이, 옆면과 깎인 모서리가 있는 두툼한 결정, 손잡이로 돌리는 편광 필터 원판, 정상광·이상광 색 구분과 밝기 막대, 지금 하는 동작에 맞는 한 줄 안내",
+    "겹쳐 보기 종이 첫 줄을 지금 슬로건 「과학적으로 정확한 헛소리를 지향합니다」로"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6372,7 +6373,8 @@ const CHANGELOG = [
     "Ball-and-stick (Classic) quality boost: atoms are now shaded spheres lit from the top left, and bonds get the same cylinder shading as the Stick tab",
     "Softer ball-and-stick atoms: no dark outline, lighter edges and a smaller highlight so they blend with the sticks",
     "8 seasonal substances: cis-3-hexenol (cut grass), coumarin (hay), geosmin (rain smell), oxybenzone and avobenzone (sunscreen), icaridin (mosquito repellent), 1-octen-3-ol (mushrooms) and methyl salicylate (pain patches)",
-    "Calcite double-image rework: dark paper, a thick crystal with side faces and beveled edges, a polariser disc you can turn by its handle, color-coded ordinary and extraordinary images with brightness bars, and a one-line hint that follows what you are doing"],
+    "Calcite double-image rework: dark paper, a thick crystal with side faces and beveled edges, a polariser disc you can turn by its handle, color-coded ordinary and extraordinary images with brightness bars, and a one-line hint that follows what you are doing",
+    "The first line on the double-image paper is now the current slogan, Scientifically accurate nonsense"],
     },
   },
   {
@@ -70161,12 +70163,14 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
           moreTxt: ['Rasmus Bartholin first described it in 1669. Clear calcite is called Iceland spar.', 'The gap is exaggerated. In real calcite 1 cm thick the images sit about 1 mm apart.'] },
   };
   const t = () => X[LANG === 'en' ? 'en' : 'ko'];
+  // 첫 줄은 지금 페테 슬로건으로
+  try{ RX_CB_T.ko.lines[0] = '과학적으로 정확한 헛소리를 지향합니다'; RX_CB_T.en.lines[0] = 'Scientifically accurate nonsense'; }catch(e){}
   const INK = '#dfe5ff', LINE = 'rgba(120,140,220,.16)', DOT = '#ff78a0', OC = '#9fd0ff', EC = '#a8f5c8';
   function paper(c, dx, dy, alpha, col){
     const T = rxCbT();
     c.save(); c.translate(dx, dy); c.globalAlpha = alpha;
     c.fillStyle = col || INK; c.textAlign = 'center';
-    c.font = '700 22px Orbit, sans-serif'; c.fillText(T.lines[0], 200, 92);
+    { let fs = 22; c.font = `700 ${fs}px Orbit, sans-serif`; while(fs > 12 && c.measureText(T.lines[0]).width > 360){ fs--; c.font = `700 ${fs}px Orbit, sans-serif`; } c.fillText(T.lines[0], 200, 92); }
     c.font = '800 30px PTSym, Orbit, sans-serif'; c.fillText(T.lines[1], 200, 150);
     c.font = '600 20px Orbit, sans-serif'; c.fillText(T.lines[2], 200, 206);
     c.fillStyle = DOT; for(let x = 60; x <= 340; x += 14){ c.beginPath(); c.arc(x, 238, 2.2, 0, Math.PI * 2); c.fill(); }
@@ -70269,5 +70273,6 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   // 원래 버튼 리스너는 rxCbUI를 이름으로 부르므로 새 함수가 쓰인다
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
