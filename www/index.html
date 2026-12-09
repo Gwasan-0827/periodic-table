@@ -6371,7 +6371,8 @@ const CHANGELOG = [
     "비스무트가 실제 색일 때 결합선 비스무트 쪽에도 흐린 무지개 산화막",
     "녹청도 진짜 결정 구조로 (말라카이트와 같은 염기성 탄산구리). 이제 산화막 꼬리표 13종 전부 결정 모형",
     "새 물질: 알루민산 스트론튬 (SrAl₂O₄:Eu,Dy), 요즘 야광 스티커 재료. 진짜 결정 구조 포함",
-    "비취 이름을 제이드로 바꾸고, 광택 낸 조약돌 모양으로 새로 그렸어요. 얇은 가장자리로 갈수록 빛이 비쳐 밝아져요"],
+    "비취 이름을 제이드로 바꾸고, 광택 낸 조약돌 모양으로 새로 그렸어요. 얇은 가장자리로 갈수록 빛이 비쳐 밝아져요",
+    "문스톤 아랫면도 얕게 볼록하게 (옆에서 보면 반쪽 잘린 것처럼 보였음)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6468,7 +6469,8 @@ const CHANGELOG = [
     "When bismuth uses its real colour, the bismuth half of each bond gets a faint rainbow sheen too",
     "Verdigris now shows a real crystal structure too (the same basic copper carbonate as malachite). All 13 oxide-film entries are now crystals",
     "New substance: strontium aluminate (SrAl₂O₄:Eu,Dy), the material in modern glow stickers, with its real crystal structure",
-    "Jadeite is now called Jade in Korean and redrawn as a polished pebble that glows lighter at its thin edges"],
+    "Jadeite is now called Jade in Korean and redrawn as a polished pebble that glows lighter at its thin edges",
+    "Moonstone now has a shallow domed underside (from the side it looked cut in half)"],
     },
   },
   {
@@ -41481,24 +41483,20 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   float a=h3(i).x,b=h3(i+vec3(1,0,0)).x,c=h3(i+vec3(0,1,0)).x,d=h3(i+vec3(1,1,0)).x,e=h3(i+vec3(0,0,1)).x,g=h3(i+vec3(1,0,1)).x,h=h3(i+vec3(0,1,1)).x,k=h3(i+vec3(1,1,1)).x;
   return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,k,f.x),f.y),f.z);}
 float fbm(vec3 p){return .55*vn(p)+.3*vn(p*2.1+5.)+.15*vn(p*4.3+11.);}
-vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
-  vec3 os=o/AX,ds=d/AX;
-  float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
-  float disc=b*b-a*c;
-  float px=1.6/(SC*MAP.z*MAP.w*min(AX.x,min(AX.y,AX.z)));
-  float sq=sqrt(max(disc,0.));
-  float t0=(-b-sq)/a,t1=(-b+sq)/a;
-  vec3 P=o+d*t0;vec3 Nm;float alpha=0.;bool bot=false;
+// b873: 위 돔(AX) + 아래 얕은 돔(높이 0.3배) — 옆에서 봐도 반쪽 잘린 것처럼 안 보이게
+void mHalf(vec3 o,vec3 d,vec3 A,float sg,inout float tb,inout vec3 Pb,inout vec3 Nb,inout float al,inout bool bt){
+  vec3 os=o/A,ds=d/A;float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;float disc=b*b-a*c;
+  float px=1.6/(SC*MAP.z*MAP.w*min(A.x,min(A.y,A.z)));
   float dmin=sqrt(max(0.,c+1.-b*b/a));
-  if(disc>=0.&&P.y<=0.){Nm=normalize(P/(AX*AX));alpha=smoothstep(1.,1.-px,dmin);}
-  else{
-    float tp=-o.y/d.y;vec3 Q=o+d*tp;
-    if(disc>=0.&&tp>=t0&&tp<=t1){P=Q;Nm=vec3(0.,1.,0.);alpha=1.;bot=true;}
-    else{
-      vec3 Pc=o+d*(-b/a);
-      if(Pc.y<=0.){alpha=smoothstep(1.,1.-px,dmin);P=Pc;Nm=normalize(Pc/(AX*AX));}
-    }
-  }
+  if(disc>=0.){float t0=(-b-sqrt(disc))/a;vec3 P=o+d*t0;
+    if(P.y*sg>=0.&&t0<tb){tb=t0;Pb=P;Nb=normalize(P/(A*A));bt=sg>0.;al=max(al,smoothstep(1.,1.-px,dmin));return;}}
+  vec3 Pc=o+d*(-b/a);
+  if(tb>1e8&&Pc.y*sg>=0.){float k=smoothstep(1.,1.-px,dmin);if(k>al){al=k;Pb=Pc;Nb=normalize(Pc/(A*A));bt=sg>0.;}}
+}
+vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  float tb=1e9,alpha=0.;vec3 P=vec3(0.),Nm=vec3(0.,-1.,0.);bool bot=false;
+  mHalf(o,d,AX,-1.,tb,P,Nm,alpha,bot);
+  mHalf(o,d,vec3(AX.x,AX.y*.3,AX.z),1.,tb,P,Nm,alpha,bot);
   if(alpha<=0.)return vec4(0.);
   vec3 N=normalize(M*Nm);
   vec3 V=normalize(ro-(M*(P+OC)));
@@ -70904,5 +70902,6 @@ function rxJadeGem(){
   rxMineral = function(name){ if(name === '제이드') return rxJadeGem(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
