@@ -6386,7 +6386,8 @@ const CHANGELOG = [
     "결과 창 떨림 리워크: 버튼은 켜고 끄기만, 모형 옆 온도계 막대로 0~1000 K를 끌어서 조절(폰은 설명 상자 안 막대), 10배 과장 버튼. 어떤 분자든 진동 방식을 직접 계산해서 「O–H 늘기」「H–C–H 구부러지기」처럼 골라 볼 수 있고, 적외선 흡수 띠 그래프의 막대를 눌러도 돼요. 고른 진동은 노란 화살표로 보여 주고, 뜨거워지면 결합이 달아올라요. 설명 상자가 더는 TMI를 가리지 않아요",
     "떨림 스펙트럼에 「적외선 / 라만」 전환 버튼. 대칭 중심이 있는 분자(이산화탄소·벤젠 등)는 둘에 보이는 진동이 안 겹친다고 알려 줘요. 벤젠은 진동 18개에 실제 측정값과 이름: 고리 숨쉬기 992, 케쿨레 진동 1309, C–H 우산 673 등",
     "새 특수 발견: 금 나노클러스터(금 ×147). 원자 147개가 1 + 12 + 42 + 92 세 겹으로 꽉 찬 정이십면체 「마법수」 덩어리",
-    "마법수 덩어리 특수 발견 5개 더: 금 피라미드(금 ×20), 보로스피렌(붕소 ×40), 나트륨 클러스터(나트륨 ×20, ×40), 백금 정이십면체(백금 ×13)"],
+    "마법수 덩어리 특수 발견 5개 더: 금 피라미드(금 ×20), 보로스피렌(붕소 ×40), 나트륨 클러스터(나트륨 ×20, ×40), 백금 정이십면체(백금 ×13)",
+    "비활성 기체 이합체 특수 발견 6개: 네온·아르곤·크립톤·제논·라돈·오가네손 ×2. 이제 18족 전원이 이합체를 가짐. 아르곤·크립톤·제논은 들뜬 이합체(Ar₂* 등, 엑시머)가 내는 자외선 이야기도"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6496,7 +6497,8 @@ const CHANGELOG = [
     "Vibration in the result window is reworked: the button just toggles, a thermometer beside the model sets 0 to 1000 K (a slider inside the info box on phones), plus a 10× exaggeration button. Vibration modes are now computed for any molecule, so you can pick ones like 「O–H stretch」 or 「H–C–H bend」, or tap a bar on the infrared absorption strip. The chosen mode shows yellow arrows, and bonds glow when hot. The info box no longer hides the TMI",
     "The vibration spectrum gets an 「Infrared / Raman」 switch, and molecules with a centre of symmetry (carbon dioxide, benzene…) tell you the two never share a vibration. Benzene now has 18 vibrations with measured values and names: ring breathing 992, the Kekulé mode 1309, the C–H umbrella 673 and more",
     "New special find: gold nanocluster (gold ×147), a magic-number icosahedron with three full shells of 1 + 12 + 42 + 92 atoms",
-    "Five more magic-number special finds: gold pyramid (gold ×20), borospherene (boron ×40), sodium clusters (sodium ×20 and ×40) and a platinum icosahedron (platinum ×13)"],
+    "Five more magic-number special finds: gold pyramid (gold ×20), borospherene (boron ×40), sodium clusters (sodium ×20 and ×40) and a platinum icosahedron (platinum ×13)",
+    "Six noble-gas dimer special finds: neon, argon, krypton, xenon, radon and oganesson ×2, so every group-18 element now has a dimer. Argon, krypton and xenon also tell how their excited dimers (Ar₂* and co., excimers) give off ultraviolet light"],
     },
   },
   {
@@ -71618,6 +71620,27 @@ const RX_VIB2 = { on: false, T: 300, x10: false, sel: -1 };
     }catch(e){}
     return r;
   };
+})();
+</script>
+<script>
+/* NOBLE2 4.5.0 (과산 정리표 → "엑시머는 *(들뜬 상태)"): 비활성 기체 이합체 Ne₂~Og₂ 특수 발견 6개 (헬륨 이합체는 WEAK 4.3.0에 이미 있음). 모형은 WEAK의 pair 방식(28.2/Å), 꼬리표 구조 이상한 놈 + 허접(업적 FL 목록은 안 건드림). 네온 2개는 네온사인(2~99)보다 앞에 */
+(function(){
+  if(typeof SINGLE === 'undefined') return;
+  const R = [{"s":"Ne","nm":"네온 이합체","f":"Ne₂","sub":"헬륨보다는 사이가 좋음","en":"Neon dimer","es":"Gets along better than helium","d":3.09,"r":15,"tk":"네온 원자 둘이 반데르발스 힘으로 살짝 붙은 짝이에요. 원자 사이는 약 3.1 Å이에요. 헬륨 이합체보다는 훨씬 단단하지만, 그래도 영하 240 ℃ 아래에서나 붙어 있어요. 비활성 기체 이합체는 원자가 무거워질수록 전자 구름이 커서 서로 더 잘 끌어당겨요. 그래서 아래 줄로 갈수록 점점 덜 허접해져요.","te":"Two neon atoms barely stuck together by van der Waals forces, about 3.1 Å apart. Much sturdier than the helium dimer, but it still only holds together below about −240 °C. Heavier noble gases have bigger electron clouds that attract each other more, so the dimers get less flimsy as you go down the group.","al":"neon dimer ne2 네온 이합체 반데르발스 van der waals 비활성 기체 이합체"},{"s":"Ar","nm":"아르곤 이합체","f":"Ar₂","sub":"비활성이라며","en":"Argon dimer","es":"Weren’t you supposed to be inert?","d":3.76,"r":17,"tk":"아르곤 원자 둘이 약 3.76 Å 떨어져 붙은 짝이에요. 평소엔 아주 약하게 붙는데, 전기로 한 원자를 들뜨게 하면 잠깐 단단히 붙은 들뜬 이합체 Ar₂*(엑시머)가 돼요. 이게 다시 떨어지면서 파장 126 nm의 진공 자외선을 내요. 들뜬 상태에서만 사는 분자라 이름도 「들뜬 이합체(excited dimer)」를 줄인 엑시머예요.","te":"Two argon atoms about 3.76 Å apart. Normally the grip is very weak, but excite one atom with electricity and the pair briefly binds tightly as the excited dimer Ar₂* (an excimer). When it falls apart it gives off vacuum ultraviolet light at 126 nm. It only exists while excited, hence the name: excited dimer, or excimer.","al":"argon dimer ar2 아르곤 이합체 엑시머 excimer Ar2* 들뜬 상태 진공 자외선"},{"s":"Kr","nm":"크립톤 이합체","f":"Kr₂","sub":"크립톤이 두 배","en":"Krypton dimer","es":"Twice the krypton","d":4.01,"r":18,"tk":"크립톤 원자 둘이 약 4.0 Å 떨어져 붙은 짝이에요. 들뜨면 Kr₂*(엑시머)가 되어 146 nm 자외선을 내요. 반도체 회로를 새기는 KrF 레이저(248 nm)도 비슷한 원리인데, 그건 크립톤과 플루오린이 들뜬 상태에서만 붙는 KrF*라서 「엑시플렉스」라고 따로 불러요.","te":"Two krypton atoms about 4.0 Å apart. Excited, it becomes Kr₂* (an excimer) and emits 146 nm ultraviolet. The KrF laser (248 nm) used to pattern chips works the same way, but its KrF* pairs krypton with fluorine, so that one is called an exciplex.","al":"krypton dimer kr2 크립톤 이합체 엑시머 excimer Kr2* KrF 레이저 엑시플렉스"},{"s":"Xe","nm":"제논 이합체","f":"Xe₂","sub":"아무튼 붙어 있음","en":"Xenon dimer","es":"Stuck together, somehow","d":4.36,"r":19,"tk":"제논 원자 둘이 약 4.36 Å 떨어져 붙은 짝이에요. 비활성 기체 이합체 중 엑시머로 제일 많이 쓰여요. 들뜬 Xe₂*는 172 nm 자외선을 내는데, 이 빛으로 표면을 닦거나 오존을 만드는 엑시머 램프를 만들어요. 옛날 PDP TV도 칸마다 Xe₂*의 자외선을 형광체에 쏴서 색을 냈어요.","te":"Two xenon atoms about 4.36 Å apart, the noble-gas dimer most used as an excimer. Excited Xe₂* emits 172 nm ultraviolet, used in excimer lamps that clean surfaces and make ozone. Old plasma (PDP) TVs lit each pixel by firing Xe₂* ultraviolet at phosphors.","al":"xenon dimer xe2 제논 이합체 엑시머 excimer Xe2* 172 nm 엑시머 램프 PDP"},{"s":"Rn","nm":"라돈 이합체","f":"Rn₂","sub":"방사능도 두 배","en":"Radon dimer","es":"Twice the radioactivity","d":4.4,"r":20,"tk":"라돈 원자 둘이 붙은 짝인데, 실험으로 잰 적은 없고 계산으로만 알아요(원자 사이 약 4.4 Å). 라돈은 모든 동위 원소가 방사성이라 가장 오래 사는 라돈-222도 반감기가 3.8일이에요. 그래서 원자 둘을 모아 짝짓기를 관찰할 만큼 다룰 수가 없어요.","te":"Two radon atoms paired up, known only from calculations (about 4.4 Å apart), never measured. Every radon isotope is radioactive, and even the longest-lived, radon-222, has a half-life of 3.8 days, so it cannot be handled well enough to watch two atoms pair up.","al":"radon dimer rn2 라돈 이합체 계산 이론 방사성"},{"s":"Og","nm":"오가네손 이합체","f":"Og₂","sub":"존재부터 확인해 주세요","en":"Oganesson dimer","es":"Please confirm it exists first","d":4.6,"r":21,"tk":"계산 속에만 있는 짝이에요. 오가네손은 지금까지 원자 몇 개만 만들어졌고, 만들어지자마자 1000분의 1초도 안 돼 붕괴해요. 두 원자를 만나게 하는 건 사실상 불가능해요. 계산으로는 전자가 아주 빠르게 움직이는 상대론 효과 때문에 다른 비활성 기체와 성질이 꽤 다를 거라고 봐요. 모형의 거리는 어림값이에요.","te":"A pair that exists only in calculations. Only a handful of oganesson atoms have ever been made, each decaying in under a millisecond, so bringing two together is practically impossible. Calculations suggest relativistic effects (very fast electrons) make it behave quite unlike the other noble gases. The distance in the model is a rough guess.","al":"oganesson dimer og2 오가네손 이합체 계산 이론 상대론 효과 초중원소"}];
+  R.forEach(d => {
+    try{
+      const L = (SINGLE[d.s] = SINGLE[d.s] || []);
+      if(L.some(r => r[3] === d.nm)) return;
+      L.unshift([2, 2, d.f, d.nm, d.sub]);
+      const key = 'noble-' + d.s + '2', h = d.d * 28.2 / 2;
+      REC_EN[d.nm] = [d.en, d.es];
+      RX_SMILES[d.nm] = key; RX_SMILES_PRE[key] = { a: [[d.s, -h, 0, 0, d.r], [d.s, h, 0, 0, d.r]], b: [[0, 1, 1]] };
+      RX_TMI[d.nm] = d.tk; RX_TMI_EN[d.nm] = d.te;
+      try{ RX_DEX_ALIAS[d.nm] = d.al; }catch(e){}
+      try{ RX_TAGSET.weird.add(d.nm); }catch(e){}
+      try{ (RX_TAGSET.flimsy = RX_TAGSET.flimsy || new Set()).add(d.nm); }catch(e){}
+    }catch(e){}
+  });
 })();
 </script>
 </body>
