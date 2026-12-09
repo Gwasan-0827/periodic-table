@@ -6309,7 +6309,8 @@ const CHANGELOG = [
     "방해석 겹쳐 보기 리워크: 어두운 종이, 옆면과 깎인 모서리가 있는 두툼한 결정, 손잡이로 돌리는 편광 필터 원판, 정상광·이상광 색 구분과 밝기 막대, 지금 하는 동작에 맞는 한 줄 안내",
     "겹쳐 보기 종이 첫 줄을 지금 슬로건 「과학적으로 정확한 헛소리를 지향합니다」로",
     "로딩 문구 6개 추가: 풀러렌으로 축구하는 중 · 세슘 진동 세는 중 · 벤젠 고리 증식 · 플루오린이 전자를 탐냄 · 오스뮴 큐브 옮기다 팔 빠짐 · 아보가드로 수만큼 기다리지는 마세요",
-    "풀러렌 결과 창에 모양 버튼: 누를 때마다 C₆₀ → C₇₀ → C₇₆ → C₇₈(3가지) → C₈₀(2가지) → C₈₂ → C₈₄(2가지)로 바뀌어요 (번호는 풀러렌 아틀라스 기준)"],
+    "풀러렌 결과 창에 모양 버튼: 누를 때마다 C₆₀ → C₇₀ → C₇₆ → C₇₈(3가지) → C₈₀(2가지) → C₈₂ → C₈₄(2가지)로 바뀌어요 (번호는 풀러렌 아틀라스 기준)",
+    "풀러렌 모양마다 한줄평도 바뀜 (예: C₇₀ 「축구공 늘려서 럭비공 만듦」, C₈₂ 「대칭은 거의 포기함」)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6378,7 +6379,8 @@ const CHANGELOG = [
     "Calcite double-image rework: dark paper, a thick crystal with side faces and beveled edges, a polariser disc you can turn by its handle, color-coded ordinary and extraordinary images with brightness bars, and a one-line hint that follows what you are doing",
     "The first line on the double-image paper is now the current slogan, Quality over quantity.",
     "6 new loading lines: football with fullerenes, counting caesium oscillations, benzene rings multiplying, fluorine eyeing your electrons, arms falling off from moving the osmium cube, and do not wait for Avogadro's number of these",
-    "Fullerene result window gets a shape button: each tap cycles C₆₀ → C₇₀ → C₇₆ → C₇₈ (3) → C₈₀ (2) → C₈₂ → C₈₄ (2), numbered as in the Atlas of Fullerenes"],
+    "Fullerene result window gets a shape button: each tap cycles C₆₀ → C₇₀ → C₇₆ → C₇₈ (3) → C₈₀ (2) → C₈₂ → C₈₄ (2), numbered as in the Atlas of Fullerenes",
+    "Each fullerene shape now has its own one-liner (e.g. C₇₀: Stretched the soccer ball into a rugby ball)"],
     },
   },
   {
@@ -70296,11 +70298,17 @@ var RX_FUL_FORM = 0;
     return { atoms, bonds: F.B.map(([a, b]) => [a, b, 1]), maxScale: 1.6, real3d: true, noLabel: true };
   };
   const lab = () => LAB[RX_FUL_FORM];
+  const SUB = [null, ["축구공 늘려서 럭비공 만듦", "Stretched the soccer ball into a rugby ball"], ["꼬여 있어서 왼손잡이·오른손잡이 있음", "Twisted, so it comes left- and right-handed"], ["같은 78개인데 모양이 다섯 개", "Same 78 atoms, five shapes"], ["78개 2호", "78-atom model no. 2"], ["78개 3호. 대칭 이름은 2호랑 똑같음", "Model no. 3, same symmetry name as no. 2"], ["캡슐 알약 같음", "Looks like a capsule pill"], ["살짝 꼬인 80개", "A slightly twisted 80"], ["대칭은 거의 포기함", "Pretty much gave up on symmetry"], ["84개짜리 중 인기 1위", "Most popular of the 84s"], ["84개짜리 중 인기 2위", "Second most popular of the 84s"]];
+  let sub0 = null;
+  const setSub = () => { const el = document.getElementById('mSub'); if(!el || !RX || RX.raw !== '풀러렌') return;
+    if(RX_FUL_FORM) el.textContent = SUB[RX_FUL_FORM][LANG === 'en' ? 1 : 0];
+    else if(sub0 !== null) el.textContent = sub0; };
   const _html = rxToolsHTML;
   rxToolsHTML = function(){
     let h = _html.apply(this, arguments);
     if(h && RX && RX.raw === '풀러렌'){
       const l = lab(), t = LANG === 'en' ? 'Fullerene shape' : '풀러렌 모양';
+      if(RX_FUL_FORM) setTimeout(setSub, 0);
       h += `<button type="button" class="rtool" data-act="fulform" title="${t}" aria-label="${t}"><span aria-hidden="true">⬡</span><em>${l}</em></button>`;
     }
     return h;
@@ -70308,9 +70316,11 @@ var RX_FUL_FORM = 0;
   const _tool = rxTool;
   rxTool = function(act, btn){
     if(act === 'fulform'){
+      if(!RX_FUL_FORM){ const el = document.getElementById('mSub'); if(el) sub0 = el.textContent; }
       RX_FUL_FORM = (RX_FUL_FORM + 1) % LAB.length;
       try{ rxReplay(); }catch(e){}
       try{ rxSay(T[RX_FUL_FORM][LANG === 'en' ? 1 : 0]); }catch(e){}
+      try{ setSub(); }catch(e){}
       try{ const b = document.querySelector('.rtool[data-act="fulform"] em'); if(b) b.textContent = lab(); }catch(e){}
       return;
     }
@@ -70318,5 +70328,6 @@ var RX_FUL_FORM = 0;
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
