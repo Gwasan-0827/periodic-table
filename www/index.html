@@ -4739,6 +4739,8 @@ function matchQuery(e){
 try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_dexseen'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"자철석"')) localStorage.setItem(k, v.split('"자철석"').join('"마그네타이트"')); }); }catch(e){}
 // 4.2.5: 선스톤 → 일장석 이름 바꿈. 저장된 기록(도감·진열장·기록·힌트)도 같이 옮긴다
 try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"선스톤"')) localStorage.setItem(k, v.split('"선스톤"').join('"일장석"')); }); }catch(e){}
+// b872: 비취 → 제이드 (과산, 어감)
+try{ ['pt_found', 'pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_isopin'].forEach(k => { const v = localStorage.getItem(k); if(v && v.includes('"비취"')) localStorage.setItem(k, v.split('"비취"').join('"제이드"')); }); }catch(e){}
 let found = new Set();
 try{
   const raw = localStorage.getItem('pt_found');
@@ -6368,7 +6370,8 @@ const CHANGELOG = [
     "리워크한 막대-공 결합(테두리·그라데이션·광택)이 결정 구조에도 적용돼요 (결합 320개 이하)",
     "비스무트가 실제 색일 때 결합선 비스무트 쪽에도 흐린 무지개 산화막",
     "녹청도 진짜 결정 구조로 (말라카이트와 같은 염기성 탄산구리). 이제 산화막 꼬리표 13종 전부 결정 모형",
-    "새 물질: 알루민산 스트론튬 (SrAl₂O₄:Eu,Dy), 요즘 야광 스티커 재료. 진짜 결정 구조 포함"],
+    "새 물질: 알루민산 스트론튬 (SrAl₂O₄:Eu,Dy), 요즘 야광 스티커 재료. 진짜 결정 구조 포함",
+    "비취 이름을 제이드로 바꾸고, 광택 낸 조약돌 모양으로 새로 그렸어요. 얇은 가장자리로 갈수록 빛이 비쳐 밝아져요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6464,7 +6467,8 @@ const CHANGELOG = [
     "The reworked ball-and-stick bonds now apply to crystal structures too (up to 320 bonds)",
     "When bismuth uses its real colour, the bismuth half of each bond gets a faint rainbow sheen too",
     "Verdigris now shows a real crystal structure too (the same basic copper carbonate as malachite). All 13 oxide-film entries are now crystals",
-    "New substance: strontium aluminate (SrAl₂O₄:Eu,Dy), the material in modern glow stickers, with its real crystal structure"],
+    "New substance: strontium aluminate (SrAl₂O₄:Eu,Dy), the material in modern glow stickers, with its real crystal structure",
+    "Jadeite is now called Jade in Korean and redrawn as a polished pebble that glows lighter at its thin edges"],
     },
   },
   {
@@ -41527,6 +41531,38 @@ vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   C+=vec3(1.)*(s1+s2);
   return vec4(C*alpha,alpha);
 }
+uniform float JADE;
+// ── 제이드(b872): 살짝 울퉁불퉁한 조약돌을 스피어 트레이싱, 얇은 곳일수록 밝게 비치는 초록 + 솜 같은 결 + 왁스 광택 ──
+float jsd(vec3 p){vec3 q=p/AX;float disp=(vn(q*2.3+7.)-.5)*.07+(vn(q*4.7+3.)-.5)*.025;return (length(q)-1.-disp)*min(AX.x,min(AX.y,AX.z))*.85;}
+vec4 jadeShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  vec3 Ab=AX*1.08;vec3 os=o/Ab,ds=d/Ab;float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;float disc=b*b-a*c;
+  if(disc<0.)return vec4(0.);
+  float sq=sqrt(disc);float t=max(0.,(-b-sq)/a),t1=(-b+sq)/a;
+  float pxo=1.6/(SC*MAP.z*MAP.w);
+  float hit=-1.,mind=1e9,tm=t;
+  for(int i=0;i<96;i++){float sd=jsd(o+d*t);if(sd<mind){mind=sd;tm=t;}if(sd<pxo*.25){hit=t;break;}t+=max(sd,pxo*.3);if(t>t1)break;}
+  float alpha=hit>=0.?1.:1.-smoothstep(0.,pxo*1.6,mind);
+  if(alpha<=0.)return vec4(0.);
+  float th0=hit>=0.?hit:tm;vec3 P=o+d*th0;
+  vec2 e=vec2(.6,0.);
+  vec3 Nm=normalize(vec3(jsd(P+e.xyy)-jsd(P-e.xyy),jsd(P+e.yxy)-jsd(P-e.yxy),jsd(P+e.yyx)-jsd(P-e.yyx)));
+  vec3 N=normalize(M*Nm);vec3 V=normalize(ro-(M*(P+OC)));
+  float ndv=max(0.,dot(N,V));float fres=pow(1.-ndv,3.);
+  float thick=clamp((t1-th0)/(2.*max(AX.x,max(AX.y,AX.z))),0.,1.);
+  vec3 q=P/AX;
+  float cl=fbm(q*3.+vec3(1.3,2.1,.7));float cot=smoothstep(.5,.92,fbm(q*2.6+9.+cl*.6));
+  vec3 deep=vec3(.03,.24,.13),mid=vec3(.12,.48,.27),lite=vec3(.50,.79,.50);
+  vec3 body=mix(lite,deep,smoothstep(.04,.8,thick));
+  body=mix(body,mid,.35*cl);
+  body=mix(body,vec3(.74,.88,.74),cot*.2);
+  float wrap=max(0.,(dot(N,L)+.45)/1.45);
+  float back=max(0.,dot(-N,L))*(1.-thick);
+  vec3 C=max(body*(.42+.66*wrap),deep*.6)+vec3(.22,.58,.30)*back*.45;
+  vec3 H=normalize(L+V);
+  C+=vec3(.95,1.,.95)*(pow(max(0.,dot(N,H)),26.)*.20+pow(max(0.,dot(N,H)),190.)*.55);
+  C=mix(C,vec3(.66,.84,.72),fres*.25);
+  return vec4(C*alpha,alpha);
+}
 // 3D 보로노이: 가장 가까운 칸 id, 두 번째와의 거리 차
 void vor(vec3 p,out vec3 id,out float edge){
   vec3 b=floor(p),f=fract(p);float d1=9.,d2=9.;id=vec3(0.);
@@ -41547,6 +41583,7 @@ void main(){
   vec3 o=Mi*ro,d=Mi*rd;
   o-=OC;
   if(MOON>.5){gl_FragColor=moonShade(o,d,Mi,ro);return;}
+  if(JADE>.5){gl_FragColor=jadeShade(o,d,Mi,ro);return;}
   vec3 os=o/AX,ds=d/AX;
   float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
   float disc=b*b-a*c;
@@ -41618,7 +41655,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -41672,6 +41709,7 @@ void main(){
     gl.uniform1f(U.LOW, lowp ? 1 : 0);
     gl.uniform3f(U.OC, ax.c[0], ax.c[1], ax.c[2]);
     gl.uniform1f(U.MOON, m.moonGL ? 1 : 0);
+    gl.uniform1f(U.JADE, m.jadeGL ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
@@ -70456,10 +70494,10 @@ var RX_FUL_FORM = 0;
  try{ REC_EN["Ce:YAG"] = ["Ce:YAG", "The yellow half of a white LED"]; RX_TMI["Ce:YAG"] = "이트륨 알루미늄 가넷(YAG)에 세륨을 조금 섞은 인공 결정이에요. 흰색 LED는 사실 파란 LED 칩 위에 이 노란 형광체를 바른 거예요. 파란빛 일부가 Ce:YAG에 흡수돼서 노란빛으로 바뀌고, 남은 파랑과 노랑이 섞여 눈에는 흰색으로 보여요. 결정 구조는 가넷과 똑같은데, 철 자리에 이트륨, 규소 자리에 알루미늄이 들어가 있어요. 세륨 없는 YAG는 레이저 결정(Nd:YAG)으로도 유명해요."; RX_TMI_EN["Ce:YAG"] = "Yttrium aluminium garnet (YAG) with a little cerium mixed in. A white LED is really a blue LED chip coated with this yellow phosphor. Part of the blue light is absorbed by Ce:YAG and re-emitted as yellow, and the leftover blue plus the yellow looks white to your eye. The crystal structure is the same as garnet, with yttrium on the iron sites and aluminium on the silicon sites. Without cerium, YAG is also famous as a laser crystal (Nd:YAG)."; RX_DEX_ALIAS["Ce:YAG"] = "Ce:YAG yag 야그 세륨 cerium 이트륨 알루미늄 가넷 yttrium aluminium garnet 형광체 phosphor LED 백색 LED"; }catch(e){}
  try{ RX_TAGSET.color && RX_TAGSET.color.add("Ce:YAG"); }catch(e){}
  try{ RX_MINERALS["Ce:YAG"] = {"habit": "lump", "mat": {"c": [226, 212, 48], "clear": 0.5, "fluo": 1, "uvc": [235, 240, 60]}}; }catch(e){}
- if(!EXACT["Al1+Na1+O6+Si2"]) EXACT["Al1+Na1+O6+Si2"] = ["NaAlSi₂O₆", "비취", "옥이라 부르면 반은 맞음"];
- try{ REC_EN["비취"] = ["Jadeite", "Calling it jade is half right"]; RX_TMI["비취"] = "경옥이라고도 불러요. 「옥(jade)」은 원래 비취(경옥)와 연옥(네프라이트) 두 광물을 함께 부르는 이름이라, 비취를 옥이라고 하면 반만 맞는 셈이에요. 휘석 무리 광물이라 규산염 사슬이 길게 늘어선 구조이고, 작은 결정이 촘촘히 얽혀서 망치로 때려도 잘 안 깨질 만큼 질겨요. 초록색은 크로뮴이나 철이 조금 섞여서 나와요. 높은 압력과 낮은 온도에서 생겨서, 판이 섭입하는 곳 근처에서 나와요."; RX_TMI_EN["비취"] = "Jade is really a name for two different minerals, jadeite and nephrite, so calling this one jade is only half right. It is a pyroxene, built from long chains of silicate, and its tiny crystals interlock so tightly that it is extremely tough to break. The green comes from traces of chromium or iron. It forms at high pressure and low temperature, near subduction zones."; RX_DEX_ALIAS["비취"] = "비취 jadeite 경옥 옥 jade 휘석 pyroxene"; }catch(e){}
- try{ RX_TAGSET.color && RX_TAGSET.color.add("비취"); }catch(e){}
- try{ RX_MINERALS["비취"] = {"habit": "lump", "mat": {"c": [104, 168, 104], "clear": 0.35, "vein": [196, 222, 190]}}; }catch(e){}
+ if(!EXACT["Al1+Na1+O6+Si2"]) EXACT["Al1+Na1+O6+Si2"] = ["NaAlSi₂O₆", "제이드", "옥이라 부르면 반은 맞음"];
+ try{ REC_EN["제이드"] = ["Jadeite", "Calling it jade is half right"]; RX_TMI["제이드"] = "비취·경옥이라고도 불러요. 「제이드(jade)」는 원래 경옥(제다이트)과 연옥(네프라이트) 두 광물을 함께 부르는 이름이라, 이 이름은 사실 반만 맞는 셈이에요. 휘석 무리 광물이라 규산염 사슬이 길게 늘어선 구조이고, 작은 결정이 촘촘히 얽혀서 망치로 때려도 잘 안 깨질 만큼 질겨요. 초록색은 크로뮴이나 철이 조금 섞여서 나와요. 높은 압력과 낮은 온도에서 생겨서, 판이 섭입하는 곳 근처에서 나와요."; RX_TMI_EN["제이드"] = "Jade is really a name for two different minerals, jadeite and nephrite, so calling this one jade is only half right. It is a pyroxene, built from long chains of silicate, and its tiny crystals interlock so tightly that it is extremely tough to break. The green comes from traces of chromium or iron. It forms at high pressure and low temperature, near subduction zones."; RX_DEX_ALIAS["제이드"] = "제이드 비취 jadeite 경옥 옥 jade 휘석 pyroxene"; }catch(e){}
+ try{ RX_TAGSET.color && RX_TAGSET.color.add("제이드"); }catch(e){}
+ try{ RX_MINERALS["제이드"] = {"habit": "lump", "mat": {"c": [104, 168, 104], "clear": 0.35, "vein": [196, 222, 190]}}; }catch(e){}
  (RX_ISOMERS["Al1+K1+O8+Si3"] = RX_ISOMERS["Al1+K1+O8+Si3"] || []).push(["KAlSi₃O₈", "문스톤", "속에 달 들어 있음 (얇은 층임)"]);
  try{ REC_EN["문스톤"] = ["Moonstone", "There is a moon inside (it is thin layers)"]; RX_TMI["문스톤"] = "월장석이라고도 불러요. 정장석(칼륨 장석) 속에 조장석(나트륨 장석)이 아주 얇은 층으로 번갈아 끼어 있는 돌이에요. 그 층 두께가 빛의 파장과 비슷해서 빛이 산란되고, 돌을 움직이면 푸르스름한 빛이 안에서 둥둥 떠다니는 것처럼 보여요. 이걸 「애듈러레선스」라고 불러요. 래브라도라이트의 번쩍임과 원리가 비슷하지만, 문스톤은 은은하게 퍼지는 쪽이에요."; RX_TMI_EN["문스톤"] = "Orthoclase (potassium feldspar) with extremely thin layers of albite (sodium feldspar) stacked inside it. The layers are about as thick as a wavelength of light, so they scatter it, and a bluish glow seems to float inside the stone as you move it. This is called adularescence. It works much like the flash of labradorite, but moonstone glows softly rather than flashing."; RX_DEX_ALIAS["문스톤"] = "문스톤 moonstone 월장석 장석 feldspar 정장석 orthoclase 애듈러레선스 adularescence"; }catch(e){}
  try{ RX_TAGSET.color && RX_TAGSET.color.add("문스톤"); }catch(e){}
@@ -70494,7 +70532,7 @@ var RX_FUL_FORM = 0;
    const _c = rxCrystal;
    rxCrystal = function(formula, name, atoms){
      if(name === '말라카이트') return rxXtal('malachite');
-     if(name === '비취') return rxXtal('jadeite');
+     if(name === '제이드') return rxXtal('jadeite');
      if(name === '라리마') return rxXtal('pectolite');
      if(name === '철운석') return rxXtal('kamacite');
      if(name === '차로아이트'){ const m = rxXtal('charoite'); if(m){ m.tilt = -0.2; m.yaw0 = 0.3; m.maxScale = Math.min(1.6, m.maxScale * 1.5); } return m; }
@@ -70841,6 +70879,29 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
       };
     }
   }catch(e){}
+})();
+</script>
+<script>
+/* ── JADEGL 4.5.0 (과산 ChatGPT jade.obj → 제이드, "비취를 제이드로"(어감)): 광택 낸 조약돌. obj 크기 비율(가로 2.75 · 높이 1.49 · 세로 3.32, 타원체에서 ±5% 울퉁불퉁)만 쓰고
+   오팔 셰이더의 JADE 분기(jadeShade: 타원체 + 저주파 노이즈 SDF 스피어 트레이싱, 얇은 곳이 밝게 비치는 초록, 솜 결, 왁스 광택)로 그림. WebGL 안 되면 아래 면 모형 ── */
+function rxJadeGem(){
+  const AXX = 70, AY = 38, AZ = 84, NU = 36, NV = 18, faces = [];
+  const mat = { c: [58, 142, 92], clear: 0.42 };
+  const pt = (u, v) => { const th = u / NU * Math.PI * 2, ph = v / NV * Math.PI; return [AXX * Math.sin(ph) * Math.cos(th), -AY * Math.cos(ph), AZ * Math.sin(ph) * Math.sin(th)]; };
+  for(let v = 0; v < NV; v++) for(let u = 0; u < NU; u++){
+    const a = pt(u, v), b = pt(u + 1, v), c = pt(u + 1, v + 1), d = pt(u, v + 1);
+    const p = v === 0 ? [a, c, d] : v === NV - 1 ? [a, b, c] : [a, b, c, d];
+    const m = p.reduce((s, q) => [s[0] + q[0], s[1] + q[1], s[2] + q[2]], [0, 0, 0]);
+    const l = Math.hypot(...m) || 1;
+    faces.push({ p, n: m.map(x => x / l), m: mat, seed: (u * 5 + v * 11) % 40 });
+  }
+  return { atoms: [], bonds: [], faces, crystal: true, mineral: true, opalGL: true, jadeGL: true,
+           _oax: { c: [0, 0, 0], a: [AXX, AY, AZ] }, tilt: -0.5, yaw0: 0.5, maxScale: 1.5, col: '#3a8e5c' };
+}
+(function(){
+  if(typeof rxMineral !== 'function') return;
+  const _m = rxMineral;
+  rxMineral = function(name){ if(name === '제이드') return rxJadeGem(); return _m.apply(this, arguments); };
 })();
 </script>
 </body>
