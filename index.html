@@ -6373,7 +6373,8 @@ const CHANGELOG = [
     "오산화 탄탈럼도 진짜 결정 구조로 (β-Ta₂O₅)",
     "설정 › 모형 › 원소 색에 비스무트 추가. 실제 색은 핑크빛 도는 은백색이고, 모형에서는 무지개 산화막이 덧칠돼요",
     "휘창연석이 분자 모양 대신 진짜 결정 구조로 (휘안석과 같은 바늘 결정 틀)",
-    "비스무트 실제 색을 어두운 은회색으로, 무지개는 흐린 줄무늬로 바꿈"],
+    "비스무트 실제 색을 어두운 은회색으로, 무지개는 흐린 줄무늬로 바꿈",
+    "리워크한 막대-공 결합(테두리·그라데이션·광택)이 결정 구조에도 적용돼요 (결합 320개 이하)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6466,7 +6467,8 @@ const CHANGELOG = [
     "Tantalum pentoxide now shows a real crystal structure too (β-Ta₂O₅)",
     "Bismuth added to Settings › Model › Element colours. Its real colour is a pinkish silver-white with a rainbow oxide sheen on the model",
     "Bismuthinite now shows its real crystal structure (the same needle framework as stibnite) instead of a molecule",
-    "Bismuth real colour is now a darker silver-grey with faint rainbow bands"],
+    "Bismuth real colour is now a darker silver-grey with faint rainbow bands",
+    "The reworked ball-and-stick bonds now apply to crystal structures too (up to 320 bonds)"],
     },
   },
   {
@@ -70123,7 +70125,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     const L = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, k = L < .55 ? .55 - L * .6 : .12;   // 어두운 색(탄소 등)은 배경에 묻히니 밝게
     return 'rgb(' + c.map(v => Math.round(v + (255 - v) * k)).join(',') + ')'; };
   const col = s => { let c; try{ c = rxCpk(s); }catch(e){ c = '#a5b0c2'; } return { base: lift(c) }; };
-  const skip = m => !m || m.stick || m.fill || m.crystal || m.faint || m.rods || m.polys || m.mesh || m.tiles || m.glyphs || m.liquid || m.kin || !m.lines || !m.lines.length;
+  const skip = m => !m || m.stick || m.fill || (m.crystal && (m.bonds || []).length > 320) || m.faint || m.rods || m.polys || m.mesh || m.tiles || m.glyphs || m.liquid || m.kin || !m.lines || !m.lines.length;
   const _mount = rxMount;
   rxMount = function(model, svgEl){
     const r = _mount.apply(this, arguments);
@@ -70888,6 +70890,7 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
