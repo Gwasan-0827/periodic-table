@@ -6397,7 +6397,8 @@ const CHANGELOG = [
     "조합칸에 담을 수 있는 원자가 310개에서 500개로 늘었어요",
     "새 물질 6종: 아르테미시닌(쑥에서 찾은 말라리아 약), 테트라사이클린, 파클리탁셀(탁솔), 코엔자임 Q10, 발리노마이신, 사이클로스포린. 도감 999종, 1000번째까지 한 칸",
     "숨은 업적 하나 추가. 힌트: 9를 세 번 읽어 보세요",
-    "처음 켤 때 뜨는 안전 고지 리워크: 「현실에는 Ctrl + Z가 없어요」를 크게, 핵심 세 줄은 아이콘과 함께, 자세한 법적 고지는 접는 칸으로. Ctrl·Z 키를 눌러 보면…"],
+    "처음 켤 때 뜨는 안전 고지 리워크: 「현실에는 Ctrl + Z가 없어요」를 크게, 핵심 세 줄은 아이콘과 함께, 자세한 법적 고지는 접는 칸으로. Ctrl·Z 키를 눌러 보면…",
+    "설정 › 정보 탭에 「안전 고지 다시 보기」 버튼"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6518,7 +6519,8 @@ const CHANGELOG = [
     "The mix tray now holds up to 500 atoms (was 310)",
     "6 new substances: artemisinin (the malaria drug from wormwood), tetracycline, paclitaxel (Taxol), coenzyme Q10, valinomycin and ciclosporin. Codex now 999, one to go",
     "One new hidden achievement. Hint: read 9 three times in Korean",
-    "The first-launch safety notice is reworked: 「Real life has no Ctrl + Z」 up front, three short key points with icons, and the full legal text tucked into a fold-out. Try pressing the Ctrl and Z keys…"],
+    "The first-launch safety notice is reworked: 「Real life has no Ctrl + Z」 up front, three short key points with icons, and the full legal text tucked into a fold-out. Try pressing the Ctrl and Z keys…",
+    "Settings › About now has a button to show the safety notice again"],
     },
   },
   {
@@ -71923,6 +71925,33 @@ const RX_MECH = { play: true };
   const i = ACH.findIndex(x => x.id === 'c700');
   if(i >= 0) ACH.splice(i + 1, 0, a); else ACH.push(a);
   try{ RX_ACH_IC.pigeon = '<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l1.5-3c0-4 3.5-7 8-7 1.7 0 2.5-1.6 2.5-3.2a2.2 2.2 0 0 1 4.4 0L22 5.6l-2.6.9c0 3.4-1.2 6.4-3.4 8.6-2.3 2.3-5.6 2.9-8.5 2.9z"/><path d="M8 12.5c2.2 1.3 4.6 1 6.3-.9"/><path d="M17.3 4.6v.01"/><path d="M10 18v3M13 17.6V21"/></svg>'; }catch(e){}
+})();
+</script>
+<script>
+/* SAFE3 4.5.0 (과산 "그럼 난 못보나" → "ㅇㅇ"): 설정 › 정보 탭 피드백 줄 바로 아래 「안전 고지 다시 보기」 줄. 누르면 rxSafety.show() (이미 동의했어도 다시 뜨고, 확인을 누르면 그대로 닫힘) */
+(function(){
+  if(typeof renderSettings !== 'function') return;
+  const _rs = renderSettings;
+  renderSettings = function(){
+    const r = _rs.apply(this, arguments);
+    try{
+      const body = document.getElementById('setBody');
+      if(body && !body.querySelector('[data-safeagain]')){
+        const en = typeof LANG !== 'undefined' && LANG === 'en';
+        const w = document.createElement('div');
+        w.innerHTML = row(en ? 'Safety notice' : '안전 고지', `<button class="sbtn" type="button" data-safeagain="1">${en ? 'Show again' : '다시 보기'}</button>`, en ? 'The notice you saw when you first opened the app' : '처음 켰을 때 봤던 그 안내예요');
+        const el = w.firstElementChild; el.dataset.tab = 'info';
+        const fb = body.querySelector('[data-fb]'), fr = fb && fb.closest('.srow');
+        if(fr && fr.parentNode === body) fr.after(el); else body.appendChild(el);
+      }
+    }catch(e){}
+    return r;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-safeagain]'); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try{ window.rxSafety && rxSafety.show(); }catch(_){}
+  }, true);
 })();
 </script>
 </body>
