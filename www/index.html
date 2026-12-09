@@ -3111,8 +3111,8 @@ window.rxDexCmp = (a, b, loc) => rxDexBase(a).localeCompare(rxDexBase(b), loc) |
   var lang = 'ko';
   try{ var v = localStorage.getItem('pt_lang'); if(v) lang = v.replace(/"/g, ''); else if(!/^ko/i.test(navigator.language || '')) lang = 'en'; }catch(e){}
   var en = lang === 'en';
-  var KO = ['이 화면을 발견하셨군요. 딱히 보상은 없습니다.', '어쩌다 이 지경까지', '어쩌겠어요. 기다려야죠.', '고장 난 거 아닙니다', '응애.', '열심히 뭔가 하는 중.', '아무튼 로딩 중.', '저도 왜 느린지 모릅니다.', '귀한 화면을 보셨군요.', '정확한 프레임에 멈추는 거 좋아하시나요?', '이걸 읽을 시간이 있다고요?', '잠시만요~', '님아?', '뭐요.', '엥?', '어이쿠.', '아무것도 없죠?', '뭘 기대하셨나요?', '가끔은 비어 있어도 괜찮잖아요.', '아무튼 정상인데요', 'ㅁㄴㅇㄹ', '로딩 화면을 로딩하는 중입니다.', 'ㅋ?'];
-  var EN = ['You found this screen. There is no reward.', 'How did it come to this', 'What can you do. We wait.', 'It is not broken', 'Waah.', 'Working hard on something.', 'Anyway, loading.', 'I do not know why it is slow either.', 'You have seen a rare screen.', 'Do you like freezing on the exact frame?', 'You have time to read this?', 'Just a sec~', 'Hello?', 'What.', 'Huh?', 'Whoops.', 'Nothing here, right?', 'What were you expecting?', 'Sometimes empty is fine.', 'Anyway, this is normal', 'asdf', 'Loading the loading screen.', 'lol?'];
+  var KO = ['이 화면을 발견하셨군요. 딱히 보상은 없습니다.', '어쩌다 이 지경까지', '어쩌겠어요. 기다려야죠.', '고장 난 거 아닙니다', '응애.', '열심히 뭔가 하는 중.', '아무튼 로딩 중.', '저도 왜 느린지 모릅니다.', '귀한 화면을 보셨군요.', '정확한 프레임에 멈추는 거 좋아하시나요?', '이걸 읽을 시간이 있다고요?', '잠시만요~', '님아?', '뭐요.', '엥?', '어이쿠.', '아무것도 없죠?', '뭘 기대하셨나요?', '가끔은 비어 있어도 괜찮잖아요.', '아무튼 정상인데요', 'ㅁㄴㅇㄹ', '로딩 화면을 로딩하는 중입니다.', 'ㅋ?', '예?', '엄.', '줴줴이야'];
+  var EN = ['You found this screen. There is no reward.', 'How did it come to this', 'What can you do. We wait.', 'It is not broken', 'Waah.', 'Working hard on something.', 'Anyway, loading.', 'I do not know why it is slow either.', 'You have seen a rare screen.', 'Do you like freezing on the exact frame?', 'You have time to read this?', 'Just a sec~', 'Hello?', 'What.', 'Huh?', 'Whoops.', 'Nothing here, right?', 'What were you expecting?', 'Sometimes empty is fine.', 'Anyway, this is normal', 'asdf', 'Loading the loading screen.', 'lol?', 'Pardon?', 'Umm.', 'Jwejwe-iya'];
   var L = en ? EN : KO;
   var sk = document.getElementById('bootSk'), g = document.getElementById('bootGrid');
   document.getElementById('bootLine').textContent = L[Math.floor(Math.random() * L.length)];
@@ -6352,7 +6352,8 @@ const CHANGELOG = [
     "방해석 광물 모형을 이 앱 디렉터가 블렌더로 만든 모서리 깎인 결정으로 교체",
     "첫걸음 미션 완료 알림의 도감 숫자가 550종에 멈춰 있던 것 고침 (지금 도감 수로 나와요)",
     "불러오는 중 화면 리워크: 주기율표 뼈대가 반짝이고, 가운데에 아무 말 대잔치 문구 23개 중 하나가 떠요. 오래 걸리면 새로고침 안내도 나와요",
-    "새로고침 안내는 10초 뒤에 떠요 (전엔 8초)"],
+    "새로고침 안내는 10초 뒤에 떠요 (전엔 8초)",
+    "불러오는 중 화면 문구 3개 추가: 예? · 엄. · 줴줴이야 (총 26개)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6433,7 +6434,8 @@ const CHANGELOG = [
     "Calcite mineral model replaced with the app director’s chamfered Blender crystal",
     "First-steps completion toast no longer says 550 entries: it shows the current codex count",
     "Loading screen rework: a shimmering periodic table outline with one of 23 random lines in the middle, plus a refresh hint if it takes too long",
-    "The refresh hint now waits 10 seconds (was 8)"],
+    "The refresh hint now waits 10 seconds (was 8)",
+    "3 more loading-screen lines (26 total)"],
     },
   },
   {
@@ -70520,6 +70522,7 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
   rxMineral = function(name){ if(name === '방해석 / 아라고나이트') return rxCalciteMin(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
