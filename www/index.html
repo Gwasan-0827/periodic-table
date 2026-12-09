@@ -6361,7 +6361,8 @@ const CHANGELOG = [
     "원소 정보 「이 원소가 들어가는 조합」 리워크: 진행 막대, 꼬리표로 걸러 보기, 전부 펼쳐 보기, 찾은 조합은 누르면 바로 열림. 최근에 넣은 물질이 목록에서 빠지던 것도 고침",
     "산화 비스무트(III)·이산화 지르코늄이 분자 모양 대신 진짜 결정 구조로 (비스마이트·바델라이트)",
     "오산화 나이오븀도 진짜 결정 구조로 (ζ-Nb₂O₅)",
-    "오산화 탄탈럼도 진짜 결정 구조로 (β-Ta₂O₅)"],
+    "오산화 탄탈럼도 진짜 결정 구조로 (β-Ta₂O₅)",
+    "설정 › 모형 › 원소 색에 비스무트 추가. 실제 색은 핑크빛 도는 은백색이고, 모형에서는 무지개 산화막이 덧칠돼요"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6450,7 +6451,8 @@ const CHANGELOG = [
     "Element info 「Compounds with it」 rework: progress bar, tag filters, show-all, and found entries open on tap. Recently added compounds now show up too",
     "Bismuth(III) oxide and zirconium dioxide now show their real crystal structures (bismite, baddeleyite) instead of a molecule",
     "Niobium pentoxide now shows a real crystal structure too (ζ-Nb₂O₅)",
-    "Tantalum pentoxide now shows a real crystal structure too (β-Ta₂O₅)"],
+    "Tantalum pentoxide now shows a real crystal structure too (β-Ta₂O₅)",
+    "Bismuth added to Settings › Model › Element colours. Its real colour is a pinkish silver-white with a rainbow oxide sheen on the model"],
     },
   },
   {
@@ -70674,6 +70676,70 @@ const RX_CALC_F = [4,0,13,2,4,15,3,0,3,18,16,4,0,19,6,10,23,4,0,20,22,14,17,4,0,
     if(name === '오산화 탄탈럼'){ const m = rxXtal('Ta2O5b'); if(m) return m; }
     return _c.apply(this, arguments);
   };
+})();
+</script>
+<style>
+/* ── BIIRIS 4.5.0 (과산 "설정 › 원소 색에 비스무트가 없음 → 핑크빛 은백색 + 산화막 무지개"): 원소 색 편집기에 Bi 추가, 실제 색일 때 비스무트 원자에 무지개 산화막 덧칠 ── */
+.mc-it.bi i{position:relative;overflow:hidden}
+.mc-it.bi.real i::after,.mc-it.bi.auto i::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,#f2c14e,#e8508c,#7a5cff,#33b5e5,#3fd6a5,#f2c14e);mix-blend-mode:overlay;opacity:.85}
+#mMol .bi-iris{pointer-events:none;mix-blend-mode:overlay}
+</style>
+<script>
+(function(){
+  if(typeof renderSettings !== 'function') return;
+  // 1) 편집기 원소 목록에 Bi 추가 (Pb 다음): ELS는 클로저 안 배열이라 renderSettings 뒤에 항목을 직접 끼운다
+  const REAL = (typeof RX_REAL !== 'undefined' && RX_REAL.Bi) || '#cdb9c4';
+  function addBi(){
+    const grid = document.querySelector('#mcEd .mc-grid'); if(!grid || grid.querySelector('[data-s="Bi"]')) return;
+    const ref = grid.querySelector('.mc-it input[data-s="Pb"]'); if(!ref) return;
+    const cur = (typeof rxMolCustom === 'function' ? rxMolCustom() : {}) || {};
+    const v = cur.Bi, isReal = v === '@real', c = isReal ? REAL : (v || (typeof RX_CPK !== 'undefined' && RX_CPK.Bi) || (typeof rxColor === 'function' ? rxColor('Bi') : '#d6a0c8'));
+    const proto = ref.closest('.mc-it'), it = proto.cloneNode(true);
+    it.className = 'mc-it bi' + (v ? ' ch' : '') + (isReal ? ' real' : '');
+    it.style.setProperty('--mc', c);
+    it.querySelector('b').textContent = 'Bi';
+    it.querySelector('i').style.background = c;
+    const inp = it.querySelector('input'); inp.dataset.s = 'Bi'; inp.value = /^#[0-9a-f]{6}$/i.test(c) ? c : '#cdb9c4';
+    const rl = it.querySelector('.rl'); rl.dataset.s = 'Bi'; rl.setAttribute('aria-pressed', isReal ? 'true' : 'false');
+    const save = m => { try{ localStorage.setItem('pt_molcustom', JSON.stringify(m)); }catch(e){} try{ rxMolColSet(rxMolCol()); }catch(e){} };
+    const setC = commit => { const m = rxMolCustom(); m.Bi = inp.value; if(commit) save(m); else try{ localStorage.setItem('pt_molcustom', JSON.stringify(m)); }catch(e){}
+      it.classList.add('ch'); it.classList.remove('real'); it.style.setProperty('--mc', inp.value); it.querySelector('i').style.background = inp.value; rl.setAttribute('aria-pressed', 'false'); };
+    inp.addEventListener('input', () => setC(false));
+    inp.addEventListener('change', () => setC(true));
+    rl.addEventListener('click', e => { e.stopPropagation(); const m = rxMolCustom(); if(m.Bi === '@real') delete m.Bi; else m.Bi = '@real'; save(m);
+      const r = m.Bi === '@real'; it.classList.toggle('real', r); it.classList.toggle('ch', !!m.Bi); rl.setAttribute('aria-pressed', r ? 'true' : 'false');
+      const cc = r ? REAL : ((typeof RX_CPK !== 'undefined' && RX_CPK.Bi) || rxColor('Bi')); it.style.setProperty('--mc', cc); it.querySelector('i').style.background = cc; });
+    ref.closest('.mc-it').after(it);
+    // '모두 실제 색'·'초기화'도 Bi에 적용
+    const all = document.getElementById('mcAllReal'); if(all && !all._bi){ all._bi = 1; all.addEventListener('click', () => setTimeout(() => { const m = rxMolCustom(); m.Bi = '@real'; save(m); const o = document.querySelector('#mcEd [data-s="Bi"]'); if(o) o.closest('.mc-it').remove(); addBi(); }, 0)); }
+  }
+  new MutationObserver(() => { try{ addBi(); }catch(e){} }).observe(document.body, { childList: true, subtree: true });
+
+  // 2) 비스무트 원자 색이 실제 색(#cdb9c4)이면 무지개 산화막을 덧칠
+  const norm = s => String(s || '').trim().toLowerCase();
+  function ensureDefs(svg){
+    if(svg.querySelector('#biIrisG')) return;
+    const ns = 'http://www.w3.org/2000/svg', d = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
+    const g = document.createElementNS(ns, 'linearGradient'); g.id = 'biIrisG'; g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
+    [['0', '#f2c14e'], ['.28', '#e8508c'], ['.52', '#7a5cff'], ['.74', '#33b5e5'], ['1', '#3fd6a5']].forEach(([o, c]) => { const s = document.createElementNS(ns, 'stop'); s.setAttribute('offset', o); s.setAttribute('stop-color', c); g.appendChild(s); });
+    d.appendChild(g);
+  }
+  function tag(){
+    const svg = document.getElementById('mMol'); if(!svg) return;
+    const ats = svg.querySelectorAll('.mol-at');
+    let any = false;
+    ats.forEach(g => {
+      const t = g.querySelector('title'); if(!t || !/\sBi$/.test(t.textContent)) return;
+      const on = norm(g.style.getPropertyValue('--c')) === norm(REAL);
+      const inn = g.querySelector('.mol-in') || g, ball = inn.querySelector('.mol-ball'); if(!ball) return;
+      let o = inn.querySelector('.bi-iris');
+      if(on){ any = true; if(!o){ o = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); o.setAttribute('class', 'bi-iris'); ball.after(o); }
+        o.setAttribute('r', ball.getAttribute('r') || '6'); o.setAttribute('fill', 'url(#biIrisG)'); o.setAttribute('opacity', '.62'); }
+      else if(o) o.remove();
+    });
+    if(any) ensureDefs(svg);
+  }
+  if(typeof rxDraw === 'function'){ const _d = rxDraw; rxDraw = function(){ const r = _d.apply(this, arguments); try{ if(!arguments[2]) tag(); }catch(e){} return r; }; }
 })();
 </script>
 </body>
