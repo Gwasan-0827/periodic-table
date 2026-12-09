@@ -6372,7 +6372,8 @@ const CHANGELOG = [
     "녹청도 진짜 결정 구조로 (말라카이트와 같은 염기성 탄산구리). 이제 산화막 꼬리표 13종 전부 결정 모형",
     "새 물질: 알루민산 스트론튬 (SrAl₂O₄:Eu,Dy), 요즘 야광 스티커 재료. 진짜 결정 구조 포함",
     "비취 이름을 제이드로 바꾸고, 광택 낸 조약돌 모양으로 새로 그렸어요. 얇은 가장자리로 갈수록 빛이 비쳐 밝아져요",
-    "문스톤 아랫면도 얕게 볼록하게 (옆에서 보면 반쪽 잘린 것처럼 보였음)"],
+    "문스톤 아랫면도 얕게 볼록하게 (옆에서 보면 반쪽 잘린 것처럼 보였음)",
+    "문스톤 모양을 새 모델 비율에 맞춤 (돔이 조금 낮아지고 아랫면은 더 얕게)"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6470,7 +6471,8 @@ const CHANGELOG = [
     "Verdigris now shows a real crystal structure too (the same basic copper carbonate as malachite). All 13 oxide-film entries are now crystals",
     "New substance: strontium aluminate (SrAl₂O₄:Eu,Dy), the material in modern glow stickers, with its real crystal structure",
     "Jadeite is now called Jade in Korean and redrawn as a polished pebble that glows lighter at its thin edges",
-    "Moonstone now has a shallow domed underside (from the side it looked cut in half)"],
+    "Moonstone now has a shallow domed underside (from the side it looked cut in half)",
+    "Moonstone shape matched to the new model (a slightly lower dome and a shallower underside)"],
     },
   },
   {
@@ -41496,7 +41498,7 @@ void mHalf(vec3 o,vec3 d,vec3 A,float sg,inout float tb,inout vec3 Pb,inout vec3
 vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   float tb=1e9,alpha=0.;vec3 P=vec3(0.),Nm=vec3(0.,-1.,0.);bool bot=false;
   mHalf(o,d,AX,-1.,tb,P,Nm,alpha,bot);
-  mHalf(o,d,vec3(AX.x,AX.y*.3,AX.z),1.,tb,P,Nm,alpha,bot);
+  mHalf(o,d,vec3(AX.x,AX.y*.27,AX.z),1.,tb,P,Nm,alpha,bot);
   if(alpha<=0.)return vec4(0.);
   vec3 N=normalize(M*Nm);
   vec3 V=normalize(ro-(M*(P+OC)));
@@ -70549,7 +70551,7 @@ var RX_FUL_FORM = 0;
    크기 비율은 과산이 받은 moonstone.obj(가로 2.56 · 세로 3.36 · 높이 1.08)에서. WebGL은 오팔 셰이더 안의 MOON 분기(moonShade):
    반타원체 + 바닥면 광선 추적, 우윳빛 몸통 + 보는 각도 따라 미끄러지는 푸른빛(애듈러레선스). WebGL이 안 되면 아래 면 모형(labra 재질) ── */
 function rxMoonGem(){
-  const AXX = 64, AZ = 84, HH = 54, YB = 27, NU = 36, NV = 12, faces = [];
+  const AXX = 64, AZ = 84, HH = 43, YB = 15.6, NU = 36, NV = 12, faces = [];   // b874 과산 새 obj: 위 돔 높이 0.864 · 아랫면 0.216 (가로 반지름 1.28 기준)
   const mat = { c: [208, 214, 228], clear: 0.45, labra: 1, lt: [150, 190, 255] };
   const pt = (u, v) => { const th = u / NU * Math.PI * 2, ph = v / NV * Math.PI / 2; return [AXX * Math.sin(ph) * Math.cos(th), YB - HH * Math.cos(ph), AZ * Math.sin(ph) * Math.sin(th)]; };
   for(let v = 0; v < NV; v++) for(let u = 0; u < NU; u++){
@@ -70902,6 +70904,7 @@ function rxJadeGem(){
   rxMineral = function(name){ if(name === '제이드') return rxJadeGem(); return _m.apply(this, arguments); };
 })();
 </script>
+<!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 <!-- CBL2D: 코발라민 2D 구조식 배치(PRE2D['코발라민'])는 원본 PRE2D 객체에 직접 넣음 -->
 </body>
 </html>
