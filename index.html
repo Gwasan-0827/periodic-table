@@ -6305,7 +6305,8 @@ const CHANGELOG = [
     "에너지 → 클래식으로 바꾸면 막대-공 원자가 반투명하게 남던 버그 고침",
     "막대-공(클래식) 퀄리티 업: 원자는 빛이 왼쪽 위에서 비치는 구슬로, 결합 막대는 막대 탭처럼 원기둥 명암으로",
     "막대-공 원자 구슬을 은은하게: 검은 테두리 빼고 가장자리 덜 어둡게, 반사광도 작게 (막대와 따로 노는 느낌 줄임)",
-    "사계절 물질 8종: 시스-3-헥센올(잔디 냄새) · 쿠마린(건초 냄새) · 지오스민(비 냄새) · 옥시벤존 · 아보벤존(선크림) · 이카리딘(모기 기피제) · 1-옥텐-3-올(송이버섯) · 살리실산 메틸(파스 냄새)"],
+    "사계절 물질 8종: 시스-3-헥센올(잔디 냄새) · 쿠마린(건초 냄새) · 지오스민(비 냄새) · 옥시벤존 · 아보벤존(선크림) · 이카리딘(모기 기피제) · 1-옥텐-3-올(송이버섯) · 살리실산 메틸(파스 냄새)",
+    "방해석 겹쳐 보기 리워크: 어두운 종이, 옆면과 깎인 모서리가 있는 두툼한 결정, 손잡이로 돌리는 편광 필터 원판, 정상광·이상광 색 구분과 밝기 막대, 지금 하는 동작에 맞는 한 줄 안내"],
       en: ["Added the OLED RGB trio: Ir(pq)₂(acac) red, Ir(ppy)₃ green, FIrpic blue, all phosphorescent iridium complexes",
     "Merged a duplicate: azulene was listed twice under two Korean spellings. Your discovery carries over",
     "A new substance fills the gap: fulvalene (C ×10 + H ×8), the third sibling of naphthalene and azulene",
@@ -6370,7 +6371,8 @@ const CHANGELOG = [
     "Fixed atoms staying semi-transparent after switching the ball-and-stick model from Energy back to Classic",
     "Ball-and-stick (Classic) quality boost: atoms are now shaded spheres lit from the top left, and bonds get the same cylinder shading as the Stick tab",
     "Softer ball-and-stick atoms: no dark outline, lighter edges and a smaller highlight so they blend with the sticks",
-    "8 seasonal substances: cis-3-hexenol (cut grass), coumarin (hay), geosmin (rain smell), oxybenzone and avobenzone (sunscreen), icaridin (mosquito repellent), 1-octen-3-ol (mushrooms) and methyl salicylate (pain patches)"],
+    "8 seasonal substances: cis-3-hexenol (cut grass), coumarin (hay), geosmin (rain smell), oxybenzone and avobenzone (sunscreen), icaridin (mosquito repellent), 1-octen-3-ol (mushrooms) and methyl salicylate (pain patches)",
+    "Calcite double-image rework: dark paper, a thick crystal with side faces and beveled edges, a polariser disc you can turn by its handle, color-coded ordinary and extraordinary images with brightness bars, and a one-line hint that follows what you are doing"],
     },
   },
   {
@@ -70129,6 +70131,142 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
     if(d.haz){ try{ RX_HAZ[d.n] = d.haz; }catch(e){} }
     d.tags.forEach(t => { try{ if(t === 'inorg'){ RX_INORG_C && RX_INORG_C.add && RX_INORG_C.add(d.n); } RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
   });
+})();
+</script>
+<style>
+  /* CBRW: 방해석 겹쳐 보기 리워크 */
+  #cbTxt li.cb-hint{font-size:13.5px;color:var(--text);padding:10px 12px;border-radius:10px;background:rgba(116,192,252,.07);border:1px solid rgba(116,192,252,.18)}
+  #cbTxt li.cb-hint::before{content:none}
+  #cbNote details{margin-top:2px}
+  #cbNote summary{cursor:pointer;font-weight:700;color:#a6addf;list-style:none}
+  #cbNote summary::-webkit-details-marker{display:none}
+  #cbNote summary::after{content:' +';opacity:.7}
+  #cbNote details[open] summary::after{content:' −'}
+  #cbNote details p{margin:6px 0 0}
+</style>
+<script>
+/* ── CBRW 4.5.0 (UI 리워크, 과산 "겹쳐 보기 리워크" → "전부"): 어두운 종이 · 두툼한 결정(옆면·깎인 모서리·반사) · 편광 필터 원판 + 정상광/이상광 밝기 막대 · 지금 하는 동작에 맞는 한 줄 안내 ── */
+(function(){
+  if(typeof rxCbDraw !== 'function') return;
+  const X = {
+    ko: { o: '정상광', e: '이상광', hint0: '글씨가 두 개로 보여요. 빛이 방해석 안에서 두 갈래로 나뉘거든요(복굴절).',
+          hintSpin: '하나는 제자리에 있고, 다른 하나만 둘레를 빙글 돌아요. 꺾이는 빛(이상광)은 결정 방향을 따라가요.',
+          hintPol: '두 빛은 흔들리는 방향이 서로 수직이에요. 편광판을 돌리면 한쪽이 사라지고 다른 쪽이 진해져요.',
+          more: '더 알아보기',
+          moreTxt: ['1669년 덴마크의 바르톨린이 처음 기록했어요. 맑은 방해석은 「아이슬란드 스파」라고 불러요.', '두 글씨 사이 거리는 보이게 과장했어요. 실제로는 두께 1cm짜리 방해석에서 1mm쯤 벌어져요.'] },
+    en: { o: 'Ordinary', e: 'Extraordinary', hint0: 'You see two copies: light splits in two inside calcite (birefringence).',
+          hintSpin: 'One image stays put while the other circles around it. The bent ray follows the crystal direction.',
+          hintPol: 'The two rays vibrate at right angles. Turn the polariser and one image fades while the other gets stronger.',
+          more: 'Learn more',
+          moreTxt: ['Rasmus Bartholin first described it in 1669. Clear calcite is called Iceland spar.', 'The gap is exaggerated. In real calcite 1 cm thick the images sit about 1 mm apart.'] },
+  };
+  const t = () => X[LANG === 'en' ? 'en' : 'ko'];
+  const INK = '#dfe5ff', LINE = 'rgba(120,140,220,.16)', DOT = '#ff78a0', OC = '#9fd0ff', EC = '#a8f5c8';
+  function paper(c, dx, dy, alpha, col){
+    const T = rxCbT();
+    c.save(); c.translate(dx, dy); c.globalAlpha = alpha;
+    c.fillStyle = col || INK; c.textAlign = 'center';
+    c.font = '700 22px Orbit, sans-serif'; c.fillText(T.lines[0], 200, 92);
+    c.font = '800 30px PTSym, Orbit, sans-serif'; c.fillText(T.lines[1], 200, 150);
+    c.font = '600 20px Orbit, sans-serif'; c.fillText(T.lines[2], 200, 206);
+    c.fillStyle = DOT; for(let x = 60; x <= 340; x += 14){ c.beginPath(); c.arc(x, 238, 2.2, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+  }
+  const path = (c, P) => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+  const inset = (P, k) => { const cx = P.reduce((s, p) => s + p[0], 0) / 4, cy = P.reduce((s, p) => s + p[1], 0) / 4; return P.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+  function bar(c, x, y, label, v, col){
+    c.font = '700 11px Orbit, sans-serif'; c.textAlign = 'left'; c.fillStyle = col; c.fillText(label, x, y + 4);
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x + 62, y - 3, 70, 7);
+    c.fillStyle = col; c.fillRect(x + 62, y - 3, 70 * v, 7);
+    c.fillStyle = 'rgba(223,229,255,.75)'; c.font = '600 10px Orbit, sans-serif'; c.fillText(Math.round(v * 100) + '%', x + 138, y + 4);
+  }
+  rxCbDraw = function(c){
+    const M = RX_CB, T = rxCbT(), L = t();
+    c.clearRect(0, 0, 400, 300);
+    // 1. 어두운 종이
+    const bg = c.createLinearGradient(0, 0, 0, 300); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0d1220');
+    c.fillStyle = bg; c.fillRect(0, 0, 400, 300);
+    c.strokeStyle = LINE; c.lineWidth = 1;
+    for(let y = 40; y < 300; y += 28){ c.beginPath(); c.moveTo(0, y); c.lineTo(400, y); c.stroke(); }
+    paper(c, 0, 0, 1);
+    // 2. 결정: 그림자 → 옆면 → 윗면(속 글씨) → 깎인 모서리 → 반사
+    const P = rxCbPoly(), off = [11, 15];
+    c.save(); c.filter = 'blur(6px)'; c.fillStyle = 'rgba(0,0,0,.45)'; path(c, P.map(([x, y]) => [x + off[0] + 6, y + off[1] + 8])); c.fill(); c.restore();
+    for(let k = 0; k < 4; k++){
+      const a = P[k], b = P[(k + 1) % 4];
+      const nx = (b[1] - a[1]), ny = -(b[0] - a[0]), vis = nx * off[0] + ny * off[1];   // 바깥쪽이 두께 방향과 같으면 보이는 옆면
+      if(vis <= 0) continue;
+      const g = c.createLinearGradient(a[0], a[1], a[0] + off[0], a[1] + off[1]);
+      g.addColorStop(0, 'rgba(232,220,190,.42)'); g.addColorStop(1, 'rgba(150,138,110,.32)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + off[0], b[1] + off[1]); c.lineTo(a[0] + off[0], a[1] + off[1]); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,246,225,.25)'; c.lineWidth = 1; c.stroke();
+    }
+    c.save(); path(c, P); c.clip();
+    c.fillStyle = '#171b28'; c.fillRect(0, 0, 400, 300);
+    c.fillStyle = 'rgba(240,225,195,.07)'; c.fillRect(0, 0, 400, 300);   // 크림빛 결정
+    c.strokeStyle = LINE; for(let y = 40; y < 300; y += 28){ c.beginPath(); c.moveTo(0, y); c.lineTo(400, y); c.stroke(); }
+    const e = [Math.cos(M.th + 1.05) * 15, Math.sin(M.th + 1.05) * 15];
+    let io = 0.5, ie = 0.5;
+    if(M.pol){ const d = M.phi - M.th; io = Math.pow(Math.cos(d), 2); ie = Math.pow(Math.sin(d), 2); }
+    paper(c, 0, 0, Math.max(.04, io * 1.25), OC);
+    paper(c, e[0], e[1], Math.max(.04, ie * 1.25), EC);
+    const gl = c.createLinearGradient(P[0][0], P[0][1], P[2][0], P[2][1]);
+    gl.addColorStop(0, 'rgba(255,250,235,.2)'); gl.addColorStop(.4, 'rgba(255,250,235,0)'); gl.addColorStop(.75, 'rgba(255,250,235,0)'); gl.addColorStop(1, 'rgba(255,250,235,.1)');
+    c.fillStyle = gl; c.fillRect(0, 0, 400, 300);
+    // 긴 반사 줄
+    c.globalCompositeOperation = 'lighter';
+    const I = inset(P, .62), sg = c.createLinearGradient(I[0][0], I[0][1], I[1][0], I[1][1]);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.13)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = sg; c.lineWidth = 10; c.beginPath(); c.moveTo(I[0][0], I[0][1]); c.lineTo(I[1][0], I[1][1]); c.stroke();
+    c.restore();
+    // 깎인 모서리: 테두리 안쪽 띠
+    const B = inset(P, .93);
+    c.save(); path(c, P); path(c, B.slice().reverse()); c.fillStyle = 'rgba(255,248,230,.16)'; c.fill('evenodd'); c.restore();
+    c.strokeStyle = 'rgba(255,248,230,.55)'; c.lineWidth = 1.2; path(c, P); c.stroke();
+    c.strokeStyle = 'rgba(255,248,230,.22)'; c.lineWidth = 1; path(c, B); c.stroke();
+    // 3. 편광 필터 원판
+    if(M.pol){
+      const R = 118;
+      c.save(); c.beginPath(); c.arc(M.x, M.y, R, 0, Math.PI * 2); c.clip();
+      c.fillStyle = 'rgba(30,40,70,.28)'; c.fillRect(0, 0, 400, 300);
+      c.translate(M.x, M.y); c.rotate(M.phi);
+      c.strokeStyle = 'rgba(160,190,255,.16)'; c.lineWidth = 1;
+      for(let k = -R; k <= R; k += 9){ c.beginPath(); c.moveTo(-R, k); c.lineTo(R, k); c.stroke(); }
+      c.restore();
+      c.save(); c.translate(M.x, M.y);
+      c.strokeStyle = 'rgba(160,190,255,.7)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke();
+      c.rotate(M.phi); c.fillStyle = '#74c0fc'; c.beginPath(); c.arc(R, 0, 6, 0, Math.PI * 2); c.fill();   // 손잡이
+      c.strokeStyle = 'rgba(116,192,252,.6)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-R, 0); c.lineTo(R, 0); c.stroke();
+      c.restore();
+    }
+    // 4. 밝기 막대
+    c.fillStyle = 'rgba(10,14,26,.72)'; c.fillRect(8, 252, 190, 40);
+    bar(c, 16, 264, L.o, io, OC); bar(c, 16, 282, L.e, ie, EC);
+    if(!M.dragged){
+      c.font = '700 12px Orbit, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffd65a';
+      c.fillText(T.drag, 200, 24);
+    }
+  };
+  // 편광판 원판 손잡이를 끌어서 돌리기
+  { const cv = document.getElementById('cbCv');
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 300]; };
+    let rot = false;
+    cv.addEventListener('pointerdown', e => { if(!RX_CB.pol) return; const [x, y] = pos(e), d = Math.hypot(x - RX_CB.x, y - RX_CB.y); if(Math.abs(d - 118) < 16){ rot = true; RX_CB.drag = null; e.stopImmediatePropagation(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} } }, true);
+    cv.addEventListener('pointermove', e => { if(!rot) return; const [x, y] = pos(e); let a = Math.atan2(y - RX_CB.y, x - RX_CB.x); if(a < 0) a += Math.PI; RX_CB.phi = a; const s = document.getElementById('cbPolA'); if(s) s.value = Math.round(a * 180 / Math.PI); });
+    const up = () => { rot = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
+  // 한 줄 안내 + 접는 더 알아보기
+  const _ui = rxCbUI;
+  rxCbUI = function(){
+    const r = _ui.apply(this, arguments), L = t(), M = RX_CB;
+    const h = M.pol ? L.hintPol : M.spin ? L.hintSpin : L.hint0;
+    document.getElementById('cbTxt').innerHTML = `<li class="cb-hint">${h}</li>`;
+    const n = document.getElementById('cbNote');
+    if(!n.querySelector('details')) n.innerHTML = `<details><summary>${L.more}</summary>${L.moreTxt.map(x => `<p>${x}</p>`).join('')}</details>`;
+    return r;
+  };
+  const _open = rxCbOpen;
+  rxCbOpen = function(){ const r = _open.apply(this, arguments); document.getElementById('cbNote').innerHTML = ''; rxCbUI(); return r; };
+  // 원래 버튼 리스너는 rxCbUI를 이름으로 부르므로 새 함수가 쓰인다
 })();
 </script>
 </body>
