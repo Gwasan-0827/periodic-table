@@ -6404,7 +6404,8 @@ const CHANGELOG = [
     "안정성의 섬 지도: 노벨륨-248 같은 이국적인 핵종 84개가 「안정」으로 잘못 나오던 것 고침 (이제 「반감기 측정값 없음」)",
     "조합판에 「화학식」 버튼: C6H12O6, Ca(OH)2처럼 치면 한꺼번에 담겨요. 「최근」 버튼: 최근 조합 12개를 다시 담기",
     "물의 DHMO 경고창 다듬기: 경고 줄이 2열 카드가 됐고(이모지 대신 선 아이콘), 정체를 밝히면 카드가 하나씩 뒤집히며 정답이 나와요",
-    "폭발하는 결과에 「터져서 없어짐 · 수고하세요」가 쾅 떠요"],
+    "폭발하는 결과에 「터져서 없어짐 · 수고하세요」가 쾅 떠요",
+    "학습 › 탐구에 「동위원소 탐색기」: 원소를 고르고 중성자를 넣었다 빼면 핵 모형과 반감기, 붕괴 방향이 바로 바뀌어요. 동위원소 띠 · 자연 존재비 · 사연 있는 동위원소 13개(탄소-14, 우라늄-235, 비스무트-209 …)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6516,7 +6517,8 @@ const CHANGELOG = [
     "Island of stability map: 84 exotic nuclides such as nobelium-248 no longer show as stable (now 'half-life not measured')",
     "New Formula button on the mix tray: type C6H12O6 or Ca(OH)2 to load it all at once. Recent button: reload any of your last 12 mixes",
     "The DHMO warning on water is tidier: the warnings sit in two columns of cards with line icons, and revealing the truth flips each card over to its answer",
-    "Explosive results now slam up a big BLEW UP. GONE. have a nice day"],
+    "Explosive results now slam up a big BLEW UP. GONE. have a nice day",
+    "New Learn › Explore tab, Isotope explorer: pick an element and add or remove neutrons to watch the nucleus, half-life and decay direction change. Plus an isotope strip, natural abundances and 13 isotopes with a story (carbon-14, uranium-235, bismuth-209…)"],
     },
   },
   {
@@ -73503,6 +73505,246 @@ void main(){
     }catch(e){}
     return r;
   };
+})();
+</script>
+<style>
+/* ISOX 4.7.5 (과산 "동위원소 탐색기 넣을까" + "중성자는 동위원소를 결정하는 데 중요한 역할…" + 비스무트-209도): 학습 › 탐구 새 탭 */
+.ix2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+.ix2-intro{grid-column:1/-1;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(143,155,255,.12),rgba(99,230,190,.06));border:1px solid rgba(150,160,255,.22);font-size:13.5px;line-height:1.6;color:#dfe3ff}
+.ix2-intro b{color:#fff}
+.ix2-box{padding:14px;border-radius:16px;background:rgba(14,16,36,.6);border:1px solid rgba(150,160,255,.18)}
+.ix2-pick{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ix2-pick button,.ix2-pick select{font:inherit;height:34px;border-radius:10px;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.05);color:#e6e8ff;cursor:pointer}
+.ix2-pick button{width:34px;font-size:16px}
+.ix2-pick select{flex:1;min-width:0;padding:0 10px}
+.ix2-stage{position:relative;display:grid;place-items:center}
+.ix2-cv{width:100%;max-width:300px;aspect-ratio:1/1;display:block}
+.ix2-nm{text-align:center;margin-top:4px}
+.ix2-nm b{display:block;font-size:24px;font-weight:900;color:#fff}
+.ix2-nm b sup{font-size:.55em;margin-right:1px}
+.ix2-nm small{display:block;font:700 12px ui-monospace,Menlo,monospace;color:#a6addf;margin-top:2px}
+.ix2-st{display:flex;justify-content:center;margin-top:8px}
+.ix2-st span{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid}
+.ix2-st .s{color:#0f2a17;background:#9ff0b0;border-color:transparent}
+.ix2-st .r{color:#ffe0b0;background:rgba(255,170,80,.12);border-color:rgba(255,170,80,.45)}
+.ix2-st .u{color:#a8aed8;background:rgba(255,255,255,.04);border-color:rgba(150,160,255,.25)}
+.ix2-st .x{color:#ff9aa8;background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.4)}
+.ix2-sl{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ix2-sl button{width:34px;height:34px;flex:none;font:inherit;font-size:18px;border-radius:10px;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.05);color:#e6e8ff;cursor:pointer}
+.ix2-sl input{flex:1;accent-color:#8f9bff}
+.ix2-sl label{font:800 11px ui-monospace,Menlo,monospace;color:#a6addf;white-space:nowrap}
+.ix2-dc{margin-top:10px;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.55;color:#d6daf8;background:rgba(255,255,255,.035);border:1px dashed rgba(150,160,255,.25)}
+.ix2-dc b{color:#fff}
+.ix2-dc small{display:block;color:#8c92c0;font-size:11px;margin-top:3px}
+.ix2 h4{margin:0 0 8px;font-size:11px;letter-spacing:.14em;font-weight:900;color:#a6b0ff}
+.ix2-strip{display:flex;flex-wrap:wrap;gap:3px}
+.ix2-strip button{position:relative;width:30px;height:38px;padding:0;border-radius:6px;border:1px solid rgba(0,0,0,.35);cursor:pointer;font:800 10px ui-monospace,Menlo,monospace;color:rgba(0,0,0,.72);display:grid;place-items:center}
+.ix2-strip button.on{outline:2px solid #fff;outline-offset:1px;z-index:1}
+.ix2-strip button.nat::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:3px;border-radius:2px;background:rgba(0,0,0,.55)}
+.ix2-leg{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#8c92c0}
+.ix2-leg i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(29,52,122),rgb(47,98,176),rgb(63,176,201),rgb(127,224,192),rgb(199,240,138),rgb(255,224,138),rgb(244,246,255))}
+.ix2-ab{margin-top:14px}
+.ix2-ab .row{display:flex;align-items:center;gap:8px;margin-top:5px;font:700 12px ui-monospace,Menlo,monospace;color:#d6daf8;cursor:pointer}
+.ix2-ab .row span:first-child{width:58px}
+.ix2-ab .bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+.ix2-ab .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8f9bff,#63e6be);transform-origin:left;animation:ixBar .6s ease both}
+@keyframes ixBar{from{transform:scaleX(0)}}
+.ix2-ab .none{font-size:12px;color:#8c92c0}
+.ix2-fam{grid-column:1/-1}
+.ix2-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.ix2-card{text-align:left;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid rgba(150,160,255,.2);background:rgba(255,255,255,.035);color:#e6e8ff;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.ix2-card:hover{background:rgba(143,155,255,.12);border-color:#8f9bff;transform:translateY(-2px)}
+.ix2-card.on{border-color:#63e6be;background:rgba(99,230,190,.08)}
+.ix2-card b{display:block;font-size:15px;font-weight:900;color:#fff}
+.ix2-card b sup{font-size:.6em}
+.ix2-card em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#63e6be;margin:2px 0 4px}
+.ix2-card span{display:block;font-size:12px;line-height:1.5;color:#b9bfe8}
+@media (max-width:760px){.ix2{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+  if(typeof openHub !== 'function' || typeof hubHead !== 'function') return;
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en', P = (ko, en) => EN() ? en : ko;
+  const AB = {"1":[[1,99.9855],[2,0.0145]],"2":[[3,0.0002],[4,99.9998]],"3":[[6,4.85],[7,95.15]],"4":[[9,100.0]],"5":[[10,19.65],[11,80.35]],"6":[[12,98.94],[13,1.06]],"7":[[14,99.6337],[15,0.3663]],"8":[[16,99.7571],[17,0.0384],[18,0.2045]],"9":[[19,100.0]],"10":[[20,90.48],[21,0.27],[22,9.25]],"11":[[23,100.0]],"12":[[24,78.9642],[25,10.0109],[26,11.0249]],"13":[[27,100.0]],"14":[[28,92.2545],[29,4.672],[30,3.0735]],"15":[[31,100.0]],"16":[[32,94.8559],[33,0.763],[34,4.3653],[36,0.0158]],"17":[[35,75.8],[37,24.2]],"18":[[36,0.3336],[38,0.0629],[40,99.6035]],"19":[[39,93.2581],[40,0.0117],[41,6.7302]],"20":[[40,96.941],[42,0.647],[43,0.135],[44,2.086],[46,0.004],[48,0.187]],"21":[[45,100.0]],"22":[[46,8.25],[47,7.44],[48,73.72],[49,5.41],[50,5.18]],"23":[[50,0.25],[51,99.75]],"24":[[50,4.345],[52,83.789],[53,9.501],[54,2.365]],"25":[[55,100.0]],"26":[[54,5.845],[56,91.754],[57,2.119],[58,0.282]],"27":[[59,100.0]],"28":[[58,68.0769],[60,26.2231],[61,1.1399],[62,3.6345],[64,0.9256]],"29":[[63,69.15],[65,30.85]],"30":[[64,49.17],[66,27.73],[67,4.04],[68,18.45],[70,0.61]],"31":[[69,60.108],[71,39.892]],"32":[[70,20.52],[72,27.45],[73,7.76],[74,36.52],[76,7.75]],"33":[[75,100.0]],"34":[[74,0.86],[76,9.23],[77,7.6],[78,23.69],[80,49.8],[82,8.82]],"35":[[79,50.65],[81,49.35]],"36":[[78,0.355],[80,2.286],[82,11.593],[83,11.5],[84,56.987],[86,17.279]],"37":[[85,72.17],[87,27.83]],"38":[[84,0.56],[86,9.86],[87,7.0],[88,82.58]],"39":[[89,100.0]],"40":[[90,51.45],[91,11.22],[92,17.15],[94,17.38],[96,2.8]],"41":[[93,100.0]],"42":[[92,14.649],[94,9.187],[95,15.873],[96,16.673],[97,9.582],[98,24.292],[100,9.744]],"44":[[96,5.54],[98,1.87],[99,12.76],[100,12.6],[101,17.06],[102,31.55],[104,18.62]],"45":[[103,100.0]],"46":[[102,1.02],[104,11.14],[105,22.33],[106,27.33],[108,26.46],[110,11.72]],"47":[[107,51.839],[109,48.161]],"48":[[106,1.245],[108,0.888],[110,12.47],[111,12.795],[112,24.109],[113,12.227],[114,28.754],[116,7.512]],"49":[[113,4.281],[115,95.719]],"50":[[112,0.97],[114,0.66],[115,0.34],[116,14.54],[117,7.68],[118,24.22],[119,8.59],[120,32.58],[122,4.63],[124,5.79]],"51":[[121,57.21],[123,42.79]],"52":[[120,0.09],[122,2.55],[123,0.89],[124,4.74],[125,7.07],[126,18.84],[128,31.74],[130,34.08]],"53":[[127,100.0]],"54":[[124,0.095],[126,0.089],[128,1.91],[129,26.401],[130,4.071],[131,21.232],[132,26.909],[134,10.436],[136,8.857]],"55":[[133,100.0]],"56":[[130,0.11],[132,0.1],[134,2.42],[135,6.59],[136,7.85],[137,11.23],[138,71.7]],"57":[[138,0.0888],[139,99.9112]],"58":[[136,0.185],[138,0.251],[140,88.45],[142,11.114]],"59":[[141,100.0]],"60":[[142,27.152],[143,12.174],[144,23.798],[145,8.293],[146,17.189],[148,5.756],[150,5.638]],"62":[[144,3.08],[147,15.0],[148,11.25],[149,13.82],[150,7.37],[152,26.74],[154,22.74]],"63":[[151,47.81],[153,52.19]],"64":[[152,0.2],[154,2.18],[155,14.8],[156,20.47],[157,15.65],[158,24.84],[160,21.86]],"65":[[159,100.0]],"66":[[156,0.056],[158,0.095],[160,2.329],[161,18.889],[162,25.475],[163,24.896],[164,28.26]],"67":[[165,100.0]],"68":[[162,0.139],[164,1.601],[166,33.503],[167,22.869],[168,26.978],[170,14.91]],"69":[[169,100.0]],"70":[[168,0.126],[170,3.023],[171,14.216],[172,21.754],[173,16.098],[174,31.896],[176,12.887]],"71":[[175,97.401],[176,2.599]],"72":[[174,0.161],[176,5.2394],[177,18.578],[178,27.277],[179,13.6285],[180,35.1161]],"73":[[180,0.0118],[181,99.9882]],"74":[[180,0.12],[182,26.5],[183,14.31],[184,30.64],[186,28.43]],"75":[[185,37.4],[187,62.6]],"76":[[184,0.02],[186,1.59],[187,1.96],[188,13.24],[189,16.15],[190,26.26],[192,40.78]],"77":[[191,37.23],[193,62.77]],"78":[[190,0.012],[192,0.782],[194,32.864],[195,33.775],[196,25.211],[198,7.356]],"79":[[197,100.0]],"80":[[196,0.15],[198,10.04],[199,16.94],[200,23.14],[201,13.17],[202,29.74],[204,6.82]],"81":[[203,29.515],[205,70.485]],"82":[[204,1.4],[206,24.1],[207,22.1],[208,52.4]],"83":[[209,100.0]],"90":[[230,0.02],[232,99.98]],"91":[[231,100.0]]};
+  // 사연 있는 동위원소 [Z, A, 한 줄, 설명 ko, en, 정확한 반감기 표기 ko, en]
+  const FAM = [[1, 2, ["무거운 수소", "Heavy hydrogen"], "중성자가 하나 붙은 수소, 중수소예요. 중수(D₂O)는 원자로에서 중성자를 늦추는 데 써요.", "Hydrogen with one neutron: deuterium. Heavy water (D₂O) slows neutrons down in reactors.", null, null], [1, 3, ["야광", "Glow"], "삼중수소가 내는 베타선이 형광 물질을 때려 빛을 내요. 시곗바늘이나 비상구 표지에 써요.", "The beta particles from tritium hit a phosphor and make it glow, in watch hands and exit signs.", "12.3년", "12.3 years"], [6, 14, ["연대 측정", "Carbon dating"], "살아 있는 동안 몸에 쌓이다가 죽으면 조금씩 줄어들어요. 남은 양으로 5만 년 전까지 나이를 재요.", "Living things keep topping it up; after death it slowly fades. What is left dates things back about 50,000 years.", "5730년", "5,730 years"], [8, 18, ["옛날 기온", "Ancient temperatures"], "빙하나 조개껍데기 속 산소-18 비율로 아주 옛날 기온을 알아내요. 안정해요.", "The share of oxygen-18 in ice cores and shells reveals ancient temperatures. It is stable.", null, null], [19, 40, ["바나나", "Bananas"], "칼륨의 0.012%가 칼륨-40이라 바나나도, 우리 몸도 아주 살짝 방사성이에요.", "0.012% of potassium is potassium-40, so bananas, and you, are very slightly radioactive.", "12.5억 년", "1.25 billion years"], [27, 60, ["방사선 치료 · 멸균", "Radiotherapy & sterilising"], "센 감마선을 내서 암 치료와 의료 기구 · 식품 멸균에 써요.", "Its strong gamma rays treat cancer and sterilise medical tools and food.", "5.27년", "5.27 years"], [53, 131, ["갑상선", "Thyroid"], "갑상선이 아이오딘을 모으는 성질을 이용해 갑상선 질환을 치료해요. 원전 사고 때 아이오딘화 칼륨 알약을 먹는 이유도 이것 때문이에요.", "The thyroid soaks up iodine, so it is used to treat thyroid disease. It is also why people take potassium iodide pills after reactor accidents.", "8일", "8 days"], [83, 209, ["사실상 안정", "Practically stable"], "오랫동안 가장 무거운 안정 원소로 알려졌는데, 2003년에 α 붕괴가 확인됐어요. 반감기가 우주 나이의 10억 배쯤이에요.", "Long thought to be the heaviest stable nuclide, until its alpha decay was spotted in 2003. Its half-life is about a billion times the age of the universe.", "약 2×10¹⁹년", "about 2×10¹⁹ years"], [92, 235, ["핵분열", "Fission"], "중성자 하나를 먹으면 둘로 쪼개지며 중성자를 2~3개 더 내놓아요. 천연 우라늄의 0.72%뿐이라 농축해서 써요.", "Swallow one neutron and it splits in two, releasing 2–3 more. It is only 0.72% of natural uranium, so it gets enriched.", "7억 년", "704 million years"], [92, 238, ["지구 나이 시계", "The Earth clock"], "천연 우라늄의 99.3%예요. 반감기가 지구 나이만큼 길어서 암석 나이를 재는 데 써요.", "99.3% of natural uranium. Its half-life is about the age of the Earth, so it dates rocks.", "44.7억 년", "4.47 billion years"], [94, 238, ["우주 탐사선 전지", "Spacecraft battery"], "붕괴할 때 나오는 열로 전기를 만들어요. 보이저호가 50년 가까이 이걸로 버티고 있어요.", "Its decay heat makes electricity. The Voyager probes have run on it for nearly 50 years.", "87.7년", "87.7 years"], [95, 241, ["화재 감지기", "Smoke detector"], "연기 감지기 속에서 공기를 이온화해요. 연기가 들어오면 전류가 줄어서 경보가 울려요.", "Inside smoke detectors it ionises the air. Smoke cuts the current and the alarm goes off.", "432년", "432 years"], [118, 294, ["단 하나", "The only one"], "지금까지 확인된 오가네손 동위원소는 이것뿐이에요. 원자 몇 개만 만들어졌어요.", "The only oganesson isotope ever confirmed. Just a handful of atoms have been made.", "0.7밀리초", "0.7 ms"]];
+  const SUP = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  const STOPS = [[10, [29, 52, 122]], [20, [47, 98, 176]], [27, [63, 176, 201]], [33, [127, 224, 192]], [40, [199, 240, 138]], [48, [255, 224, 138]], [60, [255, 190, 120]]];
+  const colOf = c => {
+    if(c === '!') return [244, 246, 255]; if(c === '~') return [90, 96, 130];
+    const b = c.charCodeAt(0) - 48; if(b <= STOPS[0][0]) return STOPS[0][1];
+    for(let i = 1; i < STOPS.length; i++) if(b <= STOPS[i][0]){ const [b0, c0] = STOPS[i - 1], [b1, c1] = STOPS[i], f = (b - b0) / (b1 - b0); return c0.map((v, j) => Math.round(v + (c1[j] - v) * f)); }
+    return STOPS[STOPS.length - 1][1];
+  };
+  const row = z => { const M = window.RX_NUCMAP; return M && M[z - 1] ? M[z - 1] : null; };
+  const cell = (z, n) => { const r = row(z); if(!r) return null; const k = n - r[0]; if(k < 0 || k >= r[1].length) return null; const c = r[1][k]; return c === ' ' ? null : c; };
+  const nRange = z => { const r = row(z); if(!r) return [0, 0]; let lo = r[0], hi = r[0] + r[1].length - 1; while(lo < hi && r[1][lo - r[0]] === ' ') lo++; while(hi > lo && r[1][hi - r[0]] === ' ') hi--; return [lo, hi]; };
+  const UNITS = () => EN() ? [[1e-9, 'ns'], [1e-6, 'μs'], [1e-3, 'ms'], [1, 's'], [60, 'min'], [3600, 'h'], [86400, 'days'], [3.156e7, 'years']]
+                           : [[1e-9, '나노초'], [1e-6, '마이크로초'], [1e-3, '밀리초'], [1, '초'], [60, '분'], [3600, '시간'], [86400, '일'], [3.156e7, '년']];
+  const fmtS = s => { if(s < 1e-9) return '10' + SUP(Math.round(Math.log10(s))).replace(/^/, '') + P('초', ' s');
+    let u = UNITS()[0]; UNITS().forEach(x => { if(s >= x[0]) u = x; }); const v = s / u[0];
+    if(v >= 1e4){ const e = Math.floor(Math.log10(v)); return '10' + (e < 10 ? SUP(e) : SUP(e)) + P(u[1], ' ' + u[1]); }
+    return (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + P(u[1], ' ' + u[1]); };
+  const famOf = (z, a) => FAM.find(f => f[0] === z && f[1] === a);
+  function status(z, n){
+    const c = cell(z, n), f = famOf(z, z + n);
+    if(c === null) return ['x', P('알려지지 않은 핵종', 'Not a known nuclide')];
+    if(c === '!') return ['s', P('안정 (붕괴하지 않음)', 'Stable')];
+    if(f && f[5]) return ['r', P('반감기 ', 'Half-life ') + (EN() ? f[6] : f[5])];
+    if(c === '~') return ['u', P('반감기 측정값 없음', 'Half-life not measured')];
+    const k = c.charCodeAt(0) - 48 - 24;
+    // 지도 자료는 10의 몇 제곱인지까지만 알아서 범위로
+    return ['r', P('반감기 대략 ', 'Half-life roughly ') + fmtS(Math.pow(10, k - .5)) + ' ~ ' + fmtS(Math.pow(10, k + .5))];
+  }
+  // 붕괴 방향 경향 (대략): 이 원소의 안정 핵종 중성자 범위와 비교
+  function decay(z, n){
+    const c = cell(z, n); if(c === null || c === '!') return '';
+    const r = row(z); const st = []; if(r) for(let k = 0; k < r[1].length; k++) if(r[1][k] === '!') st.push(r[0] + k);
+    const ab = (AB[z] || []).map(x => x[0] - z);
+    const ref = st.length ? st : ab;
+    let msg;
+    if(ref.length && n > Math.max(...ref)) msg = P('중성자가 너무 많아요 → <b>β⁻ 붕괴</b>: 중성자 하나가 양성자로 바뀌고 전자를 내놓아요. 원자번호가 1 올라가요.', 'Too many neutrons → <b>β⁻ decay</b>: a neutron turns into a proton and spits out an electron. The atomic number goes up by 1.');
+    else if(ref.length && n < Math.min(...ref)) msg = P('중성자가 너무 적어요 → <b>β⁺ 붕괴 / 전자 포획</b>: 양성자 하나가 중성자로 바뀌어요. 원자번호가 1 내려가요.', 'Too few neutrons → <b>β⁺ decay / electron capture</b>: a proton turns into a neutron. The atomic number goes down by 1.');
+    else if(z >= 84 || !ref.length) msg = P('핵이 너무 무거워요 → <b>α 붕괴</b>가 흔해요: 헬륨 핵(양성자 2 + 중성자 2)을 통째로 던져요. 아주 무거우면 <b>자발 핵분열</b>로 쪼개지기도 해요.', 'The nucleus is too heavy → <b>α decay</b> is common: it throws out a whole helium nucleus (2 protons + 2 neutrons). Very heavy ones may also <b>split by spontaneous fission</b>.');
+    else msg = P('안정한 이웃들 사이에 끼어 있지만 그래도 불안정해요. 보통 <b>β 붕괴</b>로 이웃 원소의 안정한 핵종이 돼요.', 'It sits among stable neighbours but is still unstable, usually <b>β-decaying</b> into a stable nuclide of a neighbouring element.');
+    return msg + `<small>${P('붕괴 방향은 대략적인 경향이에요. 실제로는 여러 방식이 섞이기도 해요.', 'This is only the rough trend; real nuclei can mix several decay modes.')}</small>`;
+  }
+  let Z = 6, N = 8, cv = null, RAF = 0, balls = [], tgt = 0;
+  // 핵 모형: 해바라기 배치로 공을 채우고, 새로 들어온 중성자는 바깥에서 날아와 자리 잡는다
+  function layout(z, n){
+    const A = z + n, R = Math.sqrt(A), golden = Math.PI * (3 - Math.sqrt(5));
+    // 양성자·중성자를 고르게 섞는다
+    const kinds = []; let p = z, q = n; for(let i = 0; i < A; i++){ const wantP = p / (p + q || 1) > (i % 2 ? .5 : .45); if((wantP && p) || !q){ kinds.push(1); p--; } else { kinds.push(0); q--; } }
+    const old = balls; balls = [];
+    for(let i = 0; i < A; i++){
+      const r = Math.sqrt(i + .5) / (R || 1), th = i * golden;
+      const tx = Math.cos(th) * r, ty = Math.sin(th) * r;
+      const o = old[i];
+      balls.push({ k: kinds[i], tx, ty, x: o ? o.x : tx * 3, y: o ? o.y : ty * 3 - 1, z: (Math.sin(i * 12.9898) * 43758.5453) % 1 });
+    }
+  }
+  function draw(){
+    RAF = 0; if(!cv || !cv.isConnected) return;
+    const g = cv.getContext('2d'), W = cv.width, c = W / 2, A = balls.length || 1;
+    const rad = W * .4, br = Math.max(2.2, Math.min(W * .09, rad / Math.sqrt(A) * 1.05));
+    g.clearRect(0, 0, W, W);
+    const gl = g.createRadialGradient(c, c, 0, c, c, rad * 1.3); gl.addColorStop(0, 'rgba(143,155,255,.18)'); gl.addColorStop(1, 'rgba(143,155,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, W);
+    let moving = false; const t = performance.now() / 1000;
+    balls.forEach(b => { b.x += (b.tx - b.x) * .16; b.y += (b.ty - b.y) * .16; if(Math.abs(b.tx - b.x) + Math.abs(b.ty - b.y) > .002) moving = true; });
+    [...balls].sort((a, b) => a.z - b.z).forEach((b, i) => {
+      const jx = Math.sin(t * 3 + i) * .006, jy = Math.cos(t * 2.6 + i * 1.3) * .006;
+      const x = c + (b.x + jx) * rad, y = c + (b.y + jy) * rad;
+      const gr = g.createRadialGradient(x - br * .35, y - br * .35, br * .1, x, y, br);
+      if(b.k){ gr.addColorStop(0, '#ffb3b3'); gr.addColorStop(.6, '#ff5c5c'); gr.addColorStop(1, '#a61e1e'); }
+      else { gr.addColorStop(0, '#f1f3f5'); gr.addColorStop(.6, '#adb5bd'); gr.addColorStop(1, '#5c636a'); }
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, br, 0, Math.PI * 2); g.fill();
+    });
+    // 아주 큰 핵은 공이 작아서 범례
+    g.font = `700 ${Math.round(W * .04)}px ui-monospace,Menlo,monospace`; g.textAlign = 'left';
+    g.fillStyle = '#ff7b7b'; g.fillText(P('● 양성자 ', '● protons ') + Z, W * .04, W * .95);
+    g.fillStyle = '#c9ced4'; g.textAlign = 'right'; g.fillText(P('중성자 ', 'neutrons ') + N + ' ●', W * .96, W * .95);
+    if(!RX_REDUCED || moving) RAF = requestAnimationFrame(draw);
+  }
+  const elNm = z => { try{ const e = byNum[z]; return EN() ? e.en : e.ko; }catch(e){ return ''; } };
+  const elS = z => { try{ return byNum[z].s; }catch(e){ return '?'; } };
+  function update(){
+    const box = qBodyEl.querySelector('.ix2'); if(!box) return;
+    const [lo, hi] = nRange(Z); N = Math.max(lo, Math.min(hi, N));
+    const A = Z + N, [sc, st] = status(Z, N), f = famOf(Z, A);
+    box.querySelector('.ix2-nm').innerHTML = `<b><sup>${A}</sup>${elS(Z)}</b><small>${elNm(Z)}-${A} · Z ${Z} · N ${N} · A ${A}</small>`;
+    box.querySelector('.ix2-st').innerHTML = `<span class="${sc}">${st}</span>`;
+    const sl = box.querySelector('.ix2-sl input'); sl.min = lo; sl.max = hi; sl.value = N;
+    box.querySelector('.ix2-sl label').textContent = `N ${N}`;
+    const dc = decay(Z, N), dEl = box.querySelector('.ix2-dc');
+    dEl.innerHTML = (f ? `<b>${EN() ? f[2][1] : f[2][0]}</b> — ${EN() ? f[4] : f[3]}` + (dc ? '<br><br>' : '') : '') + dc;
+    dEl.style.display = (f || dc) ? '' : 'none';
+    box.querySelectorAll('.ix2-strip button').forEach(b => b.classList.toggle('on', +b.dataset.n === N));
+    box.querySelectorAll('.ix2-card').forEach(b => b.classList.toggle('on', +b.dataset.z === Z && +b.dataset.a === A));
+    layout(Z, N); if(!RAF) RAF = requestAnimationFrame(draw);
+  }
+  function strip(){
+    const box = qBodyEl.querySelector('.ix2'); if(!box) return;
+    const [lo, hi] = nRange(Z), nat = new Set((AB[Z] || []).map(x => x[0] - Z));
+    let h = ''; for(let n = lo; n <= hi; n++){ const c = cell(Z, n); if(c === null) continue; const [r, g, b] = colOf(c);
+      h += `<button type="button" data-n="${n}" class="${nat.has(n) ? 'nat' : ''}" style="background:rgb(${r},${g},${b})" title="${elS(Z)}-${Z + n}">${Z + n}</button>`; }
+    box.querySelector('.ix2-strip').innerHTML = h;
+    const L = AB[Z] || [];
+    box.querySelector('.ix2-ab .list').innerHTML = L.length ? L.map(([a, p]) => `<div class="row" data-n="${a - Z}"><span>${elS(Z)}-${a}</span><div class="bar"><i style="width:${Math.max(1.5, p)}%"></i></div><span>${p < 0.01 ? '<0.01' : p}%</span></div>`).join('')
+      : `<div class="none">${P('자연에는 거의 없어요. 실험실에서 만들어야 해요.', 'Practically none in nature; it has to be made in a lab.')}</div>`;
+  }
+  function pickEl(z, n){
+    Z = Math.max(1, Math.min(118, z)); const [lo, hi] = nRange(Z);
+    if(n == null){ const L = AB[Z] || []; n = L.length ? L.reduce((a, b) => b[1] > a[1] ? b : a)[0] - Z : Math.round((lo + hi) / 2); }
+    N = n; balls = [];
+    const sel = qBodyEl.querySelector('.ix2-pick select'); if(sel) sel.value = Z;
+    strip(); update();
+  }
+  function render(){
+    cancelAnimationFrame(RAF); RAF = 0;
+    const opts = EL.filter(e => e.n <= 118).map(e => `<option value="${e.n}">${e.n} ${e.s} · ${EN() ? e.en : e.ko}</option>`).join('');
+    qBodyEl.innerHTML = `<div class="ix2">
+      <div class="ix2-intro">${P('<b>중성자</b>는 동위원소를 결정하는 데 중요한 역할을 하는 입자예요. 양성자 수가 같아도 중성자 수가 다르면 서로 다른 <b>동위원소</b>가 된답니다! 아래에서 중성자를 하나씩 넣었다 빼 보세요.', '<b>Neutrons</b> decide which isotope an atom is. Same number of protons, different number of neutrons: a different <b>isotope</b>! Add and remove neutrons below.')}</div>
+      <div class="ix2-box"><div class="ix2-pick"><button type="button" data-d="-1" aria-label="prev">‹</button><select aria-label="element">${opts}</select><button type="button" data-d="1" aria-label="next">›</button></div>
+        <div class="ix2-stage"><canvas class="ix2-cv" width="600" height="600"></canvas></div>
+        <div class="ix2-nm"></div><div class="ix2-st"></div>
+        <div class="ix2-sl"><button type="button" data-k="-1" aria-label="-n">−</button><input type="range" step="1"><button type="button" data-k="1" aria-label="+n">+</button><label></label></div>
+        <div class="ix2-dc"></div></div>
+      <div class="ix2-box"><h4>${P('동위원소 띠 · 반감기 색', 'ISOTOPE STRIP · HALF-LIFE')}</h4><div class="ix2-strip"></div>
+        <div class="ix2-leg"><span>${P('1나노초', '1 ns')}</span><i></i><span>${P('안정', 'stable')}</span></div>
+        <div class="ix2-ab"><h4>${P('자연 존재비', 'NATURAL ABUNDANCE')}</h4><div class="list"></div></div></div>
+      <div class="ix2-box ix2-fam"><h4>${P('사연 있는 동위원소', 'ISOTOPES WITH A STORY')}</h4><div class="ix2-cards">${FAM.map(f => `<button type="button" class="ix2-card" data-z="${f[0]}" data-a="${f[1]}"><b><sup>${f[1]}</sup>${elS(f[0])} ${elNm(f[0])}-${f[1]}</b><em>${EN() ? f[2][1] : f[2][0]}</em><span>${EN() ? f[4] : f[3]}</span></button>`).join('')}</div></div>
+    </div>`;
+    cv = qBodyEl.querySelector('.ix2-cv');
+    const box = qBodyEl.querySelector('.ix2');
+    box.querySelector('.ix2-pick select').addEventListener('change', e => { pickEl(+e.target.value); try{ SFX.tick(); }catch(_){} });
+    box.querySelectorAll('.ix2-pick button').forEach(b => b.addEventListener('click', () => { pickEl(Z + +b.dataset.d); try{ SFX.tick(); }catch(_){} }));
+    box.querySelector('.ix2-sl input').addEventListener('input', e => { N = +e.target.value; update(); });
+    box.querySelectorAll('.ix2-sl button').forEach(b => b.addEventListener('click', () => { N += +b.dataset.k; update(); try{ SFX.tick(); }catch(_){} }));
+    box.querySelector('.ix2-strip').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ N = +b.dataset.n; update(); try{ SFX.tick(); }catch(_){} } });
+    box.querySelector('.ix2-ab').addEventListener('click', e => { const r = e.target.closest('.row'); if(r){ N = +r.dataset.n; update(); } });
+    box.querySelector('.ix2-cards').addEventListener('click', e => { const c = e.target.closest('.ix2-card'); if(c){ pickEl(+c.dataset.z, +c.dataset.a - +c.dataset.z); try{ SFX.pick(); }catch(_){} try{ cv.scrollIntoView({ behavior: 'smooth', block: 'center' }); }catch(_){} } });
+    pickEl(Z, N);
+    try{ rxEvt('isox'); }catch(e){}
+  }
+  // ── 학습 허브에 탭 연결 (분자 모양과 같은 방식) ──
+  const NM = () => P('동위원소 탐색기', 'Isotope explorer');
+  const _hh = hubHead;
+  hubHead = function(){
+    const r = _hh.apply(this, arguments);
+    const tabs = qHeadEl.querySelector('.hubtabs');
+    if(tabs && !tabs.querySelector('[data-h="isox"]')){
+      const b = document.createElement('button'); b.className = 'hubt' + (HUB === 'isox' ? ' on' : ''); b.dataset.h = 'isox'; b.textContent = NM();
+      b.addEventListener('click', () => { HUB = 'isox'; openHub(); });
+      const prev = tabs.querySelector('[data-h="isl"]');
+      if(prev) prev.after(b); else tabs.appendChild(b);
+    }
+    return r;
+  };
+  const _oh = openHub;
+  openHub = function(){
+    if(HUB !== 'isox'){ cancelAnimationFrame(RAF); RAF = 0;
+      const r = _oh.apply(this, arguments);
+      if(HUB === 'home') try{
+        const prev = qBodyEl.querySelector('.lh-c[data-h="isl"]');
+        if(prev && !qBodyEl.querySelector('.lh-c[data-h="isox"]')){
+          const b = document.createElement('button'); b.className = 'lh-c'; b.dataset.h = 'isox'; b.style.animationDelay = prev.style.animationDelay;
+          b.innerHTML = `<span class="lh-new">NEW</span><span class="lh-ic">${window.RX_LICON && RX_LICON.IC.isox ? RX_LICON.svg('isox') : 'N'}</span><span><div class="lh-ct">${NM()}</div><div class="lh-cd">${P('중성자를 넣었다 빼며 동위원소 만들어 보기', 'Add and remove neutrons to make isotopes')}</div></span>`;
+          b.addEventListener('click', () => { HUB = 'isox'; try{ SFX.pick(); }catch(_){} openHub(); });
+          prev.after(b);
+        } }catch(e){}
+      return r; }
+    try{ setFocus(false); }catch(e){}
+    try{ QZ.on = false; QZ.q = null; MEM.on = false; }catch(e){}
+    try{ clearFill(); }catch(e){}
+    qBarEl.classList.remove('on');
+    quizEl.classList.add('on');
+    hubHead();
+    render();
+  };
+  try{ RX_LICON.IC.isox = '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/><path d="M19 5l2-2M21 3h-3M21 3v3"/>';
+    const u = c => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${c}' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>${RX_LICON.IC.isox}</svg>`)}")`;
+    const st = document.createElement('style'); st.textContent = `.hubt[data-h="isox"]::before{background-image:${u('#b9c2ff')}!important}.hubt.on[data-h="isox"]::before{background-image:${u('#ffffff')}!important}`; document.head.appendChild(st); }catch(e){}
+  window.rxIsox = (z, a) => { if(z){ Z = z; N = a ? a - z : null; } HUB = 'isox'; openHub(); if(z && a) pickEl(z, a - z); };
 })();
 </script>
 </body>
