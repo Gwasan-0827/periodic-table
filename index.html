@@ -6376,7 +6376,8 @@ const CHANGELOG = [
     "원소 의인화 도감 네온 카드에 「메뉴 모음!!」 버튼 (네온 카페 메뉴판, 플루오라이드 공식 설명)",
     "네온 카페 메뉴판에 일러스트 칸, 네온 특징의 단골 줄 뺌",
     "네온 카페 메뉴판 간판 옆 고양이 뺌",
-    "네온 카페 간판 글꼴을 Audiowide로 (É까지 나오게)"],
+    "네온 카페 간판 글꼴을 Audiowide로 (É까지 나오게)",
+    "세슘 앰풀을 끌어서 기울이면 녹은 세슘이 출렁여요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6462,7 +6463,8 @@ const CHANGELOG = [
     "Neon’s persona card now has a Menu!! button (Neon Cafe menu board, with the official Fluoride description)",
     "Neon Cafe menu board gets an illustration slot; regular-customer line removed from Neon’s traits",
     "Removed the cat next to the Neon Cafe sign",
-    "Neon Cafe sign now uses Audiowide (with a proper É)"],
+    "Neon Cafe sign now uses Audiowide (with a proper É)",
+    "Tilt the caesium ampoule and the molten metal sloshes around"],
     },
   },
   {
@@ -41526,9 +41528,13 @@ float cR(float x){
   if(x<4.13)return mix(.177,.100,(x-3.79)/.34);
   return max(0.,mix(.100,.0,(x-4.13)/.173));}
 float cOut(vec3 u){float rho=length(u.yz);if(u.x<XC)return length(vec2(u.x-XC,rho))-R0;return max((rho-cR(u.x))*.85,u.x-4.303);}
-float cMet(vec3 u){float rho=length(u.yz),d;
-  if(u.x<-3.19)d=length(vec2(u.x+3.19,rho))-.56;else if(u.x>1.72)d=length(vec2(u.x-1.72,rho))-.56;else d=rho-.56;
-  float k=.035,a=d,b=u.y-.102;float h=clamp(.5-.5*(b-a)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
+uniform vec4 CSL;uniform vec4 CSW;
+float cMet(vec3 u){
+  float a=cOut(u)+RW+.014;
+  vec3 n=CSL.xyz;float b=dot(u,n)-CSL.w;
+  // 잔물결: 앰풀 길이 방향으로 퍼지는 물결 두 개 (CSW.x 세기, CSW.y 위상)
+  b-=CSW.x*(sin(u.x*3.1-CSW.y)*.7+sin(u.x*5.3+u.z*2.-CSW.y*1.6+1.3)*.3);
+  float k=.045;float h=clamp(.5-.5*(b-a)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
 vec3 cEnv(vec3 r){float up=-r.y;
   vec3 c=vec3(.40,.40,.42)+vec3(.22)*smoothstep(-.2,.85,up)-vec3(.30)*exp(-pow((up+.18)*4.5,2.))-vec3(.12)*exp(-pow((r.x-.1)*3.,2.))*step(up,0.);
   c+=vec3(1.)*smoothstep(.86,.975,dot(r,normalize(vec3(-.45,-.65,.6))))*2.;
@@ -41700,7 +41706,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP', 'CSL', 'CSW'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -41756,6 +41762,7 @@ void main(){
     gl.uniform1f(U.MOON, m.moonGL ? 1 : 0);
     gl.uniform1f(U.JADE, m.jadeGL ? 1 : 0);
     gl.uniform1f(U.CSAMP, m.csGL ? 1 : 0);
+    if(m.csGL){ const q = m._csl || [0, 1, 0, -.02, 0, 0]; gl.uniform4f(U.CSL, q[0], q[1], q[2], q[3]); gl.uniform4f(U.CSW, q[4], q[5], 0, 0); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
@@ -72401,6 +72408,76 @@ function rxCsAmp(){
   };
   window.rxCsAmp = rxCsAmp;
 })();
+/* ── CSSLOSH 4.7.5 (과산 "앰풀을 드래그해서 기울이면 안에 든 세슘이 녹은 상태로 출렁이는 거"):
+   세슘 = 유리 속 빈 곳을 수면(평면)으로 자른 것. 중력은 늘 화면 아래. 수면의 위쪽 방향 n을 앰풀 좌표에서 용수철(주기 약 0.7초, 감쇠 약하게)로 따라가게 해서
+   기울이면 늦게 따라오다 넘쳐서 출렁임. 부피는 그대로: 빈 곳 안 격자점(약 1만 개)을 n 방향으로 투영해서 원래 세슘 부피만큼 되는 높이를 이분법으로.
+   옆으로 빨리 돌리면(yaw 속도) 잔물결. 움직임이 다 가라앉으면 다시 안 그림 ── */
+(function(){
+  if(typeof rxDraw !== 'function') return;
+  const R0 = .649, RW = .056, XC = -3.292, CA = -.42, ca = Math.cos(CA), sa = Math.sin(CA);
+  const cR = x => {
+    const T = [[2.0,.649],[2.2,.640],[2.41,.620],[2.6,.560],[2.76,.488],[3.1,.336],[3.44,.246],[3.79,.177],[4.13,.100],[4.303,0]];
+    if(x < 2.0) return R0;
+    for(let i = 1; i < T.length; i++) if(x < T[i][0]) return T[i-1][1] + (T[i][1] - T[i-1][1]) * (x - T[i-1][0]) / (T[i][0] - T[i-1][0]);
+    return 0;
+  };
+  const cOut = (x, y, z) => { const rho = Math.hypot(y, z); if(x < XC) return Math.hypot(x - XC, rho) - R0; return Math.max((rho - cR(x)) * .85, x - 4.303); };
+  const cMet0 = (x, y, z) => { const rho = Math.hypot(y, z); let d; if(x < -3.19) d = Math.hypot(x + 3.19, rho) - .56; else if(x > 1.72) d = Math.hypot(x - 1.72, rho) - .56; else d = rho - .56; return Math.max(d, y - .102); };
+  let G = null, NEED = 0;
+  function grid(){
+    if(G) return G;
+    const pts = [], st = .075; let inMet = 0;
+    for(let x = -3.94; x < 4.31; x += st) for(let y = -.64; y < .65; y += st) for(let z = -.64; z < .65; z += st){
+      if(cOut(x, y, z) + RW + .014 < 0){ pts.push(x, y, z); if(cMet0(x, y, z) < 0) inMet++; }
+    }
+    G = { p: new Float32Array(pts), n: pts.length / 3, pr: new Float32Array(pts.length / 3) };
+    NEED = inMet; return G;
+  }
+  function level(nx, ny, nz){
+    const g = grid(), p = g.p, pr = g.pr; let lo = 1e9, hi = -1e9;
+    for(let i = 0, j = 0; i < g.n; i++, j += 3){ const v = p[j] * nx + p[j+1] * ny + p[j+2] * nz; pr[i] = v; if(v < lo) lo = v; if(v > hi) hi = v; }
+    for(let it = 0; it < 18; it++){ const mid = (lo + hi) / 2; let c = 0; for(let i = 0; i < g.n; i++) if(pr[i] < mid) c++; if(c < NEED) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  // 화면 위(중력 반대) 방향을 앰풀 좌표로
+  function upU(yaw, pitch){
+    const cY = Math.cos(yaw), sY = Math.sin(yaw), cX = Math.cos(pitch), sX = Math.sin(pitch);
+    // 보기 y 줄(row 1) = 물체 x·y·z 축의 보기 y 성분. 화면 위 = 보기 −y
+    const ox = -(sX * sY), oy = -cX, oz = -(-sX * cY);
+    const bx = ox * ca + oy * sa, by = -ox * sa + oy * ca;
+    const ux = bx, uy = -by, uz = oz, l = Math.hypot(ux, uy, uz) || 1;
+    return [ux / l, uy / l, uz / l];
+  }
+  const S = { n: null, v: [0, 0, 0], w: 0, ph: 0, t: 0, yaw: null, busy: false };
+  window.RX_CSSLOSH = S;
+  const _d = rxDraw;
+  rxDraw = function(yaw, pitch, mm){
+    try{
+      const m = mm || RX_M;
+      if(!mm && m && m.csGL){
+        const now = performance.now(), dt = S.t ? Math.min(.05, (now - S.t) / 1000) : 0; S.t = now;
+        const tg = upU(yaw, pitch);
+        if(!S.n || m !== S.m){ S.m = m; S.n = tg.slice(); S.v = [0, 0, 0]; S.w = 0; S.yaw = yaw; }
+        const K = 80, C = 2.2, steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+        const h = dt / steps;
+        for(let k = 0; k < steps; k++){
+          for(let i = 0; i < 3; i++){ S.v[i] += (K * (tg[i] - S.n[i]) - C * S.v[i]) * h; S.n[i] += S.v[i] * h; }
+          const l = Math.hypot(S.n[0], S.n[1], S.n[2]) || 1; for(let i = 0; i < 3; i++) S.n[i] /= l;
+        }
+        // 잔물결: 기울기 속도 + 옆으로 돌리는 속도에서 생기고 천천히 잦아듦
+        const sp = Math.hypot(S.v[0], S.v[1], S.v[2]), wy = dt > 0 ? Math.abs(yaw - S.yaw) / dt : 0; S.yaw = yaw;
+        S.w = Math.min(.07, S.w * Math.exp(-dt * 1.6) + (sp * .010 + Math.max(0, wy - .6) * .012) * dt * 10);
+        S.ph += dt * 7.5;
+        const hh = level(S.n[0], S.n[1], S.n[2]);
+        m._csl = [S.n[0], S.n[1], S.n[2], hh, S.w, S.ph];
+        const moving = sp > 2e-3 || S.w > 2e-3 || Math.hypot(tg[0] - S.n[0], tg[1] - S.n[1], tg[2] - S.n[2]) > 1e-3;
+        if(moving) m._glKey = null;
+        S.busy = moving;
+      }
+    }catch(e){}
+    return _d.apply(this, arguments);
+  };
+})();
 </script>
 <style>
 /* NEMENU (웹 전용, 과산 "네온 카드 누르면 메뉴 모음!! 버튼") — 네온 카페 메뉴판 */
@@ -72465,5 +72542,6 @@ function rxCsAmp(){
   window.rxNeonMenu = open;
 })();
 </script>
+
 </body>
 </html>
