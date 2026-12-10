@@ -6369,7 +6369,8 @@ const CHANGELOG = [
     "오비탈 커서가 원소 칸에 닿으면 그 분류 색으로 물들어요 (+는 분류 색, −는 그 보색)",
     "리튬 덴드라이트 한줄평이 8개가 돼서, 만들 때마다 하나씩 바뀌어요",
     "꼬리표 「벤젠 뇌절」이 「벤젠 공포증 유발」로 이름을 바꿨어요",
-    "팔라듐 스펀지 한줄평: 수소 뷔페 단골손님"],
+    "팔라듐 스펀지 한줄평: 수소 뷔페 단골손님",
+    "삼중수소 야광관을 WebGL로 새로 그렸어요: 유리관 속 형광 막이 스스로 빛나고, 비스듬한 가장자리일수록 진하고, 바깥으로 빛이 번져요 (색 바꾸기 그대로)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6456,7 +6457,8 @@ const CHANGELOG = [
     "The orbital cursor takes on an element's category colour when you hover its tile (+ in that colour, − in its complement)",
     "Lithium dendrite now has eight one-liners and picks a new one each time",
     "The Benzene overload tag is now called Benzenophobia trigger",
-    "Palladium sponge one-liner: A regular at the hydrogen buffet"],
+    "Palladium sponge one-liner: A regular at the hydrogen buffet",
+    "The tritium tube is now drawn in WebGL: the phosphor inside the glass glows on its own, brighter at the edges, with a soft halo (colour swap still works)"],
     },
   },
   {
@@ -12529,7 +12531,7 @@ function rxTritium(rnd){
   // 긴 면을 잘게 쪼개지 않는다 (격자선이 안 생기게). 그리는 순서는 shell 규칙으로 정한다
   const faces = rxCluster(RX_TRI_V, RX_TRI_F, { seg: 10000, mats, noClip: true });
   faces.forEach((f, i) => { f.seed = i; });
-  return { atoms: [], bonds: [], faces, crystal: true, twoSided: true, tritium: true, shell: true,
+  return { atoms: [], bonds: [], faces, crystal: true, twoSided: true, tritium: true, shell: true, opalGL: true, trGL: true,
            tilt: -0.35, yaw0: 0.45, maxScale: 1.9, col: '#5cff9d' };
 }
 
@@ -41633,6 +41635,52 @@ vec4 csShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   }
   return vec4(C*alpha,A*alpha);
 }
+uniform float TRIT;uniform vec3 TCOL;uniform vec3 TCOL2;
+// ── 삼중수소 야광관(b938): 블렌더 모형 비율(유리 반지름 140 · 길이 1700, 형광 막 반지름 111 · 길이 1536) 캡슐 두 겹을 수식으로 ──
+float trCap(vec3 p,float hl,float r){vec3 q=p;q.x-=clamp(q.x,-hl,hl);return length(q)-r;}
+vec4 trShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  float R=AX.y,HL=AX.x-R,ri=R*.793,HLi=AX.x*.9035-ri;
+  float pxo=1.6/(SC*MAP.z*MAP.w);
+  vec3 G=TCOL,GL2=TCOL2;
+  float bR=AX.x+R*4.;float bb=dot(o,d),bc=dot(o,o)-bR*bR,bd=bb*bb-bc;if(bd<0.)return vec4(0.);
+  float t=max(0.,-bb-sqrt(bd)),t1=-bb+sqrt(bd);
+  float hit=-1.,mind=1e9,tm=t;
+  for(int i=0;i<90;i++){float sd=trCap(o+d*t,HL,R);if(sd<mind){mind=sd;tm=t;}if(sd<pxo*.25){hit=t;break;}t+=max(sd,pxo*.35);if(t>t1)break;}
+  // 바깥 빛 번짐 (스스로 빛나는 관)
+  float hal=exp(-max(mind,0.)/(R*.75))*.42+exp(-max(mind,0.)/(R*2.6))*.16;
+  float alpha=hit>=0.?1.:1.-smoothstep(0.,pxo*1.6,mind);
+  if(alpha<=0.){float a=hal*.55;return vec4(G*a*1.25,a);}
+  float th=hit>=0.?hit:tm;vec3 P=o+d*th;
+  vec3 q=P;q.x-=clamp(q.x,-HL,HL);vec3 Nm=normalize(q);
+  vec3 N=normalize(M*Nm);vec3 V=normalize(ro-(M*(P+OC)));
+  float ndv=max(0.,dot(N,V));float F=.04+.96*pow(1.-ndv,5.);
+  vec3 Eg=cEnv(reflect(-V,N));Eg=mix(vec3(.5,.53,.58),Eg,.6);
+  float wall=clamp(.12/(ndv+.03),0.,1.);
+  vec3 Cg=Eg*F*1.15+vec3(.82,.88,.95)*wall*.22+G*wall*.22;
+  float aG=clamp(F*1.1+.05+wall*.28,0.,1.);
+  // 속: 형광 막 찾기
+  float tt=0.,mh=-1.,imd=1e9;vec3 Q=P,Qm=P;
+  for(int i=0;i<60;i++){vec3 qq=P+d*tt;float sd=trCap(qq,HLi,ri);if(sd<imd){imd=sd;Qm=qq;}if(sd<pxo*.3){mh=tt;Q=qq;break;}tt+=max(sd*.9,pxo*.3);if(tt>2.2*R)break;}
+  float cov=mh>=0.?1.:1.-smoothstep(0.,pxo*1.5,imd);if(mh<0.)Q=Qm;
+  vec3 C=Cg;float A=aG;
+  if(cov>0.){
+    vec3 qi=Q;qi.x-=clamp(qi.x,-HLi,HLi);vec3 Ni=normalize(M*normalize(qi));
+    float nq=abs(dot(Ni,V));
+    // 막을 비스듬히 볼수록 두껍게 보여서 진하다. 정면은 앞뒤 두 겹이 겹쳐 밝은 심
+    float edge=pow(1.-nq,1.6);
+    float grain=.97+.03*sin(Q.x*.21+Q.y*.37)*sin(Q.z*.29-Q.x*.13);
+    vec3 E=G*(.82+.5*edge)*grain+GL2*pow(nq,4.)*.22;
+    vec3 Cin=E*(1.-F*.8)+Cg*.85;
+    vec3 Cout=Cg+G*.10;float Aout=max(aG,.22);
+    C=mix(Cout,Cin,cov);A=mix(Aout,1.,cov);
+  }else{
+    // 유리 끝(막 없는 곳): 안에서 새어 나온 빛이 살짝
+    C+=G*.10;A=max(aG,.22);
+  }
+  // 빛 번짐을 겉에도 조금
+  C+=G*hal*.12*(1.-A);
+  return vec4(C*alpha,A*alpha);
+}
 uniform float JADE;
 // ── 제이드(b872): 살짝 울퉁불퉁한 조약돌을 스피어 트레이싱, 얇은 곳일수록 밝게 비치는 초록 + 솜 같은 결 + 왁스 광택 ──
 float jsd(vec3 p){vec3 q=p/AX;float disp=(vn(q*2.3+7.)-.5)*.07+(vn(q*4.7+3.)-.5)*.025;return (length(q)-1.-disp)*min(AX.x,min(AX.y,AX.z))*.85;}
@@ -41687,6 +41735,7 @@ void main(){
   if(MOON>.5){gl_FragColor=moonShade(o,d,Mi,ro);return;}
   if(JADE>.5){gl_FragColor=jadeShade(o,d,Mi,ro);return;}
   if(CSAMP>.5){gl_FragColor=csShade(o,d,Mi,ro);return;}
+  if(TRIT>.5){gl_FragColor=trShade(o,d,Mi,ro);return;}
   vec3 os=o/AX,ds=d/AX;
   float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
   float disc=b*b-a*c;
@@ -41758,7 +41807,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP', 'CSL', 'CSW'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP', 'CSL', 'CSW', 'TRIT', 'TCOL', 'TCOL2'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -41814,6 +41863,8 @@ void main(){
     gl.uniform1f(U.MOON, m.moonGL ? 1 : 0);
     gl.uniform1f(U.JADE, m.jadeGL ? 1 : 0);
     gl.uniform1f(U.CSAMP, m.csGL ? 1 : 0);
+    gl.uniform1f(U.TRIT, m.trGL ? 1 : 0);
+    if(m.trGL){ const T = (typeof RX_TRIT !== 'undefined' && (RX_TRIT[RX_TRIT_I] || RX_TRIT[0])) || [0, [90, 240, 150], [220, 255, 225]]; gl.uniform3f(U.TCOL, T[1][0] / 255, T[1][1] / 255, T[1][2] / 255); gl.uniform3f(U.TCOL2, T[2][0] / 255, T[2][1] / 255, T[2][2] / 255); }
     if(m.csGL){ const q = m._csl || [0, 1, 0, -.02, 0, 0]; gl.uniform4f(U.CSL, q[0], q[1], q[2], q[3]); gl.uniform4f(U.CSW, q[4], q[5], 0, 0); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
@@ -41828,7 +41879,7 @@ void main(){
     try{
       const m = mm || RX_M;
       if(!mm && m && m.opalGL && m === RX_M){
-        const sv = document.getElementById('mMol'), key = yaw.toFixed(4) + ',' + pitch.toFixed(4) + ',' + (sv ? sv.clientWidth + 'x' + sv.clientHeight : '') + ',' + m.sc;
+        const sv = document.getElementById('mMol'), key = yaw.toFixed(4) + ',' + pitch.toFixed(4) + ',' + (sv ? sv.clientWidth + 'x' + sv.clientHeight : '') + ',' + m.sc + (m.trGL && typeof RX_TRIT_I !== 'undefined' ? ',t' + RX_TRIT_I : '');
         if(key !== m._glKey || !cv || cv.style.display === 'none'){ if(render(m, yaw, pitch)) m._glKey = key; else off(); }
         window.rxGLLast = () => render(m, yaw, pitch);
       }
@@ -72468,6 +72519,7 @@ function rxCsAmp(){
   try{ (RX_TAGSET.benz || []).forEach(n => { RX_DEX_ALIAS[n] = ((RX_DEX_ALIAS[n] || '') + ' 벤젠 공포증 benzenophobia').trim(); }); }catch(e){}
 })();
 </script>
+
 
 </body>
 </html>
