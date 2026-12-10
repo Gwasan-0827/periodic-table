@@ -6332,7 +6332,8 @@ const CHANGELOG = [
     "크레딧 맨 위 팀 카드를 뺐어요",
     "설정 › 화면의 「화면 모드」(라이트 모드 장난)와 숨은 업적 「눈뽕!!!!!!」을 뺐어요",
     "특수 발견 5개: 알루미늄 초원자(알루미늄 ×13), 빨간 셀레늄(셀레늄 ×8), 그리고 잔뜩 눌러 담아야 나오는 고압 3종 폴리질소·투명 나트륨·지구 핵 철(각각 100개 이상)",
-    "특수 발견 4개: 실리콘 클라스레이트(규소 ×136), 엥겔 황(황 ×6), 삼아이오딘화 이온(아이오딘 ×3), 리튬 덴드라이트(리튬 100개 이상)"],
+    "특수 발견 4개: 실리콘 클라스레이트(규소 ×136), 엥겔 황(황 ×6), 삼아이오딘화 이온(아이오딘 ×3), 리튬 덴드라이트(리튬 100개 이상)",
+    "헬륨 이합체 TMI 끝에 실제 비율 그림 (대시 하나 = 1 Å)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6388,7 +6389,8 @@ const CHANGELOG = [
     "Removed the team card from the top of the credits",
     "Removed the 「Theme」 setting (the light-mode prank) under Settings › Display, along with its hidden achievement 「FLASHBANGED!!!!!!」",
     "Five special finds: the aluminium superatom (aluminium ×13), red selenium (selenium ×8), and three high-pressure ones you get by cramming the tray (100 or more): polymeric nitrogen, transparent sodium and Earth’s core iron",
-    "4 special finds: silicon clathrate (silicon ×136), Engel’s sulfur (sulfur ×6), triiodide (iodine ×3) and lithium dendrite (lithium, 100 or more)"],
+    "4 special finds: silicon clathrate (silicon ×136), Engel’s sulfur (sulfur ×6), triiodide (iodine ×3) and lithium dendrite (lithium, 100 or more)",
+    "Helium dimer TMI now ends with a to-scale drawing (one dash = 1 Å)"],
     },
   },
   {
@@ -71845,6 +71847,24 @@ const RX_MECH = { play: true };
     }catch(e){}
     return r;
   };
+})();
+</script>
+<script>
+/* HE2ART 4.7.5 (과산 그림): 헬륨 이합체 TMI 끝에 실제 비율 그림 — He 사이 대시 52개, 대시 하나 = 1 Å(평균 거리 약 52 Å). 한국어는 과산 원문처럼 아래에 「임」. */
+(function(){
+  try{
+    const NM = '헬륨 이합체';
+    if(typeof RX_TMI === 'undefined' || !RX_TMI[NM] || /he2art/.test(RX_TMI[NM])) return;
+    let d = '';
+    for(let i = 0; i < 52; i++) d += '<rect x="' + (i * 10 + 1) + '" y="0" width="8" height="4"/>';
+    const art = (tail, cap) => '<span class="he2art" style="display:block;margin:.6em 0 .1em">'
+      + '<span style="display:flex;align-items:center;gap:.3em;font-weight:700">He'
+      + '<svg viewBox="0 0 520 4" preserveAspectRatio="none" style="flex:1;min-width:0;height:2px" fill="currentColor">' + d + '</svg>He</span>'
+      + (tail ? '<span style="display:block;font-weight:700">' + tail + '</span>' : '')
+      + '<span style="display:block;opacity:.7;font-size:.92em;margin-top:.2em">' + cap + '</span></span>';
+    RX_TMI[NM] += ' 진짜 비율로 그리면 이래요.' + art('임', '— ≡ 1 Å');
+    if(typeof RX_TMI_EN !== 'undefined' && RX_TMI_EN[NM]) RX_TMI_EN[NM] += ' Drawn to real scale, it looks like this.' + art('', '— ≡ 1 Å');
+  }catch(e){}
 })();
 </script>
 </body>
