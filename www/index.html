@@ -6378,7 +6378,8 @@ const CHANGELOG = [
     "업데이트 기록에 새 크기가 생겼어요: 그라데이션은 대대규모예요 (5.0부터)",
     "업데이트 기록 색 정리: 4.2.5 ~ 4.7.5는 대규모(푸른색), 4.1은 중간 규모(옅은 푸른색)",
     "새 창 「실물 주기율표」(도감 위 버튼): 진짜 원소가 든 아크릴 진열장처럼 칸마다 3D 실물 — 금속 덩어리 · 금속 큐브 · 빛나는 기체 앰풀 · 아르곤 앰풀 · 액체 앰풀 · 방사성 경고 스티커. 누르면 크게 돌려 보기",
-    "실물 진열장의 비스무트 칸은 비스무트 결정 모형(계단 모양 무지개 결정)을 그대로 써요"],
+    "실물 진열장의 비스무트 칸은 비스무트 결정 모형(계단 모양 무지개 결정)을 그대로 써요",
+    "실물 진열장 창을 넓고 크게 (칸·글자·크게 보기 전부 키움)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6472,7 +6473,8 @@ const CHANGELOG = [
     "The changelog has a new size: gradient means a huge update (from 5.0)",
     "Changelog colours sorted: 4.2.5 to 4.7.5 are major (blue), 4.1 is mid-size (pale blue)",
     "New Real element case (button above the codex): every square holds a 3D sample like a real acrylic display, with metal lumps, cubes, glowing gas ampoules, argon ampoules, liquids and radiation warning stickers. Tap one to spin it up close",
-    "In the real element case, bismuth now uses the stair-step rainbow bismuth crystal model"],
+    "In the real element case, bismuth now uses the stair-step rainbow bismuth crystal model",
+    "The real element case window is wider, with bigger squares, labels and close-up view"],
     },
   },
   {
@@ -72554,22 +72556,23 @@ function rxCsAmp(){
 
 <style>
 /* REALPT 4.7.5 (과산 "실제 원소가 든 주기율표" → 따로 여는 진열장 창 + 3D 썸네일): 아크릴 진열장처럼 칸마다 진짜 원소 실물 */
+#rxPanel .rp-box.rp-wide{width:min(1360px,100%)}
 #rpBody .rpt{display:flex;flex-direction:column;gap:12px}
 #rpBody .rpt-top{display:flex;gap:16px;align-items:center;padding:12px 14px;border-radius:16px;background:radial-gradient(120% 120% at 20% 0%,#1d2233,#0b0d16 70%);border:1px solid rgba(160,180,255,.14)}
-#rpBody .rpt-big{width:210px;height:210px;flex-shrink:0;cursor:grab;touch-action:none}
+#rpBody .rpt-big{width:240px;height:240px;flex-shrink:0;cursor:grab;touch-action:none}
 #rpBody .rpt-big:active{cursor:grabbing}
 #rpBody .rpt-info{min-width:0;flex:1}
 #rpBody .rpt-sym{font-family:var(--sym,inherit);font-size:13px;color:var(--dim)}
-#rpBody .rpt-name{font-size:22px;font-weight:800;margin:2px 0 6px}
+#rpBody .rpt-name{font-size:26px;font-weight:800;margin:2px 0 6px}
 #rpBody .rpt-kind{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(160,180,255,.25);color:#c7d0ff;margin-bottom:8px}
-#rpBody .rpt-note{font-size:13.5px;line-height:1.6;color:var(--text);margin:0;word-break:keep-all}
+#rpBody .rpt-note{font-size:14.5px;line-height:1.6;color:var(--text);margin:0;word-break:keep-all}
 #rpBody .rpt-case{overflow-x:auto;padding:12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 30px rgba(140,170,255,.05)}
-#rpBody .rpt-grid{display:grid;grid-template-columns:repeat(18,minmax(38px,1fr));grid-template-rows:repeat(7,auto) 10px auto auto;gap:4px;min-width:750px}
-#rpBody .rpt-c{position:relative;aspect-ratio:1/1.12;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%,rgba(0,0,0,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 var(--cc,#556);cursor:pointer;overflow:hidden;color:var(--text);font:inherit;transition:transform .12s}
+#rpBody .rpt-grid{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));grid-template-rows:repeat(7,auto) 10px auto auto;gap:4px;min-width:750px}
+#rpBody .rpt-c{position:relative;aspect-ratio:1/1.04;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%,rgba(0,0,0,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 var(--cc,#556);cursor:pointer;overflow:hidden;color:var(--text);font:inherit;transition:transform .12s}
 #rpBody .rpt-c:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
 #rpBody .rpt-c.on{outline:2px solid #8fa8ff;outline-offset:1px}
-#rpBody .rpt-c i{position:absolute;left:4px;top:2px;font-style:normal;font-size:8.5px;color:var(--dim);z-index:2}
-#rpBody .rpt-c b{position:absolute;right:4px;top:1px;font-size:10px;font-weight:800;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#rpBody .rpt-c i{position:absolute;left:5px;top:3px;font-style:normal;font-size:clamp(8.5px,.75vw,11px);color:var(--dim);z-index:2}
+#rpBody .rpt-c b{position:absolute;right:5px;top:2px;font-size:clamp(10px,.95vw,14px);font-weight:800;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 #rpBody .rpt-c canvas,#rpBody .rpt-c svg.st{position:absolute;left:8%;top:14%;width:84%;height:84%}
 #rpBody .rpt-c svg.rd{position:absolute;right:3px;bottom:4px;width:11px;height:11px;z-index:2}
 #rpBody .rpt-hint{font-size:11.5px;color:var(--dim);text-align:center}
@@ -72773,10 +72776,11 @@ void main(){
       return `<button type="button" class="rpt-c" data-n="${e.n}" style="grid-column:${gx};grid-row:${gy};--cc:${cc}" title="${nm(e)}"><i>${e.n}</i><b>${e.s}</b>${inner}</button>`;
     }).join('');
     const body = rxPanel(T.title, T.sub, `<div class="rpt"><div class="rpt-top"><canvas class="rpt-big" width="300" height="300"></canvas><div class="rpt-info"><div class="rpt-sym"></div><div class="rpt-name"></div><span class="rpt-kind"></span><p class="rpt-note"></p></div></div>
-      <div class="rpt-case"><div class="rpt-grid">${cells}</div></div><div class="rpt-hint">${init() ? T.hint : T.nogl}</div></div>`, () => { cancelAnimationFrame(raf); raf = 0; });
+      <div class="rpt-case"><div class="rpt-grid">${cells}</div></div><div class="rpt-hint">${init() ? T.hint : T.nogl}</div></div>`, () => { cancelAnimationFrame(raf); raf = 0; try{ document.querySelector('#rxPanel .rp-box').classList.remove('rp-wide'); }catch(_){} });
     const big = body.querySelector('.rpt-big');
-    const dpr = Math.min(2, devicePixelRatio || 1); big.width = big.height = Math.round(210 * dpr);
-    body.querySelectorAll('.rpt-c canvas').forEach(c => { c.width = c.height = Math.round(64 * dpr); });
+    const dpr = Math.min(2, devicePixelRatio || 1); big.width = big.height = Math.round(240 * dpr);
+    try{ const bx = document.querySelector('#rxPanel .rp-box'); bx.classList.add('rp-wide'); }catch(_){}
+    body.querySelectorAll('.rpt-c canvas').forEach(c => { c.width = c.height = Math.round(80 * dpr); });
     queue = [...body.querySelectorAll('.rpt-c')].filter(c => c.querySelector('canvas'));
     body.querySelector('.rpt-grid').addEventListener('click', e => {
       const c = e.target.closest('.rpt-c'); if(!c) return;
@@ -72810,6 +72814,7 @@ void main(){
   }
 })();
 </script>
+
 
 </body>
 </html>
