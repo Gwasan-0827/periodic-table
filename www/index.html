@@ -6363,7 +6363,8 @@ const CHANGELOG = [
     "특수 발견 13개 추가로 딱 100개: 질량수 이스터에그 6개(탄소-14·산소-18·칼슘-48·철-56·세슘-133·납-208, 원자를 질량수만큼 담기), 슈미트 클러스터(금 ×55), 초유체 헬륨(100개 이상), 팔라듐 스펀지, 녹아내리는 세슘, 이황(황 ×2), 이인(인 ×2), 수은 이합체 이온(수은 ×2)",
     "녹아내리는 세슘에 깨알TMI 한 줄",
     "녹아내리는 세슘에 유리 앰풀 모형 (WebGL, 이 앱 디렉터가 ChatGPT로 만든 블렌더 모델 비율)",
-    "세슘 앰풀을 끌어서 기울이면 녹은 세슘이 출렁여요"],
+    "세슘 앰풀을 끌어서 기울이면 녹은 세슘이 출렁여요",
+    "오비탈 커서를 새로 그렸어요: 작은 볼륨 그림이라 엽 모양이 또렷하고, +는 하늘색 · −는 분홍으로 위상이 보여요. 가운데 조준 링도 작게"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6444,7 +6445,8 @@ const CHANGELOG = [
     "13 new special finds, making exactly 100: six mass-number easter eggs (carbon-14, oxygen-18, calcium-48, iron-56, caesium-133, lead-208; add as many atoms as the mass number), Schmid cluster (gold ×55), superfluid helium (100+), palladium sponge, melting caesium, disulfur (sulfur ×2), diphosphorus (phosphorus ×2) and the mercury(I) dimer ion (mercury ×2)",
     "A fun fact for melting caesium (Korean only)",
     "Melting caesium now has a glass ampoule model (WebGL, proportions from a Blender model)",
-    "Tilt the caesium ampoule and the molten metal sloshes around"],
+    "Tilt the caesium ampoule and the molten metal sloshes around",
+    "Redrew the orbital cursor as a tiny volume render: crisp lobes, sky blue for + and pink for − phase, and a smaller centre ring"],
     },
   },
   {
@@ -30107,7 +30109,7 @@ Object.assign(RXT.en, { setAm: 'Atomic weight', setAmNote: 'Shown in the top rig
       const key = cO();
       if(B.orbKey !== key){
         B.orbKey = key; const [on, ol, om] = key.split(',');
-        B.orbPts = []; try{ rxOrbPoints(B.orbPts, +on, ol, +om, 6000, 1, Math.random, 0); }catch(err){ B.orbPts = []; }
+        B.orbPts = []; try{ rxOrbPoints(B.orbPts, +on, ol, +om, 26000, 1, Math.random, 0); }catch(err){ B.orbPts = []; }
         // 커서는 40px 남짓이라 그대로면 뭉개진다 → 모양을 또렷하게: 한 번 더 |각도 함수|² 로 걸러 엽을 날카롭게,
         // 핵 근처 안쪽 안개는 덜어낸다 (실제 분포보다 과장된 그림)
         try{
@@ -30121,44 +30123,89 @@ Object.assign(RXT.en, { setAm: 'Atomic weight', setAmNote: 'Shown in the top rig
         // 전부 xy 평면에 누운 모양(p_x, d_xy, d_x²−y² …)은 위에서 내려다봐야 보인다
         const lab = (RX_ANG[ol][+om] || [''])[0];
         B.orbTop = ol !== 's' && !/z/.test(lab);
-        B.orbFrames = [];
+        B.orbFrames = []; B.vol = null;
       }
       const A0 = quiet ? 0.35 : 1, ry = (B.orbTop ? t * 0.5 : 0.5 + Math.sin(t * 0.7) * 0.45), cy = Math.cos(ry), sy = Math.sin(ry), tl = B.orbTop ? 1.25 : 0.3, ct = Math.cos(tl), stl = Math.sin(tl);
       const RR = 21;
-      if(!B.sNext || now > B.sNext){
-        B.sNext = now + 60 / spd;
-        const pick = [];
-        for(let q = 0; q < 380 && B.orbPts.length; q++) pick.push(B.orbPts[(Math.random() * B.orbPts.length) | 0]);
-        B.orbFrames = [pick].concat((B.orbFrames || []).slice(0, 3));
+      // ── 볼륨(b933, 과산 "1"): 점들을 96×96 밀도판에 + / − 따로 쌓고 흐리게 → 1 − e^(−밀도)로 불투명도, 가장자리 빛 테.
+      //    +는 하늘색, −는 분홍(오비탈 크게 보기와 같은 약속). 각도마다 한 장씩 그려 두고 다시 씀
+      const VN = 96, SPAN = 1.3;
+      if(!B.vol){
+        const P = B.orbPts, F = new Float32Array(P.length * 4);
+        P.forEach((pt, i) => { F[i * 4] = pt.x; F[i * 4 + 1] = pt.y; F[i * 4 + 2] = pt.z; F[i * 4 + 3] = pt.sg > 0 ? 1 : -1; });
+        B.vol = { F, n: P.length, k: 0, cache: new Map(), dp: new Float32Array(VN * VN), dm: new Float32Array(VN * VN), tmp: new Float32Array(VN * VN) };
       }
-      const halo = g.createRadialGradient(0, 0, 0, 0, 0, RR);
-      halo.addColorStop(0, rgba(0.14 * A0)); halo.addColorStop(1, rgba(0));
-      g.fillStyle = halo; g.beginPath(); g.arc(0, 0, RR, 0, Math.PI * 2); g.fill();
-      if(cS() === 'fog'){
-        // 안개: 깜빡이지 않고, 점 1100개를 흐린 빛 덩이로 겹쳐 칠한다 (겹친 곳일수록 밝게)
-        const sp = fogSpr(R, G, Bc), spW = fogSpr((R + 255) >> 1, (G + 255) >> 1, (Bc + 255) >> 1);
-        g.globalCompositeOperation = 'lighter';
-        const lim = Math.min(1100, B.orbPts.length);
-        for(let q = 0; q < lim; q++){
-          const pt = B.orbPts[q];
-          const x1 = pt.x * cy + pt.z * sy, z1 = -pt.x * sy + pt.z * cy;
-          const y2 = pt.y * ct - z1 * stl, z2 = pt.y * stl + z1 * ct;
-          g.globalAlpha = 0.075 * A0 * (0.6 + 0.4 * (z2 + 1) / 2);
-          g.drawImage(pt.sg > 0 ? sp : spW, x1 * RR - 3.5, y2 * RR - 3.5, 7, 7);
+      const V = B.vol, TAU = Math.PI * 2, step = 0.035;
+      const ryq = Math.round((((ry % TAU) + TAU) % TAU) / step);
+      let fr = V.cache.get(ryq);
+      if(!fr && V.n){
+        const r0 = ryq * step, c0 = Math.cos(r0), s0 = Math.sin(r0);
+        const dp = V.dp, dm = V.dm, tmp = V.tmp, F = V.F; dp.fill(0); dm.fill(0);
+        const sc = VN / (2 * SPAN);
+        for(let i = 0; i < V.n; i++){
+          const j = i * 4, x = F[j], y = F[j + 1], z = F[j + 2];
+          const x1 = x * c0 + z * s0, z1 = -x * s0 + z * c0;
+          const y2 = y * ct - z1 * stl, z2 = y * stl + z1 * ct;
+          const px = (x1 + SPAN) * sc - 0.5, py = (y2 + SPAN) * sc - 0.5;
+          const ix = px | 0, iy = py | 0; if(ix < 0 || iy < 0 || ix >= VN - 1 || iy >= VN - 1) continue;
+          const fx = px - ix, fy = py - iy, w = 0.82 + 0.18 * z2, D = F[j + 3] > 0 ? dp : dm, o = iy * VN + ix;
+          D[o] += (1 - fx) * (1 - fy) * w; D[o + 1] += fx * (1 - fy) * w; D[o + VN] += (1 - fx) * fy * w; D[o + VN + 1] += fx * fy * w;
         }
-        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      } else (B.orbFrames || []).forEach((set, h) => {
-        const fa = [0.9, 0.45, 0.22, 0.1][h] * A0;
-        set.forEach(pt => {
-          // y축(세로)으로 돌리고 살짝 내려다보게
-          const x1 = pt.x * cy + pt.z * sy, z1 = -pt.x * sy + pt.z * cy;
-          const y2 = pt.y * ct - z1 * stl, z2 = pt.y * stl + z1 * ct;
-          const dep = 0.65 + 0.35 * (z2 + 1) / 2;
-          // 위상(+/−)은 색 진하기로: + 는 커서 색, − 는 하얗게 섞어서
-          g.fillStyle = pt.sg > 0 ? rgba(fa * dep) : `rgba(${Math.round((R + 255) / 2)},${Math.round((G + 255) / 2)},${Math.round((Bc + 255) / 2)},${fa * dep * 0.85})`;
-          g.fillRect(x1 * RR - 0.55, y2 * RR - 0.55, 1.1, 1.1);
+        // [1 4 6 4 1] 흐림 두 번 (가로·세로)
+        const blur = D => {
+          for(let pass = 0; pass < 2; pass++){
+            for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){
+              let acc = 0; for(let q = -2; q <= 2; q++){ const xx = Math.min(VN - 1, Math.max(0, x + q)); acc += D[y * VN + xx] * [1, 4, 6, 4, 1][q + 2]; }
+              tmp[y * VN + x] = acc / 16;
+            }
+            for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){
+              let acc = 0; for(let q = -2; q <= 2; q++){ const yy = Math.min(VN - 1, Math.max(0, y + q)); acc += tmp[yy * VN + x] * [1, 4, 6, 4, 1][q + 2]; }
+              D[y * VN + x] = acc / 16;
+            }
+          }
+        };
+        blur(dp); blur(dm);
+        if(!V.k){ let mx = 0; for(let i = 0; i < VN * VN; i++) mx = Math.max(mx, dp[i] + dm[i]); V.k = mx ? 3.6 / mx : 1; }
+        const cv = document.createElement('canvas'); cv.width = cv.height = VN;
+        const cx = cv.getContext('2d'), im = cx.createImageData(VN, VN), d = im.data;
+        const al = new Float32Array(VN * VN);
+        for(let i = 0; i < VN * VN; i++) al[i] = 1 - Math.exp(-(dp[i] + dm[i]) * V.k);
+        for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){
+          const i = y * VN + x, a = al[i]; if(a < 0.004) continue;
+          const gx = al[y * VN + Math.min(VN - 1, x + 1)] - al[y * VN + Math.max(0, x - 1)], gy = al[Math.min(VN - 1, y + 1) * VN + x] - al[Math.max(0, y - 1) * VN + x];
+          const rim = Math.min(1, Math.hypot(gx, gy) * 3.2) * (1 - a * 0.6);
+          const tp = dp[i] + dm[i], fp = tp > 0 ? dp[i] / tp : 1;
+          // 하늘 (110,200,255) / 분홍 (255,128,196)
+          const cr = 255 - 145 * fp, cg = 128 + 72 * fp, cb = 196 + 59 * fp;
+          const lit = 0.62 + 0.8 * a, wh = rim * 0.6 + a * a * a * 0.28;
+          d[i * 4] = Math.min(255, cr * lit + 255 * wh); d[i * 4 + 1] = Math.min(255, cg * lit + 255 * wh); d[i * 4 + 2] = Math.min(255, cb * lit + 255 * wh);
+          d[i * 4 + 3] = Math.min(255, (a * 0.95 + rim * 0.35) * 255);
+        }
+        cx.putImageData(im, 0, 0);
+        fr = cv; if(V.cache.size > 190) V.cache.delete(V.cache.keys().next().value); V.cache.set(ryq, fr);
+      }
+      // 뒤에 아주 옅은 빛
+      const halo = g.createRadialGradient(0, 0, 0, 0, 0, RR * 1.1);
+      halo.addColorStop(0, `rgba(150,190,255,${0.10 * A0})`); halo.addColorStop(1, 'rgba(150,190,255,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(0, 0, RR * 1.1, 0, Math.PI * 2); g.fill();
+      if(fr){ g.globalAlpha = A0; g.imageSmoothingEnabled = true; g.drawImage(fr, -SPAN * RR, -SPAN * RR, 2 * SPAN * RR, 2 * SPAN * RR); g.globalAlpha = 1; }
+      // '점' 형식이면 위에 깜빡이는 점을 조금 (측정할 때마다 다른 곳에 나타나는 느낌)
+      if(cS() !== 'fog'){
+        if(!B.sNext || now > B.sNext){
+          B.sNext = now + 70 / spd;
+          const pick = []; for(let q = 0; q < 36 && B.orbPts.length; q++) pick.push(B.orbPts[(Math.random() * B.orbPts.length) | 0]);
+          B.orbFrames = [pick].concat((B.orbFrames || []).slice(0, 1));
+        }
+        (B.orbFrames || []).forEach((set, h) => {
+          const fa = [0.75, 0.3][h] * A0;
+          set.forEach(pt => {
+            const x1 = pt.x * cy + pt.z * sy, z1 = -pt.x * sy + pt.z * cy;
+            const y2 = pt.y * ct - z1 * stl;
+            g.fillStyle = pt.sg > 0 ? `rgba(225,245,255,${fa})` : `rgba(255,225,240,${fa})`;
+            g.fillRect(x1 * RR - 0.6, y2 * RR - 0.6, 1.2, 1.2);
+          });
         });
-      });
+      }
     } else if(cM() === 'bohr'){
       B.disp.forEach((d, k) => {
         const A = d.a * (quiet ? 0.35 : 1);
@@ -30213,15 +30260,16 @@ Object.assign(RXT.en, { setAm: 'Atomic weight', setAmNote: 'Shown in the top rig
     const qa = quiet ? 0.5 : 1;
     // 핵 빛 번짐 (두 겹)
     const nr = cM() === 'orb' ? 1.6 : 2.2 + Math.min(1.4, B.n / 80);
-    const gl = g.createRadialGradient(0, 0, 0, 0, 0, nr * 5.5);
-    gl.addColorStop(0, rgba(0.55 * qa)); gl.addColorStop(0.35, rgba(0.18 * qa)); gl.addColorStop(1, rgba(0));
-    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, nr * 5.5, 0, Math.PI * 2); g.fill();
+    const isOrb = cM() === 'orb', glR = isOrb ? nr * 3.2 : nr * 5.5;
+    const gl = g.createRadialGradient(0, 0, 0, 0, 0, glR);
+    gl.addColorStop(0, rgba((isOrb ? 0.4 : 0.55) * qa)); gl.addColorStop(0.35, rgba(0.18 * qa)); gl.addColorStop(1, rgba(0));
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, glR, 0, Math.PI * 2); g.fill();
     // 조준 링: 얇은 고리 + 천천히 도는 눈금 네 개
-    const rr0 = nr + 3.2 + kf * 6, rot = t * 0.9;
-    g.lineWidth = 1; g.strokeStyle = rgba(0.75 * qa);
+    const rr0 = nr + (isOrb ? 1.9 : 3.2) + kf * 6, rot = t * 0.9, tk = isOrb ? 2.4 : 4;
+    g.lineWidth = isOrb ? 0.8 : 1; g.strokeStyle = rgba((isOrb ? 0.6 : 0.75) * qa);
     g.beginPath(); g.arc(0, 0, rr0, 0, Math.PI * 2); g.stroke();
     g.lineWidth = 1.4; g.strokeStyle = rgba(0.95 * qa);
-    for(let q = 0; q < 4; q++){ const a = rot + q * Math.PI / 2; g.beginPath(); g.moveTo(Math.cos(a) * (rr0 + 1.5), Math.sin(a) * (rr0 + 1.5)); g.lineTo(Math.cos(a) * (rr0 + 4), Math.sin(a) * (rr0 + 4)); g.stroke(); }
+    for(let q = 0; q < 4; q++){ const a = rot + q * Math.PI / 2; g.beginPath(); g.moveTo(Math.cos(a) * (rr0 + 1.5), Math.sin(a) * (rr0 + 1.5)); g.lineTo(Math.cos(a) * (rr0 + tk), Math.sin(a) * (rr0 + tk)); g.stroke(); }
     // 핵: 어두운 테두리로 밝은 배경 위에서도 보이게 → 색 → 하얀 심
     g.fillStyle = `rgba(8,10,24,${0.55 * qa})`; g.beginPath(); g.arc(0, 0, nr + 1, 0, Math.PI * 2); g.fill();
     g.shadowColor = rgba(0.95); g.shadowBlur = 8;
@@ -72340,6 +72388,7 @@ function rxCsAmp(){
   };
 })();
 </script>
+
 
 </body>
 </html>
