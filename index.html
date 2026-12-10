@@ -6390,7 +6390,8 @@ const CHANGELOG = [
     "삼중수소 한줄평 「배터리 대신 반감기 있음」, TMI도 정확하게: 빛나는 건 베타선을 맞은 형광 물질이에요",
     "허접한 놈들 3탄: 암모니아 이합체 · 메테인 이합체 · 플루오린화 수소 이합체. 도감 다시 1000종",
     "업데이트 기록에 새 크기가 생겼어요: 그라데이션은 대대규모예요 (5.0부터)",
-    "업데이트 기록 색 정리: 4.2.5 ~ 4.7.5는 대규모(푸른색), 4.1은 중간 규모(옅은 푸른색)"],
+    "업데이트 기록 색 정리: 4.2.5 ~ 4.7.5는 대규모(푸른색), 4.1은 중간 규모(옅은 푸른색)",
+    "네온 카페 메뉴판: 메뉴를 누르면 카드가 따로 떠서 일러스트 칸과 설명이 나와요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6488,7 +6489,8 @@ const CHANGELOG = [
     "Tritium one-liner: No battery, just a half-life. The TMI is more accurate too: the glow comes from phosphor hit by beta particles",
     "Flimsy ones, part 3: ammonia dimer, methane dimer and hydrogen fluoride dimer. The codex is back to 1000",
     "The changelog has a new size: gradient means a huge update (from 5.0)",
-    "Changelog colours sorted: 4.2.5 to 4.7.5 are major (blue), 4.1 is mid-size (pale blue)"],
+    "Changelog colours sorted: 4.2.5 to 4.7.5 are major (blue), 4.1 is mid-size (pale blue)",
+    "Neon Cafe menu: tap an item to open its own card with an illustration spot and description"],
     },
   },
   {
@@ -72638,42 +72640,86 @@ function rxCsAmp(){
 #neMenu .nm-new .g{margin-top:6px;font-size:11.5px;color:#9fb39a}
 #neMenu .nm-ill{display:flex;align-items:center;justify-content:center;height:150px;border-radius:14px;border:1px dashed rgba(255,143,208,.35);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);color:#c9a9bb;font-size:13px;letter-spacing:.04em}
 #neMenu .nm-sig{font-size:15px;font-weight:800;color:#ffd2bf}
+/* 메뉴 하나 누르면 뜨는 상세 카드 (과산 "메뉴 누르면 또 다른 UI 뜨면서 일러스트랑 설명") */
+#neMenu li[data-k],#neMenu .nm-new[data-k]{cursor:pointer;transition:background .15s}
+#neMenu li[data-k]{padding-left:6px;padding-right:6px;border-radius:6px}
+#neMenu li[data-k]:hover{background:rgba(255,255,255,.045)}
+#neMenu li[data-k]::after{content:'›';margin-left:auto;color:#6d5866;font-size:15px}
+#neMenu .nm-new[data-k]:hover{box-shadow:0 0 24px rgba(170,255,120,.22)}
+#neMenu .nm-board.dim{filter:blur(2px) brightness(.55);pointer-events:none}
+#neItem{position:absolute;width:min(420px,88vw);max-height:84vh;overflow:auto;padding:16px 18px 20px;border-radius:18px;background:radial-gradient(130% 90% at 50% 0%,#2a1622 0%,#140d18 60%,#0c0a13 100%);border:1px solid #4a2a3c;box-shadow:0 0 0 1px rgba(255,143,208,.14),0 24px 70px rgba(0,0,0,.7);color:#f3e9ee;animation:niIn .22s ease}
+@keyframes niIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+#neItem .ni-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#neItem .ni-back,#neItem .ni-x{height:32px;border-radius:10px;border:1px solid #3a2a36;background:#1a1220;color:#dcc7d2;cursor:pointer;font:inherit;font-size:12.5px;padding:0 11px}
+#neItem .ni-x{width:32px;padding:0;font-size:17px}
+#neItem h5{margin:4px 0 8px}
+#neItem .ni-ill{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:14px;border:1px dashed rgba(255,143,208,.35);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);color:#c9a9bb;font-size:13px;letter-spacing:.04em;overflow:hidden}
+#neItem .ni-ill img{width:100%;height:100%;object-fit:cover}
+#neItem .ni-nm{margin-top:14px;font-size:21px;font-weight:800;color:#ffe3d6;text-shadow:0 0 10px rgba(255,110,70,.45)}
+#neItem .ni-sub{margin-top:3px;font-size:12px;color:#b59cab}
+#neItem .ni-d{margin-top:10px;font-size:13.5px;line-height:1.6;color:#e6d8df;word-break:keep-all}
+#neItem .ni-d.wait{color:#8f7a86}
+#neItem .ni-g{margin-top:6px;font-size:12px;color:#9fb39a}
 </style>
 <script>
-/* NEMENU 4.7.5 웹 전용: 원소 의인화 도감 › 네온 상세 창 「메뉴 모음!!」 버튼(mods/nemenu.py가 detail()에 넣음) → #neMenu 메뉴판. 설명은 있는 것만(지금은 플루오라이드 공식 설명), 나머지는 이름만 (과산 "2") */
+/* NEMENU 4.7.5 웹 전용 (b942: 일러스트 칸은 메뉴판에서 빼고, 메뉴를 누르면 #neItem 상세 카드에 일러스트 칸 + 설명. 일러스트는 항목에 img 붙이면 나옴): 원소 의인화 도감 › 네온 상세 창 「메뉴 모음!!」 버튼(mods/nemenu.py가 detail()에 넣음) → #neMenu 메뉴판. 설명은 있는 것만(지금은 플루오라이드 공식 설명), 나머지는 이름만 (과산 "2") */
 (function(){
   const M = {
     ko: { title: 'NEON CAFÉ', sub: '무너진 성당 안, 밤하늘이 보이는 카페 · 올 사람 오세요~',
       sig: ['SIGNATURE', [['네오네이드', '네온 자체 제작']]],
       neu: { h: 'NEW', nm: '플루오라이드', d: '청포도, 레몬, 라임의 상큼함에 극강의 탄산을 더했습니다. 마시는 순간 전자를 빼앗기는 듯한 기분을 경험해 보세요!', g: '형석처럼 정팔면체로 깎은 얼음' },
       menu: ['MENU', [['비스무트 결정 케이크'], ['라듐케이크', '라돈 언니 라듐 콜라보'], ['아스타티네이드'], ['텅스텐 큐브 젤리'], ['허브 롤케이크'], ['옥시데인', '아이스 서비스'], ['드라이아이스', '인 척하는 얼음'], ['소금 큐브', 'NaCl'], ['수은차'], ['나트륨 팝핑캔디'], ['카밀크', 'Ca Milk'], ['형석 젤리'], ['허브녹차'], ['오그 빅 파르페'], ['아르곤 구름 주스'], ['제논 칵테일', '무알콜']]],
-      collab: ['COLLAB', [['멜트다운', '멜티(Ga) 콜라보'], ['오스뮴 큐브', '오스 콜라보'], ['라도네이드', '라돈 콜라보']]], close: '닫기', ill: ['ILLUSTRATION', '일러스트 준비중...'] },
+      collab: ['COLLAB', [['멜트다운', '멜티(Ga) 콜라보'], ['오스뮴 큐브', '오스 콜라보'], ['라도네이드', '라돈 콜라보']]], close: '닫기', back: '‹ 메뉴판', ill: '일러스트 준비중...', wait: '메뉴 설명 준비중...' },
     en: { title: 'NEON CAFÉ', sub: 'Inside a ruined cathedral, under the night sky · Anyone is welcome',
       sig: ['SIGNATURE', [['Neonade', 'Neon’s own recipe']]],
       neu: { h: 'NEW', nm: 'Fluoride', d: 'The zing of green grape, lemon and lime, topped with ultra-strong fizz. Take a sip and feel like your electrons are being stolen!', g: 'Ice cut into octahedra, like fluorite' },
       menu: ['MENU', [['Bismuth crystal cake'], ['Radium cake', 'collab with Radium, Radon’s big sister'], ['Astatinade'], ['Tungsten cube jelly'], ['Herb roll cake'], ['Oxidane', 'served iced'], ['Dry ice', 'actually just ice'], ['Salt cube', 'NaCl'], ['Mercury tea'], ['Sodium popping candy'], ['Ca milk'], ['Fluorite jelly'], ['Herb green tea'], ['Og big parfait'], ['Argon cloud juice'], ['Xenon cocktail', 'alcohol-free']]],
-      collab: ['COLLAB', [['Meltdown', 'with Melty, Ga'], ['Osmium cube', 'with Os'], ['Radonade', 'with Radon']]], close: 'Close', ill: ['ILLUSTRATION', 'Illustration coming soon...'] }
+      collab: ['COLLAB', [['Meltdown', 'with Melty, Ga'], ['Osmium cube', 'with Os'], ['Radonade', 'with Radon']]], close: 'Close', back: '‹ Menu', ill: 'Illustration coming soon...', wait: 'Description coming soon...' }
   };
   const CAT = '<svg viewBox="0 0 44 40" fill="none" stroke="#ffb59a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36V14L5 4l9 6h16l9-6-3 10v22z"/><path d="M15 21h.01M29 21h.01"/><path d="M19 27l3 2 3-2"/></svg>';
   const OCT = '<svg viewBox="0 0 24 24" fill="none" stroke="#d8ffb0" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l9 10-9 10-9-10z"/><path d="M3 12l9 3 9-3M12 2v20"/></svg>';
-  const li = a => `<li><span>${a[0]}</span>${a[1] ? `<small>${a[1]}</small>` : ''}</li>`;
+  let IT = [];
+  const reg = (sec, nm, sub, d, g) => { IT.push({ sec, nm, sub, d, g }); return IT.length - 1; };
+  const li = (a, sec) => `<li data-k="${reg(sec, a[0], a[1], a[2])}"><span>${a[0]}</span>${a[1] ? `<small>${a[1]}</small>` : ''}</li>`;
+  const lang = () => (typeof EN === 'function' && EN()) || (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ko';
+  function item(k){
+    const T = M[lang()], it = IT[k], box = document.getElementById('neMenu'); if(!it || !box) return;
+    const old = document.getElementById('neItem'); if(old) old.remove();
+    const pk = it.sec === T.neu.h || it.sec === T.collab[0];
+    const d = document.createElement('div'); d.id = 'neItem'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', it.nm);
+    d.innerHTML = `<div class="ni-top"><button type="button" class="ni-back">${T.back}</button><button type="button" class="ni-x" aria-label="${T.close}">×</button></div>
+      <h5${pk ? ' class="pk"' : ''}>${it.sec}</h5>
+      <div class="ni-ill">${it.img ? `<img src="${it.img}" alt="">` : T.ill}</div>
+      <div class="ni-nm">${it.nm}</div>${it.sub ? `<div class="ni-sub">${it.sub}</div>` : ''}
+      ${it.d ? `<div class="ni-d">${it.d}</div>` : `<div class="ni-d wait">${T.wait}</div>`}${it.g ? `<div class="ni-g">${it.g}</div>` : ''}`;
+    box.appendChild(d);
+    box.querySelector('.nm-board').classList.add('dim');
+    try{ SFX.tick(); }catch(_){}
+  }
+  function back(){ const d = document.getElementById('neItem'); if(d) d.remove(); const b = document.querySelector('#neMenu .nm-board'); if(b) b.classList.remove('dim'); }
   function open(){
-    const T = M[(typeof EN === 'function' && EN()) || (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ko'];
+    const T = M[lang()]; IT = [];
     let box = document.getElementById('neMenu'); if(box) box.remove();
     box = document.createElement('div'); box.id = 'neMenu';
     box.innerHTML = `<div class="nm-board" role="dialog" aria-label="${T.title}"><button type="button" class="nm-x" aria-label="${T.close}">×</button>
       <div class="nm-sign"><b>${T.title}</b></div><div class="nm-sub">${T.sub}</div>
-      <h5 class="pk">${T.ill[0]}</h5><div class="nm-ill">${T.ill[1]}</div>
-      <h5>${T.sig[0]}</h5><ul>${T.sig[1].map(a => `<li class="nm-sig"><span>${a[0]}</span><small>${a[1]}</small></li>`).join('')}</ul>
-      <h5 class="pk">${T.neu.h}</h5><div class="nm-new"><div class="t">${OCT}${T.neu.nm}<i>NEW</i></div><div class="d">${T.neu.d}</div><div class="g">${T.neu.g}</div></div>
-      <h5>${T.menu[0]}</h5><ul>${T.menu[1].map(li).join('')}</ul>
-      <h5 class="pk">${T.collab[0]}</h5><ul>${T.collab[1].map(li).join('')}</ul></div>`;
+      <h5>${T.sig[0]}</h5><ul>${T.sig[1].map(a => `<li class="nm-sig" data-k="${reg(T.sig[0], a[0], a[1], a[2])}"><span>${a[0]}</span><small>${a[1]}</small></li>`).join('')}</ul>
+      <h5 class="pk">${T.neu.h}</h5><div class="nm-new" data-k="${reg(T.neu.h, T.neu.nm, '', T.neu.d, T.neu.g)}"><div class="t">${OCT}${T.neu.nm}<i>NEW</i></div><div class="d">${T.neu.d}</div><div class="g">${T.neu.g}</div></div>
+      <h5>${T.menu[0]}</h5><ul>${T.menu[1].map(a => li(a, T.menu[0])).join('')}</ul>
+      <h5 class="pk">${T.collab[0]}</h5><ul>${T.collab[1].map(a => li(a, T.collab[0])).join('')}</ul></div>`;
     document.body.appendChild(box);
-    box.addEventListener('click', e => { if(e.target === box || e.target.closest('.nm-x')) box.remove(); });
+    box.addEventListener('click', e => {
+      if(e.target.closest('.ni-back')){ back(); return; }
+      if(e.target.closest('.ni-x')){ box.remove(); return; }
+      if(e.target.closest('#neItem')) return;
+      if(document.getElementById('neItem')){ back(); return; }
+      if(e.target === box || e.target.closest('.nm-x')){ box.remove(); return; }
+      const k = e.target.closest('[data-k]'); if(k) item(+k.dataset.k);
+    });
     try{ SFX.tick(); }catch(_){}
   }
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.elp-menubtn')){ e.preventDefault(); e.stopPropagation(); open(); } }, true);
-  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const b = document.getElementById('neMenu'); if(b){ b.remove(); e.stopPropagation(); } } }, true);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const b = document.getElementById('neMenu'); if(b){ if(document.getElementById('neItem')) back(); else b.remove(); e.stopPropagation(); } } }, true);
   window.rxNeonMenu = open;
 })();
 </script>
@@ -72748,6 +72794,7 @@ function rxCsAmp(){
   });
 })();
 </script>
+
 
 
 </body>
