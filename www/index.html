@@ -6390,7 +6390,8 @@ const CHANGELOG = [
     "조합판에 「화학식」 버튼: C6H12O6, Ca(OH)2처럼 치면 한꺼번에 담겨요. 「최근」 버튼: 최근 조합 12개를 다시 담기",
     "물의 DHMO 경고창 다듬기: 경고 줄이 2열 카드가 됐고(이모지 대신 선 아이콘), 정체를 밝히면 카드가 하나씩 뒤집히며 정답이 나와요",
     "폭발하는 결과에 「터져서 없어짐 · 수고하세요」가 쾅 떠요",
-    "학습 › 탐구에 「동위원소 탐색기」: 원소를 고르고 중성자를 넣었다 빼면 핵 모형과 반감기, 붕괴 방향이 바로 바뀌어요. 동위원소 띠 · 자연 존재비 · 사연 있는 동위원소 13개(탄소-14, 우라늄-235, 비스무트-209 …)"],
+    "학습 › 탐구에 「동위원소 탐색기」: 원소를 고르고 중성자를 넣었다 빼면 핵 모형과 반감기, 붕괴 방향이 바로 바뀌어요. 동위원소 띠 · 자연 존재비 · 사연 있는 동위원소 13개(탄소-14, 우라늄-235, 비스무트-209 …)",
+    "동위원소 탐색기의 핵 모형이 평평한 무늬 대신 3D로 뭉친 공이 됐어요 (천천히 돌아가요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6496,7 +6497,8 @@ const CHANGELOG = [
     "New Formula button on the mix tray: type C6H12O6 or Ca(OH)2 to load it all at once. Recent button: reload any of your last 12 mixes",
     "The DHMO warning on water is tidier: the warnings sit in two columns of cards with line icons, and revealing the truth flips each card over to its answer",
     "Explosive results now slam up a big BLEW UP. GONE. have a nice day",
-    "New Learn › Explore tab, Isotope explorer: pick an element and add or remove neutrons to watch the nucleus, half-life and decay direction change. Plus an isotope strip, natural abundances and 13 isotopes with a story (carbon-14, uranium-235, bismuth-209…)"],
+    "New Learn › Explore tab, Isotope explorer: pick an element and add or remove neutrons to watch the nucleus, half-life and decay direction change. Plus an isotope strip, natural abundances and 13 isotopes with a story (carbon-14, uranium-235, bismuth-209…)",
+    "The isotope explorer's nucleus is now a 3D clump of balls instead of a flat pattern, and it slowly turns"],
     },
   },
   {
@@ -73361,41 +73363,63 @@ void main(){
     return msg + `<small>${P('붕괴 방향은 대략적인 경향이에요. 실제로는 여러 방식이 섞이기도 해요.', 'This is only the rough trend; real nuclei can mix several decay modes.')}</small>`;
   }
   let Z = 6, N = 8, cv = null, RAF = 0, balls = [], tgt = 0;
-  // 핵 모형: 해바라기 배치로 공을 채우고, 새로 들어온 중성자는 바깥에서 날아와 자리 잡는다
-  function layout(z, n){
-    const A = z + n, R = Math.sqrt(A), golden = Math.PI * (3 - Math.sqrt(5));
-    // 양성자·중성자를 고르게 섞는다
-    const kinds = []; let p = z, q = n; for(let i = 0; i < A; i++){ const wantP = p / (p + q || 1) > (i % 2 ? .5 : .45); if((wantP && p) || !q){ kinds.push(1); p--; } else { kinds.push(0); q--; } }
-    const old = balls; balls = [];
-    for(let i = 0; i < A; i++){
-      const r = Math.sqrt(i + .5) / (R || 1), th = i * golden;
-      const tx = Math.cos(th) * r, ty = Math.sin(th) * r;
-      const o = old[i];
-      balls.push({ k: kinds[i], tx, ty, x: o ? o.x : tx * 3, y: o ? o.y : ty * 3 - 1, z: (Math.sin(i * 12.9898) * 43758.5453) % 1 });
+  // 핵 모형 (과산 "만다라 같다" → 3D로 뭉친 공): 구 안에 공을 무작위로 넣고 서로 밀어내게 몇 번 풀어서 자연스럽게 뭉침.
+  //   양성자·중성자는 섞인 순서 그대로 두고, 중성자를 넣으면 바깥에서 하나 날아와 끼어들고 빼면 하나 사라짐. 천천히 돌아감
+  let BZ = -1, ROT = 0;
+  const rnd = () => Math.random() * 2 - 1;
+  function relax(it){
+    const A = balls.length; if(!A) return;
+    const b = Math.pow(.62 / A, 1 / 3), d2 = 2 * b * .98, lim = 1 - b;
+    for(let k = 0; k < it; k++){
+      for(let i = 0; i < A; i++){ const p = balls[i];
+        for(let j = i + 1; j < A; j++){ const q = balls[j]; let dx = q.tx - p.tx, dy = q.ty - p.ty, dz = q.tz - p.tz; const d = Math.hypot(dx, dy, dz) || 1e-4;
+          if(d < d2){ const m = (d2 - d) / d * .5; dx *= m; dy *= m; dz *= m; p.tx -= dx; p.ty -= dy; p.tz -= dz; q.tx += dx; q.ty += dy; q.tz += dz; } }
+        const r = Math.hypot(p.tx, p.ty, p.tz); if(r > lim){ const f = lim / r; p.tx *= f; p.ty *= f; p.tz *= f; } else { p.tx *= .995; p.ty *= .995; p.tz *= .995; } }
     }
+  }
+  function layout(z, n){
+    if(z !== BZ){ balls = []; BZ = z; }
+    let np = balls.filter(b => b.k).length, nn = balls.length - np;
+    const fresh = !balls.length;
+    while(np < z){ balls.push(mk(1, fresh)); np++; }
+    while(nn < n){ balls.splice(Math.floor(Math.random() * (balls.length + 1)), 0, mk(0, fresh)); nn++; }
+    while(nn > n){ const i = balls.map((b, k) => [b, k]).filter(x => !x[0].k).sort((a, c) => Math.hypot(c[0].tx, c[0].ty, c[0].tz) - Math.hypot(a[0].tx, a[0].ty, a[0].tz))[0][1]; balls.splice(i, 1); nn--; }
+    relax(fresh ? 60 : 25);
+  }
+  function mk(k, fresh){
+    let x = rnd(), y = rnd(), z = rnd(); const r = Math.hypot(x, y, z) || 1;
+    if(fresh){ const s = Math.cbrt(Math.random()) / r * .8; x *= s; y *= s; z *= s; return { k, tx: x, ty: y, tz: z, x: x * 1.6, y: y * 1.6, z }; }
+    x /= r; y /= r; z /= r; return { k, tx: x * .9, ty: y * .9, tz: z * .9, x: x * 2.6, y: y * 2.6 - .4, z };
   }
   function draw(){
     RAF = 0; if(!cv || !cv.isConnected) return;
     const g = cv.getContext('2d'), W = cv.width, c = W / 2, A = balls.length || 1;
-    const rad = W * .4, br = Math.max(2.2, Math.min(W * .09, rad / Math.sqrt(A) * 1.05));
+    const rad = W * .36, b = Math.pow(.62 / A, 1 / 3), br = b * rad * 1.08;
     g.clearRect(0, 0, W, W);
-    const gl = g.createRadialGradient(c, c, 0, c, c, rad * 1.3); gl.addColorStop(0, 'rgba(143,155,255,.18)'); gl.addColorStop(1, 'rgba(143,155,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, W);
-    let moving = false; const t = performance.now() / 1000;
-    balls.forEach(b => { b.x += (b.tx - b.x) * .16; b.y += (b.ty - b.y) * .16; if(Math.abs(b.tx - b.x) + Math.abs(b.ty - b.y) > .002) moving = true; });
-    [...balls].sort((a, b) => a.z - b.z).forEach((b, i) => {
-      const jx = Math.sin(t * 3 + i) * .006, jy = Math.cos(t * 2.6 + i * 1.3) * .006;
-      const x = c + (b.x + jx) * rad, y = c + (b.y + jy) * rad;
-      const gr = g.createRadialGradient(x - br * .35, y - br * .35, br * .1, x, y, br);
-      if(b.k){ gr.addColorStop(0, '#ffb3b3'); gr.addColorStop(.6, '#ff5c5c'); gr.addColorStop(1, '#a61e1e'); }
-      else { gr.addColorStop(0, '#f1f3f5'); gr.addColorStop(.6, '#adb5bd'); gr.addColorStop(1, '#5c636a'); }
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, br, 0, Math.PI * 2); g.fill();
+    const gl = g.createRadialGradient(c, c, 0, c, c, rad * 1.5); gl.addColorStop(0, 'rgba(143,155,255,.2)'); gl.addColorStop(1, 'rgba(143,155,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, W);
+    let moving = false;
+    if(!RX_REDUCED) ROT += .006;
+    const cr = Math.cos(ROT), sr = Math.sin(ROT), ct = Math.cos(.35), st = Math.sin(.35);
+    const P = balls.map(o => {
+      o.x += (o.tx - o.x) * .14; o.y += (o.ty - o.y) * .14; o.z += (o.tz - o.z) * .14;
+      if(Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > .003) moving = true;
+      const x1 = o.x * cr + o.z * sr, z1 = -o.x * sr + o.z * cr, y2 = o.y * ct - z1 * st, z2 = o.y * st + z1 * ct;
+      return { k: o.k, x: c + x1 * rad, y: c + y2 * rad, z: z2 };
+    }).sort((a, q) => a.z - q.z);
+    P.forEach(p => {
+      const sh = .62 + .38 * (p.z + 1) / 2, r = br * (.92 + .1 * (p.z + 1) / 2);
+      const gr = g.createRadialGradient(p.x - r * .38, p.y - r * .42, r * .08, p.x, p.y, r);
+      const C = p.k ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
+      C.forEach((col, i) => gr.addColorStop([0, .55, 1][i], `rgb(${col.map(v => Math.round(v * sh)).join(',')})`));
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.6, r * .05); g.stroke();
     });
-    // 아주 큰 핵은 공이 작아서 범례
     g.font = `700 ${Math.round(W * .04)}px ui-monospace,Menlo,monospace`; g.textAlign = 'left';
-    g.fillStyle = '#ff7b7b'; g.fillText(P('● 양성자 ', '● protons ') + Z, W * .04, W * .95);
-    g.fillStyle = '#c9ced4'; g.textAlign = 'right'; g.fillText(P('중성자 ', 'neutrons ') + N + ' ●', W * .96, W * .95);
+    g.fillStyle = '#ff7b7b'; g.fillText(P_('● 양성자 ', '● protons ') + Z, W * .04, W * .95);
+    g.fillStyle = '#c9ced4'; g.textAlign = 'right'; g.fillText(P_('중성자 ', 'neutrons ') + N + ' ●', W * .96, W * .95);
     if(!RX_REDUCED || moving) RAF = requestAnimationFrame(draw);
   }
+  const P_ = (a, b) => P(a, b);
   const elNm = z => { try{ const e = byNum[z]; return EN() ? e.en : e.ko; }catch(e){ return ''; } };
   const elS = z => { try{ return byNum[z].s; }catch(e){ return '?'; } };
   function update(){
@@ -73426,7 +73450,7 @@ void main(){
   function pickEl(z, n){
     Z = Math.max(1, Math.min(118, z)); const [lo, hi] = nRange(Z);
     if(n == null){ const L = AB[Z] || []; n = L.length ? L.reduce((a, b) => b[1] > a[1] ? b : a)[0] - Z : Math.round((lo + hi) / 2); }
-    N = n; balls = [];
+    N = n;
     const sel = qBodyEl.querySelector('.ix2-pick select'); if(sel) sel.value = Z;
     strip(); update();
   }
@@ -73498,5 +73522,6 @@ void main(){
   window.rxIsox = (z, a) => { if(z){ Z = z; N = a ? a - z : null; } HUB = 'isox'; openHub(); if(z && a) pickEl(z, a - z); };
 })();
 </script>
+
 </body>
 </html>
