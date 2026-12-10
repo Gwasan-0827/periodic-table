@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1000종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1001종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1000종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1001종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6352,7 +6352,8 @@ const CHANGELOG = [
     "1000번째 물질: 올림피아단. 고리 다섯 개가 사슬처럼 꿰인 [5]카테네인, 「움직임」을 켜면 양 끝 고리가 돌아요",
     "조합칸 상한 500 → 600개 (올림피아단이 원자 506개라서)",
     "새 숨은 업적 하나 (비둘기 다음 숫자를 생각해 보세요)",
-    "영어 타이틀 글꼴을 Audiowide로 (시작 화면·헤더)"],
+    "영어 타이틀 글꼴을 Audiowide로 (시작 화면·헤더)",
+    "1001번째 물질: 빗물 (물 + 이산화 탄소)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6414,7 +6415,8 @@ const CHANGELOG = [
     "Entry 1000: olympiadane, a [5]catenane of five rings linked like a chain. Turn on Motion and the end rings spin",
     "Tray limit raised from 500 to 600 (olympiadane has 506 atoms)",
     "A new hidden achievement (think of the number after the pigeon)",
-    "English title now uses Audiowide (intro screen and header)"],
+    "English title now uses Audiowide (intro screen and header)",
+    "Entry 1001: rainwater (water + carbon dioxide)"],
     },
   },
   {
@@ -72117,6 +72119,21 @@ const RX_MECH = { play: true };
   let i = ACH.findIndex(x => x.id === 'pigeon'); if(i < 0) i = ACH.findIndex(x => x.id === 'c700');
   if(i >= 0) ACH.splice(i + 1, 0, a); else ACH.push(a);
   try{ RX_ACH_IC.c1000 = '<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5l1.5-1v9"/><ellipse cx="8.6" cy="12" rx="2" ry="4.5"/><ellipse cx="14" cy="12" rx="2" ry="4.5"/><ellipse cx="19.4" cy="12" rx="2" ry="4.5"/></svg>'; }catch(e){}
+})();
+</script>
+<script>
+/* RAIN 4.7.5 (과산 "비를 넣을까ㅋ" → 1000번째 뒤 1001번째): 빗물 = 물 10 + 이산화 탄소 1 (C1+H20+O12, 탄산 C1+H2+O3과 안 겹침), 화학식 'H₂O + CO₂' → 자동 혼합물. 모형은 점 SMILES */
+(function(){
+  try{
+    const NM = '빗물', KEY = 'C1+H20+O12';
+    if(EXACT[KEY]) return;
+    EXACT[KEY] = ['H₂O + CO₂', NM, '김빠진 탄산수가 하늘에서 떨어짐'];
+    REC_EN[NM] = ['Rainwater', 'Flat soda falling from the sky'];
+    RX_SMILES[NM] = 'O.O.O.O.O.O.O.O.O.O.O=C=O';
+    RX_TMI[NM] = '깨끗한 비도 사실 살짝 시어요. 떨어지면서 공기 속 이산화 탄소가 녹아 탄산이 조금 생기기 때문에, 아무것도 오염되지 않은 빗물도 pH가 5.6쯤이에요. 그래서 그냥 pH가 7보다 낮다고 산성비가 아니라, 황이나 질소 산화물까지 녹아서 5.6보다 더 낮아져야 산성비라고 불러요. 빗방울은 흔히 그리는 눈물 모양이 아니에요. 작은 건 거의 공 모양이고, 큰 건 떨어지며 공기에 눌려 아래가 납작한 햄버거 빵 모양이 돼요. 비 오기 직전 번개가 치면 나는 비릿한 냄새는 오존이고, 비가 내린 뒤 흙에서 올라오는 냄새는 흙 속 세균이 만드는 지오스민이에요. 사람 코는 지오스민을 아주 조금만 있어도 알아채요.';
+    RX_TMI_EN[NM] = 'Even clean rain is slightly sour. On the way down it dissolves carbon dioxide from the air, making a little carbonic acid, so perfectly unpolluted rain sits around pH 5.6. That is why rain is not called acid rain just for being below 7; it has to drop below 5.6, usually because sulfur or nitrogen oxides dissolved in too. Raindrops are not teardrop-shaped either. Small ones are nearly round, and big ones get squashed by the air into a hamburger-bun shape, flat on the bottom. The sharp smell when lightning strikes before a storm is ozone, and the earthy smell after rain is geosmin, made by soil bacteria. Human noses can pick up geosmin at incredibly tiny amounts.';
+    try{ RX_DEX_ALIAS[NM] = '빗물 rain rainwater 비 산성비 acid rain 탄산 carbonic acid pH 5.6 빗방울 raindrop 지오스민 geosmin 페트리코 petrichor'; }catch(e){}
+  }catch(e){}
 })();
 </script>
 </body>
