@@ -6385,7 +6385,8 @@ const CHANGELOG = [
     "실물 진열장 우라늄 칸: 블렌더로 만든 열화 우라늄 조각 (은회색에 검은 산화 얼룩)",
     "실물 진열장 황 칸: 뾰족한 레몬색 결정 조각 (한쪽은 매끈한 결정면, 아래는 깨진 면, 얇은 곳은 빛이 비쳐요)",
     "실물 진열장 인 칸: 블렌더로 만든 적린 덩어리 (알갱이가 뭉친 무광 적갈색), 설명에 성냥 이야기",
-    "업적 개수에 예전에 지운 업적이 섞여 세지던 것 고침 (잠긴 칸 수랑 이제 맞아요)"],
+    "업적 개수에 예전에 지운 업적이 섞여 세지던 것 고침 (잠긴 칸 수랑 이제 맞아요)",
+    "안정성의 섬 지도: 노벨륨-248 같은 이국적인 핵종 84개가 「안정」으로 잘못 나오던 것 고침 (이제 「반감기 측정값 없음」)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6486,7 +6487,8 @@ const CHANGELOG = [
     "Real element case uranium: a Blender-made piece of depleted uranium (silver-grey with dark oxide patches)",
     "Real element case sulfur: a sharp lemon-yellow crystal shard (smooth faces on one end, broken at the base, glowing where it is thin)",
     "Real element case phosphorus: a Blender-made lump of red phosphorus (matte, grainy red-brown), plus the matchbox story",
-    "Fixed the badge count including badges that were removed long ago (it now matches the locked ones)"],
+    "Fixed the badge count including badges that were removed long ago (it now matches the locked ones)",
+    "Island of stability map: 84 exotic nuclides such as nobelium-248 no longer show as stable (now 'half-life not measured')"],
     },
   },
   {
@@ -73000,6 +73002,15 @@ void main(){
     if(document.readyState !== 'complete') return s;
     try{ const ids = new Set(ACH.map(a => a.id)); return new Set([...s].filter(x => ids.has(x))); }catch(e){ return s; }
   };
+})();
+</script>
+<script>
+/* ── NUCFIX 4.7.5 (과산 노벨륨-248이 「안정 (붕괴하지 않음)」으로 나옴): 핵종 지도 원본 자료에서 반감기를 못 읽은 이국적인 핵종 84개가 '안정'('!')으로 잘못 들어가 있었음.
+   자연에 존재하는 안정 동위원소(periodictable 자연 존재비 > 0)와 비교해서 아닌 것만 '반감기 측정값 없음'('~')으로 바꿈. 예: 리튬-12 · 플루오린-13 · 테크네튬-83~85 · 노벨륨-248 ── */
+(function(){
+  const M = window.RX_NUCMAP; if(!M) return;
+  const BAD = [[3, 9], [5, 13], [6, 15], [6, 17], [7, 17], [7, 18], [8, 19], [8, 20], [9, 4], [9, 21], [10, 23], [11, 6], [11, 25], [11, 27], [12, 27], [12, 29], [13, 8], [15, 9], [15, 10], [16, 10], [17, 11], [17, 13], [18, 11], [19, 13], [19, 14], [19, 15], [20, 13], [20, 14], [21, 14], [21, 15], [21, 16], [21, 17], [21, 18], [22, 15], [22, 16], [23, 16], [23, 17], [23, 18], [23, 19], [24, 17], [25, 18], [25, 19], [25, 20], [27, 20], [27, 21], [27, 22], [29, 23], [29, 24], [29, 25], [29, 55], [30, 56], [31, 25], [31, 26], [31, 27], [31, 28], [31, 57], [32, 26], [33, 27], [33, 28], [33, 29], [33, 30], [35, 30], [35, 31], [35, 32], [35, 33], [37, 34], [41, 38], [41, 39], [41, 40], [43, 40], [43, 41], [43, 42], [45, 44], [47, 86], [48, 87], [51, 51], [51, 52], [53, 53], [58, 101], [63, 107], [69, 113], [77, 86], [79, 89], [102, 146]];
+  BAD.forEach(([z, n]) => { const r = M[z - 1]; if(!r) return; const k = n - r[0]; if(k < 0 || k >= r[1].length || r[1][k] !== '!') return; r[1] = r[1].slice(0, k) + '~' + r[1].slice(k + 1); });
 })();
 </script>
 </body>
