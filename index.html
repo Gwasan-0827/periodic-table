@@ -6401,7 +6401,8 @@ const CHANGELOG = [
     "실물 진열장 황 칸: 뾰족한 레몬색 결정 조각 (한쪽은 매끈한 결정면, 아래는 깨진 면, 얇은 곳은 빛이 비쳐요)",
     "실물 진열장 인 칸: 블렌더로 만든 적린 덩어리 (알갱이가 뭉친 무광 적갈색), 설명에 성냥 이야기",
     "업적 개수에 예전에 지운 업적이 섞여 세지던 것 고침 (잠긴 칸 수랑 이제 맞아요)",
-    "안정성의 섬 지도: 노벨륨-248 같은 이국적인 핵종 84개가 「안정」으로 잘못 나오던 것 고침 (이제 「반감기 측정값 없음」)"],
+    "안정성의 섬 지도: 노벨륨-248 같은 이국적인 핵종 84개가 「안정」으로 잘못 나오던 것 고침 (이제 「반감기 측정값 없음」)",
+    "조합판에 「화학식」 버튼: C6H12O6, Ca(OH)2처럼 치면 한꺼번에 담겨요. 「최근」 버튼: 최근 조합 12개를 다시 담기"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6510,7 +6511,8 @@ const CHANGELOG = [
     "Real element case sulfur: a sharp lemon-yellow crystal shard (smooth faces on one end, broken at the base, glowing where it is thin)",
     "Real element case phosphorus: a Blender-made lump of red phosphorus (matte, grainy red-brown), plus the matchbox story",
     "Fixed the badge count including badges that were removed long ago (it now matches the locked ones)",
-    "Island of stability map: 84 exotic nuclides such as nobelium-248 no longer show as stable (now 'half-life not measured')"],
+    "Island of stability map: 84 exotic nuclides such as nobelium-248 no longer show as stable (now 'half-life not measured')",
+    "New Formula button on the mix tray: type C6H12O6 or Ca(OH)2 to load it all at once. Recent button: reload any of your last 12 mixes"],
     },
   },
   {
@@ -73260,6 +73262,151 @@ void main(){
   const M = window.RX_NUCMAP; if(!M) return;
   const BAD = [[3, 9], [5, 13], [6, 15], [6, 17], [7, 17], [7, 18], [8, 19], [8, 20], [9, 4], [9, 21], [10, 23], [11, 6], [11, 25], [11, 27], [12, 27], [12, 29], [13, 8], [15, 9], [15, 10], [16, 10], [17, 11], [17, 13], [18, 11], [19, 13], [19, 14], [19, 15], [20, 13], [20, 14], [21, 14], [21, 15], [21, 16], [21, 17], [21, 18], [22, 15], [22, 16], [23, 16], [23, 17], [23, 18], [23, 19], [24, 17], [25, 18], [25, 19], [25, 20], [27, 20], [27, 21], [27, 22], [29, 23], [29, 24], [29, 25], [29, 55], [30, 56], [31, 25], [31, 26], [31, 27], [31, 28], [31, 57], [32, 26], [33, 27], [33, 28], [33, 29], [33, 30], [35, 30], [35, 31], [35, 32], [35, 33], [37, 34], [41, 38], [41, 39], [41, 40], [43, 40], [43, 41], [43, 42], [45, 44], [47, 86], [48, 87], [51, 51], [51, 52], [53, 53], [58, 101], [63, 107], [69, 113], [77, 86], [79, 89], [102, 146]];
   BAD.forEach(([z, n]) => { const r = M[z - 1]; if(!r) return; const k = n - r[0]; if(k < 0 || k >= r[1].length || r[1][k] !== '!') return; r[1] = r[1].slice(0, k) + '~' + r[1].slice(k + 1); });
+})();
+</script>
+<style>
+/* TRAYMORE 4.7.5 (과산 "조합에 뭐 추가할까 · 한꺼번에 담기" → 최근 조합 다시 담기 + 조합판에 화학식 칸) */
+#fmlBtn,#recBtn{display:inline-flex;align-items:center;gap:6px}
+@media (min-width:701px){
+  #trayDock #fmlBtn,#trayDock #recBtn{padding:0 12px;height:36px;box-sizing:border-box;border-radius:12px;font-size:12.5px;font-weight:750;color:#d6daf8;background:rgba(255,255,255,.05);border:1px solid rgba(150,160,255,.22);transition:background .2s,border-color .2s,color .2s,transform .15s;cursor:pointer}
+  #trayDock #fmlBtn:hover,#trayDock #recBtn:hover,#trayDock #fmlBtn.on,#trayDock #recBtn.on{color:#fff;background:rgba(143,155,255,.14);border-color:#8f9bff}
+  #trayDock #fmlBtn:active,#trayDock #recBtn:active{transform:scale(.95)}
+}
+#fmlBtn svg,#recBtn svg{width:16px;height:16px;flex:none}
+#trayPop{position:fixed;z-index:60;width:min(340px,92vw);padding:12px;border-radius:16px;background:linear-gradient(160deg,rgba(32,35,78,.97),rgba(16,17,40,.98));border:1px solid rgba(150,160,255,.3);box-shadow:0 18px 48px rgba(0,0,0,.55);color:#e6e8ff;font-size:13px;animation:tpIn .18s ease}
+@keyframes tpIn{from{opacity:0;transform:translateY(6px)}}
+#trayPop h6{margin:0 0 8px;font-size:11px;letter-spacing:.14em;font-weight:900;color:#a6b0ff}
+#trayPop .tp-row{display:flex;gap:6px}
+#trayPop input{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:700;letter-spacing:.02em;padding:9px 11px;border-radius:10px;border:1px solid rgba(150,160,255,.3);background:rgba(8,9,26,.6);color:#fff;outline:none}
+#trayPop input:focus{border-color:#8f9bff;box-shadow:0 0 0 3px rgba(143,155,255,.2)}
+#trayPop .tp-go{font:inherit;font-weight:800;padding:0 14px;border-radius:10px;border:0;color:#fff;background:linear-gradient(135deg,#8f9bff,#b18cff);cursor:pointer}
+#trayPop .tp-go:disabled{opacity:.4;cursor:default}
+#trayPop .tp-pv{margin-top:8px;min-height:18px;font-size:12px;color:#a8aed8}
+#trayPop .tp-pv b{color:#fff}
+#trayPop .tp-pv.bad{color:#ff9aa8}
+#trayPop .tp-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+#trayPop .tp-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(150,160,255,.14);background:rgba(255,255,255,.03);color:#e6e8ff;cursor:pointer}
+#trayPop .tp-it:hover{background:rgba(143,155,255,.14);border-color:#8f9bff}
+#trayPop .tp-it b{font-size:14px;font-weight:800;color:#fff;white-space:nowrap}
+#trayPop .tp-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a8aed8;font-size:12px}
+#trayPop .tp-it small{color:#6f76a6;font-size:11px;white-space:nowrap}
+#trayPop .tp-empty{padding:14px 4px;text-align:center;color:#8c92c0}
+#trayPop .tp-foot{display:flex;justify-content:flex-end;margin-top:8px}
+#trayPop .tp-clr{font:inherit;font-size:11.5px;background:none;border:0;color:#8c92c0;cursor:pointer;text-decoration:underline}
+</style>
+<script>
+(function(){
+  if(typeof mixBtn === 'undefined' || typeof renderChips !== 'function') return;
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en', P = (ko, en) => EN() ? en : ko;
+  const LSK = 'pt_recentmix', MAXN = () => (typeof MIX_MAX !== 'undefined' ? MIX_MAX : 600);
+  const SUB = '₀₁₂₃₄₅₆₇₈₉', sub = n => n > 1 ? String(n).replace(/\d/g, d => SUB[d]) : '';
+  const SYM = {}; EL.forEach(e => { SYM[e.s] = e.n; });
+  const IC_F = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h9v2M8.5 5v14M6 19h5M15 13l5 6M20 13l-5 6"/></svg>';
+  const IC_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>';
+  // 화학식 풀기: H2O · C6H12O6 · NaCl · (괄호 하나 정도) Ca(OH)2 · 소문자만 쓰면 h2o 처럼도
+  function parse(q){
+    let s = String(q).replace(/[₀-₉]/g, c => SUB.indexOf(c)).replace(/[\s+·]/g, '');
+    if(!s || !/^[A-Za-z0-9()]+$/.test(s)) return null;
+    // 괄호 펼치기
+    for(let k = 0; k < 4 && /\(/.test(s); k++) s = s.replace(/\(([A-Za-z0-9]+)\)(\d*)/g, (m, inner, n) => inner.repeat(+(n || 1)));
+    if(/[()]/.test(s)) return null;
+    const cased = /[A-Z]/.test(s), out = {};
+    let i = 0;
+    while(i < s.length){
+      let sym = null;
+      if(cased){ const m = s.slice(i).match(/^([A-Z][a-z]?)/); if(!m) return null; sym = m[1]; if(!SYM[sym] && sym.length === 2 && SYM[sym[0]]) sym = sym[0]; }
+      else { const two = s.slice(i, i + 2), cap = x => x[0].toUpperCase() + x.slice(1); if(two.length === 2 && /^[a-z]{2}$/.test(two) && SYM[cap(two)]) sym = cap(two); else if(/[a-z]/.test(s[i]) && SYM[s[i].toUpperCase()]) sym = s[i].toUpperCase(); else return null; }
+      if(!SYM[sym]) return null;
+      i += sym.length;
+      const d = s.slice(i).match(/^\d+/); const n = d ? +d[0] : 1; if(d) i += d[0].length;
+      if(n < 1) return null;
+      out[sym] = (out[sym] || 0) + n;
+    }
+    return out;
+  }
+  const total = o => Object.values(o).reduce((a, b) => a + b, 0);
+  // 힐 순서: 탄소가 있으면 C, H 먼저, 나머지는 알파벳
+  const pretty = o => { const k = Object.keys(o), hasC = !!o.C; const rank = s => hasC ? (s === 'C' ? 0 : s === 'H' ? 1 : 2) : 2;
+    return k.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(s => s + sub(o[s])).join(''); };
+  function load(o){
+    const arr = []; Object.entries(o).forEach(([s, n]) => { for(let k = 0; k < n; k++) arr.push(SYM[s]); });
+    if(!arr.length || arr.length > MAXN()) return false;
+    // 원소 잠금(앱 레벨)이 있으면 못 쓰는 원소가 섞인 조합은 막는다
+    try{ if(typeof window.rxLvLocked === 'function' && arr.some(z => window.rxLvLocked(z))) return false; }catch(e){}
+    mix = arr; renderChips(); try{ SFX.tick(); }catch(e){}
+    return true;
+  }
+  // ── 최근 조합 기록 ──
+  const rec = () => { try{ const a = JSON.parse(localStorage.getItem(LSK) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+  const save = a => { try{ localStorage.setItem(LSK, JSON.stringify(a.slice(0, 12))); }catch(e){} };
+  mixBtn.addEventListener('click', () => {
+    if(!mix.length) return;
+    const o = {}; mix.forEach(z => { const s = byNum[z].s; o[s] = (o[s] || 0) + 1; });
+    const key = pretty(o);
+    setTimeout(() => {
+      let nm = ''; try{ nm = (typeof RX !== 'undefined' && RX && RX.raw) || ''; }catch(e){}
+      const ok = nm && typeof found !== 'undefined' && found.has(nm);
+      const a = rec().filter(x => x.k !== key); a.unshift({ k: key, o, nm: ok ? nm : '', t: Date.now() }); save(a);
+    }, 120);
+  }, true);
+  // ── 버튼 ──
+  const rb = document.getElementById('randBtn'); if(!rb) return;
+  const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'btn'; fb.id = 'fmlBtn';
+  const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn'; cb.id = 'recBtn';
+  const lab = () => { fb.innerHTML = IC_F + P('화학식', 'Formula'); cb.innerHTML = IC_R + P('최근', 'Recent'); fb.title = P('화학식으로 한꺼번에 담기', 'Load a whole formula at once'); cb.title = P('최근 조합 다시 담기', 'Reload a recent mix'); };
+  lab();
+  rb.parentNode.insertBefore(fb, rb); rb.parentNode.insertBefore(cb, rb);
+  let pop = null, mode = '';
+  function close(){ if(pop){ pop.remove(); pop = null; } mode = ''; fb.classList.remove('on'); cb.classList.remove('on'); }
+  function place(btn){
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), y = r.top - h - 10;
+    if(y < 8) y = r.bottom + 10;
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  function openF(){
+    close(); mode = 'f'; fb.classList.add('on');
+    pop = document.createElement('div'); pop.id = 'trayPop';
+    pop.innerHTML = `<h6>${P('화학식으로 담기', 'LOAD A FORMULA')}</h6><div class="tp-row"><input type="text" spellcheck="false" autocomplete="off" placeholder="${P('예: C6H12O6, Ca(OH)2', 'e.g. C6H12O6, Ca(OH)2')}"><button type="button" class="tp-go" disabled>${P('담기', 'Load')}</button></div><div class="tp-pv"></div>`;
+    document.body.appendChild(pop); place(fb);
+    const inp = pop.querySelector('input'), go = pop.querySelector('.tp-go'), pv = pop.querySelector('.tp-pv');
+    let cur = null;
+    const upd = () => {
+      const q = inp.value.trim(); cur = q ? parse(q) : null;
+      pv.classList.remove('bad');
+      if(!q){ pv.textContent = ''; go.disabled = true; return; }
+      if(!cur){ pv.textContent = P('화학식을 못 읽었어요', 'Could not read that formula'); pv.classList.add('bad'); go.disabled = true; return; }
+      const n = total(cur);
+      if(n > MAXN()){ pv.textContent = P(`원자 ${n}개 · 최대 ${MAXN()}개까지 담을 수 있어요`, `${n} atoms · the tray holds up to ${MAXN()}`); pv.classList.add('bad'); go.disabled = true; return; }
+      pv.innerHTML = `<b>${pretty(cur)}</b> · ${P(`원자 ${n}개`, `${n} atoms`)}`; go.disabled = false;
+    };
+    const fire = () => { if(cur && load(cur)) close(); else if(cur){ pv.textContent = P('아직 못 쓰는 원소가 있어요', 'Some of these elements are still locked'); pv.classList.add('bad'); } };
+    inp.addEventListener('input', upd);
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); fire(); } if(e.key === 'Escape'){ e.stopPropagation(); close(); } });
+    go.addEventListener('click', fire);
+    setTimeout(() => inp.focus(), 0);
+  }
+  function openR(){
+    close(); mode = 'r'; cb.classList.add('on');
+    const a = rec();
+    pop = document.createElement('div'); pop.id = 'trayPop';
+    const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? P('방금', 'now') : s < 3600 ? P(`${Math.floor(s / 60)}분 전`, `${Math.floor(s / 60)}m`) : s < 86400 ? P(`${Math.floor(s / 3600)}시간 전`, `${Math.floor(s / 3600)}h`) : P(`${Math.floor(s / 86400)}일 전`, `${Math.floor(s / 86400)}d`); };
+    pop.innerHTML = `<h6>${P('최근 조합', 'RECENT MIXES')}</h6>` + (a.length ? `<div class="tp-list">${a.map((x, i) => `<button type="button" class="tp-it" data-i="${i}"><b>${x.k}</b><span>${x.nm ? x.nm : P('결과 없음', 'no result')}</span><small>${ago(x.t)}</small></button>`).join('')}</div><div class="tp-foot"><button type="button" class="tp-clr">${P('기록 지우기', 'Clear history')}</button></div>`
+      : `<div class="tp-empty">${P('아직 조합한 기록이 없어요', 'No mixes yet')}</div>`);
+    document.body.appendChild(pop); place(cb);
+    pop.addEventListener('click', e => {
+      const it = e.target.closest('.tp-it'); if(it){ const x = a[+it.dataset.i]; if(x && load(x.o)) close(); return; }
+      if(e.target.closest('.tp-clr')){ save([]); close(); }
+    });
+  }
+  fb.addEventListener('click', e => { e.stopPropagation(); mode === 'f' ? close() : openF(); });
+  cb.addEventListener('click', e => { e.stopPropagation(); mode === 'r' ? close() : openR(); });
+  document.addEventListener('pointerdown', e => { if(pop && !pop.contains(e.target) && e.target !== fb && e.target !== cb && !fb.contains(e.target) && !cb.contains(e.target)) close(); }, true);
+  addEventListener('keydown', e => { if(e.key === 'Escape' && pop){ close(); } });
+  addEventListener('resize', close);
+  // 언어 바뀌면 글자도
+  try{ new MutationObserver(() => lab()).observe(document.getElementById('randBtn'), { childList: true, characterData: true, subtree: true }); }catch(e){}
+  window.rxTrayParse = parse;
 })();
 </script>
 </body>
