@@ -6361,7 +6361,8 @@ const CHANGELOG = [
     "사람 몸 (풀옵션) 한줄평 바꿈",
     "OLED 빨강·초록 이리듐 착물 한줄평 바꿈",
     "특수 발견 13개 추가로 딱 100개: 질량수 이스터에그 6개(탄소-14·산소-18·칼슘-48·철-56·세슘-133·납-208, 원자를 질량수만큼 담기), 슈미트 클러스터(금 ×55), 초유체 헬륨(100개 이상), 팔라듐 스펀지, 녹아내리는 세슘, 이황(황 ×2), 이인(인 ×2), 수은 이합체 이온(수은 ×2)",
-    "녹아내리는 세슘에 깨알TMI 한 줄"],
+    "녹아내리는 세슘에 깨알TMI 한 줄",
+    "녹아내리는 세슘에 유리 앰풀 모형 (WebGL, 이 앱 디렉터가 ChatGPT로 만든 블렌더 모델 비율)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6440,7 +6441,8 @@ const CHANGELOG = [
     "New tagline for the fully loaded human body",
     "New taglines for the red and green OLED iridium complexes",
     "13 new special finds, making exactly 100: six mass-number easter eggs (carbon-14, oxygen-18, calcium-48, iron-56, caesium-133, lead-208; add as many atoms as the mass number), Schmid cluster (gold ×55), superfluid helium (100+), palladium sponge, melting caesium, disulfur (sulfur ×2), diphosphorus (phosphorus ×2) and the mercury(I) dimer ion (mercury ×2)",
-    "A fun fact for melting caesium (Korean only)"],
+    "A fun fact for melting caesium (Korean only)",
+    "Melting caesium now has a glass ampoule model (WebGL, proportions from a Blender model)"],
     },
   },
   {
@@ -41484,6 +41486,73 @@ vec4 moonShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   C+=vec3(1.)*(s1+s2);
   return vec4(C*alpha,alpha);
 }
+uniform float CSAMP;
+// ── 세슘 앰풀(b925): 과산 ChatGPT glass_ampoule.obj · cesium_metal.obj 단면을 그대로 수식으로. 유리는 프레넬 반사 + 굴절해서 비치는 속, 세슘은 옅은 샴페인 금빛 거울 금속 ──
+const float CK=26.,CCX=.181,CA=-.42,R0=.649,RW=.056,XC=-3.292;
+vec3 cU(vec3 p){float c=cos(CA),s=sin(CA);vec3 b=vec3(p.x*c+p.y*s,-p.x*s+p.y*c,p.z);return vec3(b.x/CK+CCX,-b.y/CK,b.z/CK);}
+vec3 cUd(vec3 d){float c=cos(CA),s=sin(CA);vec3 b=vec3(d.x*c+d.y*s,-d.x*s+d.y*c,d.z);return vec3(b.x/CK,-b.y/CK,b.z/CK);}
+vec3 cN(vec3 g){float c=cos(CA),s=sin(CA);vec3 b=vec3(g.x,-g.y,g.z);return normalize(vec3(b.x*c-b.y*s,b.x*s+b.y*c,b.z));}
+float cR(float x){
+  if(x<2.0)return R0;
+  if(x<2.2)return mix(.649,.640,(x-2.0)/.2);
+  if(x<2.41)return mix(.640,.620,(x-2.2)/.21);
+  if(x<2.6)return mix(.620,.560,(x-2.41)/.19);
+  if(x<2.76)return mix(.560,.488,(x-2.6)/.16);
+  if(x<3.1)return mix(.488,.336,(x-2.76)/.34);
+  if(x<3.44)return mix(.336,.246,(x-3.1)/.34);
+  if(x<3.79)return mix(.246,.177,(x-3.44)/.35);
+  if(x<4.13)return mix(.177,.100,(x-3.79)/.34);
+  return max(0.,mix(.100,.0,(x-4.13)/.173));}
+float cOut(vec3 u){float rho=length(u.yz);if(u.x<XC)return length(vec2(u.x-XC,rho))-R0;return max((rho-cR(u.x))*.85,u.x-4.303);}
+float cMet(vec3 u){float rho=length(u.yz),d;
+  if(u.x<-3.19)d=length(vec2(u.x+3.19,rho))-.56;else if(u.x>1.72)d=length(vec2(u.x-1.72,rho))-.56;else d=rho-.56;
+  float k=.035,a=d,b=u.y-.102;float h=clamp(.5-.5*(b-a)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
+vec3 cEnv(vec3 r){float up=-r.y;
+  vec3 c=vec3(.40,.40,.42)+vec3(.22)*smoothstep(-.2,.85,up)-vec3(.30)*exp(-pow((up+.18)*4.5,2.))-vec3(.12)*exp(-pow((r.x-.1)*3.,2.))*step(up,0.);
+  c+=vec3(1.)*smoothstep(.86,.975,dot(r,normalize(vec3(-.45,-.65,.6))))*2.;
+  c+=vec3(.95,.96,1.)*exp(-pow((r.x+.18)*6.,2.))*smoothstep(-.25,.45,up)*.9;
+  c+=vec3(.9)*exp(-pow((up-.05)*9.,2.))*.35;
+  c+=vec3(.8)*exp(-pow((r.x-.62)*9.,2.))*smoothstep(-.1,.6,up)*.5;
+  return c;}
+vec4 csShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  float pxo=1.6/(SC*MAP.z*MAP.w);
+  // 경계 구에서 시작
+  float bR=4.5*CK;float bb=dot(o,d),bc=dot(o,o)-bR*bR,bd=bb*bb-bc;if(bd<0.)return vec4(0.);
+  float t=max(0.,-bb-sqrt(bd)),t1=-bb+sqrt(bd);
+  float hit=-1.,mind=1e9,tm=t;
+  for(int i=0;i<110;i++){float sd=cOut(cU(o+d*t))*CK;if(sd<mind){mind=sd;tm=t;}if(sd<pxo*.25){hit=t;break;}t+=max(sd,pxo*.35);if(t>t1)break;}
+  float alpha=hit>=0.?1.:1.-smoothstep(0.,pxo*1.6,mind);
+  if(alpha<=0.)return vec4(0.);
+  float th=hit>=0.?hit:tm;vec3 P=o+d*th;vec3 U=cU(P);
+  float e=.004;
+  vec3 g=vec3(cOut(U+vec3(e,0,0))-cOut(U-vec3(e,0,0)),cOut(U+vec3(0,e,0))-cOut(U-vec3(0,e,0)),cOut(U+vec3(0,0,e))-cOut(U-vec3(0,0,e)));
+  vec3 Nm=cN(g);vec3 N=normalize(M*Nm);vec3 V=normalize(ro-(M*(P+OC)));
+  float ndv=max(0.,dot(N,V));float F=.04+.96*pow(1.-ndv,5.);
+  vec3 Eg=cEnv(reflect(-V,N));Eg=mix(vec3(.55,.58,.62),Eg,.65);
+  vec3 Cg=Eg*F*1.2;
+  // 유리 벽 두께: 비스듬히 볼수록 두꺼워 보여서 가장자리가 하얗게
+  float wall=clamp(RW/(ndv*R0+.02),0.,1.);
+  float aG=clamp(F*1.1+.04+wall*.30,0.,1.);
+  Cg+=vec3(.80,.85,.92)*(.04+wall*.30);
+  // 속(세슘): 살짝 굴절시켜서 찾는다
+  vec3 dr=normalize(d+Nm*.03); // 얇은 유리 벽은 들어갈 때·나올 때 굴절이 거의 상쇄돼서 아주 살짝만
+  float tt=0.,mh=-1.;vec3 Q=P;
+  for(int i=0;i<70;i++){vec3 q=P+dr*tt;float sd=cMet(cU(q))*CK;if(sd<pxo*.3){mh=tt;Q=q;break;}tt+=max(sd*.9,pxo*.3);if(tt>2.6*R0*CK)break;}
+  vec3 C=Cg;float A=aG;
+  if(mh>=0.){
+    vec3 W=cU(Q);
+    vec3 gm=vec3(cMet(W+vec3(e,0,0))-cMet(W-vec3(e,0,0)),cMet(W+vec3(0,e,0))-cMet(W-vec3(0,e,0)),cMet(W+vec3(0,0,e))-cMet(W-vec3(0,0,e)));
+    vec3 Nq=normalize(M*cN(gm));vec3 Vq=normalize(ro-(M*(Q+OC)));
+    float nq=max(0.,dot(Nq,Vq));
+    vec3 tint=vec3(.95,.86,.64);
+    vec3 Rq=reflect(-Vq,Nq);
+    vec3 Cm=cEnv(Rq)*mix(tint,vec3(1.,.97,.9),pow(1.-nq,4.)*.6);
+    vec3 H=normalize(L+Vq);
+    Cm+=vec3(1.,.95,.82)*(pow(max(0.,dot(Nq,H)),140.)*1.4+pow(max(0.,dot(Nq,H)),18.)*.12);
+    C=Cm*1.2*(1.-F)*vec3(.97,.985,1.)+Cg;A=1.;
+  }
+  return vec4(C*alpha,A*alpha);
+}
 uniform float JADE;
 // ── 제이드(b872): 살짝 울퉁불퉁한 조약돌을 스피어 트레이싱, 얇은 곳일수록 밝게 비치는 초록 + 솜 같은 결 + 왁스 광택 ──
 float jsd(vec3 p){vec3 q=p/AX;float disp=(vn(q*2.3+7.)-.5)*.07+(vn(q*4.7+3.)-.5)*.025;return (length(q)-1.-disp)*min(AX.x,min(AX.y,AX.z))*.85;}
@@ -41537,6 +41606,7 @@ void main(){
   o-=OC;
   if(MOON>.5){gl_FragColor=moonShade(o,d,Mi,ro);return;}
   if(JADE>.5){gl_FragColor=jadeShade(o,d,Mi,ro);return;}
+  if(CSAMP>.5){gl_FragColor=csShade(o,d,Mi,ro);return;}
   vec3 os=o/AX,ds=d/AX;
   float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
   float disc=b*b-a*c;
@@ -41608,7 +41678,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -41663,6 +41733,7 @@ void main(){
     gl.uniform3f(U.OC, ax.c[0], ax.c[1], ax.c[2]);
     gl.uniform1f(U.MOON, m.moonGL ? 1 : 0);
     gl.uniform1f(U.JADE, m.jadeGL ? 1 : 0);
+    gl.uniform1f(U.CSAMP, m.csGL ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
@@ -72157,6 +72228,40 @@ const RX_MECH = { play: true };
 <script>
 /* CSTMI2 4.7.5 (과산 "물(水)처럼 흐르는 금(金) → 세슘(Cs)" → 깨알TMI): 녹아내리는 세슘 */
 (function(){ try{ if(typeof RX_TMI2 !== 'undefined' && !RX_TMI2['녹아내리는 세슘']) RX_TMI2['녹아내리는 세슘'] = '물(水)처럼 흐르는 금(金) → 세슘(Cs)'; }catch(e){} })();
+</script>
+<script>
+/* ── CSAMP 4.7.5 (과산 ChatGPT glass_ampoule.obj · cesium_metal.obj → "WebGL로"): 녹아내리는 세슘에 [모형 | 결정] 탭. 모형 = 아르곤 채운 유리 앰풀 속 세슘.
+   obj 단면(유리 바깥 반지름 0.649 · 벽 0.056 · 왼쪽 반구 끝 · 오른쪽 x 2.0~4.3에서 가늘어지는 목 · 세슘은 반지름 0.56에 윗면 y 0.102로 평평)을 오팔 셰이더 CSAMP 분기(csShade)에서 수식으로 그림.
+   CK 26배, 화면에서 비스듬하게(z축 −0.42 rad). WebGL 안 되면 아래 면 모형(회전체 유리 반투명 + 금빛 세슘) ── */
+function rxCsAmp(){
+  const K = 26, CX = .181, A = -.42, ca = Math.cos(A), sa = Math.sin(A), NU = 24, faces = [];
+  const prof = [[-3.941,0],[-3.85,.30],[-3.70,.47],[-3.50,.58],[-3.292,.649],[0,.649],[2.0,.649],[2.41,.62],[2.76,.488],[3.1,.336],[3.44,.246],[3.79,.177],[4.13,.10],[4.303,0]];
+  const met = [[-3.75,0],[-3.65,.33],[-3.45,.50],[-3.19,.56],[1.72,.56],[2.0,.48],[2.2,.27],[2.28,0]];
+  const P = (x, y, z) => { const bx = (x - CX) * K, by = -y * K, bz = z * K; return [bx * ca - by * sa, bx * sa + by * ca, bz]; };
+  const rev = (pr, mat, cut) => {
+    for(let i = 0; i < pr.length - 1; i++) for(let u = 0; u < NU; u++){
+      const q = (k, j) => { const th = (u + j) / NU * Math.PI * 2; let y = pr[k][1] * Math.cos(th), z = pr[k][1] * Math.sin(th); if(cut !== undefined && y > cut) y = cut; return P(pr[k][0], y, z); };
+      const p = [q(i, 0), q(i + 1, 0), q(i + 1, 1), q(i, 1)];
+      const m = p.reduce((s, v) => [s[0] + v[0], s[1] + v[1], s[2] + v[2]], [0, 0, 0]).map(v => v / 4);
+      const ax = P(pr[i][0], 0, 0), n = [m[0] - ax[0], m[1] - ax[1], m[2] - ax[2]], l = Math.hypot(...n) || 1;
+      faces.push({ p, n: n.map(v => v / l), m: mat, seed: (u * 7 + i * 3) % 40 });
+    }
+  };
+  rev(met, { c: [214, 182, 112] }, .102);
+  rev(prof, { c: [236, 242, 250], clear: 0.14 });
+  return { atoms: [], bonds: [], faces, crystal: true, mineral: true, twoSided: true, opalGL: true, csGL: true,
+           _oax: { c: [0, 0, 0], a: [4.2 * K, .65 * K, .65 * K] }, tilt: 0.12, yaw0: 0.3, maxScale: 1.25, col: '#d6b670' };
+}
+(function(){
+  if(typeof rxPickModel !== 'function') return;
+  const _p = rxPickModel;
+  rxPickModel = function(kind, formula, fromMix, rawName){
+    const r = _p.apply(this, arguments);
+    try{ if(rawName === '녹아내리는 세슘' && kind !== 'fail'){ const atom = r.model, min = rxCsAmp(); r.model = min; r.views = atom ? { min, atom } : null; } }catch(e){}
+    return r;
+  };
+  window.rxCsAmp = rxCsAmp;
+})();
 </script>
 </body>
 </html>
