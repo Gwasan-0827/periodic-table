@@ -6395,7 +6395,8 @@ const CHANGELOG = [
     "새 창 「실물 주기율표」(도감 위 버튼): 진짜 원소가 든 아크릴 진열장처럼 칸마다 3D 실물 — 금속 덩어리 · 금속 큐브 · 빛나는 기체 앰풀 · 아르곤 앰풀 · 액체 앰풀 · 방사성 경고 스티커. 누르면 크게 돌려 보기",
     "실물 진열장의 비스무트 칸은 비스무트 결정 모형(계단 모양 무지개 결정)을 그대로 써요",
     "실물 진열장 창을 넓고 크게 (칸·글자·크게 보기 전부 키움)",
-    "실물 진열장의 세슘 칸은 결과 창 세슘 앰풀을 그대로 써요 (돌리면 녹은 세슘이 아래로 고여요)"],
+    "실물 진열장의 세슘 칸은 결과 창 세슘 앰풀을 그대로 써요 (돌리면 녹은 세슘이 아래로 고여요)",
+    "실물 진열장 금속 큐브 8칸(텅스텐 · 구리 · 타이타늄 · 금 · 은 · 갈륨 · 오스뮴 · 백금)은 큐브 진열장의 각인 큐브를 그대로 쓰고, 알루미늄은 구겨 뭉친 호일 공이 됐어요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6498,7 +6499,8 @@ const CHANGELOG = [
     "New Real element case (button above the codex): every square holds a 3D sample like a real acrylic display, with metal lumps, cubes, glowing gas ampoules, argon ampoules, liquids and radiation warning stickers. Tap one to spin it up close",
     "In the real element case, bismuth now uses the stair-step rainbow bismuth crystal model",
     "The real element case window is wider, with bigger squares, labels and close-up view",
-    "In the real element case, caesium now uses the same ampoule as its result window (the molten metal pools as it turns)"],
+    "In the real element case, caesium now uses the same ampoule as its result window (the molten metal pools as it turns)",
+    "In the real element case, the eight metal cubes now reuse the engraved cubes from the cube cabinet, and aluminium is a scrunched-up foil ball"],
     },
   },
   {
@@ -72810,7 +72812,7 @@ function rxCsAmp(){
 #rxPanel .rp-box.rp-wide{width:min(1360px,100%)}
 #rpBody .rpt{display:flex;flex-direction:column;gap:12px}
 #rpBody .rpt-top{display:flex;gap:16px;align-items:center;padding:12px 14px;border-radius:16px;background:radial-gradient(120% 120% at 20% 0%,#1d2233,#0b0d16 70%);border:1px solid rgba(160,180,255,.14)}
-#rpBody .rpt-big{width:240px;height:240px;flex-shrink:0;cursor:grab;touch-action:none}
+#rpBody .rpt-big{width:240px;height:240px;position:relative;cursor:grab;touch-action:none}
 #rpBody .rpt-big:active{cursor:grabbing}
 #rpBody .rpt-info{min-width:0;flex:1}
 #rpBody .rpt-sym{font-family:var(--sym,inherit);font-size:13px;color:var(--dim)}
@@ -72824,19 +72826,26 @@ function rxCsAmp(){
 #rpBody .rpt-c.on{outline:2px solid #8fa8ff;outline-offset:1px}
 #rpBody .rpt-c i{position:absolute;left:5px;top:3px;font-style:normal;font-size:clamp(8.5px,.75vw,11px);color:var(--dim);z-index:2}
 #rpBody .rpt-c b{position:absolute;right:5px;top:2px;font-size:clamp(10px,.95vw,14px);font-weight:800;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#rpBody .rpt-c svg.en{position:absolute;left:-6%;top:12%;width:112%;height:90%}
+#rpBody .rpt-bigbox{position:relative;width:240px;height:240px;flex-shrink:0}
+#rpBody .rpt-bigbox svg{position:absolute;inset:-10% -22%;width:144%;height:120%;pointer-events:none}
 #rpBody .rpt-c canvas,#rpBody .rpt-c svg.st{position:absolute;left:8%;top:14%;width:84%;height:84%}
 #rpBody .rpt-c svg.rd{position:absolute;right:3px;bottom:4px;width:11px;height:11px;z-index:2}
 #rpBody .rpt-hint{font-size:11.5px;color:var(--dim);text-align:center}
-@media (max-width:700px){#rpBody .rpt-top{flex-direction:column;text-align:center}#rpBody .rpt-big{width:190px;height:190px}}
+@media (max-width:700px){#rpBody .rpt-top{flex-direction:column;text-align:center}#rpBody .rpt-big,#rpBody .rpt-bigbox{width:190px;height:190px}}
 </style>
 <script>
 (function(){
-  const DATA = {"1": ["gas", [235, 110, 215]], "2": ["gas", [255, 170, 120]], "3": ["amp", [200, 200, 192], 1, 0.25], "4": ["m", [190, 195, 202], 1, 0.3], "5": ["nm", [62, 55, 52], 0.35, 0.5], "6": ["nm", [42, 42, 46], 0.45, 0.35], "7": ["gas", [215, 120, 255]], "8": ["gas", [165, 170, 255]], "9": ["gasc", [240, 232, 140]], "10": ["gas", [255, 78, 36]], "11": ["amp", [206, 206, 198], 1, 0.2], "12": ["m", [212, 214, 218], 1, 0.22], "13": ["m", [216, 220, 226], 1, 0.18], "14": ["m", [115, 124, 140], 0.9, 0.15], "15": ["nm", [150, 45, 35], 0, 0.7], "16": ["nm", [242, 212, 58], 0, 0.55], "17": ["gasc", [190, 222, 80]], "18": ["gas", [172, 98, 255]], "19": ["amp", [205, 205, 196], 1, 0.2], "20": ["m", [205, 203, 196], 1, 0.45], "21": ["m", [200, 200, 198], 1, 0.3], "22": ["mc", [168, 170, 176], 1, 0.2], "23": ["m", [186, 189, 196], 1, 0.25], "24": ["m", [210, 216, 226], 1, 0.08], "25": ["m", [168, 163, 158], 1, 0.42], "26": ["m", [150, 152, 158], 1, 0.3], "27": ["m", [165, 170, 180], 1, 0.22], "28": ["m", [196, 191, 180], 1, 0.2], "29": ["mc", [226, 138, 92], 1, 0.15], "30": ["m", [184, 196, 208], 1, 0.3], "31": ["mc", [222, 226, 230], 1, 0.08], "32": ["m", [168, 174, 182], 1, 0.15], "33": ["nm", [128, 128, 132], 0.6, 0.35], "34": ["nm", [92, 92, 98], 0.6, 0.3], "35": ["liq", [140, 26, 8]], "36": ["gas", [225, 212, 255]], "37": ["amp", [200, 200, 192], 1, 0.2], "38": ["m", [210, 205, 190], 1, 0.4], "39": ["m", [200, 200, 200], 1, 0.3], "40": ["m", [190, 192, 196], 1, 0.22], "41": ["m", [176, 180, 192], 1, 0.22], "42": ["m", [180, 182, 190], 1, 0.2], "43": ["warn"], "44": ["m", [196, 198, 202], 1, 0.2], "45": ["m", [214, 214, 216], 1, 0.12], "46": ["m", [206, 206, 202], 1, 0.15], "47": ["mc", [236, 236, 236], 1, 0.06], "48": ["m", [190, 195, 202], 1, 0.25], "49": ["m", [200, 200, 206], 1, 0.25], "50": ["m", [200, 200, 200], 1, 0.25], "51": ["m", [182, 184, 190], 1, 0.2], "52": ["m", [172, 172, 178], 1, 0.2], "53": ["ampi", [58, 40, 82]], "54": ["gas", [110, 140, 255]], "55": ["cs", [232, 192, 104], 1, 0.1], "56": ["amp", [200, 200, 190], 1, 0.3], "71": ["m", [200, 200, 200], 1, 0.3], "72": ["m", [190, 190, 195], 1, 0.25], "73": ["m", [170, 175, 190], 1, 0.22], "74": ["mc", [160, 162, 170], 1, 0.15], "75": ["m", [185, 186, 192], 1, 0.2], "76": ["mc", [174, 190, 216], 1, 0.1], "77": ["m", [214, 214, 220], 1, 0.12], "78": ["mc", [226, 226, 230], 1, 0.08], "79": ["mc", [246, 200, 92], 1, 0.07], "80": ["hg", [225, 225, 230]], "81": ["m", [176, 178, 182], 1, 0.35], "82": ["m", [138, 144, 160], 1, 0.45], "83": ["bi", [200, 190, 200]], "84": ["warn"], "85": ["warn"], "86": ["warn"], "87": ["warn"], "88": ["warn"], "89": ["warn"], "90": ["rad", [112, 112, 118], 1, 0.35], "91": ["warn"], "92": ["rad", [92, 94, 98], 1, 0.3], "57": ["m", [200, 200, 196], 1, 0.32], "58": ["m", [200, 200, 196], 1, 0.32], "59": ["m", [200, 200, 196], 1, 0.32], "60": ["m", [200, 200, 196], 1, 0.32], "61": ["warn"], "62": ["m", [200, 200, 196], 1, 0.32], "63": ["amp", [205, 200, 180], 1, 0.3], "64": ["m", [200, 200, 196], 1, 0.32], "65": ["m", [200, 200, 196], 1, 0.32], "66": ["m", [200, 200, 196], 1, 0.32], "67": ["m", [200, 200, 196], 1, 0.32], "68": ["m", [200, 200, 196], 1, 0.32], "69": ["m", [200, 200, 196], 1, 0.32], "70": ["m", [200, 200, 196], 1, 0.32], "93": ["warn"], "94": ["warn"], "95": ["warn"], "96": ["warn"], "97": ["warn"], "98": ["warn"], "99": ["warn"], "100": ["warn"], "101": ["warn"], "102": ["warn"], "103": ["warn"], "104": ["warn"], "105": ["warn"], "106": ["warn"], "107": ["warn"], "108": ["warn"], "109": ["warn"], "110": ["warn"], "111": ["warn"], "112": ["warn"], "113": ["warn"], "114": ["warn"], "115": ["warn"], "116": ["warn"], "117": ["warn"], "118": ["warn"]};
-  const NOTE = {"ko": {"t": {"cs": "", "gas": "앰풀에 담긴 기체예요. 전기를 걸면 이 색으로 빛나요.", "gasc": "색이 있는 기체라 앰풀에 담아요. 독해서 진짜 진열장엔 잘 안 넣어요.", "liq": "상온에서 액체예요. 증기도 독해서 앰풀에 꼭 가둬요.", "hg": "상온에서 액체인 금속이에요. 앰풀 속에서 거울처럼 굴러다녀요.", "amp": "공기나 물기에 닿으면 바로 반응해서, 아르곤을 채운 앰풀에 넣어 둬요.", "ampi": "보랏빛 검은 결정이에요. 그냥 둬도 보라색 증기로 날아가서 앰풀에 넣어요.", "m": "상온에서 고체 금속이에요.", "mc": "진열장 단골인 정육면체 금속 큐브예요.", "nm": "상온에서 고체인 비금속이에요.", "bi": "녹였다가 천천히 식히면 계단 모양 결정으로 자라요. 무지갯빛은 표면의 얇은 산화막에서 반사된 빛이 겹쳐서 생겨요.", "rad": "약한 방사성이에요. 진짜 진열장엔 작은 조각을 넣기도 해요.", "warn": "방사능이 너무 세거나, 너무 귀하거나, 금방 사라져서 진짜 진열장엔 경고 스티커만 붙어 있어요."}, "o": {"1": "앰풀 속 수소에 전기를 걸면 분홍빛 보라로 빛나요.", "6": "흑연 조각이에요. 다이아몬드도 탄소지만 진열장엔 보통 흑연을 넣어요.", "9": "너무 위험해서 진짜 진열장엔 거의 못 넣어요. 형석 같은 광물로 대신하기도 해요.", "14": "반도체 웨이퍼를 만드는 그 규소예요. 금속처럼 반짝이지만 준금속이에요.", "15": "붉은 인이에요. 흰 인은 공기 중에서 저절로 불붙어서 물속에 보관해요.", "16": "노란 황 덩어리예요.", "31": "29.8 °C에서 녹아서 손에 쥐고 있으면 녹아내려요.", "55": "금빛 금속이에요. 28.5 °C에서 녹아서 손 체온에도 흘러내려요.", "63": "공기 중에서 금방 산화돼서 앰풀에 넣어 둬요.", "76": "가장 무거운 금속이에요. 같은 크기면 금보다도 무거워요.", "79": "진짜 금이에요. 진열장에서 제일 비싼 칸 중 하나예요.", "90": "토륨 조각이에요. 옛날 캠핑 랜턴 심지에도 들어 있었어요.", "92": "열화 우라늄 조각이에요. 약한 방사성이라 진열장에 넣기도 해요."}, "k": {"cs": "아르곤 앰풀", "gas": "기체 · 앰풀", "gasc": "기체 · 앰풀", "liq": "액체 · 앰풀", "hg": "액체 금속 · 앰풀", "amp": "아르곤 앰풀", "ampi": "고체 · 앰풀", "m": "금속", "mc": "금속 큐브", "nm": "비금속", "bi": "금속 결정", "rad": "금속 · 방사성", "warn": "경고 스티커"}}, "en": {"t": {"cs": "", "gas": "A gas sealed in an ampoule. Run electricity through it and it glows this colour.", "gasc": "A coloured gas, so it goes in an ampoule. It is toxic, so real display cases rarely include it.", "liq": "A liquid at room temperature. Its vapour is toxic too, so it must stay sealed in an ampoule.", "hg": "A metal that is liquid at room temperature. It rolls around the ampoule like a mirror.", "amp": "It reacts the moment it meets air or moisture, so it is kept in an ampoule filled with argon.", "ampi": "Violet-black crystals. Left alone they drift off as violet vapour, so they go in an ampoule.", "m": "A solid metal at room temperature.", "mc": "A metal cube, a display-case favourite.", "nm": "A solid non-metal at room temperature.", "bi": "Melt it and cool it slowly and it grows into stair-step crystals. The rainbow is light bouncing off a thin oxide film and overlapping.", "rad": "Mildly radioactive. Real display cases sometimes include a small piece.", "warn": "Too radioactive, too rare or too short-lived, so real display cases only show a warning sticker."}, "o": {"1": "Hydrogen in an ampoule glows pinkish purple when you run electricity through it.", "6": "A piece of graphite. Diamond is carbon too, but display cases usually hold graphite.", "9": "Too dangerous for most real display cases. A mineral like fluorite sometimes stands in for it.", "14": "The silicon that becomes semiconductor wafers. It shines like a metal but is a metalloid.", "15": "Red phosphorus. White phosphorus catches fire in air by itself, so it is stored under water.", "16": "A lump of yellow sulfur.", "31": "Melts at 29.8 °C, so it turns to liquid in your hand.", "55": "A golden metal. It melts at 28.5 °C, so even body heat makes it flow.", "63": "It oxidises quickly in air, so it is kept in an ampoule.", "76": "The densest metal. Size for size it is heavier than gold.", "79": "Real gold. One of the priciest squares in the case.", "90": "A piece of thorium. It used to be in old camping lantern mantles.", "92": "A piece of depleted uranium. It is only mildly radioactive, so some cases include it."}, "k": {"cs": "Argon ampoule", "gas": "Gas · ampoule", "gasc": "Gas · ampoule", "liq": "Liquid · ampoule", "hg": "Liquid metal · ampoule", "amp": "Argon ampoule", "ampi": "Solid · ampoule", "m": "Metal", "mc": "Metal cube", "nm": "Non-metal", "bi": "Metal crystal", "rad": "Metal · radioactive", "warn": "Warning sticker"}}};
+  const DATA = {"1": ["gas", [235, 110, 215]], "2": ["gas", [255, 170, 120]], "3": ["amp", [200, 200, 192], 1, 0.25], "4": ["m", [190, 195, 202], 1, 0.3], "5": ["nm", [62, 55, 52], 0.35, 0.5], "6": ["nm", [42, 42, 46], 0.45, 0.35], "7": ["gas", [215, 120, 255]], "8": ["gas", [165, 170, 255]], "9": ["gasc", [240, 232, 140]], "10": ["gas", [255, 78, 36]], "11": ["amp", [206, 206, 198], 1, 0.2], "12": ["m", [212, 214, 218], 1, 0.22], "13": ["foil", [222, 226, 232], 1, 0.12], "14": ["m", [115, 124, 140], 0.9, 0.15], "15": ["nm", [150, 45, 35], 0, 0.7], "16": ["nm", [242, 212, 58], 0, 0.55], "17": ["gasc", [190, 222, 80]], "18": ["gas", [172, 98, 255]], "19": ["amp", [205, 205, 196], 1, 0.2], "20": ["m", [205, 203, 196], 1, 0.45], "21": ["m", [200, 200, 198], 1, 0.3], "22": ["mc", [168, 170, 176], 1, 0.2], "23": ["m", [186, 189, 196], 1, 0.25], "24": ["m", [210, 216, 226], 1, 0.08], "25": ["m", [168, 163, 158], 1, 0.42], "26": ["m", [150, 152, 158], 1, 0.3], "27": ["m", [165, 170, 180], 1, 0.22], "28": ["m", [196, 191, 180], 1, 0.2], "29": ["mc", [226, 138, 92], 1, 0.15], "30": ["m", [184, 196, 208], 1, 0.3], "31": ["mc", [222, 226, 230], 1, 0.08], "32": ["m", [168, 174, 182], 1, 0.15], "33": ["nm", [128, 128, 132], 0.6, 0.35], "34": ["nm", [92, 92, 98], 0.6, 0.3], "35": ["liq", [140, 26, 8]], "36": ["gas", [225, 212, 255]], "37": ["amp", [200, 200, 192], 1, 0.2], "38": ["m", [210, 205, 190], 1, 0.4], "39": ["m", [200, 200, 200], 1, 0.3], "40": ["m", [190, 192, 196], 1, 0.22], "41": ["m", [176, 180, 192], 1, 0.22], "42": ["m", [180, 182, 190], 1, 0.2], "43": ["warn"], "44": ["m", [196, 198, 202], 1, 0.2], "45": ["m", [214, 214, 216], 1, 0.12], "46": ["m", [206, 206, 202], 1, 0.15], "47": ["mc", [236, 236, 236], 1, 0.06], "48": ["m", [190, 195, 202], 1, 0.25], "49": ["m", [200, 200, 206], 1, 0.25], "50": ["m", [200, 200, 200], 1, 0.25], "51": ["m", [182, 184, 190], 1, 0.2], "52": ["m", [172, 172, 178], 1, 0.2], "53": ["ampi", [58, 40, 82]], "54": ["gas", [110, 140, 255]], "55": ["cs", [232, 192, 104], 1, 0.1], "56": ["amp", [200, 200, 190], 1, 0.3], "71": ["m", [200, 200, 200], 1, 0.3], "72": ["m", [190, 190, 195], 1, 0.25], "73": ["m", [170, 175, 190], 1, 0.22], "74": ["mc", [160, 162, 170], 1, 0.15], "75": ["m", [185, 186, 192], 1, 0.2], "76": ["mc", [174, 190, 216], 1, 0.1], "77": ["m", [214, 214, 220], 1, 0.12], "78": ["mc", [226, 226, 230], 1, 0.08], "79": ["mc", [246, 200, 92], 1, 0.07], "80": ["hg", [225, 225, 230]], "81": ["m", [176, 178, 182], 1, 0.35], "82": ["m", [138, 144, 160], 1, 0.45], "83": ["bi", [200, 190, 200]], "84": ["warn"], "85": ["warn"], "86": ["warn"], "87": ["warn"], "88": ["warn"], "89": ["warn"], "90": ["rad", [112, 112, 118], 1, 0.35], "91": ["warn"], "92": ["rad", [92, 94, 98], 1, 0.3], "57": ["m", [200, 200, 196], 1, 0.32], "58": ["m", [200, 200, 196], 1, 0.32], "59": ["m", [200, 200, 196], 1, 0.32], "60": ["m", [200, 200, 196], 1, 0.32], "61": ["warn"], "62": ["m", [200, 200, 196], 1, 0.32], "63": ["amp", [205, 200, 180], 1, 0.3], "64": ["m", [200, 200, 196], 1, 0.32], "65": ["m", [200, 200, 196], 1, 0.32], "66": ["m", [200, 200, 196], 1, 0.32], "67": ["m", [200, 200, 196], 1, 0.32], "68": ["m", [200, 200, 196], 1, 0.32], "69": ["m", [200, 200, 196], 1, 0.32], "70": ["m", [200, 200, 196], 1, 0.32], "93": ["warn"], "94": ["warn"], "95": ["warn"], "96": ["warn"], "97": ["warn"], "98": ["warn"], "99": ["warn"], "100": ["warn"], "101": ["warn"], "102": ["warn"], "103": ["warn"], "104": ["warn"], "105": ["warn"], "106": ["warn"], "107": ["warn"], "108": ["warn"], "109": ["warn"], "110": ["warn"], "111": ["warn"], "112": ["warn"], "113": ["warn"], "114": ["warn"], "115": ["warn"], "116": ["warn"], "117": ["warn"], "118": ["warn"]};
+  const NOTE = {"ko": {"t": {"foil": "", "cs": "", "gas": "앰풀에 담긴 기체예요. 전기를 걸면 이 색으로 빛나요.", "gasc": "색이 있는 기체라 앰풀에 담아요. 독해서 진짜 진열장엔 잘 안 넣어요.", "liq": "상온에서 액체예요. 증기도 독해서 앰풀에 꼭 가둬요.", "hg": "상온에서 액체인 금속이에요. 앰풀 속에서 거울처럼 굴러다녀요.", "amp": "공기나 물기에 닿으면 바로 반응해서, 아르곤을 채운 앰풀에 넣어 둬요.", "ampi": "보랏빛 검은 결정이에요. 그냥 둬도 보라색 증기로 날아가서 앰풀에 넣어요.", "m": "상온에서 고체 금속이에요.", "mc": "진열장 단골인 정육면체 금속 큐브예요.", "nm": "상온에서 고체인 비금속이에요.", "bi": "녹였다가 천천히 식히면 계단 모양 결정으로 자라요. 무지갯빛은 표면의 얇은 산화막에서 반사된 빛이 겹쳐서 생겨요.", "rad": "약한 방사성이에요. 진짜 진열장엔 작은 조각을 넣기도 해요.", "warn": "방사능이 너무 세거나, 너무 귀하거나, 금방 사라져서 진짜 진열장엔 경고 스티커만 붙어 있어요."}, "o": {"1": "앰풀 속 수소에 전기를 걸면 분홍빛 보라로 빛나요.", "6": "흑연 조각이에요. 다이아몬드도 탄소지만 진열장엔 보통 흑연을 넣어요.", "9": "너무 위험해서 진짜 진열장엔 거의 못 넣어요. 형석 같은 광물로 대신하기도 해요.", "13": "구겨 뭉친 알루미늄 호일이에요. 머리카락보다 얇게 펴지는 금속이라 진짜 진열장에도 호일을 넣기도 해요.", "14": "반도체 웨이퍼를 만드는 그 규소예요. 금속처럼 반짝이지만 준금속이에요.", "15": "붉은 인이에요. 흰 인은 공기 중에서 저절로 불붙어서 물속에 보관해요.", "16": "노란 황 덩어리예요.", "31": "29.8 °C에서 녹아서 손에 쥐고 있으면 녹아내려요.", "55": "금빛 금속이에요. 28.5 °C에서 녹아서 손 체온에도 흘러내려요.", "63": "공기 중에서 금방 산화돼서 앰풀에 넣어 둬요.", "76": "가장 무거운 금속이에요. 같은 크기면 금보다도 무거워요.", "79": "진짜 금이에요. 진열장에서 제일 비싼 칸 중 하나예요.", "90": "토륨 조각이에요. 옛날 캠핑 랜턴 심지에도 들어 있었어요.", "92": "열화 우라늄 조각이에요. 약한 방사성이라 진열장에 넣기도 해요."}, "k": {"foil": "금속 · 호일", "cs": "아르곤 앰풀", "gas": "기체 · 앰풀", "gasc": "기체 · 앰풀", "liq": "액체 · 앰풀", "hg": "액체 금속 · 앰풀", "amp": "아르곤 앰풀", "ampi": "고체 · 앰풀", "m": "금속", "mc": "금속 큐브", "nm": "비금속", "bi": "금속 결정", "rad": "금속 · 방사성", "warn": "경고 스티커"}}, "en": {"t": {"foil": "", "cs": "", "gas": "A gas sealed in an ampoule. Run electricity through it and it glows this colour.", "gasc": "A coloured gas, so it goes in an ampoule. It is toxic, so real display cases rarely include it.", "liq": "A liquid at room temperature. Its vapour is toxic too, so it must stay sealed in an ampoule.", "hg": "A metal that is liquid at room temperature. It rolls around the ampoule like a mirror.", "amp": "It reacts the moment it meets air or moisture, so it is kept in an ampoule filled with argon.", "ampi": "Violet-black crystals. Left alone they drift off as violet vapour, so they go in an ampoule.", "m": "A solid metal at room temperature.", "mc": "A metal cube, a display-case favourite.", "nm": "A solid non-metal at room temperature.", "bi": "Melt it and cool it slowly and it grows into stair-step crystals. The rainbow is light bouncing off a thin oxide film and overlapping.", "rad": "Mildly radioactive. Real display cases sometimes include a small piece.", "warn": "Too radioactive, too rare or too short-lived, so real display cases only show a warning sticker."}, "o": {"1": "Hydrogen in an ampoule glows pinkish purple when you run electricity through it.", "6": "A piece of graphite. Diamond is carbon too, but display cases usually hold graphite.", "9": "Too dangerous for most real display cases. A mineral like fluorite sometimes stands in for it.", "13": "A scrunched-up ball of aluminium foil. It rolls thinner than a hair, so some real display cases use foil too.", "14": "The silicon that becomes semiconductor wafers. It shines like a metal but is a metalloid.", "15": "Red phosphorus. White phosphorus catches fire in air by itself, so it is stored under water.", "16": "A lump of yellow sulfur.", "31": "Melts at 29.8 °C, so it turns to liquid in your hand.", "55": "A golden metal. It melts at 28.5 °C, so even body heat makes it flow.", "63": "It oxidises quickly in air, so it is kept in an ampoule.", "76": "The densest metal. Size for size it is heavier than gold.", "79": "Real gold. One of the priciest squares in the case.", "90": "A piece of thorium. It used to be in old camping lantern mantles.", "92": "A piece of depleted uranium. It is only mildly radioactive, so some cases include it."}, "k": {"foil": "Metal · foil", "cs": "Argon ampoule", "gas": "Gas · ampoule", "gasc": "Gas · ampoule", "liq": "Liquid · ampoule", "hg": "Liquid metal · ampoule", "amp": "Argon ampoule", "ampi": "Solid · ampoule", "m": "Metal", "mc": "Metal cube", "nm": "Non-metal", "bi": "Metal crystal", "rad": "Metal · radioactive", "warn": "Warning sticker"}}};
   const TX = { ko: { title: '실물 주기율표', sub: '진짜 원소가 든 아크릴 진열장처럼', btn: '실물 진열장', hint: '칸을 누르면 위에서 크게 보여요 · 끌어서 돌리기', nogl: '이 기기에선 3D를 그릴 수 없어요' },
                en: { title: 'Real element case', sub: 'Like an acrylic case with the actual elements inside', btn: 'Real element case', hint: 'Tap a square to see it up close · drag to spin', nogl: '3D is not available on this device' } };
   const L = () => (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ko';
-  const SHAPE = { m: 0, nm: 0, bi: 0, rad: 0, mc: 1 };
+  const SHAPE = { m: 0, nm: 0, bi: 0, rad: 0, mc: 1, foil: 4 };
+  // 페테 안의 실물 모형 재탕 (과산 "ㅇㅇ"): 큐브 진열장 큐브 8개 + 알루미늄 호일
+  const ENT = { 74: '(순수) 텅스텐 큐브', 29: '(순수) 구리 큐브', 22: '(순수) 타이타늄 큐브', 79: '(순수) 금 큐브', 47: '(순수) 은 큐브', 31: '(순수) 갈륨 큐브', 76: '(순수) 오스뮴 큐브', 78: '(순수) 백금 큐브' };
+  const ENTOK = n => ENT[n] && typeof rxThumb === 'function' && typeof rxEntryModel === 'function' && (() => { try{ return !!rxEntryModel(ENT[n]); }catch(e){ return false; } })();
+  let BIGM = null;
   const CONT = { gas: 0, gasc: 1, liq: 2, hg: 3, amp: 4, ampi: 6 };
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
@@ -72872,7 +72881,9 @@ float cnt(vec3 p){
   if(CT>3.5) return lump0((p-vec3(0.,-.70,0.))/.40)*.40;
   return 1.;
 }
-float scn(vec3 p){return SH<.5?lump(p):SH<1.5?cube(p):SH<2.5?amp(p,0.):csOut(csU(p))*CSC;}
+// 구긴 알루미늄 호일 공: 접힌 자국(능선)을 |노이즈|로
+float foil(vec3 p){float r=length(p);vec3 q=p*1.0+SEED;float cr=abs(vn(q*3.3)-.5)*.30+abs(vn(q*7.1+3.)-.5)*.12+abs(vn(q*15.)-.5)*.04;return (r-.62+cr)*.6;}
+float scn(vec3 p){return SH<.5?lump(p):SH<1.5?cube(p):SH<2.5?amp(p,0.):SH<3.5?csOut(csU(p))*CSC:foil(p);}
 vec3 env(vec3 r){float up=r.y;vec3 c=mix(vec3(.13,.13,.16),vec3(.70,.71,.76),smoothstep(-.35,.8,up));
   c+=vec3(1.)*smoothstep(.86,.975,dot(r,normalize(vec3(-.5,.7,.55))))*2.4;
   c+=vec3(.9,.92,1.)*exp(-pow((r.x+.25)*5.,2.))*smoothstep(-.2,.6,up)*.7;
@@ -72901,7 +72912,7 @@ void main(){
   if(al<=0.){gl_FragColor=vec4(0.);return;}
   if(hit<0.)hit=t;
   vec3 P=o+d*hit;vec3 N=nrm(P,0);vec3 Nw=normalize(Mr*N);vec3 V=-rd;
-  if(SH<1.5){gl_FragColor=vec4(surf(P,Nw,V,COL,MET,RGH)*al,al);return;}
+  if(SH<1.5||SH>3.5){gl_FragColor=vec4(surf(P,Nw,V,COL,MET,RGH)*al,al);return;}
   if(SH>2.5){
     float ndv=max(0.,dot(Nw,V));float F=.04+.96*pow(1.-ndv,5.);
     vec3 Cg=env(reflect(-V,Nw))*F*1.15;float wall=clamp(.1/(ndv+.03),0.,1.);
@@ -73027,6 +73038,10 @@ void main(){
     body.querySelector('.rpt-kind').textContent = T.k[d[0]];
     body.querySelector('.rpt-note').textContent = T.o[SEL] || T.t[d[0]];
     body.querySelectorAll('.rpt-c').forEach(c => c.classList.toggle('on', +c.dataset.n === SEL));
+    const sv = body.querySelector('.rpt-bigbox svg'), big = body.querySelector('.rpt-big');
+    BIGM = null; sv.innerHTML = '';
+    if(ENTOK(SEL)){ try{ const r = rxThumb(sv, ENT[SEL], yaw); if(r && r.m){ BIGM = r.m; } }catch(e){} }
+    big.style.visibility = BIGM ? 'hidden' : '';
   }
   function bigWarn(){
     const big = document.querySelector('#rpBody .rpt-big'); if(!big) return;
@@ -73058,7 +73073,10 @@ void main(){
       if(biDraw(cvs, .6, -.45)) continue;
       const src = draw(n, cvs.width, .55 + (n % 5) * .25, .3); if(src){ const g = cvs.getContext('2d'); g.clearRect(0, 0, cvs.width, cvs.height); g.drawImage(src, 0, 0); }
     }
-    if(DATA[SEL][0] === 'bi'){
+    if(BIGM){
+      if(!drag && !RX_REDUCED) yaw += .012;
+      try{ rxDraw(yaw, (BIGM.tilt || 0) + (pitch - .28) * .8, BIGM); }catch(e){}
+    }else if(DATA[SEL][0] === 'bi'){
       if(!drag && !RX_REDUCED) yaw += .012;
       biDraw(big, yaw, -.45 + (pitch - .28) * .8);
     }else if(DATA[SEL][0] !== 'warn'){
@@ -73073,16 +73091,17 @@ void main(){
     const cells = EL.filter(e => e.n <= 118).map(e => {
       const [gx, gy] = pos(e), d = DATA[e.n] || ['warn'];
       let cc = ''; try{ cc = cssv(CAT[e.c].v); }catch(_){}
-      const inner = d[0] === 'warn' ? TREF('st') : `<canvas width="96" height="96"></canvas>${d[0] === 'rad' ? TREF('rd') : ''}`;
+      const inner = d[0] === 'warn' ? TREF('st') : ENTOK(e.n) ? '<svg class="en" viewBox="0 0 400 300" aria-hidden="true"></svg>' : `<canvas width="96" height="96"></canvas>${d[0] === 'rad' ? TREF('rd') : ''}`;
       return `<button type="button" class="rpt-c" data-n="${e.n}" style="grid-column:${gx};grid-row:${gy};--cc:${cc}" title="${nm(e)}"><i>${e.n}</i><b>${e.s}</b>${inner}</button>`;
     }).join('');
-    const body = rxPanel(T.title, T.sub, `<div class="rpt"><div class="rpt-top"><canvas class="rpt-big" width="300" height="300"></canvas><div class="rpt-info"><div class="rpt-sym"></div><div class="rpt-name"></div><span class="rpt-kind"></span><p class="rpt-note"></p></div></div>
+    const body = rxPanel(T.title, T.sub, `<div class="rpt"><div class="rpt-top"><div class="rpt-bigbox"><canvas class="rpt-big" width="300" height="300"></canvas><svg viewBox="0 0 400 300" aria-hidden="true"></svg></div><div class="rpt-info"><div class="rpt-sym"></div><div class="rpt-name"></div><span class="rpt-kind"></span><p class="rpt-note"></p></div></div>
       <div class="rpt-case"><div class="rpt-grid">${cells}</div></div><div class="rpt-hint">${init() ? T.hint : T.nogl}</div></div>`, () => { cancelAnimationFrame(raf); raf = 0; try{ document.querySelector('#rxPanel .rp-box').classList.remove('rp-wide'); }catch(_){} });
     const big = body.querySelector('.rpt-big');
     const dpr = Math.min(2, devicePixelRatio || 1); big.width = big.height = Math.round(240 * dpr);
     try{ const bx = document.querySelector('#rxPanel .rp-box'); bx.classList.add('rp-wide'); }catch(_){}
     body.querySelectorAll('.rpt-c canvas').forEach(c => { c.width = c.height = Math.round(80 * dpr); });
     queue = [...body.querySelectorAll('.rpt-c')].filter(c => c.querySelector('canvas'));
+    body.querySelectorAll('.rpt-c svg.en').forEach(sv => { const n = +sv.closest('.rpt-c').dataset.n; try{ rxThumb(sv, ENT[n], .55); }catch(e){} });
     body.querySelector('.rpt-grid').addEventListener('click', e => {
       const c = e.target.closest('.rpt-c'); if(!c) return;
       SEL = +c.dataset.n; yaw = .5; info(); if(DATA[SEL][0] === 'warn') bigWarn();
@@ -73115,6 +73134,7 @@ void main(){
   }
 })();
 </script>
+
 
 
 
