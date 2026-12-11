@@ -115,7 +115,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
         <div class="row" style="margin-top:6px"><button class="chip" id="fAll" data-t="fAll">전체 표시</button><button class="chip" id="fOut" data-t="fOut">최외각</button><button class="chip" id="fNone" data-t="fNone">전체 숨기기</button><button class="chip" id="fBoost" data-t="fBoost">가독성 보정</button></div></div>
       <div class="hint" id="elHint"></div></div>
     <div class="sec"><h3 data-t="hr">렌더링</h3>
-      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button><button class="chip" id="mE" data-t="eReal">실제 전자 수</button></div><div class="hint" id="eHint"></div>
+      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button><button class="chip" id="mE" data-t="eReal">실제 전자 수</button></div><div class="row" id="eSpd" style="display:none;margin-top:6px"></div><div class="hint" id="eHint"></div>
       <div id="volOpt" style="display:none;margin-top:10px"><div class="lab"><span data-t="bri">밝기</span><b id="briV">1.0</b></div><input type="range" id="bri" min="0.3" max="3" step="0.1" value="1"></div>
     </div>
     <div class="sec" id="ptsSec"><h3 data-t="hp">파티클</h3>
@@ -422,7 +422,7 @@ let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 let busyTk = 0, FILL = null, fillT = null, LASTPOS = null;
 // ── 실제 전자 수: 전자마다 |ψ|²를 따라 걷는 빛점(메트로폴리스) + 지나간 자리 자국 ──
-const TRN = 40000, EW = { on: false, w: [], tp: new Float32Array(TRN * 3), ts: new Float32Array(TRN), ti: 0, tn: 0, shots: 0, empty: false, acc: 0 };
+const TRN = 40000, EW = { spd: 1, on: false, w: [], tp: new Float32Array(TRN * 3), ts: new Float32Array(TRN), ti: 0, tn: 0, shots: 0, empty: false, acc: 0 };
 const bET = gl.createBuffer(), bETS = gl.createBuffer(), bEH = gl.createBuffer(), bEHS = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferData(gl.ARRAY_BUFFER, EW.tp.byteLength, gl.DYNAMIC_DRAW);
 gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferData(gl.ARRAY_BUFFER, EW.ts.byteLength, gl.DYNAMIC_DRAW);
@@ -448,7 +448,8 @@ function eBuild(){
 }
 const gauss = () => Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(6.2831853 * rng());
 function eStep(dt){
-  EW.acc += dt * 45; let steps = Math.floor(EW.acc); EW.acc -= steps; steps = Math.min(steps, 6);
+  // 빨리감기: 전자 하나당 초당 45 × 배속 걸음 (한 프레임 전체 걸음은 4000까지)
+  EW.acc += dt * 45 * EW.spd; let steps = Math.floor(EW.acc); EW.acc -= steps; steps = Math.min(steps, Math.max(6, Math.floor(4000 / Math.max(1, EW.w.length))));
   const t0 = EW.ti;
   for(let s2 = 0; s2 < steps; s2++) EW.w.forEach(w => {
     // 가끔(2%)은 정확한 분포에서 새 자리를 뽑음 → 마디 너머 다른 덩이로도 건너감 (빛점은 부드럽게 미끄러져 감)
@@ -749,7 +750,10 @@ $('cPhase').onclick = () => { st.phase = true; $('cPhase').classList.add('on'); 
 $('cOne').onclick = () => { st.phase = false; $('cOne').classList.add('on'); $('cPhase').classList.remove('on'); dirty = true; legend(); };
 tog('cut', 'cut'); tog('axes', 'axes'); tog('spin', 'spin');
 const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol && !st.neb); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); dirty = true; resize(); };
-function eUI(){ $('mE').classList.toggle('on', EW.on); $('eHint').textContent = EW.on ? t('eHint') : ''; if(!EW.on) $('eHud').style.display = 'none'; }
+function eUI(){ $('eSpd').style.display = EW.on ? '' : 'none';
+  $('eSpd').innerHTML = [1, 10, 100].map(v => `<button class="chip${EW.spd === v ? ' on' : ''}">×${v}</button>`).join('');
+  [...$('eSpd').children].forEach((b, i) => b.onclick = () => { EW.spd = [1, 10, 100][i]; eUI(); });
+  $('mE').classList.toggle('on', EW.on); $('eHint').textContent = EW.on ? t('eHint') : ''; if(!EW.on) $('eHud').style.display = 'none'; }
 $('mE').onclick = () => { EW.on = !EW.on; if(EW.on && st.vol){ if(st.neb){ st.neb = false; nebUI(); } mode(false); } eBuild(); eUI(); dirty = true; };
 $('mPts').onclick = () => { if(st.neb){ st.neb = false; nebUI(); } mode(false); };
 let volTaps = [];
