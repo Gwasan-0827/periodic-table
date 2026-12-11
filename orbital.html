@@ -53,12 +53,20 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
   aside{border-left:0;border-top:1px solid var(--line)}
   #big b{font-size:34px}
 }
+/* 이스터에그: 가운데 원자핵 — 평소엔 1픽셀 점, 올리거나 누르면 실제 크기 비교, 끝까지 확대하면 꼬리표 */
+#nuc{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;z-index:2;cursor:help;border:0;padding:0;background:none}
+#nuc i{position:absolute;left:7.5px;top:7.5px;width:1px;height:1px;background:#fff;box-shadow:0 0 1.5px rgba(255,255,255,.8)}
+#nucTip{position:absolute;left:50%;top:50%;transform:translate(14px,-50%);z-index:3;pointer-events:none;white-space:nowrap;font-size:12px;line-height:1.45;color:#e6e9ff;background:rgba(10,13,28,.88);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 10px;opacity:0;transition:opacity .2s}
+#nucTip b{color:#fff}
+#nucTip.on{opacity:1}
+#nucTip.far:before{content:'← ';color:#9aa3d8}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
+    <button id="nuc" aria-label="nucleus"><i></i></button><div id="nucTip"></div>
     <div id="hud"><div class="k">// ORBITAL VIEWER</div><h1><span>오비탈 뷰어</span></h1></div>
     <a id="back" href="./">← 페리오딕//테이블</a>
     <div id="big"><b id="bigName">1s</b><small id="bigSub">n 1 · l 0 · m 0</small></div>
@@ -112,11 +120,13 @@ const TX = {
     hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', back: '← 페리오딕//테이블', title: '오비탈 뷰어', plus: '+ 위상', minus: '− 위상',
     note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
     noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
+    nucHere: '<b>원자핵</b> (여기 있어요)', nucTip: n => '<b>원자핵</b> · 실제로는 이 점보다 약 ' + n + '배 작아요',
     foot: '수소 원자(전자 1개)의 정확한 해예요. 전자가 여러 개인 원자도 모양은 비슷하지만 크기와 에너지가 달라요. 단위 Å = 10⁻¹⁰ m.', nogl: '이 기기에서는 3D(WebGL)를 그릴 수 없어요.' },
   en: { rand: 'Random orbital', hn: 'Principal n', hl: 'Angular l', hm: 'Magnetic m', hp: 'Particles', cnt: 'Points', size: 'Point size', hv: 'View', hr: 'Rendering', pts: 'Point cloud', vol: 'Volume', bri: 'Brightness', phase: 'Phase colour', one: 'One colour', cut: 'Cut in half', axes: 'Axes', spin: 'Auto-rotate',
     hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', back: '← Periodic//Table', title: 'Orbital Viewer', plus: '+ phase', minus: '− phase',
     note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
     noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
+    nucHere: '<b>Nucleus</b> (it is right here)', nucTip: n => '<b>Nucleus</b> · actually about ' + n + '× smaller than this dot',
     foot: 'Exact solution for hydrogen (one electron). Atoms with more electrons have similar shapes but different sizes and energies. 1 Å = 10⁻¹⁰ m.', nogl: 'This device cannot draw 3D (WebGL).' } };
 const t = k => TX[LANG][k];
 const $ = id => document.getElementById(id);
@@ -247,11 +257,24 @@ function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
+// 원자핵: 양성자 지름 1.68 fm ÷ 보어 반지름 52,918 fm = 보어 단위 지름 3.17e-5 → 지금 확대 배율로 몇 픽셀인지 계산
+let nucHover = false;
+function nucUI(){
+  const tip = $('nucTip'); if(!tip) return;
+  const maxZ = zoom >= 5.99;
+  if(nucHover){ const asp = cv.clientWidth / cv.clientHeight, sc = .62 / R90 * zoom * Math.min(1, asp), px = 3.17e-5 * sc * cv.clientHeight / 2, n = 1 / px;
+    const r = Math.pow(10, Math.floor(Math.log10(n)) - 1), nn = Math.round(n / r) * r;
+    tip.innerHTML = (typeof TX[LANG].nucTip === 'function' ? TX[LANG].nucTip : TX.ko.nucTip)(nn.toLocaleString(LANG === 'en' ? 'en-US' : 'ko-KR')); tip.classList.add('on'); tip.classList.remove('far'); }
+  else if(maxZ){ tip.innerHTML = TX[LANG].nucHere; tip.classList.add('on', 'far'); }
+  else tip.classList.remove('on');
+}
+{ const nb = $('nuc'); nb.addEventListener('pointerenter', () => { nucHover = true; nucUI(); }); nb.addEventListener('pointerleave', () => { nucHover = false; nucUI(); });
+  nb.addEventListener('click', e => { e.stopPropagation(); nucHover = !nucHover; nucUI(); }); }
 function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - lastT) / 1000 || 0); lastT = now;
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
-  resize(); if(!dirty) return; dirty = false;
+  resize(); if(!dirty) return; dirty = false; nucUI();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat();
   if(st.axes){ gl.useProgram(apr); gl.disable(gl.BLEND);
