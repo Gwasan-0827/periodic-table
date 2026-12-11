@@ -150,6 +150,7 @@ const TX = {
     note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
     noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
     neb: '성운', nebOn: '오비탈 보러 왔는데 성운을 봐 버렸어요',
+    hyAll: '「전부」에서 색은 파동 함수 부호가 아니라 어느 혼성 오비탈인지(#1~#4)를 나타내요. 그 자리에서 가장 센 혼성 오비탈의 색으로 칠했어요. 분홍은 어느 쪽이든 − 부호예요(위상 색일 때).',
     hh: '혼성 오비탈', hz: '원자', real: '실제 크기 비율', zf: '유효 핵전하 Zeff', oc: '이 원자의 전자', none: '없음', all: '전부', empty: '비어 있음',
     hyHint: '같은 껍질의 s와 p를 섞은 오비탈이에요. 결합하는 쪽으로 큰 덩이가, 반대쪽에 작은 덩이가 생겨요. 파동 함수를 직접 섞어서 계산했어요.',
     elHint: '전자가 여러 개인 원자는 슬레이터 규칙으로 유효 핵전하를 어림해서 크기·에너지를 정해요. 모양(마디)은 수소와 같아요.',
@@ -163,6 +164,7 @@ const TX = {
     note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
     noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
     neb: 'Nebula', nebOn: 'Came for an orbital, found a nebula',
+    hyAll: 'In All, the colours show which hybrid it is (#1–#4), not the sign of the wavefunction: each spot takes the colour of the strongest hybrid there. Pink is a − sign for any of them (with phase colours on).',
     hh: 'Hybrid orbitals', hz: 'Atom', real: 'True size ratio', zf: 'Effective charge Zeff', oc: 'Electrons here', none: 'None', all: 'All', empty: 'empty',
     hyHint: 'An s and p from the same shell mixed together: a big lobe points where the bond goes, a small one points back. The wavefunctions are mixed directly.',
     elHint: 'For many-electron atoms the size and energy use Slater-rule effective nuclear charge (an estimate). The shape and nodes stay hydrogen-like.',
@@ -464,7 +466,7 @@ function rows(){
   const hs = ['', 'sp', 'sp2', 'sp3'];
   $('rowH').innerHTML = hs.map(h => chip(h ? HYL[h] : t('none'), h === st.hy, h && st.n < 2)).join('');
   [...$('rowH').children].forEach((b, i) => b.onclick = () => { if(hs[i] && st.n < 2) return; st.hy = hs[i]; st.hk = 1; rows(); upload(); });
-  $('hyHint').textContent = st.hy ? t('hyHint') : '';
+  $('hyHint').textContent = st.hy ? t('hyHint') + (st.hk === 0 ? ' ' + t('hyAll') : '') : '';
   if(st.hy){
     $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], false, true)).join('');
     const k = HYB[st.hy].length;
