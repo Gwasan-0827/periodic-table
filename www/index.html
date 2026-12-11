@@ -6406,7 +6406,8 @@ const CHANGELOG = [
     "학습 › 탐구에 「확대하기」: 물 한 방울에서 시작해 물 분자 → 원자 → 텅 빈 원자 속 → 원자핵 → 양성자(쿼크 3개 + 글루온) → 쿼크 → 아무도 모르는 영역까지 계속 확대해 봐요",
     "확대하기의 양성자·쿼크 단계를 원자핵 탐색기 쿼크 그림으로: Y자 글루온 끈, 에너지 구슬, 전하 배지(+⅔, −⅓), 1.4초마다 바뀌는 색전하. 더 확대하면 위 쿼크 하나로 따라 들어가요",
     "확대하기의 글루온 끈을 Y자 대신 삼각형으로 (쿼크 둘씩 바로 이어져요)",
-    "원자핵 탐색기의 쿼크 단계도 글루온 끈을 삼각형으로 (색이 바뀔 때 날아가는 글루온 알갱이도 변을 따라가요)"],
+    "원자핵 탐색기의 쿼크 단계도 글루온 끈을 삼각형으로 (색이 바뀔 때 날아가는 글루온 알갱이도 변을 따라가요)",
+    "양성자·중성자를 속이 비치는 유리구슬로: 원자핵 탐색기, 동위원소 탐색기, 확대하기 전부 (쿼크 구슬처럼 투명해요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6528,7 +6529,8 @@ const CHANGELOG = [
     "New Learn › Explore tab, Zoom in: start from a drop of water and keep zooming through molecules, an atom, the empty space inside it, the nucleus, a proton (three quarks and gluons), a single quark and on into the unknown",
     "The proton and quark steps of Zoom in now use the nucleus explorer’s quark art: Y-shaped gluon strings, glowing beads, charge badges (+⅔, −⅓) and colour charges that swap every 1.4 s. Zoom further and you follow one up quark in",
     "Zoom in’s gluon strings are now a triangle instead of a Y, linking each pair of quarks directly",
-    "The nucleus explorer’s quark step now draws its gluon strings as a triangle too, and the gluon sparks travel along its sides"],
+    "The nucleus explorer’s quark step now draws its gluon strings as a triangle too, and the gluon sparks travel along its sides",
+    "Protons and neutrons are now see-through glass beads in the nucleus explorer, the isotope explorer and Zoom in, just like the quark beads"],
     },
   },
   {
@@ -73594,11 +73596,10 @@ void main(){
     }).sort((a, q) => a.z - q.z);
     P.forEach(p => {
       const sh = .62 + .38 * (p.z + 1) / 2, r = br * (.92 + .1 * (p.z + 1) / 2);
-      const gr = g.createRadialGradient(p.x - r * .38, p.y - r * .42, r * .08, p.x, p.y, r);
-      const C = p.k ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
-      C.forEach((col, i) => gr.addColorStop([0, .55, 1][i], `rgb(${col.map(v => Math.round(v * sh)).join(',')})`));
-      g.globalAlpha = p.al; g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.6, r * .05); g.stroke(); g.globalAlpha = 1;
+      // 속이 비치는 유리구슬 (GLASSNUC), 뒤쪽일수록 살짝 어둡게
+      const col = (p.k ? [255, 107, 107] : [201, 206, 214]).map(v => Math.round(v * (.7 + .3 * sh)));
+      if(window.rxGlassBall) rxGlassBall(g, p.x, p.y, r, col, p.al);
+      else { g.globalAlpha = p.al * .7; g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
     });
     g.font = `700 ${Math.round(W * .04)}px ui-monospace,Menlo,monospace`; g.textAlign = 'left';
     g.fillStyle = '#ff7b7b'; g.fillText(P_('● 양성자 ', '● protons ') + Z, W * .04, W * .95);
@@ -74096,12 +74097,10 @@ void main(){
         const r = b * rn * 1.08, sh = .62 + .38 * Math.max(0, Math.min(1, (p.z + 1) / 2));
         let al = p.i === 0 ? 1 - protonFocus * .75 : 1 - protonFocus;
         if(al <= .01) return;
-        g.globalAlpha = al;
-        const gr = g.createRadialGradient(p.x - r * .38, p.y - r * .42, r * .08, p.x, p.y, r);
-        const C = p.k ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
-        C.forEach((col, j) => gr.addColorStop([0, .55, 1][j], `rgb(${col.map(v => Math.round(v * sh)).join(',')})`));
-        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill();
-        g.globalAlpha = 1;
+        // 속이 비치는 유리구슬 (GLASSNUC)
+        const col = (p.k ? [255, 107, 107] : [201, 206, 214]).map(v => Math.round(v * (.7 + .3 * sh)));
+        if(window.rxGlassBall) rxGlassBall(g, p.x, p.y, r, col, al);
+        else { g.globalAlpha = al * .7; g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill(); g.globalAlpha = 1; }
       });
     }
     // 5) 양성자 속 쿼크 (원자핵 탐색기 쿼크 단계 그림 재탕: 빛나는 주머니 + Y자 글루온 플럭스 튜브 + 에너지 구슬 + 전하 배지)
@@ -74234,6 +74233,41 @@ void main(){
 
 
 
+
+<script>
+/* GLASSNUC 4.7.5 (과산 "양·중성자·쿼크는 투명하다는" → "전부"): 양성자·중성자 공을 속이 비치는 유리구슬로.
+   rxGlassBall(ctx, x, y, r, '#색', a) 하나로 원자핵 탐색기(rxNucBall)·동위원소 탐색기·확대하기가 같이 씀 */
+(function(){
+  const rgb = c => { if(Array.isArray(c)) return c; const n = parseInt(String(c).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  window.rxGlassBall = function(ctx, x, y, r, col, a){
+    if(!(r > .3)) return;
+    const [R, G, B] = rgb(col), A = a == null ? 1 : a, f = (al, k) => `rgba(${Math.min(255, Math.round(R + (255 - R) * (k || 0)))},${Math.min(255, Math.round(G + (255 - G) * (k || 0)))},${Math.min(255, Math.round(B + (255 - B) * (k || 0)))},${al})`;
+    ctx.save(); ctx.globalAlpha *= A;
+    // 몸통: 가운데는 거의 투명, 가장자리로 갈수록 진해짐 (유리구슬 두께)
+    const g = ctx.createRadialGradient(x - r * .2, y - r * .25, r * .05, x, y, r);
+    g.addColorStop(0, f(.12, .3)); g.addColorStop(.55, f(.26)); g.addColorStop(.85, f(.62)); g.addColorStop(1, f(.92, -.0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    // 아래쪽 안에서 모인 빛 (굴절)
+    ctx.globalCompositeOperation = 'lighter';
+    const c2 = ctx.createRadialGradient(x + r * .22, y + r * .38, 0, x + r * .22, y + r * .38, r * .5);
+    c2.addColorStop(0, f(.38, .55)); c2.addColorStop(1, f(0, .55));
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x + r * .22, y + r * .38, r * .5, 0, 6.2832); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // 테두리 빛 + 반짝
+    if(r > 3){
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = Math.max(.8, r * .05);
+      ctx.beginPath(); ctx.arc(x, y, r * .92, Math.PI * 1.02, Math.PI * 1.62); ctx.stroke();
+      ctx.strokeStyle = f(.85, .35); ctx.lineWidth = Math.max(.6, r * .035); ctx.beginPath(); ctx.arc(x, y, r * .985, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.beginPath(); ctx.ellipse(x - r * .36, y - r * .42, r * .22, r * .12, -.6, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  };
+  // 원자핵 탐색기
+  if(typeof rxNucBall === 'function'){
+    rxNucBall = function(ctx, x, y, r, col, a){ rxGlassBall(ctx, x, y, r, col, a); ctx.globalAlpha = 1; };
+  }
+})();
+</script>
 
 </body>
 </html>
