@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오비탈 뷰어 // 페리오딕//테이블</title>
+<meta name="description" content="수소 원자 오비탈을 파동 함수로 직접 계산해서 전자 구름으로 보여 주는 3D 뷰어. 페리오딕//테이블의 작은 실험실.">
+<meta name="theme-color" content="#05070f">
+<style>
+:root{--bg:#05070f;--panel:rgba(14,18,40,.78);--line:rgba(150,160,255,.2);--txt:#e6e8ff;--dim:#9aa1d0;--acc:#8f9bff;--mint:#5bffa7;--ind:#6b70ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% -10%,#0d1430 0%,#05070f 60%) fixed;color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:1fr 340px;height:100%}
+#stage{position:relative;min-width:0;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#hud{position:absolute;left:18px;top:14px;pointer-events:none}
+#hud .k{font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--dim)}
+#hud h1{margin:2px 0 0;font-size:22px;font-weight:900;letter-spacing:.02em}
+#hud h1 span{background:linear-gradient(135deg,var(--ind),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+#big{position:absolute;left:18px;bottom:16px;pointer-events:none}
+#big b{display:block;font-size:44px;font-weight:900;line-height:1;text-shadow:0 0 24px rgba(143,155,255,.45)}
+#big b sub{font-size:.45em;font-weight:800}
+#big small{display:block;margin-top:6px;font:700 12px ui-monospace,Menlo,monospace;color:var(--dim)}
+#back{position:absolute;right:14px;top:12px;font-size:12px;font-weight:800;color:var(--dim);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(5,7,15,.6)}
+#back:hover{color:#fff;border-color:var(--acc)}
+#busy{position:absolute;inset:auto 0 50% 0;text-align:center;font:800 12px ui-monospace,Menlo,monospace;color:var(--dim);opacity:0;transition:opacity .2s;pointer-events:none}
+#busy.on{opacity:1}
+#nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:var(--dim)}
+aside{background:var(--panel);border-left:1px solid var(--line);backdrop-filter:blur(10px);overflow:auto;padding:16px 16px 24px}
+.sec{margin-bottom:16px}
+.sec h3{margin:0 0 8px;font:900 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#a6b0ff}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;font-weight:800;min-width:38px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0b0e22}
+.chip[disabled]{opacity:.3;cursor:default}
+.wide{width:100%;height:40px;font-size:14px;background:linear-gradient(135deg,rgba(107,112,255,.25),rgba(91,255,167,.15));border-color:rgba(143,155,255,.5)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.lab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px}
+.lab b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.info div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.info span{display:block;font-size:11px;color:var(--dim)}
+.info b{font:800 14px ui-monospace,Menlo,monospace;color:#fff}
+.note{font-size:12px;line-height:1.6;color:#c3c8ee;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
+.note b{color:#fff}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--dim);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:58vh 1fr}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  #big b{font-size:34px}
+}
+/* 오디오와이드(OFL) 라틴·숫자만 서브셋 — 큰 오비탈 이름·머리말·영어 제목 */
+@font-face{font-family:'OvAW';src:url(data:font/woff;base64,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) format('woff');font-display:swap}
+#big small{letter-spacing:.1em}
+#big b,#big small,#hud .k,html[lang=en] #hud h1{font-family:'OvAW',ui-monospace,Menlo,monospace;font-weight:400}
+#big b sub{font-weight:400}
+#big b sup{font-size:.62em;vertical-align:.55em;line-height:0}
+#big b sub sup{font-size:.75em;vertical-align:.5em}
+/* 지름 방향 확률 그래프 */
+#rg{display:block;width:100%;height:118px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:crosshair;touch-action:pan-y}
+.rgcap{margin-top:6px;font-size:11px;line-height:1.5;color:var(--dim)}
+.rgcap b{color:#e6e9ff;font-weight:700}
+/* 축 이름: 양(+) 쪽 끝에 x·y·z, 축 색과 같게 */
+.axl{position:absolute;z-index:2;pointer-events:none;font:700 16px/1 ui-monospace,Menlo,Consolas,monospace;transform:translate(-50%,-50%);text-shadow:0 0 4px #000,0 0 8px #000;display:none}
+/* 이스터에그: 가운데 원자핵 — 평소엔 1픽셀 점, 올리거나 누르면 실제 크기 비교, 끝까지 확대하면 꼬리표 */
+#nuc{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;z-index:2;cursor:help;border:0;padding:0;background:none}
+#nuc i{position:absolute;left:7.5px;top:7.5px;width:1px;height:1px;background:#fff;box-shadow:0 0 1.5px rgba(255,255,255,.8)}
+#nucTip{position:absolute;left:50%;top:50%;transform:translate(14px,-50%);z-index:3;pointer-events:none;white-space:nowrap;font-size:12px;line-height:1.45;color:#e6e9ff;background:rgba(10,13,28,.88);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 10px;opacity:0;transition:opacity .2s}
+#nucTip b{color:#fff}
+#nucTip.on{opacity:1}
+#nucTip.far:before{content:'← ';color:#9aa3d8}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <button id="nuc" aria-label="nucleus"><i></i></button><div id="nucTip"></div>
+    <b class="axl" id="axX" style="color:#ff8080">x</b><b class="axl" id="axY" style="color:#80ffa0">y</b><b class="axl" id="axZ" style="color:#80a0ff">z</b>
+    <div id="hud"><div class="k">// ORBITAL VIEWER</div><h1><span>오비탈 뷰어</span></h1></div>
+    <a id="back" href="index.html">← 페리오딕//테이블</a>
+    <div id="big"><b id="bigName">1s</b><small id="bigSub">n 1 · l 0 · m 0</small></div>
+    <div id="busy">전자 뿌리는 중…</div>
+    <div id="nogl">이 기기에서는 3D(WebGL)를 그릴 수 없어요.</div>
+  </div>
+  <aside>
+    <div class="sec"><button class="chip wide" id="rand">⟳ <span data-t="rand">랜덤 오비탈</span></button></div>
+    <div class="sec"><h3 data-t="hn">주 양자수 n</h3><div class="row" id="rowN"></div></div>
+    <div class="sec"><h3 data-t="hl">부 양자수 l</h3><div class="row" id="rowL"></div></div>
+    <div class="sec"><h3 data-t="hm">자기 양자수 m</h3><div class="row" id="rowM"></div></div>
+    <div class="sec"><h3 data-t="hr">렌더링</h3>
+      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button></div>
+      <div id="volOpt" style="display:none;margin-top:10px"><div class="lab"><span data-t="bri">밝기</span><b id="briV">1.0</b></div><input type="range" id="bri" min="0.3" max="3" step="0.1" value="1"></div>
+    </div>
+    <div class="sec" id="ptsSec"><h3 data-t="hp">파티클</h3>
+      <div class="lab"><span data-t="cnt">점 개수</span><b id="cntV">100,000</b></div>
+      <input type="range" id="cnt" min="2000" max="300000" step="1000" value="100000">
+      <div class="lab" style="margin-top:10px"><span data-t="size">점 크기</span><b id="sizeV">1.0</b></div>
+      <input type="range" id="size" min="0.4" max="3" step="0.1" value="1">
+    </div>
+    <div class="sec"><h3 data-t="hv">보기</h3>
+      <div class="row">
+        <button class="chip on" id="cPhase" data-t="phase">위상 색</button>
+        <button class="chip" id="cOne" data-t="one">한 색</button>
+        <button class="chip" id="cut" data-t="cut">반 자르기</button>
+        <button class="chip on" id="axes" data-t="axes">축</button>
+        <button class="chip on" id="spin" data-t="spin">자동 회전</button>
+      </div>
+      <div class="leg" id="leg"></div>
+    </div>
+    <div class="sec"><h3 data-t="hi">정보</h3>
+      <div class="info">
+        <div><span data-t="rn">방사 마디</span><b id="iRad">0</b></div>
+        <div><span data-t="an">각 마디</span><b id="iAng">0</b></div>
+        <div><span data-t="en">에너지</span><b id="iE">−13.6 eV</b></div>
+        <div><span data-t="sz">90% 반지름</span><b id="iR">2.7 Å</b></div>
+      </div>
+    </div>
+    <div class="sec"><h3 data-t="hg">지름 방향 확률 P(r)</h3><canvas id="rg"></canvas><div class="rgcap" id="rgCap"></div></div>
+    <div class="sec"><div class="note" id="note"></div></div>
+    <div class="sec"><div class="row"><button class="chip" id="lang">EN</button></div></div>
+    <footer id="foot"></footer>
+  </aside>
+</div>
+<script>
+(() => {
+'use strict';
+let LANG = (() => { try{ const q = new URLSearchParams(location.search).get('lang'); if(q) return q === 'en' ? 'en' : 'ko'; const s = JSON.parse(localStorage.getItem('pt_lang') || 'null'); if(s === 'en' || s === 'ko') return s; }catch(e){} return (navigator.language || '').startsWith('ko') ? 'ko' : 'en'; })();
+const TX = {
+  ko: { rand: '랜덤 오비탈', hn: '주 양자수 n', hl: '부 양자수 l', hm: '자기 양자수 m', hp: '파티클', cnt: '점 개수', size: '점 크기', hv: '보기', hr: '렌더링', pts: '점 구름', vol: '볼륨', bri: '밝기', phase: '위상 색', one: '한 색', cut: '반 자르기', axes: '축', spin: '자동 회전',
+    hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', busy2: '오비탈 불러오는 중...', back: '← 페리오딕//테이블', title: '오비탈 뷰어', plus: '+ 위상', minus: '− 위상',
+    note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
+    noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
+    hg: '지름 방향 확률 P(r)', rgPk: '가장 있을 법한 거리', rgNd: '마디', rgAt: '이 거리', rgHint: '그래프를 누르거나 끌면 그 거리를 읽어요. 세로 점선은 방사 마디(여기선 전자가 절대 안 나옴).',
+    nucHere: '<b>원자핵</b> (여기 있어요)', nucTip: n => '<b>원자핵</b> · 실제로는 이 점보다 약 ' + n + '배 작아요',
+    foot: '수소 원자(전자 1개)의 정확한 해예요. 전자가 여러 개인 원자도 모양은 비슷하지만 크기와 에너지가 달라요. 단위 Å = 10⁻¹⁰ m.', nogl: '이 기기에서는 3D(WebGL)를 그릴 수 없어요.' },
+  en: { rand: 'Random orbital', hn: 'Principal n', hl: 'Angular l', hm: 'Magnetic m', hp: 'Particles', cnt: 'Points', size: 'Point size', hv: 'View', hr: 'Rendering', pts: 'Point cloud', vol: 'Volume', bri: 'Brightness', phase: 'Phase colour', one: 'One colour', cut: 'Cut in half', axes: 'Axes', spin: 'Auto-rotate',
+    hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', busy2: 'Loading orbital...', back: '← Periodic//Table', title: 'Orbital Viewer', plus: '+ phase', minus: '− phase',
+    note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
+    noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
+    hg: 'Radial probability P(r)', rgPk: 'Most likely distance', rgNd: 'nodes', rgAt: 'At', rgHint: 'Tap or drag the graph to read a distance. Dashed lines are radial nodes (the electron is never found there).',
+    nucHere: '<b>Nucleus</b> (it is right here)', nucTip: n => '<b>Nucleus</b> · actually about ' + n + '× smaller than this dot',
+    foot: 'Exact solution for hydrogen (one electron). Atoms with more electrons have similar shapes but different sizes and energies. 1 Å = 10⁻¹⁰ m.', nogl: 'This device cannot draw 3D (WebGL).' } };
+const t = k => TX[LANG][k];
+const $ = id => document.getElementById(id);
+// 페테 오비탈 색 규칙: s 하늘 · p 연두 · d 노랑 · f 연보라 · g 민트, 부호 − 는 분홍
+const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
+const MINUS = '#ff78a0'; const PLUS_ = () => LCOL[st.l] || '#78beff';   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
+const LET = 'spdfghi';
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true };
+// ── 수학: 수소 파동 함수 (원자 단위, a0 = 1) ──
+const fact = n => { let r = 1; for(let i = 2; i <= n; i++) r *= i; return r; };
+function laguerre(k, a, x){ // L_k^a(x)
+  if(k === 0) return 1; let L0 = 1, L1 = 1 + a - x;
+  for(let i = 1; i < k; i++){ const L2 = ((2 * i + 1 + a - x) * L1 - (i + a) * L0) / (i + 1); L0 = L1; L1 = L2; }
+  return L1;
+}
+const radial = (n, l, r) => { const rho = 2 * r / n; return Math.exp(-rho / 2) * Math.pow(rho, l) * laguerre(n - l - 1, 2 * l + 1, rho); };
+function legendreP(l, m, x){ // 연관 르장드르 P_l^m(x), m ≥ 0 (콘던-쇼틀리 부호 없음)
+  let pmm = 1; const s = Math.sqrt(Math.max(0, 1 - x * x));
+  for(let i = 1; i <= m; i++) pmm *= (2 * i - 1) * s;
+  if(l === m) return pmm;
+  let pm1 = x * (2 * m + 1) * pmm; if(l === m + 1) return pm1;
+  let pl = 0; for(let ll = m + 2; ll <= l; ll++){ pl = (x * (2 * ll - 1) * pm1 - (ll + m - 1) * pmm) / (ll - m); pmm = pm1; pm1 = pl; }
+  return pl;
+}
+function realY(l, m, ct, ph){
+  const am = Math.abs(m), N = Math.sqrt((2 * l + 1) / (4 * Math.PI) * fact(l - am) / fact(l + am)), P = legendreP(l, am, ct);
+  if(m === 0) return N * P;
+  return Math.SQRT2 * N * P * (m > 0 ? Math.cos(am * ph) : Math.sin(am * ph));
+}
+function orbName(n, l, m, html){
+  const sub = s => html ? `<sub>${s}</sub>` : s;
+  const P = { '-1': 'y', 0: 'z', 1: 'x' }, D = { '-2': 'xy', '-1': 'yz', 0: 'z²', 1: 'xz', 2: 'x²−y²' },
+        F = { '-3': 'y(3x²−y²)', '-2': 'xyz', '-1': 'yz²', 0: 'z³', 1: 'xz²', 2: 'z(x²−y²)', 3: 'x(x²−3y²)' };
+  const tag = l === 1 ? P[m] : l === 2 ? D[m] : l === 3 ? F[m] : (l === 0 ? '' : 'm=' + m);
+  return n + LET[l] + (tag ? sub(tag) : '');
+}
+// ── 점 뿌리기 ──
+const rng = (() => { let s = 1234567; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; })();
+function sample(n, l, m, N){
+  const rmax = 2.2 * n * n + 6 * n + 4, K = 3000, cdf = new Float64Array(K + 1), dr = rmax / K;
+  for(let i = 1; i <= K; i++){ const r = (i - .5) * dr, R = radial(n, l, r); cdf[i] = cdf[i - 1] + r * r * R * R * dr; }
+  const tot = cdf[K]; for(let i = 1; i <= K; i++) cdf[i] /= tot;
+  let r90 = 0; for(let i = 1; i <= K; i++) if(cdf[i] >= .9){ r90 = i * dr; break; }
+  // 각 분포 최댓값 (거부 샘플링용)
+  let ymax = 0; for(let i = 0; i <= 90; i++) for(let j = 0; j < 90; j++){ const y = realY(l, m, Math.cos(i / 90 * Math.PI), j / 90 * 2 * Math.PI); ymax = Math.max(ymax, y * y); }
+  ymax *= 1.05;
+  const pos = new Float32Array(N * 3), sg = new Float32Array(N);
+  let k = 0, guard = 0;
+  while(k < N && guard < N * 400){
+    guard++;
+    const ct = rng() * 2 - 1, ph = rng() * 2 * Math.PI, y = realY(l, m, ct, ph);
+    if(rng() * ymax > y * y) continue;
+    // 반지름: 누적 분포 거꾸로 찾기
+    const u = rng(); let lo = 0, hi = K; while(lo < hi){ const mid = (lo + hi) >> 1; if(cdf[mid] < u) lo = mid + 1; else hi = mid; }
+    const r = (lo - 1 + (u - cdf[lo - 1]) / ((cdf[lo] - cdf[lo - 1]) || 1)) * dr;
+    const s = Math.sqrt(1 - ct * ct), x = r * s * Math.cos(ph), yy = r * s * Math.sin(ph), z = r * ct;
+    pos[k * 3] = x; pos[k * 3 + 1] = z; pos[k * 3 + 2] = -yy;   // 화면: z축이 위
+    sg[k] = (radial(n, l, r) * y) >= 0 ? 1 : -1;
+    k++;
+  }
+  return { pos, sg, count: k, r90 };
+}
+// ── WebGL ──
+const cv = $('cv'), gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true });
+if(!gl){ $('nogl').style.display = 'grid'; return; }
+const VS = `attribute vec3 p;attribute float s;uniform mat3 R;uniform float sc,asp,ps,cut,dpr;varying float vs;varying float vd;
+void main(){vec3 q=R*p*sc;vs=s;vd=q.z;if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
+const FS = `precision mediump float;varying float vs;varying float vd;uniform vec3 cp,cm;uniform float al;
+void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vs>0.?cp:cm;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
+const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.linkProgram(pr); gl.useProgram(pr);
+const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
+const bP = gl.createBuffer(), bS = gl.createBuffer();
+// 축 (따로 선으로)
+const AVS = `attribute vec3 p;attribute vec3 c;uniform mat3 R;uniform float sc,asp,pv;varying vec3 vc;void main(){vec3 q=R*p*sc;float w=max(.12,1.-q.z*pv);vc=c;gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);}`;
+const AFS = `precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc*.8,.8);}`;
+const apr = gl.createProgram(); gl.attachShader(apr, sh(gl.VERTEX_SHADER, AVS)); gl.attachShader(apr, sh(gl.FRAGMENT_SHADER, AFS)); gl.bindAttribLocation(apr, 0, 'p'); gl.bindAttribLocation(apr, 1, 'c'); gl.linkProgram(apr);
+const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 'sc'), asp: gl.getUniformLocation(apr, 'asp'), pv: gl.getUniformLocation(apr, 'pv') }, aAP = gl.getAttribLocation(apr, 'p'), aAC = gl.getAttribLocation(apr, 'c');
+const bA = gl.createBuffer(), bAC = gl.createBuffer(); let axReady = false;
+// ── 볼륨 렌더링: 화면 픽셀마다 광선을 쏴서 |ψ|²를 직접 계산하며 쌓음 (점 대신 연속된 구름) ──
+const VVS = `attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}`;
+const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m;uniform vec3 cp,cm;
+float lag(float k,float a,float x){if(k<.5)return 1.;float L0=1.,L1=1.+a-x;for(int i=1;i<7;i++){if(float(i)>=k-.5)break;float fi=float(i);float L2=((2.*fi+1.+a-x)*L1-(fi+a)*L0)/(fi+1.);L0=L1;L1=L2;}return L1;}
+float leg(float L,float M,float x){float pmm=1.,s=sqrt(max(0.,1.-x*x));for(int i=1;i<7;i++){if(float(i)>M+.5)break;pmm*=(2.*float(i)-1.)*s;}if(L<M+.5)return pmm;float pm1=x*(2.*M+1.)*pmm;if(L<M+1.5)return pm1;float pl=0.;for(int j=2;j<8;j++){float LL=M+float(j);if(LL>L+.5)break;pl=(x*(2.*LL-1.)*pm1-(LL+M-1.)*pmm)/(LL-M);pmm=pm1;pm1=pl;}return pl;}
+float psi(vec3 o){vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/n;float rad=exp(-rho*.5)*(l>.5?pow(rho,l):1.)*lag(n-l-1.,2.*l+1.,rho);
+float am=abs(m),Y=leg(l,am,P.z/r);if(am>.5){float ph=atan(P.y,P.x);Y*=m>0.?cos(am*ph):sin(am*ph);}return rad*Y;}
+float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 acc=vec3(0.);float aa=0.;const int N=110;float zr=Rb*sc;vec3 e0=vec3(v.x*asp,v.y,0.);
+if(length(e0.xy)>zr){gl_FragColor=vec4(0.);return;}
+float h=sqrt(max(0.,zr*zr-dot(e0.xy,e0.xy)));float dz=2.*h/float(N);
+float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+for(int i=0;i<N;i++){float t=(float(i)+jt)/float(N);vec3 q=vec3(e0.xy,-h+t*2.*h);vec3 o=(q*R)/sc;if(cut>.5&&o.x>0.)continue;
+float rr=length(o)/Rb;float f=psi(o)*pow(rr,wr),d=min(1.5,f*f*inv);if(d<1e-6)continue;
+float rim=exp(-pow((d-.22)/.07,2.))*1.25;float g=.8+.4*n3(o*.7);vec3 c=f>=0.?cp:cm;
+float w=(sqrt(d)*1.1+d*.8+rim)*g*(dz/zr)*(.65+.35*t);acc+=c*w;aa+=w;}
+vec3 col=1.-exp(-acc*lo);float al=1.-exp(-aa*lo*.9);
+gl_FragColor=vec4(col*al,al);}`;
+let vpr = null, VU = {}, aVQ = -1; const bQ = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, VFS)); gl.bindAttribLocation(vpr, 0, 'q'); gl.linkProgram(vpr);
+  if(!gl.getProgramParameter(vpr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(vpr);
+  ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
+}catch(e){ vpr = null; try{ console.warn('volume', e); }catch(_){} }
+let INV = 1;
+// JS 쪽 같은 식(정규화 상수 없이)으로 최댓값 → 셰이더 밝기 기준
+const psiU = (x, y, z) => { const r = Math.hypot(x, y, z) + 1e-6, ct = z / r, am = Math.abs(st.m); let Y = legendreP(st.l, am, ct); if(am) { const ph = Math.atan2(y, x); Y *= st.m > 0 ? Math.cos(am * ph) : Math.sin(am * ph); } return radial(st.n, st.l, r) * Y; };
+let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true;
+const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+let busyTk = 0;
+function upload(){
+  const tk = ++busyTk, t0 = performance.now();   // 로딩 문구는 최소 0.5초 떠 있게 (과산, 3.5초였다가 줄임)
+  $('busy').textContent = t(Math.random() < .5 ? 'busy' : 'busy2'); $('busy').classList.add('on');
+  setTimeout(() => {
+    const S = sample(st.n, st.l, st.m, st.N);
+    COUNT = S.count; R90 = S.r90 || 1;
+    { // 밝기 기준: ψ·(r/Rb)^WR 의 최댓값 = 1 (앱 오비탈 크게 보기 볼륨과 같은 보정: 바깥 덩이는 부피가 커서 |ψ|²가 묽음)
+      const P = S.pos, K = Math.min(S.count, 40000), Rb = R90 * 1.7, WR = st.l ? .7 : .5; let mx = 1e-30;
+      for(let i = 0; i < K; i++){ const x = P[i * 3], y = -P[i * 3 + 2], z = P[i * 3 + 1], f = psiU(x, y, z) * Math.pow(Math.hypot(x, y, z) / Rb, WR); if(f * f > mx) mx = f * f; } INV = 1 / mx; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, S.pos, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, S.sg, gl.STATIC_DRAW);
+    const L = R90 * 1.25, AP = new Float32Array([-L, 0, 0, L, 0, 0, 0, -L, 0, 0, L, 0, 0, 0, -L, 0, 0, L]), ACo = new Float32Array([1, .45, .45, 1, .45, .45, .45, .6, 1, .45, .6, 1, .45, 1, .6, .45, 1, .6]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, AP, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.bufferData(gl.ARRAY_BUFFER, ACo, gl.STATIC_DRAW); axReady = true;
+    setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 500 - (performance.now() - t0))); dirty = true; info();
+  }, 20);
+}
+function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr ? .85 : 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
+function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  // 열 우선: yaw(y축) 다음 pitch(x축)
+  return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
+// 축 이름 자리: 화면 좌표계 p → 물리 좌표 (x, y, z) = (p.x, −p.z, p.y). 축 끝 조금 바깥(1.12배)에
+function axLabels(M, sc, asp){
+  const on = st.axes, L = R90 * 1.25 * 1.12, pv = st.vol && vpr ? 0 : .25, W = cv.clientWidth, H = cv.clientHeight;
+  [['axX', [L, 0, 0]], ['axY', [0, 0, -L]], ['axZ', [0, L, 0]]].forEach(([id, p]) => {
+    const el = $(id); if(!el) return; if(!on){ el.style.display = 'none'; return; }
+    const qx = (M[0] * p[0] + M[3] * p[1] + M[6] * p[2]) * sc, qy = (M[1] * p[0] + M[4] * p[1] + M[7] * p[2]) * sc, qz = (M[2] * p[0] + M[5] * p[1] + M[8] * p[2]) * sc, w = 1 - qz * pv;
+    if(w < .12){ el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.left = (W / 2 * (1 + qx / asp / w)) + 'px'; el.style.top = (H / 2 * (1 - qy / w)) + 'px'; el.style.opacity = qz < -.05 ? .75 : 1;
+  });
+}
+// 원자핵: 양성자 지름 1.68 fm ÷ 보어 반지름 52,918 fm = 보어 단위 지름 3.17e-5 → 지금 확대 배율로 몇 픽셀인지 계산
+let nucHover = false;
+function nucUI(){
+  const tip = $('nucTip'); if(!tip) return;
+  const maxZ = zoom >= 5.99;
+  if(nucHover){ const asp = cv.clientWidth / cv.clientHeight, sc = .62 / R90 * zoom * Math.min(1, asp), px = 3.17e-5 * sc * cv.clientHeight / 2, n = 1 / px;
+    const r = Math.pow(10, Math.floor(Math.log10(n)) - 1), nn = Math.round(n / r) * r;
+    tip.innerHTML = (typeof TX[LANG].nucTip === 'function' ? TX[LANG].nucTip : TX.ko.nucTip)(nn.toLocaleString(LANG === 'en' ? 'en-US' : 'ko-KR')); tip.classList.add('on'); tip.classList.remove('far'); }
+  else if(maxZ){ tip.innerHTML = TX[LANG].nucHere; tip.classList.add('on', 'far'); }
+  else tip.classList.remove('on');
+}
+{ const nb = $('nuc'); nb.addEventListener('pointerenter', () => { nucHover = true; nucUI(); }); nb.addEventListener('pointerleave', () => { nucHover = false; nucUI(); });
+  nb.addEventListener('click', e => { e.stopPropagation(); nucHover = !nucHover; nucUI(); }); }
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - lastT) / 1000 || 0); lastT = now;
+  if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
+  resize(); if(!dirty) return; dirty = false; nucUI();
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
+  if(st.axes && axReady){ gl.useProgram(apr); gl.disable(gl.BLEND);
+    gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(1); }
+  const one = hex(LCOL[st.l] || '#78beff');
+  if(st.vol && vpr){
+    gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
+    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, st.l ? .7 : .5); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
+    gl.uniform1f(VU.n, st.n); gl.uniform1f(VU.l, st.l); gl.uniform1f(VU.m, st.m);
+    gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
+    return;
+  }
+  gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.uniformMatrix3fv(U.R, false, M); gl.uniform1f(U.sc, sc); gl.uniform1f(U.asp, asp);
+  gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
+  gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
+  gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
+  gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
+  if(COUNT) gl.drawArrays(gl.POINTS, 0, COUNT);
+}
+// ── 조작 ──
+let drag = null; const pts = new Map(); let pin = null;
+cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, yaw, pitch };
+  if(pts.size === 2){ const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; drag = null; } });
+cv.addEventListener('pointermove', e => { if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if(pin && pts.size === 2){ const [a, b] = [...pts.values()]; zoom = Math.max(.3, Math.min(6, pin.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pin.d)); dirty = true; }
+  else if(drag){ yaw = drag.yaw + (e.clientX - drag.x) * .008; pitch = Math.max(-1.5, Math.min(1.5, drag.pitch + (e.clientY - drag.y) * .008)); dirty = true; } });
+const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pin = null; if(!pts.size) drag = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.3, Math.min(6, zoom * Math.exp(-e.deltaY * .0012))); dirty = true; }, { passive: false });
+// ── UI ──
+const chip = (lab, on, dis) => `<button class="chip${on ? ' on' : ''}"${dis ? ' disabled' : ''}>${lab}</button>`;
+function rows(){
+  $('rowN').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => chip(n, n === st.n)).join('');
+  $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], l === st.l, l >= st.n)).join('');
+  const ms = []; for(let m = -st.l; m <= st.l; m++) ms.push(m);
+  $('rowM').innerHTML = ms.map(m => chip(st.l > 0 && st.l <= 3 ? orbName(st.n, st.l, m, true).replace(/^\d+[a-z]/, '').replace(/^<sub>|<\/sub>$/g, '') || '0' : (m > 0 ? '+' : '') + m, m === st.m)).join('');
+  [...$('rowN').children].forEach((b, i) => b.onclick = () => set(i + 1, Math.min(st.l, i), null));
+  [...$('rowL').children].forEach((b, i) => b.onclick = () => { if(i < st.n) set(st.n, i, null); });
+  [...$('rowM').children].forEach((b, i) => b.onclick = () => set(st.n, st.l, ms[i]));
+}
+function set(n, l, m){ st.n = n; st.l = Math.min(l, n - 1); st.m = m == null ? Math.max(-st.l, Math.min(st.l, st.m)) : m; rows(); upload(); }
+// 지름 방향 확률 P(r) = r²R² (껍질 하나 두께마다 전자가 있을 확률) — 마디·최빈 거리 표시, 누르면 그 거리 읽기
+const RG = { cur: null };
+function rgData(){
+  const n = st.n, l = st.l, rmax = R90 * 1.7, K = 400, P = new Float64Array(K + 1); let mx = 0, pk = 0;
+  for(let i = 0; i <= K; i++){ const r = i / K * rmax, R = radial(n, l, r), v = r * r * R * R; P[i] = v; if(v > mx){ mx = v; pk = r; } }
+  const nodes = []; let prev = radial(n, l, rmax * 1e-4);
+  for(let i = 1; i <= K; i++){ const r = i / K * rmax, v = radial(n, l, r); if(v * prev < 0) nodes.push(r - rmax / K / 2); if(v !== 0) prev = v; }
+  return { P, mx, pk, nodes, rmax, K };
+}
+function rgDraw(){
+  const c = $('rg'); if(!c) return; const d = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if(!W) return;
+  if(c.width !== Math.round(W * d)){ c.width = Math.round(W * d); c.height = Math.round(H * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const D = RG.data || (RG.data = rgData()), pl = 8, pr = 8, pt = 10, pb = 18, w = W - pl - pr, h = H - pt - pb, X = r => pl + r / D.rmax * w, Y = v => pt + h - v / D.mx * h;
+  const col = LCOL[st.l] || '#78beff';
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(pl, pt + h + .5); g.lineTo(pl + w, pt + h + .5); g.stroke();
+  // 눈금 (Å)
+  g.fillStyle = 'rgba(200,206,240,.55)'; g.font = '9px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
+  const maxA = D.rmax * .529, step = [1, 2, 5, 10, 20, 50, 100].find(s => maxA / s <= 6) || 100;
+  for(let a = 0; a <= maxA; a += step){ const x = X(a / .529); g.fillRect(x, pt + h, 1, 3); g.fillText(a + (a === 0 ? '' : ''), x, H - 4); }
+  g.textAlign = 'right'; g.fillText('Å', W - 2, H - 4);
+  // 마디
+  g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,120,160,.6)';
+  D.nodes.forEach(r => { g.beginPath(); g.moveTo(X(r) + .5, pt); g.lineTo(X(r) + .5, pt + h); g.stroke(); }); g.setLineDash([]);
+  // 곡선
+  const grd = g.createLinearGradient(0, pt, 0, pt + h); grd.addColorStop(0, col + '66'); grd.addColorStop(1, col + '08');
+  g.beginPath(); g.moveTo(X(0), Y(0)); for(let i = 0; i <= D.K; i++) g.lineTo(X(i / D.K * D.rmax), Y(D.P[i])); g.lineTo(X(D.rmax), pt + h); g.closePath(); g.fillStyle = grd; g.fill();
+  g.beginPath(); for(let i = 0; i <= D.K; i++){ const x = X(i / D.K * D.rmax), y = Y(D.P[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
+  // 최빈 거리
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(X(D.pk), Y(D.mx), 2.6, 0, 7); g.fill();
+  // 누른 자리
+  if(RG.cur != null){ const r = RG.cur, i = Math.round(r / D.rmax * D.K), v = D.P[Math.max(0, Math.min(D.K, i))];
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(X(r) + .5, pt); g.lineTo(X(r) + .5, pt + h); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(X(r), Y(v), 3, 0, 7); g.fill(); }
+  const A = r => (r * .529).toFixed(r * .529 < 10 ? 2 : 1) + ' Å';
+  let cap = `${t('rgPk')} <b>${A(D.pk)}</b>`;
+  if(D.nodes.length) cap += ` · ${t('rgNd')} ${D.nodes.map(r => '<b>' + A(r) + '</b>').join(', ')}`;
+  if(RG.cur != null){ const i = Math.round(RG.cur / D.rmax * D.K); cap += `<br>${t('rgAt')} <b>${A(RG.cur)}</b> → P = <b>${(D.P[Math.max(0, Math.min(D.K, i))] / D.mx * 100).toFixed(0)}%</b> (${LANG === 'en' ? 'of the peak' : '꼭대기 대비'})`; }
+  else cap += `<br>${t('rgHint')}`;
+  $('rgCap').innerHTML = cap;
+}
+{ const c = $('rg'); const pick = e => { const b = c.getBoundingClientRect(), D = RG.data; if(!D) return; RG.cur = Math.max(0, Math.min(1, (e.clientX - b.left - 8) / (b.width - 16))) * D.rmax; rgDraw(); };
+  let down = false; c.addEventListener('pointerdown', e => { down = true; c.setPointerCapture(e.pointerId); pick(e); }); c.addEventListener('pointermove', e => { if(down) pick(e); });
+  c.addEventListener('pointerup', () => { down = false; }); c.addEventListener('pointercancel', () => { down = false; });
+  addEventListener('resize', () => rgDraw()); }
+function info(){
+  RG.data = null; RG.cur = null; rgDraw();
+  const nm = orbName(st.n, st.l, st.m, true);
+  // 오디오와이드 ²·³ 대신 진짜 윗첨자
+  $('bigName').innerHTML = nm.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>'); $('bigSub').textContent = `n ${st.n} · l ${st.l} · m ${st.m}`;
+  $('iRad').textContent = st.n - st.l - 1; $('iAng').textContent = st.l;
+  $('iE').textContent = (-13.6 / (st.n * st.n)).toFixed(st.n > 3 ? 2 : 1).replace('-', '−') + ' eV';
+  $('iR').textContent = (R90 * .529).toFixed(R90 * .529 < 10 ? 1 : 0) + ' Å';
+  document.title = orbName(st.n, st.l, st.m) + ' · ' + t('title');
+  try{ history.replaceState(null, '', `#${st.n}${LET[st.l]}${st.m}`); }catch(e){}
+  legend();
+}
+function legend(){ $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
+function texts(){
+  document.documentElement.lang = LANG; try{ rgDraw(); }catch(e){}
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); $('foot').textContent = t('foot'); $('busy').textContent = t('busy'); $('back').textContent = t('back'); $('nogl').textContent = t('nogl');
+  $('hud').querySelector('h1 span').textContent = t('title'); $('lang').textContent = LANG === 'ko' ? 'EN' : '한국어'; legend();
+}
+$('rand').onclick = () => { const n = 1 + Math.floor(Math.random() * 7), l = Math.floor(Math.random() * n), m = Math.floor(Math.random() * (2 * l + 1)) - l; set(n, l, m); };
+$('cnt').oninput = e => { st.N = +e.target.value; $('cntV').textContent = st.N.toLocaleString(); };
+$('cnt').onchange = () => upload();
+$('size').oninput = e => { st.size = +e.target.value; $('sizeV').textContent = st.size.toFixed(1); dirty = true; };
+const tog = (id, k, after) => $(id).onclick = () => { st[k] = !st[k]; $(id).classList.toggle('on', st[k]); dirty = true; after && after(); };
+$('cPhase').onclick = () => { st.phase = true; $('cPhase').classList.add('on'); $('cOne').classList.remove('on'); dirty = true; legend(); };
+$('cOne').onclick = () => { st.phase = false; $('cOne').classList.add('on'); $('cPhase').classList.remove('on'); dirty = true; legend(); };
+tog('cut', 'cut'); tog('axes', 'axes'); tog('spin', 'spin');
+const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); dirty = true; resize(); };
+$('mPts').onclick = () => mode(false); $('mVol').onclick = () => mode(true);
+if(!vpr) $('mVol').disabled = true;
+$('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.bri.toFixed(1); dirty = true; };
+$('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; texts(); info(); };
+// 주소 #3d0 같은 걸로 바로 열기
+try{ const h = (location.hash || '').match(/^#(\d)([spdfghi])(-?\d)$/); if(h){ const n = +h[1], l = LET.indexOf(h[2]), m = +h[3]; if(n >= 1 && n <= 7 && l < n && Math.abs(m) <= l){ st.n = n; st.l = l; st.m = m; } } }catch(e){}
+texts(); rows(); upload(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
