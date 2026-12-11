@@ -110,7 +110,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     <div class="sec"><h3 data-t="hh">혼성 오비탈</h3><div class="row" id="rowH"></div><div class="hint" id="hyHint"></div></div>
     <div class="sec"><h3 data-t="hmo">분자 오비탈</h3><div class="row" id="rowMO"></div><div class="hint" id="moHint"></div></div>
     <div class="sec"><h3 data-t="hz">원자</h3><select id="elSel"></select>
-      <div class="row" style="margin-top:8px"><button class="chip" id="real" data-t="real">실제 크기 비율</button><button class="chip" id="fillBtn">▶ <span data-t="fill">전자 채우기</span></button></div>
+      <div class="row" style="margin-top:8px"><button class="chip" id="real" data-t="real">실제 크기 비율</button><button class="chip" id="allBtn" data-t="allAtom">전체 보기</button><button class="chip" id="fillBtn">▶ <span data-t="fill">전자 채우기</span></button></div>
       <div id="fillUI" style="display:none;margin-top:10px"><div class="row" id="rowFill"></div><div class="hint" id="fillCnt"></div>
         <div class="row" style="margin-top:6px"><button class="chip" id="fAll" data-t="fAll">전체 표시</button><button class="chip" id="fOut" data-t="fOut">최외각</button><button class="chip" id="fNone" data-t="fNone">전체 숨기기</button><button class="chip" id="fBoost" data-t="fBoost">가독성 보정</button></div></div>
       <div class="hint" id="elHint"></div></div>
@@ -163,6 +163,7 @@ const TX = {
     hyAll: '「전부」에서 색은 파동 함수 부호가 아니라 어느 혼성 오비탈인지(#1~#4)를 나타내요. 그 자리에서 가장 센 혼성 오비탈의 색으로 칠했어요. 분홍은 어느 쪽이든 − 부호예요(위상 색일 때).',
     fAll: '전체 표시', fOut: '최외각', fNone: '전체 숨기기', fBoost: '가독성 보정', fShow: '표시 중인 부껍질', boostHint: '가독성 보정: 점 위치·개수는 그대로 두고, 안쪽 껍질만 흐리게 그린 시각적 보정이에요. 실제 확률 밀도와는 달라요.',
     eReal: '실제 전자 수', eN: k => '전자 ' + k + '개', eShots: '찍은 자리', eEmpty: '(비어 있는 오비탈이라 전자 1개를 넣어 봤어요)', eHint: '진짜 들어 있는 전자 수만큼만 빛점으로 보여 줘요. 빛점은 확률 분포를 따라 떠돌고(메트로폴리스 방법), 지나간 자리가 쌓이면 오비탈 구름이 돼요. 전자가 실제로 이렇게 움직이는 건 아니에요. 확률 분포에서 자리를 뽑는 계산 방법이에요.',
+    allAtom: '전체 보기', allHint: '이 원자의 모든 오비탈을 한 번에 겹친 모습이에요. 위 칩으로 부껍질을 켜고 끌 수 있어요.',
     hmo: '분자 오비탈', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p)로 계산했어요.',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
@@ -182,6 +183,7 @@ const TX = {
     hyAll: 'In All, the colours show which hybrid it is (#1–#4), not the sign of the wavefunction: each spot takes the colour of the strongest hybrid there. Pink is a − sign for any of them (with phase colours on).',
     fAll: 'Show all', fOut: 'Outermost', fNone: 'Hide all', fBoost: 'Readability boost', fShow: 'Subshells shown', boostHint: 'Readability boost: dots stay where they are; inner shells are only drawn fainter. A visual aid, not the real probability density.',
     eReal: 'Real electron count', eN: k => k + (k === 1 ? ' electron' : ' electrons'), eShots: 'spots sampled', eEmpty: '(this orbital is empty, so one electron was added)', eHint: 'Only as many glowing dots as there are real electrons. Each wanders following the probability distribution (the Metropolis method) and the spots it visits build up the orbital cloud. Electrons do not actually move like this; it is a way of drawing positions from the probability.',
+    allAtom: 'Whole atom', allHint: 'Every orbital of this atom overlapped at once. Use the chips above to show or hide subshells.',
     hmo: 'Molecular orbitals', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge).',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
@@ -199,7 +201,7 @@ const $ = id => document.getElementById(id);
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
 const MINUS = '#ff78a0'; const PLUS_ = () => st.mode === 'mo' ? LCOL[MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
-const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
 // ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
 const R2 = Math.SQRT1_2, R3 = 1 / Math.sqrt(3), R6 = 1 / Math.sqrt(6), R23 = Math.sqrt(2 / 3);
 const HYB = {
@@ -484,7 +486,7 @@ function upload(){
     const mo = st.mode === 'mo' ? MOS[st.mo] : null, fl = st.mode === 'fill';
     const set = !mo && !fl && st.hy ? HYB[st.hy] : null, S = fl ? buildFill(st.Z, st.N) : mo ? sampleMO(mo, st.N) : set ? sampleHyb(st.n, set, st.hk > 0 ? st.hk - 1 : -1, st.N) : sample(st.n, st.l, st.m, st.N);
     COUNT = S.count; R90 = S.r90 || 1; FILL = fl ? S : null;
-    st.fvis = null; if(fl){ st.fillStep = 0; COUNT = 0; fillPlay(); } fillUI();
+    st.fvis = null; if(fl && st.fillAll){ st.fillStep = S.segs.length; COUNT = S.count; } else if(fl){ st.fillStep = 0; COUNT = 0; fillPlay(); } fillUI();
     { // 밝기 기준: ψ·(r/Rb)^WR 의 최댓값 = 1 (앱 오비탈 크게 보기 볼륨과 같은 보정: 바깥 덩이는 부피가 커서 |ψ|²가 묽음)
       const P = S.pos, K = Math.min(S.count, 40000), Rb = R90 * 1.7, WR = wrNow(); let mx = 1e-30;
       for(let i = 0; i < K; i++){ const x = P[i * 3], y = -P[i * 3 + 2], z = P[i * 3 + 1], w = Math.pow(Math.hypot(x, y, z) / Rb, WR);
@@ -601,7 +603,7 @@ function rows(){
   $('rowMO').innerHTML = mk.map(k => chip(MOS[k].nm, st.mode === 'mo' && st.mo === k)).join('');
   [...$('rowMO').children].forEach((b, i) => b.onclick = () => { fillStop(); st.mode = 'mo'; st.mo = mk[i]; rows(); upload(); });
   $('moHint').textContent = st.mode === 'mo' ? t('moHint') : '';
-  $('fillBtn').innerHTML = st.mode === 'fill' ? '■ ' + t('stop') : '▶ ' + t('fill');
+  $('fillBtn').innerHTML = st.mode === 'fill' && !st.fillAll ? '■ ' + t('stop') : '▶ ' + t('fill'); $('allBtn').classList.toggle('on', st.mode === 'fill' && st.fillAll);
   document.body.classList.toggle('m-orb', st.mode === 'orb'); try{ elUI(); }catch(e){}
   // 혼성 줄: 없음 / sp / sp² / sp³ (n ≥ 2), 고르면 l·m 대신 혼성 번호
   const hs = ['', 'sp', 'sp2', 'sp3'];
@@ -689,7 +691,7 @@ function info(){
     $('iRad').textContent = '—'; $('iAng').textContent = '—'; $('iE').textContent = '—';
     const ra = R90 * .529; $('iR').textContent = ra.toFixed(ra < 1 ? 3 : ra < 10 ? 2 : 1) + ' Å';
     document.title = (fl ? SYM[st.Z - 1] : o.nm) + ' · ' + t('title');
-    try{ history.replaceState(null, '', fl ? '#fillz' + st.Z : '#mo_' + st.mo); }catch(e){}
+    try{ history.replaceState(null, '', fl ? (st.fillAll ? '#allz' : '#fillz') + st.Z : '#mo_' + st.mo); }catch(e){}
     legend(); return;
   }
   const Zf = ZS(), el = st.Z > 1 ? SYM[st.Z - 1] + ' · ' : '';
@@ -721,10 +723,12 @@ function elUI(){
   const sel = $('elSel'); const v = st.Z;
   sel.innerHTML = SYM.map((sy, i) => `<option value="${i + 1}">${i + 1} ${sy}${LANG === 'en' ? '' : ' ' + KNM[i]}${i === 0 ? (LANG === 'en' ? ' (exact)' : ' (정확)') : ''}</option>`).join('');
   sel.value = v; $('real').classList.toggle('on', st.real);
-  $('elHint').textContent = st.mode === 'fill' ? t('fillHint') : (st.Z > 1 ? t('elHint') + ' ' : '') + (st.real ? t('realHint') : '');
+  $('elHint').textContent = st.mode === 'fill' ? t(st.fillAll ? 'allHint' : 'fillHint') : (st.Z > 1 ? t('elHint') + ' ' : '') + (st.real ? t('realHint') : '');
 }
 $('elSel').onchange = e => { st.Z = +e.target.value; elUI(); if(st.mode === 'mo') return; upload(); };
-$('fillBtn').onclick = () => { if(st.mode === 'fill'){ fillStop(); st.mode = 'orb'; rows(); upload(); return; }
+$('allBtn').onclick = () => { if(st.mode === 'fill' && st.fillAll){ st.mode = 'orb'; rows(); upload(); return; }
+  fillStop(); st.mode = 'fill'; st.fillAll = true; if(st.vol) mode(false); rows(); upload(); };
+$('fillBtn').onclick = () => { if(st.mode === 'fill' && st.fillAll) st.mode = 'orb'; st.fillAll = false; if(st.mode === 'fill'){ fillStop(); st.mode = 'orb'; rows(); upload(); return; }
   st.mode = 'fill'; if(st.vol) mode(false); rows(); upload(); };
 // 채우기 재생: 부껍질 하나씩 (0.65초마다), 끝나면 멈춤
 function fillPlay(){ clearInterval(fillT); const F = FILL; if(!F) return; let i = 0;
@@ -787,12 +791,13 @@ $('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.b
 $('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; try{ localStorage.setItem('pt_lang', LANG); }catch(e){} texts(); elUI(); rows(); info(); eUI(); };
 // 주소 #3d0 같은 걸로 바로 열기
 // 지난번 설정 불러오기: 보기 설정은 늘, 오비탈은 주소(#…)가 없을 때만
-const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo'];
+const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo', 'fillAll'];
 try{ const P = JSON.parse(localStorage.getItem('pt_orbv') || 'null');
-  if(P){ PREF_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(!location.hash) ORB_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(st.mode === 'fill') st.mode = 'orb'; } }catch(e){}
+  if(P){ PREF_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(!location.hash) ORB_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(st.mode === 'fill' && !st.fillAll) st.mode = 'orb'; } }catch(e){}
 try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[1] >= 1 && +zm[1] <= 118) st.Z = +zm[1];
   const mm = hs.match(/^#mo_(\w+)/); if(mm && MOS[mm[1]]){ st.mode = 'mo'; st.mo = mm[1]; }
   if(/^#fillz/.test(hs)) st.mode = 'fill';
+  if(/^#allz/.test(hs)){ st.mode = 'fill'; st.fillAll = true; }
   const hh = hs.match(/^#(\d)(sp[23]?)h(\d)/); if(hh){ const n = +hh[1], k = +hh[3]; if(n >= 2 && n <= 7 && k <= HYB[hh[2]].length){ st.n = n; st.hy = hh[2]; st.hk = k; st.l = 1; } }
   const h = hs.match(/^#(\d)([spdfghi])(-?\d)/); if(h && !hh){ const n = +h[1], l = LET.indexOf(h[2]), m = +h[3]; if(n >= 1 && n <= 7 && l < n && Math.abs(m) <= l){ st.n = n; st.l = l; st.m = m; } } }catch(e){}
 // 불러온 설정을 화면에 반영
@@ -800,7 +805,7 @@ $('cnt').value = st.N; $('cntV').textContent = st.N.toLocaleString(); $('size').
 $('cPhase').classList.toggle('on', st.phase); $('cOne').classList.toggle('on', !st.phase); ['cut', 'axes', 'spin'].forEach(k => $(k).classList.toggle('on', st[k]));
 if(st.vol) mode(true);
 // 바뀔 때마다 저장 (1초마다 비교)
-{ let last = ''; setInterval(() => { const o = {}; PREF_KEYS.concat(ORB_KEYS).forEach(k => o[k] = st[k]); if(o.mode === 'fill') o.mode = 'orb'; const j = JSON.stringify(o); if(j !== last){ last = j; try{ localStorage.setItem('pt_orbv', j); }catch(e){} } }, 1000); }
+{ let last = ''; setInterval(() => { const o = {}; PREF_KEYS.concat(ORB_KEYS).forEach(k => o[k] = st[k]); if(o.mode === 'fill' && !o.fillAll) o.mode = 'orb'; const j = JSON.stringify(o); if(j !== last){ last = j; try{ localStorage.setItem('pt_orbv', j); }catch(e){} } }, 1000); }
 texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
