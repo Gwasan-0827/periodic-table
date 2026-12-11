@@ -250,7 +250,7 @@ let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 let busyTk = 0;
 function upload(){
-  const tk = ++busyTk, t0 = performance.now();   // 로딩 문구는 최소 3.5초 떠 있게 (과산)
+  const tk = ++busyTk, t0 = performance.now();   // 로딩 문구는 최소 0.5초 떠 있게 (과산, 3.5초였다가 줄임)
   $('busy').textContent = t(Math.random() < .5 ? 'busy' : 'busy2'); $('busy').classList.add('on');
   setTimeout(() => {
     const S = sample(st.n, st.l, st.m, st.N);
@@ -262,7 +262,7 @@ function upload(){
     gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, S.sg, gl.STATIC_DRAW);
     const L = R90 * 1.25, A = new Float32Array([-L, 0, 0, 1, .45, .45, L, 0, 0, 1, .45, .45, 0, -L, 0, .45, .6, 1, 0, L, 0, .45, .6, 1, 0, 0, -L, .45, 1, .6, 0, 0, L, .45, 1, .6]);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, A, gl.STATIC_DRAW);
-    setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 3500 - (performance.now() - t0))); dirty = true; info();
+    setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 500 - (performance.now() - t0))); dirty = true; info();
   }, 20);
 }
 function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr ? .85 : 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
