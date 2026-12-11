@@ -207,16 +207,16 @@ void main(){vec3 q=R*p*sc;vs=s;vd=q.z;if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-
 const FS = `precision mediump float;varying float vs;varying float vd;uniform vec3 cp,cm;uniform float al;
 void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vs>0.?cp:cm;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
 const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
-const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.linkProgram(pr); gl.useProgram(pr);
 const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
 const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
 const bP = gl.createBuffer(), bS = gl.createBuffer();
 // 축 (따로 선으로)
 const AVS = `attribute vec3 p;attribute vec3 c;uniform mat3 R;uniform float sc,asp,pv;varying vec3 vc;void main(){vec3 q=R*p*sc;float w=max(.12,1.-q.z*pv);vc=c;gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);}`;
 const AFS = `precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc*.8,.8);}`;
-const apr = gl.createProgram(); gl.attachShader(apr, sh(gl.VERTEX_SHADER, AVS)); gl.attachShader(apr, sh(gl.FRAGMENT_SHADER, AFS)); gl.linkProgram(apr);
+const apr = gl.createProgram(); gl.attachShader(apr, sh(gl.VERTEX_SHADER, AVS)); gl.attachShader(apr, sh(gl.FRAGMENT_SHADER, AFS)); gl.bindAttribLocation(apr, 0, 'p'); gl.bindAttribLocation(apr, 1, 'c'); gl.linkProgram(apr);
 const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 'sc'), asp: gl.getUniformLocation(apr, 'asp'), pv: gl.getUniformLocation(apr, 'pv') }, aAP = gl.getAttribLocation(apr, 'p'), aAC = gl.getAttribLocation(apr, 'c');
-const bA = gl.createBuffer();
+const bA = gl.createBuffer(), bAC = gl.createBuffer(); let axReady = false;
 // ── 볼륨 렌더링: 화면 픽셀마다 광선을 쏴서 |ψ|²를 직접 계산하며 쌓음 (점 대신 연속된 구름) ──
 const VVS = `attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}`;
 const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m;uniform vec3 cp,cm;
@@ -239,7 +239,7 @@ vec3 col=1.-exp(-acc*lo);float al=1.-exp(-aa*lo*.9);
 gl_FragColor=vec4(col*al,al);}`;
 let vpr = null, VU = {}, aVQ = -1; const bQ = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, VFS)); gl.linkProgram(vpr);
+try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, VFS)); gl.bindAttribLocation(vpr, 0, 'q'); gl.linkProgram(vpr);
   if(!gl.getProgramParameter(vpr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(vpr);
   ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
 }catch(e){ vpr = null; try{ console.warn('volume', e); }catch(_){} }
@@ -260,8 +260,8 @@ function upload(){
       for(let i = 0; i < K; i++){ const x = P[i * 3], y = -P[i * 3 + 2], z = P[i * 3 + 1], f = psiU(x, y, z) * Math.pow(Math.hypot(x, y, z) / Rb, WR); if(f * f > mx) mx = f * f; } INV = 1 / mx; }
     gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, S.pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, S.sg, gl.STATIC_DRAW);
-    const L = R90 * 1.25, A = new Float32Array([-L, 0, 0, 1, .45, .45, L, 0, 0, 1, .45, .45, 0, -L, 0, .45, .6, 1, 0, L, 0, .45, .6, 1, 0, 0, -L, .45, 1, .6, 0, 0, L, .45, 1, .6]);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, A, gl.STATIC_DRAW);
+    const L = R90 * 1.25, AP = new Float32Array([-L, 0, 0, L, 0, 0, 0, -L, 0, 0, L, 0, 0, 0, -L, 0, 0, L]), ACo = new Float32Array([1, .45, .45, 1, .45, .45, .45, .6, 1, .45, .6, 1, .45, 1, .6, .45, 1, .6]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, AP, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.bufferData(gl.ARRAY_BUFFER, ACo, gl.STATIC_DRAW); axReady = true;
     setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 500 - (performance.now() - t0))); dirty = true; info();
   }, 20);
 }
@@ -299,10 +299,10 @@ function frame(now){
   resize(); if(!dirty) return; dirty = false; nucUI();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
-  if(st.axes){ gl.useProgram(apr); gl.disable(gl.BLEND);
+  if(st.axes && axReady){ gl.useProgram(apr); gl.disable(gl.BLEND);
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(aAP); gl.vertexAttribPointer(aAP, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(aAC); gl.vertexAttribPointer(aAC, 3, gl.FLOAT, false, 24, 12);
-    gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(aAC); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(1); }
   const one = hex(LCOL[st.l] || '#78beff');
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
