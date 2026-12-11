@@ -6424,7 +6424,8 @@ const CHANGELOG = [
     "액체를 얼린 채로 다른 탭에 갔다 오면 얼음이 네모 칸으로 보이던 버그 고침",
     "숨은 업적 하나 추가 (힌트: 달력을 보세요)",
     "학습 › 탐구에 「확대하기」: 물 한 방울에서 시작해 물 분자 → 원자 → 텅 빈 원자 속 → 원자핵 → 양성자(쿼크 3개 + 글루온) → 쿼크 → 아무도 모르는 영역까지 계속 확대해 봐요",
-    "확대하기의 양성자·쿼크 단계를 원자핵 탐색기 쿼크 그림으로: Y자 글루온 끈, 에너지 구슬, 전하 배지(+⅔, −⅓), 1.4초마다 바뀌는 색전하. 더 확대하면 위 쿼크 하나로 따라 들어가요"],
+    "확대하기의 양성자·쿼크 단계를 원자핵 탐색기 쿼크 그림으로: Y자 글루온 끈, 에너지 구슬, 전하 배지(+⅔, −⅓), 1.4초마다 바뀌는 색전하. 더 확대하면 위 쿼크 하나로 따라 들어가요",
+    "확대하기의 글루온 끈을 Y자 대신 삼각형으로 (쿼크 둘씩 바로 이어져요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6556,7 +6557,8 @@ const CHANGELOG = [
     "Fixed frozen liquids turning into plain square tiles after switching tabs and coming back",
     "One more hidden achievement (hint: check the calendar)",
     "New Learn › Explore tab, Zoom in: start from a drop of water and keep zooming through molecules, an atom, the empty space inside it, the nucleus, a proton (three quarks and gluons), a single quark and on into the unknown",
-    "The proton and quark steps of Zoom in now use the nucleus explorer’s quark art: Y-shaped gluon strings, glowing beads, charge badges (+⅔, −⅓) and colour charges that swap every 1.4 s. Zoom further and you follow one up quark in"],
+    "The proton and quark steps of Zoom in now use the nucleus explorer’s quark art: Y-shaped gluon strings, glowing beads, charge badges (+⅔, −⅓) and colour charges that swap every 1.4 s. Zoom further and you follow one up quark in",
+    "Zoom in’s gluon strings are now a triangle instead of a Y, linking each pair of quarks directly"],
     },
   },
   {
@@ -74420,12 +74422,10 @@ void main(){
       const Q = QK.map((q, i) => ({ q, col: COL[(q.ci + shift) % 3], x: ox + q.x * rp + Math.cos(t * 1.7 + i * 2) * Math.min(.035 * rp, 3), y: oy + q.y * rp + Math.sin(t * 2.1 + i * 2.6) * Math.min(.035 * rp, 3) }));   // 떨림은 화면 기준 최대 3칸 (깊이 확대해도 쿼크가 화면 밖으로 튀지 않게)
       const br = Math.max(9, Math.min(34, rp * .17));
       g.save(); g.globalAlpha = qA;
-      const jx = (Q[0].x + Q[1].x + Q[2].x) / 3, jy = (Q[0].y + Q[1].y + Q[2].y) / 3;
-      Q.forEach((o, i) => { const dx = jx - o.x, dy = jy - o.y, d = Math.hypot(dx, dy) || 1, k = Math.min(.9, br / d); tube(g, o.x + dx * k, o.y + dy * k, jx, jy, o.col, t, 0, i * 2.1, br / 24); });
-      g.globalCompositeOperation = 'lighter';
-      const jg = g.createRadialGradient(jx, jy, 0, jx, jy, br * .7); jg.addColorStop(0, 'rgba(255,255,255,.95)'); jg.addColorStop(.4, 'rgba(255,255,255,.35)'); jg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = jg; g.beginPath(); g.arc(jx, jy, br * .7, 0, 6.283); g.fill();
-      g.globalCompositeOperation = 'source-over';
+      // 글루온 끈: 삼각형(Δ) — 쿼크 둘씩 바로 이어짐 (과산). 한 변은 양 끝 쿼크 색에서 가운데로 갈수록 흰색
+      [[0, 1], [1, 2], [2, 0]].forEach(([i, j], e) => { const A = Q[i], B = Q[j], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+        [[A, B], [B, A]].forEach(([P1, P2], h) => { const dx = P2.x - P1.x, dy = P2.y - P1.y, d = Math.hypot(dx, dy) || 1, k = Math.min(.45, br / d);
+          tube(g, P1.x + dx * k, P1.y + dy * k, mx, my, P1.col, t, 0, e * 2.1 + h * 3.14, br / 24); }); });
       Q.forEach(o => { bead(g, o.x, o.y, br, o.col, t);
         g.save(); g.shadowColor = '#fff'; g.shadowBlur = 8; g.fillStyle = '#fff'; g.font = `800 ${Math.round(br * .8)}px ui-sans-serif,system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.q.f, o.x, o.y + 1); g.restore();
         const lab = o.q.f === 'u' ? '+⅔' : '−⅓', bw = Math.max(26, br * 1.1), bh = Math.max(15, br * .55), by = o.y + br + bh * .9;
@@ -74530,6 +74530,7 @@ void main(){
   window.rxZoom = (w) => { HUB = 'zoom'; openHub(); if(w != null) go(w); };
 })();
 </script>
+
 
 
 </body>
