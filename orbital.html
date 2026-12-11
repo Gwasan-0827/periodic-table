@@ -203,7 +203,7 @@ function sample(n, l, m, N){
 const cv = $('cv'), gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true });
 if(!gl){ $('nogl').style.display = 'grid'; return; }
 const VS = `attribute vec3 p;attribute float s;uniform mat3 R;uniform float sc,asp,ps,cut,dpr;varying float vs;varying float vd;
-void main(){vec3 q=R*p*sc;vs=s;vd=q.z;if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
+void main(){vec3 q=R*p*sc;vs=s;vd=q.z;if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
 const FS = `precision mediump float;varying float vs;varying float vd;uniform vec3 cp,cm;uniform float al;
 void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vs>0.?cp:cm;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
 const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
@@ -212,7 +212,7 @@ const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al'].forEach(k
 const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
 const bP = gl.createBuffer(), bS = gl.createBuffer();
 // 축 (따로 선으로)
-const AVS = `attribute vec3 p;attribute vec3 c;uniform mat3 R;uniform float sc,asp,pv;varying vec3 vc;void main(){vec3 q=R*p*sc;float w=1.-q.z*pv;vc=c;gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);}`;
+const AVS = `attribute vec3 p;attribute vec3 c;uniform mat3 R;uniform float sc,asp,pv;varying vec3 vc;void main(){vec3 q=R*p*sc;float w=max(.12,1.-q.z*pv);vc=c;gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);}`;
 const AFS = `precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc*.8,.8);}`;
 const apr = gl.createProgram(); gl.attachShader(apr, sh(gl.VERTEX_SHADER, AVS)); gl.attachShader(apr, sh(gl.FRAGMENT_SHADER, AFS)); gl.linkProgram(apr);
 const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 'sc'), asp: gl.getUniformLocation(apr, 'asp'), pv: gl.getUniformLocation(apr, 'pv') }, aAP = gl.getAttribLocation(apr, 'p'), aAC = gl.getAttribLocation(apr, 'c');
@@ -275,6 +275,7 @@ function axLabels(M, sc, asp){
   [['axX', [L, 0, 0]], ['axY', [0, 0, -L]], ['axZ', [0, L, 0]]].forEach(([id, p]) => {
     const el = $(id); if(!el) return; if(!on){ el.style.display = 'none'; return; }
     const qx = (M[0] * p[0] + M[3] * p[1] + M[6] * p[2]) * sc, qy = (M[1] * p[0] + M[4] * p[1] + M[7] * p[2]) * sc, qz = (M[2] * p[0] + M[5] * p[1] + M[8] * p[2]) * sc, w = 1 - qz * pv;
+    if(w < .12){ el.style.display = 'none'; return; }
     el.style.display = 'block'; el.style.left = (W / 2 * (1 + qx / asp / w)) + 'px'; el.style.top = (H / 2 * (1 - qy / w)) + 'px'; el.style.opacity = qz < -.05 ? .75 : 1;
   });
 }
