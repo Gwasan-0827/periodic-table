@@ -6400,7 +6400,8 @@ const CHANGELOG = [
     "새 물질: 슬라임 (PVA + 붕산 이온 + 물, 「물인데 안 흘러내림」). 붕산 이온이 사슬 두 가닥을 붙잡았다 놓았다 하는 가교 모형",
     "슬라임에 액체 탭: 초록 슬라임이 끈적하게 뭉쳐서 출렁이고, 잡아서 던질 수도 있어요",
     "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요",
-    "액체를 얼리면 나오는 문구를 물질마다 다르게: 물만 「얼음도 광물이랍니다!」, 아세트산은 빙초산 이름 유래, 바닷물은 소금이 밀려나는 얘기, 에탄올·질산 등은 어는점"],
+    "액체를 얼리면 나오는 문구를 물질마다 다르게: 물만 「얼음도 광물이랍니다!」, 아세트산은 빙초산 이름 유래, 바닷물은 소금이 밀려나는 얘기, 에탄올·질산 등은 어는점",
+    "액체를 얼린 채로 다른 탭에 갔다 오면 얼음이 네모 칸으로 보이던 버그 고침"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6516,7 +6517,8 @@ const CHANGELOG = [
     "New substance: slime (PVA + borate + water, “Mostly water, refuses to drip”), with a model of a borate ion cross-linking two chains",
     "Slime now has a Liquid tab: a gooey green blob that wobbles, and you can grab and throw it",
     "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”",
-    "Freezing a liquid now gives its own note: only water says “Ice is a mineral too!”, acetic acid explains the name glacial acetic acid, seawater pushes out its salt, and ethanol, nitric acid and others give their freezing points"],
+    "Freezing a liquid now gives its own note: only water says “Ice is a mineral too!”, acetic acid explains the name glacial acetic acid, seawater pushes out its salt, and ethanol, nitric acid and others give their freezing points",
+    "Fixed frozen liquids turning into plain square tiles after switching tabs and coming back"],
     },
   },
   {
@@ -73860,6 +73862,15 @@ void main(){
     '플루오린화수소산': ['플루오린화 수소산도 물에 녹은 용액이라 물보다 훨씬 낮은 온도에서 얼어요.', 'Hydrofluoric acid is a solution too, so it freezes far below water’s freezing point.'],
     '브로민 덩어리': ['브로민은 −7.2 °C에서 얼어서 검붉은 결정이 돼요.', 'Bromine freezes at −7.2 °C into dark red crystals.'],
   };
+  // 얼린 채로 다른 탭 갔다 오면 얼음 그림(.mol-tiles.ice)이 빠져서 네모 칸으로 보이던 것 (과산 스샷)
+  try{
+    const _mt = rxMount;
+    rxMount = function(m){
+      const r = _mt.apply(this, arguments);
+      try{ if(m && m.liquid && !m.metal && m.atoms && m.atoms.some(a => a.solid)){ const l = document.querySelector('#mMol .mol-tiles'); if(l) l.classList.add('ice'); } }catch(e){}
+      return r;
+    };
+  }catch(e){}
   const _ts = rxToolsSync;
   rxToolsSync = function(){
     const r = _ts.apply(this, arguments);
@@ -73875,6 +73886,7 @@ void main(){
   };
 })();
 </script>
+
 
 </body>
 </html>
