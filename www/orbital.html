@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .info b{font:800 14px ui-monospace,Menlo,monospace;color:#fff}
 .note{font-size:12px;line-height:1.6;color:#c3c8ee;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
 .note b{color:#fff}
-.leg{display:flex;gap:12px;font-size:12px;color:var(--dim);margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--dim);margin-top:6px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
 @media (max-width:820px){
@@ -60,6 +60,11 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
 #big b sub{font-weight:400}
 #big b sup{font-size:.62em;vertical-align:.55em;line-height:0}
 #big b sub sup{font-size:.75em;vertical-align:.5em}
+/* 혼성·원자 */
+.hint{margin-top:6px;font-size:11px;line-height:1.5;color:var(--dim)}
+.hint:empty{display:none}
+#elSel{width:100%;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);color:var(--txt);border:1px solid var(--line);font:600 13px ui-sans-serif,system-ui,sans-serif}
+#elSel option{background:#0c1124}
 /* 지름 방향 확률 그래프 */
 #rg{display:block;width:100%;height:118px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:crosshair;touch-action:pan-y}
 .rgcap{margin-top:6px;font-size:11px;line-height:1.5;color:var(--dim)}
@@ -92,6 +97,9 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
     <div class="sec"><h3 data-t="hn">주 양자수 n</h3><div class="row" id="rowN"></div></div>
     <div class="sec"><h3 data-t="hl">부 양자수 l</h3><div class="row" id="rowL"></div></div>
     <div class="sec"><h3 data-t="hm">자기 양자수 m</h3><div class="row" id="rowM"></div></div>
+    <div class="sec"><h3 data-t="hh">혼성 오비탈</h3><div class="row" id="rowH"></div><div class="hint" id="hyHint"></div></div>
+    <div class="sec"><h3 data-t="hz">원자</h3><select id="elSel"></select>
+      <div class="row" style="margin-top:8px"><button class="chip" id="real" data-t="real">실제 크기 비율</button></div><div class="hint" id="elHint"></div></div>
     <div class="sec"><h3 data-t="hr">렌더링</h3>
       <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button></div>
       <div id="volOpt" style="display:none;margin-top:10px"><div class="lab"><span data-t="bri">밝기</span><b id="briV">1.0</b></div><input type="range" id="bri" min="0.3" max="3" step="0.1" value="1"></div>
@@ -118,6 +126,8 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
         <div><span data-t="an">각 마디</span><b id="iAng">0</b></div>
         <div><span data-t="en">에너지</span><b id="iE">−13.6 eV</b></div>
         <div><span data-t="sz">90% 반지름</span><b id="iR">2.7 Å</b></div>
+        <div><span data-t="zf">유효 핵전하 Z<sub>eff</sub></span><b id="iZ">1</b></div>
+        <div><span data-t="oc">이 원자의 전자</span><b id="iOcc">1 / 2</b></div>
       </div>
     </div>
     <div class="sec"><h3 data-t="hg">지름 방향 확률 P(r)</h3><canvas id="rg"></canvas><div class="rgcap" id="rgCap"></div></div>
@@ -135,6 +145,11 @@ const TX = {
     hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', busy2: '오비탈 불러오는 중...', back: '← 페리오딕//테이블', title: '오비탈 뷰어', plus: '+ 위상', minus: '− 위상',
     note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
     noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
+    hh: '혼성 오비탈', hz: '원자', real: '실제 크기 비율', zf: '유효 핵전하 Zeff', oc: '이 원자의 전자', none: '없음', all: '전부', empty: '비어 있음',
+    hyHint: '같은 껍질의 s와 p를 섞은 오비탈이에요. 결합하는 쪽으로 큰 덩이가, 반대쪽에 작은 덩이가 생겨요. 파동 함수를 직접 섞어서 계산했어요.',
+    elHint: '전자가 여러 개인 원자는 슬레이터 규칙으로 유효 핵전하를 어림해서 크기·에너지를 정해요. 모양(마디)은 수소와 같아요.',
+    realHint: '켜면 이 원자의 가장 바깥 오비탈 크기에 화면을 맞춰요. 안쪽 오비탈이 얼마나 작은지 비교해 보세요.',
+    hyName: (t, k) => t + ' 혼성' + (k ? ' #' + k : ' (전부)'),
     hg: '지름 방향 확률 P(r)', rgPk: '가장 있을 법한 거리', rgNd: '마디', rgAt: '이 거리', rgHint: '그래프를 누르거나 끌면 그 거리를 읽어요. 세로 점선은 방사 마디(여기선 전자가 절대 안 나옴).',
     nucHere: '<b>원자핵</b> (여기 있어요)', nucTip: n => '<b>원자핵</b> · 실제로는 이 점보다 약 ' + n + '배 작아요',
     foot: '수소 원자(전자 1개)의 정확한 해예요. 전자가 여러 개인 원자도 모양은 비슷하지만 크기와 에너지가 달라요. 단위 Å = 10⁻¹⁰ m.', nogl: '이 기기에서는 3D(WebGL)를 그릴 수 없어요.' },
@@ -142,6 +157,11 @@ const TX = {
     hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', busy2: 'Loading orbital...', back: '← Periodic//Table', title: 'Orbital Viewer', plus: '+ phase', minus: '− phase',
     note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
     noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
+    hh: 'Hybrid orbitals', hz: 'Atom', real: 'True size ratio', zf: 'Effective charge Zeff', oc: 'Electrons here', none: 'None', all: 'All', empty: 'empty',
+    hyHint: 'An s and p from the same shell mixed together: a big lobe points where the bond goes, a small one points back. The wavefunctions are mixed directly.',
+    elHint: 'For many-electron atoms the size and energy use Slater-rule effective nuclear charge (an estimate). The shape and nodes stay hydrogen-like.',
+    realHint: 'On: the view is scaled to this atom’s outermost orbital, so you can see how small the inner ones are.',
+    hyName: (t, k) => t + ' hybrid' + (k ? ' #' + k : ' (all)'),
     hg: 'Radial probability P(r)', rgPk: 'Most likely distance', rgNd: 'nodes', rgAt: 'At', rgHint: 'Tap or drag the graph to read a distance. Dashed lines are radial nodes (the electron is never found there).',
     nucHere: '<b>Nucleus</b> (it is right here)', nucTip: n => '<b>Nucleus</b> · actually about ' + n + '× smaller than this dot',
     foot: 'Exact solution for hydrogen (one electron). Atoms with more electrons have similar shapes but different sizes and energies. 1 Å = 10⁻¹⁰ m.', nogl: 'This device cannot draw 3D (WebGL).' } };
@@ -149,9 +169,38 @@ const t = k => TX[LANG][k];
 const $ = id => document.getElementById(id);
 // 페테 오비탈 색 규칙: s 하늘 · p 연두 · d 노랑 · f 연보라 · g 민트, 부호 − 는 분홍
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
-const MINUS = '#ff78a0'; const PLUS_ = () => LCOL[st.l] || '#78beff';   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
+const MINUS = '#ff78a0'; const PLUS_ = () => st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
-const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true };
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false };
+// ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
+const R2 = Math.SQRT1_2, R3 = 1 / Math.sqrt(3), R6 = 1 / Math.sqrt(6), R23 = Math.sqrt(2 / 3);
+const HYB = {
+  sp: [[R2, 0, 0, R2], [R2, 0, 0, -R2]],
+  sp2: [[R3, R23, 0, 0], [R3, -R6, R2, 0], [R3, -R6, -R2, 0]],
+  sp3: [[.5, .5, .5, .5], [.5, .5, -.5, -.5], [.5, -.5, .5, -.5], [.5, -.5, -.5, .5]],
+};
+const HYL = { sp: 'sp', sp2: 'sp²', sp3: 'sp³' };
+const HCOL = ['#6b70ff', '#5bffa7', '#ffd65a', '#ff9e7a'];   // 전부 볼 때 혼성마다 색 (과산 퍼스널 컬러부터)
+const HYONE = '#7dd6d4';                                       // 혼성 하나: s 하늘 + p 연두 사이
+// ── 원자 (전자 여러 개): 쌓음 원리로 전자 배치 → 슬레이터 규칙 유효 핵전하 ──
+const SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const KNM = '수소 헬륨 리튬 베릴륨 붕소 탄소 질소 산소 플루오린 네온 나트륨 마그네슘 알루미늄 규소 인 황 염소 아르곤 칼륨 칼슘 스칸듐 타이타늄 바나듐 크로뮴 망가니즈 철 코발트 니켈 구리 아연 갈륨 저마늄 비소 셀레늄 브로민 크립톤 루비듐 스트론튬 이트륨 지르코늄 나이오븀 몰리브데넘 테크네튬 루테늄 로듐 팔라듐 은 카드뮴 인듐 주석 안티모니 텔루륨 아이오딘 제논 세슘 바륨 란타넘 세륨 프라세오디뮴 네오디뮴 프로메튬 사마륨 유로퓸 가돌리늄 터븀 디스프로슘 홀뮴 어븀 툴륨 이터븀 루테튬 하프늄 탄탈럼 텅스텐 레늄 오스뮴 이리듐 백금 금 수은 탈륨 납 비스무트 폴로늄 아스타틴 라돈 프랑슘 라듐 악티늄 토륨 프로트악티늄 우라늄 넵투늄 플루토늄 아메리슘 퀴륨 버클륨 캘리포늄 아인슈타이늄 페르뮴 멘델레븀 노벨륨 로렌슘 러더포듐 더브늄 시보귬 보륨 하슘 마이트너륨 다름슈타튬 뢴트게늄 코페르니슘 니호늄 플레로븀 모스코븀 리버모륨 테네신 오가네손'.split(' ');
+const MAD = [[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1],[5,0],[4,2],[5,1],[6,0],[4,3],[5,2],[6,1],[7,0],[5,3],[6,2],[7,1]];
+function config(Z){ const o = {}; let left = Z; for(const [n, l] of MAD){ if(left <= 0) break; const k = Math.min(left, 2 * (2 * l + 1)); o[n + ',' + l] = k; left -= k; } return o; }
+const gKey = (n, l) => n * 10 + (l <= 1 ? 0 : l - 1);       // 슬레이터 묶음: (ns np) (nd) (nf) …
+function zeff(Z, n, l){
+  if(Z <= 1) return 1;                                         // 수소는 정확히 Z = 1
+  const C = config(Z), me = gKey(n, l); let S = 0;
+  for(const k in C){ const [nn, ll] = k.split(',').map(Number), e = C[k], g = gKey(nn, ll);
+    if(g === me){ const others = e - (nn === n && ll === l ? 1 : 0); S += others * (n === 1 ? .30 : .35); }
+    else if(g < me){ if(l <= 1) S += e * (nn === n - 1 ? .85 : nn < n - 1 ? 1 : 0); else S += e; }
+    // d·f 묶음에 대해 같은 n의 s·p보다 오른쪽(나중) 묶음은 가리지 않음
+  }
+  return Math.max(1, Z - S);
+}
+const NSTAR = [0, 1, 2, 3, 3.7, 4, 4.2, 4.3];
+const ZS = () => zeff(st.Z, st.n, st.hy ? 1 : st.l);          // 지금 오비탈의 길이 줄이는 배율
+const occ = () => st.Z <= 1 ? (st.n === 1 && !st.hy && st.l === 0 ? 1 : 0) : (config(st.Z)[st.n + ',' + (st.hy ? 1 : st.l)] || 0);
 // ── 수학: 수소 파동 함수 (원자 단위, a0 = 1) ──
 const fact = n => { let r = 1; for(let i = 2; i <= n; i++) r *= i; return r; };
 function laguerre(k, a, x){ // L_k^a(x)
@@ -206,16 +255,50 @@ function sample(n, l, m, N){
   }
   return { pos, sg, count: k, r90 };
 }
+// 수소 R_nl 정규화 상수 (∫ r²R² dr = 1)
+const NRM = {}; function nrm(n, l){ const k = n + ',' + l; if(NRM[k]) return NRM[k]; const rmax = 2.2 * n * n + 6 * n + 4, K = 4000, dr = rmax / K; let t = 0; for(let i = 1; i <= K; i++){ const r = (i - .5) * dr, R = radial(n, l, r); t += r * r * R * R * dr; } return NRM[k] = 1 / Math.sqrt(t); }
+const Y00 = 1 / Math.sqrt(4 * Math.PI), YP = Math.sqrt(3 / (4 * Math.PI));
+// 혼성에 쓰는 성분은 바깥 덩이가 + 가 되게 부호를 맞춤 (R_n0 바깥 부호 (−1)^(n−1), R_n1 은 (−1)^n)
+const nS = n => nrm(n, 0) * (n % 2 ? 1 : -1), nP = n => nrm(n, 1) * (n % 2 ? -1 : 1);
+// 혼성 ψ (물리 좌표, 정규화)
+function psiH(n, c, x, y, z){ const r = Math.hypot(x, y, z) + 1e-9, Rs = nS(n) * radial(n, 0, r) * Y00, Rp = nP(n) * radial(n, 1, r) * YP / r; return c[0] * Rs + Rp * (c[1] * x + c[2] * y + c[3] * z); }
+// 성분(s, px, py, pz)마다 정확히 뽑은 점을 제안으로 쓰고 |ψh|² / Σ|ψi|² 로 받아들임 (코시-슈바르츠로 확률 ≤ 1)
+function sampleHyb(n, set, which, N){
+  const comps = [[0, 0], [1, 1], [1, -1], [1, 0]];            // s, px(m=1), py(m=−1), pz(m=0)
+  const list = which < 0 ? set.map((c, i) => i) : [which], per = Math.ceil(N / list.length);
+  const used = [0, 1, 2, 3].filter(i => list.some(h => Math.abs(set[h][i]) > 1e-9));
+  const pools = {}; let r90 = 0;
+  used.forEach(i => { const S = sample(n, comps[i][0], comps[i][1], Math.ceil(per * used.length * 1.25) + 500); pools[i] = S; r90 = Math.max(r90, S.r90); });
+  const pos = new Float32Array(N * 3), sg = new Float32Array(N); let k = 0;
+  const ns = nS(n), np = nP(n);
+  list.forEach((h, hi) => {
+    const c = set[h], cnt = hi === list.length - 1 ? N - k : per; let got = 0, guard = 0;
+    while(got < cnt && guard < cnt * 60){
+      guard++;
+      const ci = used[Math.floor(rng() * used.length)], P = pools[ci], j = Math.floor(rng() * P.count);
+      const x = P.pos[j * 3], y = -P.pos[j * 3 + 2], z = P.pos[j * 3 + 1], r = Math.hypot(x, y, z) + 1e-9;
+      const Rs = ns * radial(n, 0, r) * Y00, Rp = np * radial(n, 1, r) * YP / r, comp = [Rs, Rp * x, Rp * y, Rp * z];
+      let q = 0; used.forEach(i => q += comp[i] * comp[i]);
+      const f = c[0] * comp[0] + c[1] * comp[1] + c[2] * comp[2] + c[3] * comp[3];
+      if(rng() * q > f * f) continue;
+      pos[k * 3] = x + (rng() - .5) * .02; pos[k * 3 + 1] = z + (rng() - .5) * .02; pos[k * 3 + 2] = -y + (rng() - .5) * .02;
+      if(which < 0){ let bi = 0, bv = -1e9; set.forEach((cc, ii) => { const v = cc[0] * comp[0] + cc[1] * comp[1] + cc[2] * comp[2] + cc[3] * comp[3]; if(v > bv){ bv = v; bi = ii; } }); sg[k] = (bv >= 0 ? 1 : -1) * (bi + 1); }
+      else sg[k] = f >= 0 ? 1 : -1;
+      k++; got++;
+    }
+  });
+  return { pos: pos.subarray(0, k * 3), sg: sg.subarray(0, k), count: k, r90 };
+}
 // ── WebGL ──
 const cv = $('cv'), gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true });
 if(!gl){ $('nogl').style.display = 'grid'; return; }
-const VS = `attribute vec3 p;attribute float s;uniform mat3 R;uniform float sc,asp,ps,cut,dpr;varying float vs;varying float vd;
-void main(){vec3 q=R*p*sc;vs=s;vd=q.z;if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
-const FS = `precision mediump float;varying float vs;varying float vd;uniform vec3 cp,cm;uniform float al;
-void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vs>0.?cp:cm;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
+const VS = `attribute vec3 p;attribute float s;uniform mat3 R;uniform float sc,asp,ps,cut,dpr,hall;uniform vec3 cp,cm,h0,h1,h2,h3;varying vec3 vc;varying float vd;
+void main(){vec3 q=R*p*sc;vd=q.z;if(s<0.)vc=cm;else if(hall<.5)vc=cp;else{float i=floor(abs(s)+.5);vc=i<1.5?h0:i<2.5?h1:i<3.5?h2:h3;}if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
+const FS = `precision mediump float;varying vec3 vc;varying float vd;uniform float al;
+void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vc;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
 const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.linkProgram(pr); gl.useProgram(pr);
-const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al', 'hall', 'h0', 'h1', 'h2', 'h3'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
 const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
 const bP = gl.createBuffer(), bS = gl.createBuffer();
 // 축 (따로 선으로)
@@ -226,7 +309,7 @@ const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 
 const bA = gl.createBuffer(), bAC = gl.createBuffer(); let axReady = false;
 // ── 볼륨 렌더링: 화면 픽셀마다 광선을 쏴서 |ψ|²를 직접 계산하며 쌓음 (점 대신 연속된 구름) ──
 const VVS = `attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}`;
-const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m;uniform vec3 cp,cm;
+const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m,hy,hall,nh,ns,np;uniform vec3 cp,cm,k0,k1,k2,k3;uniform vec4 c0,c1,c2,c3;
 float lag(float k,float a,float x){if(k<.5)return 1.;float L0=1.,L1=1.+a-x;for(int i=1;i<7;i++){if(float(i)>=k-.5)break;float fi=float(i);float L2=((2.*fi+1.+a-x)*L1-(fi+a)*L0)/(fi+1.);L0=L1;L1=L2;}return L1;}
 float leg(float L,float M,float x){float pmm=1.,s=sqrt(max(0.,1.-x*x));for(int i=1;i<7;i++){if(float(i)>M+.5)break;pmm*=(2.*float(i)-1.)*s;}if(L<M+.5)return pmm;float pm1=x*(2.*M+1.)*pmm;if(L<M+1.5)return pm1;float pl=0.;for(int j=2;j<8;j++){float LL=M+float(j);if(LL>L+.5)break;pl=(x*(2.*LL-1.)*pm1-(LL+M-1.)*pmm)/(LL-M);pmm=pm1;pm1=pl;}return pl;}
 float psi(vec3 o){vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/n;float rad=exp(-rho*.5)*(l>.5?pow(rho,l):1.)*lag(n-l-1.,2.*l+1.,rho);
@@ -234,21 +317,26 @@ float am=abs(m),Y=leg(l,am,P.z/r);if(am>.5){float ph=atan(P.y,P.x);Y*=m>0.?cos(a
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void add(float f,vec3 cpp,float wt,inout vec3 acc,inout float aa){float d=min(1.5,f*f*inv);if(d<1e-6)return;float rim=exp(-pow((d-.22)/.07,2.))*1.25;vec3 c=f>=0.?cpp:cm;float w=(sqrt(d)*1.1+d*.8+rim)*wt;acc+=c*w;aa+=w;}
 void main(){vec3 acc=vec3(0.);float aa=0.;const int N=110;float zr=Rb*sc;vec3 e0=vec3(v.x*asp,v.y,0.);
 if(length(e0.xy)>zr){gl_FragColor=vec4(0.);return;}
 float h=sqrt(max(0.,zr*zr-dot(e0.xy,e0.xy)));float dz=2.*h/float(N);
 float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 for(int i=0;i<N;i++){float t=(float(i)+jt)/float(N);vec3 q=vec3(e0.xy,-h+t*2.*h);vec3 o=(q*R)/sc;if(cut>.5&&o.x>0.)continue;
-float rr=length(o)/Rb;float f=psi(o)*pow(rr,wr),d=min(1.5,f*f*inv);if(d<1e-6)continue;
-float rim=exp(-pow((d-.22)/.07,2.))*1.25;float g=.8+.4*n3(o*.7);vec3 c=f>=0.?cp:cm;
-float w=(sqrt(d)*1.1+d*.8+rim)*g*(dz/zr)*(.65+.35*t);acc+=c*w;aa+=w;}
+float pw=pow(length(o)/Rb,wr);float g=.8+.4*n3(o*.7),wt=g*(dz/zr)*(.65+.35*t);
+if(hy<.5){add(psi(o)*pw,cp,wt,acc,aa);}
+else{vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/n,ex=exp(-rho*.5);float rs=ns*ex*lag(n-1.,1.,rho)*.2820948,rp=np*ex*rho*lag(n-2.,3.,rho)*.4886025/r;
+if(hall<.5)add((c0.x*rs+rp*dot(c0.yzw,P))*pw,cp,wt,acc,aa);
+else{float f0=c0.x*rs+rp*dot(c0.yzw,P),f1=c1.x*rs+rp*dot(c1.yzw,P),f2=nh>2.5?c2.x*rs+rp*dot(c2.yzw,P):-1e9,f3=nh>3.5?c3.x*rs+rp*dot(c3.yzw,P):-1e9;
+float fb=f0;vec3 kb=k0;if(f1>fb){fb=f1;kb=k1;}if(f2>fb){fb=f2;kb=k2;}if(f3>fb){fb=f3;kb=k3;}
+if(fb<0.){fb=-max(max(abs(f0),abs(f1)),max(nh>2.5?abs(f2):0.,nh>3.5?abs(f3):0.));}add(fb*pw,kb,wt,acc,aa);}}}
 vec3 col=1.-exp(-acc*lo);float al=1.-exp(-aa*lo*.9);
 gl_FragColor=vec4(col*al,al);}`;
 let vpr = null, VU = {}, aVQ = -1; const bQ = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, VFS)); gl.bindAttribLocation(vpr, 0, 'q'); gl.linkProgram(vpr);
   if(!gl.getProgramParameter(vpr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(vpr);
-  ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
+  ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm', 'hy', 'hall', 'nh', 'ns', 'np', 'k0', 'k1', 'k2', 'k3', 'c0', 'c1', 'c2', 'c3'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
 }catch(e){ vpr = null; try{ console.warn('volume', e); }catch(_){} }
 let INV = 1;
 // JS 쪽 같은 식(정규화 상수 없이)으로 최댓값 → 셰이더 밝기 기준
@@ -256,15 +344,25 @@ const psiU = (x, y, z) => { const r = Math.hypot(x, y, z) + 1e-6, ct = z / r, am
 let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true;
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 let busyTk = 0;
+const R90H = {}; function r90h(n, l){ const k = n + ',' + l; if(R90H[k]) return R90H[k]; const rmax = 2.2 * n * n + 6 * n + 4, K = 3000, dr = rmax / K; let t = 0; const c = []; for(let i = 1; i <= K; i++){ const r = (i - .5) * dr, R = radial(n, l, r); t += r * r * R * R * dr; c.push(t); } for(let i = 0; i < K; i++) if(c[i] >= .9 * t) return R90H[k] = (i + 1) * dr; return R90H[k] = rmax; }
+// 화면에 맞출 반지름 (저장 좌표 단위)
+function frameR(){
+  if(!st.real) return R90;
+  const C = st.Z <= 1 ? { '1,0': 1 } : config(st.Z); let F = 0;
+  for(const k in C){ const [n, l] = k.split(',').map(Number); F = Math.max(F, r90h(n, l) / zeff(st.Z, n, l)); }   // 가장 바깥 오비탈의 실제 반지름
+  return Math.max(F, 1e-3) * ZS();
+}
+const wrNow = () => st.hy ? .6 : st.l ? .7 : .5;
 function upload(){
   const tk = ++busyTk, t0 = performance.now();   // 로딩 문구는 최소 0.5초 떠 있게 (과산, 3.5초였다가 줄임)
   $('busy').textContent = t(Math.random() < .5 ? 'busy' : 'busy2'); $('busy').classList.add('on');
   setTimeout(() => {
-    const S = sample(st.n, st.l, st.m, st.N);
+    const set = st.hy ? HYB[st.hy] : null, S = set ? sampleHyb(st.n, set, st.hk > 0 ? st.hk - 1 : -1, st.N) : sample(st.n, st.l, st.m, st.N);
     COUNT = S.count; R90 = S.r90 || 1;
     { // 밝기 기준: ψ·(r/Rb)^WR 의 최댓값 = 1 (앱 오비탈 크게 보기 볼륨과 같은 보정: 바깥 덩이는 부피가 커서 |ψ|²가 묽음)
-      const P = S.pos, K = Math.min(S.count, 40000), Rb = R90 * 1.7, WR = st.l ? .7 : .5; let mx = 1e-30;
-      for(let i = 0; i < K; i++){ const x = P[i * 3], y = -P[i * 3 + 2], z = P[i * 3 + 1], f = psiU(x, y, z) * Math.pow(Math.hypot(x, y, z) / Rb, WR); if(f * f > mx) mx = f * f; } INV = 1 / mx; }
+      const P = S.pos, K = Math.min(S.count, 40000), Rb = R90 * 1.7, WR = wrNow(); let mx = 1e-30;
+      for(let i = 0; i < K; i++){ const x = P[i * 3], y = -P[i * 3 + 2], z = P[i * 3 + 1], w = Math.pow(Math.hypot(x, y, z) / Rb, WR);
+        const f = (set ? (st.hk === 0 ? Math.max(...set.map(cc => Math.abs(psiH(st.n, cc, x, y, z)))) : psiH(st.n, set[st.hk - 1], x, y, z)) : psiU(x, y, z)) * w; if(f * f > mx) mx = f * f; } INV = 1 / mx; }
     gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, S.pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, S.sg, gl.STATIC_DRAW);
     const L = R90 * 1.25, AP = new Float32Array([-L, 0, 0, L, 0, 0, 0, -L, 0, 0, L, 0, 0, 0, -L, 0, 0, L]), ACo = new Float32Array([1, .45, .45, 1, .45, .45, .45, .6, 1, .45, .6, 1, .45, 1, .6, .45, 1, .6]);
@@ -291,7 +389,7 @@ let nucHover = false;
 function nucUI(){
   const tip = $('nucTip'); if(!tip) return;
   const maxZ = zoom >= 5.99;
-  if(nucHover){ const asp = cv.clientWidth / cv.clientHeight, sc = .62 / R90 * zoom * Math.min(1, asp), px = 3.17e-5 * sc * cv.clientHeight / 2, n = 1 / px;
+  if(nucHover){ const asp = cv.clientWidth / cv.clientHeight, sc = .62 / frameR() * zoom * Math.min(1, asp), dn = (st.Z <= 1 ? 1.68 : 2.4 * Math.cbrt(2.5 * st.Z)) / 52918, px = dn * ZS() * sc * cv.clientHeight / 2, n = 1 / px;
     const r = Math.pow(10, Math.floor(Math.log10(n)) - 1), nn = Math.round(n / r) * r;
     tip.innerHTML = (typeof TX[LANG].nucTip === 'function' ? TX[LANG].nucTip : TX.ko.nucTip)(nn.toLocaleString(LANG === 'en' ? 'en-US' : 'ko-KR')); tip.classList.add('on'); tip.classList.remove('far'); }
   else if(maxZ){ tip.innerHTML = TX[LANG].nucHere; tip.classList.add('on', 'far'); }
@@ -305,17 +403,21 @@ function frame(now){
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
   resize(); if(!dirty) return; dirty = false; nucUI();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
+  const asp = cv.width / cv.height, sc = .62 / frameR() * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
   if(st.axes && axReady){ gl.useProgram(apr); gl.disable(gl.BLEND);
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(1); }
-  const one = hex(LCOL[st.l] || '#78beff');
+  const one = hex(st.hy ? HYONE : (LCOL[st.l] || '#78beff'));
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
-    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, st.l ? .7 : .5); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
+    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, wrNow()); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
     gl.uniform1f(VU.n, st.n); gl.uniform1f(VU.l, st.l); gl.uniform1f(VU.m, st.m);
+    { const set = st.hy ? HYB[st.hy] : null; gl.uniform1f(VU.hy, set ? 1 : 0); gl.uniform1f(VU.hall, set && st.hk === 0 ? 1 : 0); gl.uniform1f(VU.nh, set ? set.length : 0);
+      if(set){ gl.uniform1f(VU.ns, nS(st.n)); gl.uniform1f(VU.np, nP(st.n)); const cs = st.hk === 0 ? set : [set[st.hk - 1]];
+        [VU.c0, VU.c1, VU.c2, VU.c3].forEach((u, i) => gl.uniform4fv(u, cs[i] || [0, 0, 0, 0])); }
+      [VU.k0, VU.k1, VU.k2, VU.k3].forEach((u, i) => gl.uniform3fv(u, hex(st.phase ? HCOL[i] : HYONE))); }
     gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
     gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
@@ -325,6 +427,7 @@ function frame(now){
   gl.uniformMatrix3fv(U.R, false, M); gl.uniform1f(U.sc, sc); gl.uniform1f(U.asp, asp);
   gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
   gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
+  gl.uniform1f(U.hall, st.hy && st.hk === 0 ? 1 : 0); [U.h0, U.h1, U.h2, U.h3].forEach((u, i) => gl.uniform3fv(u, hex(st.phase ? HCOL[i] : HYONE)));
   gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
   gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
@@ -347,7 +450,19 @@ function rows(){
   $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], l === st.l, l >= st.n)).join('');
   const ms = []; for(let m = -st.l; m <= st.l; m++) ms.push(m);
   $('rowM').innerHTML = ms.map(m => chip(st.l > 0 && st.l <= 3 ? orbName(st.n, st.l, m, true).replace(/^\d+[a-z]/, '').replace(/^<sub>|<\/sub>$/g, '') || '0' : (m > 0 ? '+' : '') + m, m === st.m)).join('');
-  [...$('rowN').children].forEach((b, i) => b.onclick = () => set(i + 1, Math.min(st.l, i), null));
+  // 혼성 줄: 없음 / sp / sp² / sp³ (n ≥ 2), 고르면 l·m 대신 혼성 번호
+  const hs = ['', 'sp', 'sp2', 'sp3'];
+  $('rowH').innerHTML = hs.map(h => chip(h ? HYL[h] : t('none'), h === st.hy, h && st.n < 2)).join('');
+  [...$('rowH').children].forEach((b, i) => b.onclick = () => { if(hs[i] && st.n < 2) return; st.hy = hs[i]; st.hk = 1; rows(); upload(); });
+  $('hyHint').textContent = st.hy ? t('hyHint') : '';
+  if(st.hy){
+    $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], false, true)).join('');
+    const k = HYB[st.hy].length;
+    $('rowM').innerHTML = [...Array(k).keys()].map(i => chip('#' + (i + 1), st.hk === i + 1)).join('') + chip(t('all'), st.hk === 0);
+    [...$('rowM').children].forEach((b, i) => b.onclick = () => { st.hk = i < k ? i + 1 : 0; rows(); upload(); });
+  }
+  [...$('rowN').children].forEach((b, i) => b.onclick = () => { if(st.hy && i === 0) st.hy = ''; set(i + 1, Math.min(st.l, i), null); });
+  if(st.hy) return;
   [...$('rowL').children].forEach((b, i) => b.onclick = () => { if(i < st.n) set(st.n, i, null); });
   [...$('rowM').children].forEach((b, i) => b.onclick = () => set(st.n, st.l, ms[i]));
 }
@@ -356,8 +471,11 @@ function set(n, l, m){ st.n = n; st.l = Math.min(l, n - 1); st.m = m == null ? M
 const RG = { cur: null };
 function rgData(){
   const n = st.n, l = st.l, rmax = R90 * 1.7, K = 400, P = new Float64Array(K + 1); let mx = 0, pk = 0;
-  for(let i = 0; i <= K; i++){ const r = i / K * rmax, R = radial(n, l, r), v = r * r * R * R; P[i] = v; if(v > mx){ mx = v; pk = r; } }
-  const nodes = []; let prev = radial(n, l, rmax * 1e-4);
+  const hs = st.hy ? HYB[st.hy][0] : null, cs2 = hs ? hs[0] * hs[0] : 0, cp2 = 1 - cs2, ns = hs ? nrm(n, 0) : 0, np = hs ? nrm(n, 1) : 0;
+  for(let i = 0; i <= K; i++){ const r = i / K * rmax; let v;
+    if(hs){ const a = ns * radial(n, 0, r), b = np * radial(n, 1, r); v = r * r * (cs2 * a * a + cp2 * b * b); } else { const R = radial(n, l, r); v = r * r * R * R; }
+    P[i] = v; if(v > mx){ mx = v; pk = r; } }
+  const nodes = []; let prev = radial(n, l, rmax * 1e-4); if(hs) return { P, mx, pk, nodes, rmax, K };
   for(let i = 1; i <= K; i++){ const r = i / K * rmax, v = radial(n, l, r); if(v * prev < 0) nodes.push(r - rmax / K / 2); if(v !== 0) prev = v; }
   return { P, mx, pk, nodes, rmax, K };
 }
@@ -366,12 +484,12 @@ function rgDraw(){
   if(c.width !== Math.round(W * d)){ c.width = Math.round(W * d); c.height = Math.round(H * d); }
   const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
   const D = RG.data || (RG.data = rgData()), pl = 8, pr = 8, pt = 10, pb = 18, w = W - pl - pr, h = H - pt - pb, X = r => pl + r / D.rmax * w, Y = v => pt + h - v / D.mx * h;
-  const col = LCOL[st.l] || '#78beff';
+  const col = st.hy ? HYONE : (LCOL[st.l] || '#78beff'), U = .529 / ZS();
   g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(pl, pt + h + .5); g.lineTo(pl + w, pt + h + .5); g.stroke();
   // 눈금 (Å)
   g.fillStyle = 'rgba(200,206,240,.55)'; g.font = '9px ui-monospace,Menlo,monospace'; g.textAlign = 'center';
-  const maxA = D.rmax * .529, step = [1, 2, 5, 10, 20, 50, 100].find(s => maxA / s <= 6) || 100;
-  for(let a = 0; a <= maxA; a += step){ const x = X(a / .529); g.fillRect(x, pt + h, 1, 3); g.fillText(a + (a === 0 ? '' : ''), x, H - 4); }
+  const maxA = D.rmax * U, step = [.05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].find(s => maxA / s <= 6) || 100;
+  for(let j = 0; j * step <= maxA + 1e-9; j++){ const a = j * step, x = X(a / U); g.fillRect(x, pt + h, 1, 3); g.fillText(+a.toFixed(2), x, H - 4); }
   g.textAlign = 'right'; g.fillText('Å', W - 2, H - 4);
   // 마디
   g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,120,160,.6)';
@@ -386,7 +504,7 @@ function rgDraw(){
   if(RG.cur != null){ const r = RG.cur, i = Math.round(r / D.rmax * D.K), v = D.P[Math.max(0, Math.min(D.K, i))];
     g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(X(r) + .5, pt); g.lineTo(X(r) + .5, pt + h); g.stroke();
     g.fillStyle = col; g.beginPath(); g.arc(X(r), Y(v), 3, 0, 7); g.fill(); }
-  const A = r => (r * .529).toFixed(r * .529 < 10 ? 2 : 1) + ' Å';
+  const A = r => (r * U).toFixed(r * U < 1 ? 3 : r * U < 10 ? 2 : 1) + ' Å';
   let cap = `${t('rgPk')} <b>${A(D.pk)}</b>`;
   if(D.nodes.length) cap += ` · ${t('rgNd')} ${D.nodes.map(r => '<b>' + A(r) + '</b>').join(', ')}`;
   if(RG.cur != null){ const i = Math.round(RG.cur / D.rmax * D.K); cap += `<br>${t('rgAt')} <b>${A(RG.cur)}</b> → P = <b>${(D.P[Math.max(0, Math.min(D.K, i))] / D.mx * 100).toFixed(0)}%</b> (${LANG === 'en' ? 'of the peak' : '꼭대기 대비'})`; }
@@ -399,24 +517,38 @@ function rgDraw(){
   addEventListener('resize', () => rgDraw()); }
 function info(){
   RG.data = null; RG.cur = null; rgDraw();
-  const nm = orbName(st.n, st.l, st.m, true);
+  const Zf = ZS(), el = st.Z > 1 ? SYM[st.Z - 1] + ' · ' : '';
+  const nm = st.hy ? HYL[st.hy] + `<sub>${st.hk ? '#' + st.hk : (LANG === 'en' ? 'all' : '전부')}</sub>` : orbName(st.n, st.l, st.m, true);
   // 오디오와이드 ²·³ 대신 진짜 윗첨자
-  $('bigName').innerHTML = nm.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>'); $('bigSub').textContent = `n ${st.n} · l ${st.l} · m ${st.m}`;
-  $('iRad').textContent = st.n - st.l - 1; $('iAng').textContent = st.l;
-  $('iE').textContent = (-13.6 / (st.n * st.n)).toFixed(st.n > 3 ? 2 : 1).replace('-', '−') + ' eV';
-  $('iR').textContent = (R90 * .529).toFixed(R90 * .529 < 10 ? 1 : 0) + ' Å';
-  document.title = orbName(st.n, st.l, st.m) + ' · ' + t('title');
-  try{ history.replaceState(null, '', `#${st.n}${LET[st.l]}${st.m}`); }catch(e){}
+  $('bigName').innerHTML = nm.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
+  $('bigSub').textContent = el + (st.hy ? `${st.n}s + ${st.n}p` : `n ${st.n} · l ${st.l} · m ${st.m}`);
+  $('iRad').textContent = st.hy ? '—' : st.n - st.l - 1; $('iAng').textContent = st.hy ? '—' : st.l;
+  const ns = st.Z > 1 ? NSTAR[st.n] : st.n, E = -13.6 * (Zf / ns) * (Zf / ns);
+  $('iE').textContent = (st.Z > 1 ? '≈' : '') + E.toFixed(Math.abs(E) < 10 ? 2 : Math.abs(E) < 1000 ? 1 : 0).replace('-', '−') + ' eV';
+  const ra = R90 / Zf * .529; $('iR').textContent = ra.toFixed(ra < 1 ? 3 : ra < 10 ? 2 : 1) + ' Å';
+  $('iZ').textContent = st.Z > 1 ? Zf.toFixed(2) : '1';
+  const cap = st.hy ? 6 : 2 * (2 * st.l + 1), oc = occ(); $('iOcc').textContent = oc ? `${oc} / ${cap}` : t('empty');
+  document.title = (st.hy ? HYL[st.hy] : orbName(st.n, st.l, st.m)) + ' · ' + t('title');
+  try{ history.replaceState(null, '', '#' + (st.hy ? `${st.n}${st.hy}h${st.hk}` : `${st.n}${LET[st.l]}${st.m}`) + (st.Z > 1 ? 'z' + st.Z : '')); }catch(e){}
   legend();
 }
-function legend(){ $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
+function legend(){ if(st.hy && st.hk === 0){ $('leg').innerHTML = HYB[st.hy].map((c, i) => `<span><i style="background:${st.phase ? HCOL[i] : HYONE}"></i>#${i + 1}</span>`).join('') + (st.phase ? `<span><i style="background:${MINUS}"></i>${t('minus')}</span>` : ''); return; }
+  $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
 function texts(){
   document.documentElement.lang = LANG; try{ rgDraw(); }catch(e){}
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); $('foot').textContent = t('foot'); $('busy').textContent = t('busy'); $('back').textContent = t('back'); $('nogl').textContent = t('nogl');
   $('hud').querySelector('h1 span').textContent = t('title'); $('lang').textContent = LANG === 'ko' ? 'EN' : '한국어'; legend();
 }
-$('rand').onclick = () => { const n = 1 + Math.floor(Math.random() * 7), l = Math.floor(Math.random() * n), m = Math.floor(Math.random() * (2 * l + 1)) - l; set(n, l, m); };
+function elUI(){
+  const sel = $('elSel'); const v = st.Z;
+  sel.innerHTML = SYM.map((sy, i) => `<option value="${i + 1}">${i + 1} ${sy}${LANG === 'en' ? '' : ' ' + KNM[i]}${i === 0 ? (LANG === 'en' ? ' (exact)' : ' (정확)') : ''}</option>`).join('');
+  sel.value = v; $('real').classList.toggle('on', st.real);
+  $('elHint').textContent = (st.Z > 1 ? t('elHint') + ' ' : '') + (st.real ? t('realHint') : '');
+}
+$('elSel').onchange = e => { st.Z = +e.target.value; elUI(); upload(); };
+$('real').onclick = () => { st.real = !st.real; elUI(); dirty = true; info(); };
+$('rand').onclick = () => { st.hy = ''; const n = 1 + Math.floor(Math.random() * 7), l = Math.floor(Math.random() * n), m = Math.floor(Math.random() * (2 * l + 1)) - l; set(n, l, m); };
 $('cnt').oninput = e => { st.N = +e.target.value; $('cntV').textContent = st.N.toLocaleString(); };
 $('cnt').onchange = () => upload();
 $('size').oninput = e => { st.size = +e.target.value; $('sizeV').textContent = st.size.toFixed(1); dirty = true; };
@@ -428,10 +560,12 @@ const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol
 $('mPts').onclick = () => mode(false); $('mVol').onclick = () => mode(true);
 if(!vpr) $('mVol').disabled = true;
 $('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.bri.toFixed(1); dirty = true; };
-$('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; texts(); info(); };
+$('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; texts(); elUI(); rows(); info(); };
 // 주소 #3d0 같은 걸로 바로 열기
-try{ const h = (location.hash || '').match(/^#(\d)([spdfghi])(-?\d)$/); if(h){ const n = +h[1], l = LET.indexOf(h[2]), m = +h[3]; if(n >= 1 && n <= 7 && l < n && Math.abs(m) <= l){ st.n = n; st.l = l; st.m = m; } } }catch(e){}
-texts(); rows(); upload(); requestAnimationFrame(frame);
+try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[1] >= 1 && +zm[1] <= 118) st.Z = +zm[1];
+  const hh = hs.match(/^#(\d)(sp[23]?)h(\d)/); if(hh){ const n = +hh[1], k = +hh[3]; if(n >= 2 && n <= 7 && k <= HYB[hh[2]].length){ st.n = n; st.hy = hh[2]; st.hk = k; st.l = 1; } }
+  const h = hs.match(/^#(\d)([spdfghi])(-?\d)/); if(h && !hh){ const n = +h[1], l = LET.indexOf(h[2]), m = +h[3]; if(n >= 1 && n <= 7 && l < n && Math.abs(m) <= l){ st.n = n; st.l = l; st.m = m; } } }catch(e){}
+texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
 </body>
