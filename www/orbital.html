@@ -64,6 +64,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
 #rowFill .chip{border-color:var(--fc);color:var(--fc)}
 #rowFill .chip.off{opacity:.38;border-style:dashed}
 #rowFill .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fc);margin-right:5px;vertical-align:1px}
+#eHud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;pointer-events:none;font:700 12px ui-monospace,Menlo,monospace;color:#e6e9ff;background:rgba(10,13,28,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;white-space:nowrap;display:none}
 /* 성운 모드 알림 */
 #toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-8px);z-index:4;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(14,16,40,.9);border:1px solid rgba(200,150,255,.45);color:#f0e8ff;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -97,6 +98,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     <a id="back" href="index.html">← 페리오딕//테이블</a>
     <div id="big"><b id="bigName">1s</b><small id="bigSub">n 1 · l 0 · m 0</small></div>
     <div id="toast"></div>
+    <div id="eHud"></div>
     <div id="busy">전자 뿌리는 중…</div>
     <div id="nogl">이 기기에서는 3D(WebGL)를 그릴 수 없어요.</div>
   </div>
@@ -113,7 +115,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
         <div class="row" style="margin-top:6px"><button class="chip" id="fAll" data-t="fAll">전체 표시</button><button class="chip" id="fOut" data-t="fOut">최외각</button><button class="chip" id="fNone" data-t="fNone">전체 숨기기</button><button class="chip" id="fBoost" data-t="fBoost">가독성 보정</button></div></div>
       <div class="hint" id="elHint"></div></div>
     <div class="sec"><h3 data-t="hr">렌더링</h3>
-      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button></div>
+      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button><button class="chip" id="mE" data-t="eReal">실제 전자 수</button></div><div class="hint" id="eHint"></div>
       <div id="volOpt" style="display:none;margin-top:10px"><div class="lab"><span data-t="bri">밝기</span><b id="briV">1.0</b></div><input type="range" id="bri" min="0.3" max="3" step="0.1" value="1"></div>
     </div>
     <div class="sec" id="ptsSec"><h3 data-t="hp">파티클</h3>
@@ -160,6 +162,7 @@ const TX = {
     neb: '성운', nebOn: '오비탈 보러 왔는데 성운을 봐 버렸어요',
     hyAll: '「전부」에서 색은 파동 함수 부호가 아니라 어느 혼성 오비탈인지(#1~#4)를 나타내요. 그 자리에서 가장 센 혼성 오비탈의 색으로 칠했어요. 분홍은 어느 쪽이든 − 부호예요(위상 색일 때).',
     fAll: '전체 표시', fOut: '최외각', fNone: '전체 숨기기', fBoost: '가독성 보정', fShow: '표시 중인 부껍질', boostHint: '가독성 보정: 점 위치·개수는 그대로 두고, 안쪽 껍질만 흐리게 그린 시각적 보정이에요. 실제 확률 밀도와는 달라요.',
+    eReal: '실제 전자 수', eN: k => '전자 ' + k + '개', eShots: '찍은 자리', eEmpty: '(비어 있는 오비탈이라 전자 1개를 넣어 봤어요)', eHint: '진짜 들어 있는 전자 수만큼만 빛점으로 보여 줘요. 빛점은 확률 분포를 따라 떠돌고(메트로폴리스 방법), 지나간 자리가 쌓이면 오비탈 구름이 돼요. 전자가 실제로 이렇게 움직이는 건 아니에요. 확률 분포에서 자리를 뽑는 계산 방법이에요.',
     hmo: '분자 오비탈', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p)로 계산했어요.',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
@@ -178,6 +181,7 @@ const TX = {
     neb: 'Nebula', nebOn: 'Came for an orbital, found a nebula',
     hyAll: 'In All, the colours show which hybrid it is (#1–#4), not the sign of the wavefunction: each spot takes the colour of the strongest hybrid there. Pink is a − sign for any of them (with phase colours on).',
     fAll: 'Show all', fOut: 'Outermost', fNone: 'Hide all', fBoost: 'Readability boost', fShow: 'Subshells shown', boostHint: 'Readability boost: dots stay where they are; inner shells are only drawn fainter. A visual aid, not the real probability density.',
+    eReal: 'Real electron count', eN: k => k + (k === 1 ? ' electron' : ' electrons'), eShots: 'spots sampled', eEmpty: '(this orbital is empty, so one electron was added)', eHint: 'Only as many glowing dots as there are real electrons. Each wanders following the probability distribution (the Metropolis method) and the spots it visits build up the orbital cloud. Electrons do not actually move like this; it is a way of drawing positions from the probability.',
     hmo: 'Molecular orbitals', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge).',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
@@ -416,7 +420,52 @@ let INV = 1;
 const psiU = (x, y, z) => { const r = Math.hypot(x, y, z) + 1e-6, ct = z / r, am = Math.abs(st.m); let Y = legendreP(st.l, am, ct); if(am) { const ph = Math.atan2(y, x); Y *= st.m > 0 ? Math.cos(am * ph) : Math.sin(am * ph); } return radial(st.n, st.l, r) * Y; };
 let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true;
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
-let busyTk = 0, FILL = null, fillT = null;
+let busyTk = 0, FILL = null, fillT = null, LASTPOS = null;
+// ── 실제 전자 수: 전자마다 |ψ|²를 따라 걷는 빛점(메트로폴리스) + 지나간 자리 자국 ──
+const TRN = 40000, EW = { on: false, w: [], tp: new Float32Array(TRN * 3), ts: new Float32Array(TRN), ti: 0, tn: 0, shots: 0, empty: false, acc: 0 };
+const bET = gl.createBuffer(), bETS = gl.createBuffer(), bEH = gl.createBuffer(), bEHS = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferData(gl.ARRAY_BUFFER, EW.tp.byteLength, gl.DYNAMIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferData(gl.ARRAY_BUFFER, EW.ts.byteLength, gl.DYNAMIC_DRAW);
+function psiNLM(n, l, m, zf, x, y, z){ const r = Math.hypot(x, y, z) * zf + 1e-6, ct = z * zf / r, am = Math.abs(m); let Y = legendreP(l, am, ct); if(am){ const ph = Math.atan2(y, x); Y *= m > 0 ? Math.cos(am * ph) : Math.sin(am * ph); } return radial(n, l, r) * Y; }
+const hundW = (e, l) => { const w = []; for(let m = 0; m < 2 * l + 1; m++) w.push(Math.min(2, Math.floor(e / (2 * l + 1)) + ((e % (2 * l + 1)) > m ? 1 : 0))); return w; };
+function eBuild(){
+  EW.w = []; EW.ti = 0; EW.tn = 0; EW.shots = 0; EW.empty = false; if(!EW.on || !LASTPOS) return;
+  const P = LASTPOS, cnt = P.length / 3, start = (a, b) => { const j = a + Math.floor(rng() * Math.max(1, b - a)); return [P[j * 3], P[j * 3 + 1], P[j * 3 + 2]]; };
+  const add = (f, sgf, sig, a, b) => { const [x, y, z] = start(a, b); EW.w.push({ f, sgf, sig, x, y, z, v: f(x, y, z), dx: x, dy: y, dz: z, a, b, jump: () => start(a, b) }); };
+  const sg1 = f => f >= 0 ? 1 : -1, sig = R90 * .12;
+  if(st.mode === 'fill' && FILL){
+    FILL.segs.slice(0, st.fillStep).forEach((g, gi) => { if(st.fvis && !st.fvis[gi]) return; const w = hundW(g.e, g.l);
+      w.forEach((k, mi) => { for(let e = 0; e < k; e++) add((x, y, z) => psiNLM(g.n, g.l, mi - g.l, g.zf, x, -z, y), () => g.l + 1, r90h(g.n, g.l) / g.zf * .12, g.start, g.end); }); });
+  } else if(st.mode === 'mo'){ const o = MOS[st.mo]; for(let i = 0; i < (st.mo === 's1' ? 2 : 1); i++) add((x, y, z) => psiMO(o, x, -z, y), sg1, sig, 0, cnt);
+  } else if(st.hy){ const set = HYB[st.hy];
+    if(st.hk === 0) set.forEach((c, h) => add((x, y, z) => psiH(st.n, c, x, -z, y), f => sg1(f) * (h + 1), sig, 0, cnt));
+    else add((x, y, z) => psiH(st.n, set[st.hk - 1], x, -z, y), sg1, sig, 0, cnt);
+  } else {
+    let k = 0; if(st.Z <= 1) k = st.n === 1 && st.l === 0 ? 1 : 0; else { const e = config(st.Z)[st.n + ',' + st.l] || 0; k = hundW(e, st.l)[st.m + st.l] || 0; }
+    if(!k){ k = 1; EW.empty = true; }
+    for(let i = 0; i < k; i++) add((x, y, z) => psiU(x, -z, y), sg1, sig, 0, cnt);
+  }
+}
+const gauss = () => Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(6.2831853 * rng());
+function eStep(dt){
+  EW.acc += dt * 45; let steps = Math.floor(EW.acc); EW.acc -= steps; steps = Math.min(steps, 6);
+  const t0 = EW.ti;
+  for(let s2 = 0; s2 < steps; s2++) EW.w.forEach(w => {
+    // 가끔(2%)은 정확한 분포에서 새 자리를 뽑음 → 마디 너머 다른 덩이로도 건너감 (빛점은 부드럽게 미끄러져 감)
+    if(rng() < .02){ const [jx, jy, jz] = w.jump(); w.x = jx; w.y = jy; w.z = jz; w.v = w.f(jx, jy, jz); }
+    const nx = w.x + gauss() * w.sig, ny = w.y + gauss() * w.sig, nz = w.z + gauss() * w.sig, nv = w.f(nx, ny, nz);
+    if(st.cut && nx > 0){} else if(rng() * w.v * w.v <= nv * nv){ w.x = nx; w.y = ny; w.z = nz; w.v = nv; }
+    const i = EW.ti; EW.tp[i * 3] = w.x; EW.tp[i * 3 + 1] = w.y; EW.tp[i * 3 + 2] = w.z; EW.ts[i] = w.sgf(w.v); EW.ti = (i + 1) % TRN; EW.tn = Math.min(TRN, EW.tn + 1); EW.shots++;
+  });
+  const k = 1 - Math.exp(-dt * 9); EW.w.forEach(w => { w.dx += (w.x - w.dx) * k; w.dy += (w.y - w.dy) * k; w.dz += (w.z - w.dz) * k; });
+  // 새 자국만 GPU로 (고리 버퍼라 둘로 나뉠 수 있음)
+  const put = (a, b) => { if(b <= a) return; gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferSubData(gl.ARRAY_BUFFER, a * 12, EW.tp.subarray(a * 3, b * 3)); gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, EW.ts.subarray(a, b)); };
+  if(EW.ti >= t0) put(t0, EW.ti); else { put(t0, TRN); put(0, EW.ti); }
+  const H = new Float32Array(EW.w.length * 3), HS = new Float32Array(EW.w.length);
+  EW.w.forEach((w, i) => { H[i * 3] = w.dx; H[i * 3 + 1] = w.dy; H[i * 3 + 2] = w.dz; HS[i] = w.sgf(w.v); });
+  gl.bindBuffer(gl.ARRAY_BUFFER, bEH); gl.bufferData(gl.ARRAY_BUFFER, H, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bEHS); gl.bufferData(gl.ARRAY_BUFFER, HS, gl.DYNAMIC_DRAW);
+  $('eHud').style.display = ''; $('eHud').textContent = `${t('eN')(EW.w.length)} · ${t('eShots')} ${EW.shots.toLocaleString()}` + (EW.empty ? ' ' + t('eEmpty') : '');
+}
 const R90H = {}; function r90h(n, l){ const k = n + ',' + l; if(R90H[k]) return R90H[k]; const rmax = 2.2 * n * n + 6 * n + 4, K = 3000, dr = rmax / K; let t = 0; const c = []; for(let i = 1; i <= K; i++){ const r = (i - .5) * dr, R = radial(n, l, r); t += r * r * R * R * dr; c.push(t); } for(let i = 0; i < K; i++) if(c[i] >= .9 * t) return R90H[k] = (i + 1) * dr; return R90H[k] = rmax; }
 // 화면에 맞출 반지름 (저장 좌표 단위)
 function frameR(){
@@ -440,6 +489,7 @@ function upload(){
         const f = (mo ? psiMO(mo, x, y, z) : fl ? 0 : set ? (st.hk === 0 ? Math.max(...set.map(cc => Math.abs(psiH(st.n, cc, x, y, z)))) : psiH(st.n, set[st.hk - 1], x, y, z)) : psiU(x, y, z)) * w; if(f * f > mx) mx = f * f; } INV = 1 / mx; }
     gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, S.pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, S.sg, gl.STATIC_DRAW);
+    LASTPOS = S.pos; eBuild();
     const L = R90 * 1.25, AP = new Float32Array([-L, 0, 0, L, 0, 0, 0, -L, 0, 0, L, 0, 0, 0, -L, 0, 0, L]), ACo = new Float32Array([1, .45, .45, 1, .45, .45, .45, .6, 1, .45, .6, 1, .45, 1, .6, .45, 1, .6]);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, AP, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.bufferData(gl.ARRAY_BUFFER, ACo, gl.STATIC_DRAW); axReady = true;
     setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 500 - (performance.now() - t0))); dirty = true; info();
@@ -509,7 +559,15 @@ function frame(now){
   gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
   gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
-  if(st.mode === 'fill' && FILL){
+  if(EW.on){
+    eStep(dt); dirty = true;
+    gl.uniform1f(U.al, .5);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
+    if(EW.tn) gl.drawArrays(gl.POINTS, 0, EW.tn);
+    gl.uniform1f(U.ps, 26 * Math.sqrt(zoom)); gl.uniform1f(U.al, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bEH); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bEHS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
+    if(EW.w.length){ gl.drawArrays(gl.POINTS, 0, EW.w.length); gl.uniform1f(U.ps, 9 * Math.sqrt(zoom)); gl.drawArrays(gl.POINTS, 0, EW.w.length); }
+  } else if(st.mode === 'fill' && FILL){
     const a0 = Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, FILL.count)) / Math.max(.6, st.size)), rmx = Math.max(...FILL.segs.map(g => r90h(g.n, g.l) / g.zf));
     FILL.segs.slice(0, st.fillStep).forEach((g, i) => { if(st.fvis && !st.fvis[i]) return;
       const k = st.boost ? Math.max(.004, Math.pow(r90h(g.n, g.l) / g.zf / rmx, 2.2)) : 1;   // 가독성 보정: 작은(안쪽) 껍질일수록 흐리게
@@ -665,7 +723,7 @@ $('fillBtn').onclick = () => { if(st.mode === 'fill'){ fillStop(); st.mode = 'or
   st.mode = 'fill'; if(st.vol) mode(false); rows(); upload(); };
 // 채우기 재생: 부껍질 하나씩 (0.65초마다), 끝나면 멈춤
 function fillPlay(){ clearInterval(fillT); const F = FILL; if(!F) return; let i = 0;
-  const step = () => { if(st.mode !== 'fill' || FILL !== F){ clearInterval(fillT); return; } i++; st.fillStep = i; COUNT = F.segs[Math.min(i, F.segs.length) - 1].end; dirty = true; RG.data = null; info(); fillUI(); if(i >= F.segs.length) clearInterval(fillT); };
+  const step = () => { if(st.mode !== 'fill' || FILL !== F){ clearInterval(fillT); return; } i++; st.fillStep = i; COUNT = F.segs[Math.min(i, F.segs.length) - 1].end; dirty = true; RG.data = null; info(); fillUI(); if(EW.on) eBuild(); if(i >= F.segs.length) clearInterval(fillT); };
   step(); fillT = setInterval(step, 650); }
 function fillStop(){ clearInterval(fillT); }
 function fillUI(){
@@ -691,9 +749,11 @@ $('cPhase').onclick = () => { st.phase = true; $('cPhase').classList.add('on'); 
 $('cOne').onclick = () => { st.phase = false; $('cOne').classList.add('on'); $('cPhase').classList.remove('on'); dirty = true; legend(); };
 tog('cut', 'cut'); tog('axes', 'axes'); tog('spin', 'spin');
 const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol && !st.neb); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); dirty = true; resize(); };
+function eUI(){ $('mE').classList.toggle('on', EW.on); $('eHint').textContent = EW.on ? t('eHint') : ''; if(!EW.on) $('eHud').style.display = 'none'; }
+$('mE').onclick = () => { EW.on = !EW.on; if(EW.on && st.vol){ if(st.neb){ st.neb = false; nebUI(); } mode(false); } eBuild(); eUI(); dirty = true; };
 $('mPts').onclick = () => { if(st.neb){ st.neb = false; nebUI(); } mode(false); };
 let volTaps = [];
-$('mVol').onclick = () => { if(st.mode === 'fill') return; const now = performance.now(); volTaps = volTaps.filter(x => now - x < 3000); volTaps.push(now);
+$('mVol').onclick = () => { if(st.mode === 'fill') return; if(EW.on){ EW.on = false; eUI(); } const now = performance.now(); volTaps = volTaps.filter(x => now - x < 3000); volTaps.push(now);
   if(volTaps.length >= 5){ volTaps = []; st.neb = !st.neb; nebUI(); if(st.neb) toast(t('nebOn')); }
   mode(true); };
 $('snap').onclick = () => {
@@ -716,7 +776,7 @@ $('mNeb').onclick = () => { st.neb = false; nebUI(); mode(true); };
 function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
 if(!vpr) $('mVol').disabled = true;
 $('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.bri.toFixed(1); dirty = true; };
-$('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; try{ localStorage.setItem('pt_lang', LANG); }catch(e){} texts(); elUI(); rows(); info(); };
+$('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; try{ localStorage.setItem('pt_lang', LANG); }catch(e){} texts(); elUI(); rows(); info(); eUI(); };
 // 주소 #3d0 같은 걸로 바로 열기
 // 지난번 설정 불러오기: 보기 설정은 늘, 오비탈은 주소(#…)가 없을 때만
 const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo'];
