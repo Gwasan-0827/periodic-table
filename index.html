@@ -6422,7 +6422,8 @@ const CHANGELOG = [
     "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요",
     "액체를 얼리면 나오는 문구를 물질마다 다르게: 물만 「얼음도 광물이랍니다!」, 아세트산은 빙초산 이름 유래, 바닷물은 소금이 밀려나는 얘기, 에탄올·질산 등은 어는점",
     "액체를 얼린 채로 다른 탭에 갔다 오면 얼음이 네모 칸으로 보이던 버그 고침",
-    "숨은 업적 하나 추가 (힌트: 달력을 보세요)"],
+    "숨은 업적 하나 추가 (힌트: 달력을 보세요)",
+    "학습 › 탐구에 「확대하기」: 물 한 방울에서 시작해 물 분자 → 원자 → 텅 빈 원자 속 → 원자핵 → 양성자(쿼크 3개 + 글루온) → 쿼크 → 아무도 모르는 영역까지 계속 확대해 봐요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6552,7 +6553,8 @@ const CHANGELOG = [
     "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”",
     "Freezing a liquid now gives its own note: only water says “Ice is a mineral too!”, acetic acid explains the name glacial acetic acid, seawater pushes out its salt, and ethanol, nitric acid and others give their freezing points",
     "Fixed frozen liquids turning into plain square tiles after switching tabs and coming back",
-    "One more hidden achievement (hint: check the calendar)"],
+    "One more hidden achievement (hint: check the calendar)",
+    "New Learn › Explore tab, Zoom in: start from a drop of water and keep zooming through molecules, an atom, the empty space inside it, the nucleus, a proton (three quarks and gluons), a single quark and on into the unknown"],
     },
   },
   {
@@ -74205,6 +74207,279 @@ void main(){
   const chk = () => { try{ if(!loadAch().has('born100') && Date.now() >= DAY) checkAch(); }catch(e){} };
   const go = () => { setTimeout(chk, 4000); setInterval(chk, 600000); };
   if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();
+</script>
+
+<style>
+/* ZOOM 4.7.5 (과산 "학습 탭에 확대하기" → "물질 → 분자 → 원자 → 원자핵 → 쿼크 → ..." → "ㄱㄱ"): 학습 › 탐구 새 탭, 물방울에서 쿼크 너머까지 계속 확대 */
+.zm2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.zm2-intro{grid-column:1/-1;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(143,155,255,.12),rgba(99,230,190,.06));border:1px solid rgba(150,160,255,.22);font-size:13.5px;line-height:1.6;color:#dfe3ff}
+.zm2-intro b{color:#fff}
+.zm2-box{padding:14px;border-radius:16px;background:rgba(14,16,36,.6);border:1px solid rgba(150,160,255,.18);min-width:0}
+.zm2-stage{position:relative}
+.zm2-cv{width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:#04060f;touch-action:none;cursor:zoom-in}
+.zm2-scale{position:absolute;left:10px;bottom:10px;padding:4px 9px;border-radius:8px;background:rgba(4,6,15,.72);border:1px solid rgba(150,160,255,.25);font:800 11.5px ui-monospace,Menlo,monospace;color:#cfd5ff;pointer-events:none}
+.zm2-scale i{display:block;height:2px;margin-top:4px;background:#cfd5ff;border-radius:1px}
+.zm2-sl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.zm2-sl button{width:34px;height:34px;flex:none;font:inherit;font-size:18px;border-radius:10px;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.05);color:#e6e8ff;cursor:pointer}
+.zm2-sl input{flex:1;accent-color:#8f9bff}
+.zm2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zm2-chips button{font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.04);color:#cfd5ff;cursor:pointer}
+.zm2-chips button.on{background:#8f9bff;border-color:#8f9bff;color:#0b0e22}
+.zm2-info h3{margin:2px 0 2px;font-size:22px;font-weight:900;color:#fff}
+.zm2-info .sz{font:800 12px ui-monospace,Menlo,monospace;color:#63e6be}
+.zm2-info p{margin:10px 0 0;font-size:13.5px;line-height:1.65;color:#d6daf8}
+.zm2-info p b{color:#fff}
+.zm2-info small{display:block;margin-top:10px;font-size:11.5px;line-height:1.5;color:#8c92c0}
+.zm2-hint{margin-top:12px;font-size:11.5px;color:#8c92c0}
+@media (max-width:760px){.zm2{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+  if(typeof openHub !== 'function' || typeof hubHead !== 'function') return;
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en', P = (ko, en) => EN() ? en : ko;
+  const SUP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  // 단계: [시작 w(화면 폭 = 10^w m, 이보다 작아지면 이 단계), 이름 ko, en, 크기 ko, en, 설명 ko, en, 칩으로 갈 때의 w]
+  const ST = [
+    [9, '물방울', 'Water drop', '지름 약 2 mm', 'about 2 mm across',
+      '물 한 방울에서 시작해요. 눈으로 볼 수 있는 가장 작은 크기가 0.1 mm쯤이라, 이 방울은 아직 충분히 커요. 아래로 계속 확대해 보세요.',
+      'We start with a single drop of water. The smallest thing your eye can see is about 0.1 mm, so this drop is still nice and big. Keep zooming in.', -2.4],
+    [-5.2, '물 분자', 'Water molecules', '분자 사이 약 0.3 nm', 'about 0.3 nm apart',
+      '방울 속을 1000만 배쯤 확대하면 물 분자가 빽빽하게 모여서 쉬지 않고 꿈틀거려요. 물 한 방울(약 0.05 mL)에는 분자가 <b>약 1,700,000,000,000,000,000,000개</b>(1.7 × 10²¹) 들어 있어요.',
+      'Magnify the drop about ten million times and you see water molecules packed together, never sitting still. One drop (about 0.05 mL) holds <b>roughly 1.7 × 10²¹</b> molecules.', -8.6],
+    [-9.1, '원자', 'Atom', '산소 원자 지름 약 0.3 nm', 'an oxygen atom, about 0.3 nm across',
+      '분자 하나의 가운데, 산소 원자예요. 원자에는 딱딱한 껍데기가 없어요. 전자가 있을 확률이 구름처럼 퍼져 있어서 가장자리가 흐릿해요.',
+      'The oxygen atom at the heart of one molecule. Atoms have no hard shell: the electrons are spread out like a cloud of probability, so the edge is fuzzy.', -9.55],
+    [-10.6, '텅 빈 공간', 'Empty space', '원자 속', 'inside the atom',
+      '원자 안으로 들어오면 거의 아무것도 없어요. 원자가 축구장만 하다면 원자핵은 가운데 놓인 <b>개미 한 마리</b>만 해요. 그런데 원자 질량의 99.9%가 그 개미에 몰려 있어요.',
+      'Inside the atom there is almost nothing. If the atom were a football stadium, the nucleus would be <b>an ant</b> on the centre spot, yet it holds 99.9% of the atom’s mass.', -12.2],
+    [-13.4, '원자핵', 'Nucleus', '지름 약 5 fm (0.000005 nm)', 'about 5 fm across',
+      '산소-16의 원자핵이에요. 양성자 8개(빨강)와 중성자 8개(회색)가 강한 핵력으로 꽉 뭉쳐 있어요. 양성자끼리는 서로 밀어내지만 핵력이 훨씬 세서 버텨요.',
+      'The nucleus of oxygen-16: 8 protons (red) and 8 neutrons (grey) held tight by the strong nuclear force. The protons push each other apart, but the nuclear force is far stronger.', -13.95],
+    [-14.6, '양성자', 'Proton', '지름 약 1.7 fm', 'about 1.7 fm across',
+      '양성자 하나를 들여다보면 <b>쿼크 3개</b>(위 쿼크 2개 + 아래 쿼크 1개)가 들어 있어요. 쿼크끼리는 <b>글루온</b>이 고무줄처럼 묶어 둬요. 떼어 놓으려고 당길수록 더 세게 끌어당겨서, 쿼크를 혼자 꺼낼 수는 없어요. 빨강·초록·파랑은 진짜 색이 아니라 「색전하」라는 성질에 붙인 이름이에요.',
+      'Look inside a proton and you find <b>three quarks</b> (two up, one down), tied together by <b>gluons</b> that act like rubber bands: the harder you pull, the harder they pull back, so a quark can never be taken out on its own. Red, green and blue are not real colours, just names for a property called colour charge.', -14.95],
+    [-16.3, '쿼크', 'Quark', '크기 측정값 없음 (10⁻¹⁸ m보다 작음)', 'no measured size (smaller than 10⁻¹⁸ m)',
+      '위 쿼크 하나예요. 지금까지 어떤 실험으로도 쿼크의 크기를 잰 적이 없어서, 물리학에서는 크기가 없는 <b>점</b>으로 다뤄요. 적어도 10⁻¹⁸ m보다는 작아요. 전자도 마찬가지로 점이에요.',
+      'A single up quark. No experiment has ever measured a size for it, so physics treats it as a <b>point</b> with no size; it is at least smaller than 10⁻¹⁸ m. Electrons are points too.', -17.2],
+    [-18.4, '...', '...', '아무도 몰라요', 'nobody knows',
+      '여기부터는 아무도 몰라요. 쿼크 안에 무언가 더 있는지, 끈 이론처럼 아주 작은 끈이 떨고 있는 건지는 아직 가설이에요. 플랑크 길이(약 10⁻³⁵ m)쯤 가면 「길이」라는 말 자체가 의미를 잃을지도 몰라요.',
+      'From here on, nobody knows. Whether there is anything inside a quark, or tiny vibrating strings as string theory suggests, is still only a hypothesis. Around the Planck length (about 10⁻³⁵ m), the very idea of length may stop making sense.', -19.3],
+  ];
+  const WMAX = -1.6, WMIN = -19.6;
+  const stageOf = w => { let k = 0; ST.forEach((s, i) => { if(w < s[0]) k = i; }); return k; };
+  // 단위 붙인 화면 폭
+  const fmtW = w => { const v = Math.pow(10, w);
+    const U = [[1, 'm'], [1e-3, 'mm'], [1e-6, 'μm'], [1e-9, 'nm'], [1e-12, 'pm'], [1e-15, 'fm'], [1e-18, 'am'], [1e-21, 'zm']];
+    let u = U[U.length - 1]; for(const x of U) if(v >= x[0] * .999){ u = x; break; }
+    const n = v / u[0]; return (n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10) + ' ' + u[1]; };
+  // 세상: 단위 m. 물 분자는 nm 격자에 무작위로, 가운데 분자의 산소가 원점
+  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const MOL = [];
+  for(let i = -11; i <= 11; i++) for(let j = -11; j <= 11; j++){
+    const c = i === 0 && j === 0;
+    MOL.push({ x: c ? 0 : (i + (j % 2) * .5 + (rnd() - .5) * .35) * .31, y: c ? 0 : (j * .87 + (rnd() - .5) * .35) * .31, a: rnd() * 6.283, c, p: rnd() * 6.283 });
+  }
+  // 원자핵 O-16: 공 16개 (양성자 8 · 중성자 8), 가운데 공(0번)이 확대해 들어갈 양성자
+  const NUC = (() => { const B = [{ k: 1, x: 0, y: 0, z: 0 }]; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647 * 2 - 1;
+    for(let i = 1; i < 16; i++){ let x, y, z; do{ x = r(); y = r(); z = r(); }while(x * x + y * y + z * z > 1); B.push({ k: i < 8 ? 1 : 0, x, y, z }); }
+    const b = Math.pow(.62 / 16, 1 / 3);
+    for(let it = 0; it < 120; it++){ for(let i = 0; i < 16; i++) for(let j = i + 1; j < 16; j++){ const p = B[i], q = B[j]; let dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z; const d = Math.hypot(dx, dy, dz) || 1e-4;
+        if(d < 2 * b){ const m = (2 * b - d) / d * .5; dx *= m; dy *= m; dz *= m; if(i){ p.x -= dx; p.y -= dy; p.z -= dz; } q.x += dx; q.y += dy; q.z += dz; } }
+      B.forEach((p, i) => { if(!i) return; const rr = Math.hypot(p.x, p.y, p.z); if(rr > 1 - b){ const f = (1 - b) / rr; p.x *= f; p.y *= f; p.z *= f; } }); }
+    B[0].z = 1; return { B, b }; })();
+  const RN = 2.7e-15, RP = .84e-15;
+  // 쿼크 (양성자 안, 단위: 양성자 반지름) — 위 쿼크 하나가 원점
+  const QK = [{ f: 'u', c: [255, 90, 90], x: 0, y: 0 }, { f: 'u', c: [90, 220, 120], x: -.46, y: .34 }, { f: 'd', c: [95, 150, 255], x: .44, y: .38 }];
+  let W = -2.4, TW = null, cv = null, RAF = 0, T0 = 0, lastK = -1;
+  const fade = (w, a, b) => Math.max(0, Math.min(1, (a - w) / (a - b)));   // w가 a → b로 갈 때 0 → 1
+  function draw(now){
+    RAF = 0; if(!cv || !cv.isConnected) return;
+    const t = (now || 0) / 1000;
+    if(TW !== null){ W += (TW - W) * .09; if(Math.abs(TW - W) < .004){ W = TW; TW = null; } syncUI(); }
+    const g = cv.getContext('2d'), S = cv.width, c = S / 2, px = S / Math.pow(10, W);   // m → 화면 칸
+    g.clearRect(0, 0, S, S);
+    // 배경: 방울 바깥은 어두운 우주, 방울 속은 물빛, 분자 단계부터는 다시 어두워짐(분자 사이는 빈 공간)
+    const dropR = 1e-3 * px, inside = dropR > S * .75;
+    const waterA = inside ? (1 - fade(W, -6.3, -7.6)) : 0;
+    g.fillStyle = '#04060f'; g.fillRect(0, 0, S, S);
+    if(waterA > 0){ g.fillStyle = `rgba(40,110,200,${.55 * waterA})`; g.fillRect(0, 0, S, S); }
+    // 1) 물방울
+    if(dropR < S * 6){
+      const cy = c + Math.min(0, dropR * .05);
+      const gr = g.createRadialGradient(c - dropR * .35, cy - dropR * .4, dropR * .05, c, cy, dropR);
+      gr.addColorStop(0, 'rgba(220,240,255,.95)'); gr.addColorStop(.35, 'rgba(90,170,250,.8)'); gr.addColorStop(1, 'rgba(25,80,170,.85)');
+      g.fillStyle = gr; g.beginPath(); g.arc(c, cy, dropR, 0, 6.283); g.fill();
+      g.strokeStyle = 'rgba(200,230,255,.6)'; g.lineWidth = Math.max(1, dropR * .02); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(c - dropR * .38, cy - dropR * .42, dropR * .16, dropR * .09, -.6, 0, 6.283); g.fill();
+    }
+    // 2) 물 분자 (반지름: O 0.152 nm, H 0.11 nm)
+    const molA = fade(W, -6.6, -7.8) * (1 - fade(W, -9.15, -9.6) * .94);
+    if(molA > .01){
+      const nm = 1e-9 * px, ang = 104.5 / 2 * Math.PI / 180, dOH = .0957;
+      g.globalAlpha = molA;
+      MOL.forEach(m => {
+        const jx = Math.sin(t * 2.1 + m.p) * .012, jy = Math.cos(t * 1.7 + m.p * 1.3) * .012, a = m.a + Math.sin(t * 1.3 + m.p) * .25;
+        const ox = c + (m.x + (m.c ? 0 : jx)) * nm, oy = c + (m.y + (m.c ? 0 : jy)) * nm;
+        if(ox < -nm || ox > S + nm || oy < -nm || oy > S + nm) return;
+        const hs = [a - ang, a + ang].map(b => [ox + Math.cos(b) * dOH * nm, oy + Math.sin(b) * dOH * nm]);
+        const ball = (x, y, r, C) => { const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, C[0]); gr.addColorStop(1, C[1]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); };
+        hs.forEach(([x, y]) => ball(x, y, .11 * nm * .7, ['#ffffff', '#9aa4b8']));
+        ball(ox, oy, .152 * nm * .7, m.c ? ['#ffb0a8', '#d8343a'] : ['#ff9c94', '#b8262c']);
+      });
+      g.globalAlpha = 1;
+    }
+    // 3) 산소 원자의 전자 구름 (반지름 약 0.15 nm, 안쪽으로 들어갈수록 옅어짐)
+    const cloudA = fade(W, -8.95, -9.45) * (1 - fade(W, -10.6, -12) * .85);
+    if(cloudA > .01){
+      const R = 1.6e-10 * px;
+      const gr = g.createRadialGradient(c, c, 0, c, c, R);
+      gr.addColorStop(0, `rgba(150,200,255,${.55 * cloudA})`); gr.addColorStop(.35, `rgba(120,170,255,${.4 * cloudA})`); gr.addColorStop(.7, `rgba(110,140,255,${.16 * cloudA})`); gr.addColorStop(1, 'rgba(110,140,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(c, c, R, 0, 6.283); g.fill();
+      // 잔 알갱이 (전자가 있을 법한 곳)
+      if(R < S * 3){ g.fillStyle = `rgba(200,225,255,${.5 * cloudA})`;
+        for(let i = 0; i < 220; i++){ const u = Math.sin(i * 12.9898 + Math.floor(t * 8) * 78.233) * 43758.5453, v = u - Math.floor(u), q = Math.sin(i * 4.1 + Math.floor(t * 8)) * 9999, w2 = q - Math.floor(q);
+          const rr = R * .9 * Math.pow(v, .7), th = w2 * 6.283; g.fillRect(c + Math.cos(th) * rr, c + Math.sin(th) * rr, 1.6, 1.6); } }
+    }
+    // 4) 원자핵: 아직 아주 작을 땐 빛나는 점 + 표시
+    const rn = RN * px;
+    if(W < -9.9 && rn < 4){
+      const a = fade(W, -10.4, -11.2);
+      if(a > .01){ g.fillStyle = `rgba(255,140,120,${a})`; g.beginPath(); g.arc(c, c, Math.max(1.6, rn), 0, 6.283); g.fill();
+        const gl = g.createRadialGradient(c, c, 0, c, c, 14); gl.addColorStop(0, `rgba(255,150,120,${.5 * a})`); gl.addColorStop(1, 'rgba(255,150,120,0)'); g.fillStyle = gl; g.beginPath(); g.arc(c, c, 14, 0, 6.283); g.fill();
+        g.font = `800 ${Math.round(S * .028)}px ui-sans-serif,system-ui`; g.fillStyle = `rgba(255,200,190,${a})`; g.textAlign = 'left';
+        g.fillText(P('← 원자핵 (여기 있어요)', '← nucleus (right here)'), c + 18, c + 5); }
+    }
+    if(rn >= 4 && W > -15.6){
+      const protonFocus = fade(W, -14.45, -14.85);
+      const rot = t * .35, cr = Math.cos(rot), sr = Math.sin(rot), b = NUC.b;
+      const P3 = NUC.B.map((o, i) => { const x = i ? o.x * cr + o.z * sr : 0, z = i ? -o.x * sr + o.z * cr : 2; return { k: o.k, i, x: c + x * rn, y: c + o.y * rn * (i ? 1 : 0), z }; }).sort((a, q) => a.z - q.z);
+      P3.forEach(p => {
+        const r = b * rn * 1.08, sh = .62 + .38 * Math.max(0, Math.min(1, (p.z + 1) / 2));
+        let al = p.i === 0 ? 1 - protonFocus * .75 : 1 - protonFocus;
+        if(al <= .01) return;
+        g.globalAlpha = al;
+        const gr = g.createRadialGradient(p.x - r * .38, p.y - r * .42, r * .08, p.x, p.y, r);
+        const C = p.k ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
+        C.forEach((col, j) => gr.addColorStop([0, .55, 1][j], `rgb(${col.map(v => Math.round(v * sh)).join(',')})`));
+        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill();
+        g.globalAlpha = 1;
+      });
+    }
+    // 5) 양성자 속 쿼크 + 글루온
+    const qA = fade(W, -14.5, -14.9) * (1 - fade(W, -18.6, -19.2));
+    if(qA > .01){
+      const rp = RP * px;
+      const glow = g.createRadialGradient(c, c, 0, c, c, rp * 1.25); glow.addColorStop(0, `rgba(255,120,110,${.18 * qA})`); glow.addColorStop(1, 'rgba(255,120,110,0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(c, c, rp * 1.25, 0, 6.283); g.fill();
+      const Q = QK.map((q, i) => ({ q, x: c + (q.x + (i ? Math.sin(t * 3.1 + i) * .05 : 0)) * rp, y: c + (q.y + (i ? Math.cos(t * 2.7 + i * 2) * .05 : 0)) * rp }));
+      g.globalAlpha = qA;
+      // 글루온: 꼬불꼬불한 줄
+      [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const A = Q[i], B = Q[j], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy); if(L < 2) return;
+        const nx = -dy / L, ny = dx / L, n = Math.max(8, Math.round(L / 6)); g.beginPath();
+        for(let k = 0; k <= n * 4; k++){ const f = k / (n * 4), s = Math.sin(f * n * 6.283 - t * 9) * Math.min(6, L * .04); const x = A.x + dx * f + nx * s, y = A.y + dy * f + ny * s; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.strokeStyle = 'rgba(255,230,140,.8)'; g.lineWidth = Math.max(1.2, Math.min(3, L * .01)); g.stroke(); });
+      Q.forEach(({ q, x, y }) => { const r = Math.max(6, Math.min(26, rp * .13));
+        const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gl.addColorStop(0, `rgba(${q.c},.55)`); gl.addColorStop(1, `rgba(${q.c},0)`); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.4, 0, 6.283); g.fill();
+        g.fillStyle = `rgb(${q.c})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+        g.font = `900 ${Math.round(r * 1.1)}px ui-sans-serif,system-ui`; g.fillStyle = '#0b0e22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.f, x, y + 1); g.textBaseline = 'alphabetic'; });
+      g.globalAlpha = 1;
+    }
+    // 6) 쿼크 하나: 크기 없는 점 (그 이상 확대해도 점 그대로)
+    const ptA = fade(W, -16.2, -16.8) * (1 - fade(W, -18.7, -19.3));
+    if(ptA > .01){
+      g.font = `800 ${Math.round(S * .028)}px ui-sans-serif,system-ui`; g.fillStyle = `rgba(255,210,205,${ptA})`; g.textAlign = 'center';
+      g.fillText(P('확대해도 점 그대로 · 크기 측정값 없음', 'Still a point however far you zoom · no measured size'), c, c + S * .12);
+    }
+    // 7) ... : 아무도 모르는 영역 (흐릿하게 떨리는 끈 + 물음표)
+    const mA = fade(W, -18.4, -19.1);
+    if(mA > .01){
+      g.strokeStyle = `rgba(190,170,255,${.55 * mA})`; g.lineWidth = 2; g.beginPath();
+      for(let k = 0; k <= 200; k++){ const f = k / 200 * 6.283, r = S * .2 * (1 + .12 * Math.sin(5 * f + t * 4) + .06 * Math.sin(9 * f - t * 6)); const x = c + Math.cos(f) * r, y = c + Math.sin(f) * r * .82; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+      g.font = `900 ${Math.round(S * .16)}px ui-sans-serif,system-ui`; g.fillStyle = `rgba(220,210,255,${.85 * mA})`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', c, c + 4); g.textBaseline = 'alphabetic';
+      g.font = `700 ${Math.round(S * .026)}px ui-sans-serif,system-ui`; g.fillStyle = `rgba(190,180,240,${.8 * mA})`;
+      g.fillText(P('(끈 이론은 아직 가설이에요)', '(string theory is still only a hypothesis)'), c, c + S * .33);
+    }
+    if(!RX_REDUCED || TW !== null) RAF = requestAnimationFrame(draw);
+  }
+  function syncUI(){
+    const box = qBodyEl.querySelector('.zm2'); if(!box) return;
+    const sl = box.querySelector('.zm2-sl input'); if(document.activeElement !== sl) sl.value = (-W).toFixed(2);
+    const w = Math.pow(10, W), lab = box.querySelector('.zm2-scale');
+    lab.innerHTML = `${P('화면 폭', 'width')} ≈ ${fmtW(W)} <span style="opacity:.6">· 10${SUP(Math.round(W))} m</span><i style="width:${Math.round(40 + 0 * w)}px"></i>`;
+    const k = stageOf(W);
+    if(k !== lastK){ lastK = k; const s = ST[k], en = EN();
+      box.querySelector('.zm2-info').innerHTML = `<div class="sz">${k + 1} / ${ST.length}</div><h3>${en ? s[2] : s[1]}</h3><div class="sz">${en ? s[4] : s[3]}</div><p>${en ? s[6] : s[5]}</p>`;
+      box.querySelectorAll('.zm2-chips button').forEach((b, i) => b.classList.toggle('on', i === k)); }
+  }
+  const go = w => { TW = Math.max(WMIN, Math.min(WMAX, w)); if(!RAF) RAF = requestAnimationFrame(draw); };
+  function render(){
+    cancelAnimationFrame(RAF); RAF = 0; lastK = -1;
+    qBodyEl.innerHTML = `<div class="zm2">
+      <div class="zm2-intro">${P('<b>물질</b>을 계속 확대하면 무엇이 나올까요? 물 한 방울에서 시작해서 <b>분자 → 원자 → 원자핵 → 양성자 → 쿼크</b>, 그리고 그 너머까지 들어가 봐요. 화면을 스크롤하거나 아래 막대를 움직이세요.', 'What do you find if you keep zooming into <b>matter</b>? Start from a drop of water and dive through <b>molecules → atoms → nuclei → protons → quarks</b> and beyond. Scroll on the picture or drag the bar below.')}</div>
+      <div class="zm2-box"><div class="zm2-stage"><canvas class="zm2-cv" width="720" height="720"></canvas><div class="zm2-scale"></div></div>
+        <div class="zm2-sl"><button type="button" data-k="1" aria-label="zoom out">−</button><input type="range" min="${-WMAX}" max="${-WMIN}" step="0.01"><button type="button" data-k="-1" aria-label="zoom in">+</button></div>
+        <div class="zm2-chips">${ST.map((s, i) => `<button type="button" data-i="${i}">${EN() ? s[2] : s[1]}</button>`).join('')}</div></div>
+      <div class="zm2-box"><div class="zm2-info"></div><div class="zm2-hint">${P('크기는 대략적인 값이에요. 원자는 실제로 딱 잘린 공이 아니라서 「지름」도 재는 방법에 따라 조금씩 달라요.', 'Sizes are rough. Atoms are not hard balls, so even their “diameter” depends on how you measure it.')}</div></div>
+    </div>`;
+    cv = qBodyEl.querySelector('.zm2-cv');
+    const box = qBodyEl.querySelector('.zm2');
+    box.querySelector('.zm2-sl input').addEventListener('input', e => { TW = null; W = -(+e.target.value); syncUI(); if(!RAF) RAF = requestAnimationFrame(draw); });
+    box.querySelectorAll('.zm2-sl button').forEach(b => b.addEventListener('click', () => { go((TW ?? W) + +b.dataset.k * .8); try{ SFX.tick(); }catch(_){} }));
+    box.querySelectorAll('.zm2-chips button').forEach(b => b.addEventListener('click', () => { go(ST[+b.dataset.i][7]); try{ SFX.pick(); }catch(_){} }));
+    cv.addEventListener('wheel', e => { e.preventDefault(); go((TW ?? W) + e.deltaY * .0035); }, { passive: false });
+    // 끌어서 확대 (위로 끌면 확대) · 두 손가락 벌리기
+    let drag = null, pin = null; const pts = new Map();
+    cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try{ cv.setPointerCapture(e.pointerId); }catch(_){} drag = { y: e.clientY, w: TW ?? W };
+      if(pts.size === 2){ const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: TW ?? W }; drag = null; } });
+    cv.addEventListener('pointermove', e => { if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if(pin && pts.size === 2){ const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); TW = null; W = Math.max(WMIN, Math.min(WMAX, pin.w - Math.log10(d / pin.d) * 2.2)); syncUI(); if(!RAF) RAF = requestAnimationFrame(draw); }
+      else if(drag){ TW = null; W = Math.max(WMIN, Math.min(WMAX, drag.w + (e.clientY - drag.y) * .012)); syncUI(); if(!RAF) RAF = requestAnimationFrame(draw); } });
+    const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pin = null; if(!pts.size) drag = null; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    syncUI(); RAF = requestAnimationFrame(draw);
+    try{ rxEvt('zoom'); }catch(e){}
+  }
+  // ── 학습 허브에 탭 연결 (동위원소 탐색기 다음) ──
+  const NM = () => P('확대하기', 'Zoom in');
+  const _hh = hubHead;
+  hubHead = function(){
+    const r = _hh.apply(this, arguments);
+    const tabs = qHeadEl.querySelector('.hubtabs');
+    if(tabs && !tabs.querySelector('[data-h="zoom"]')){
+      const b = document.createElement('button'); b.className = 'hubt' + (HUB === 'zoom' ? ' on' : ''); b.dataset.h = 'zoom'; b.textContent = NM();
+      b.addEventListener('click', () => { HUB = 'zoom'; openHub(); });
+      const prev = tabs.querySelector('[data-h="isox"]') || tabs.querySelector('[data-h="isl"]');
+      if(prev) prev.after(b); else tabs.appendChild(b);
+    }
+    return r;
+  };
+  const _oh = openHub;
+  openHub = function(){
+    if(HUB !== 'zoom'){ cancelAnimationFrame(RAF); RAF = 0;
+      const r = _oh.apply(this, arguments);
+      if(HUB === 'home') try{
+        const prev = qBodyEl.querySelector('.lh-c[data-h="isox"]') || qBodyEl.querySelector('.lh-c[data-h="isl"]');
+        if(prev && !qBodyEl.querySelector('.lh-c[data-h="zoom"]')){
+          const b = document.createElement('button'); b.className = 'lh-c'; b.dataset.h = 'zoom'; b.style.animationDelay = prev.style.animationDelay;
+          b.innerHTML = `<span class="lh-new">NEW</span><span class="lh-ic">${window.RX_LICON && RX_LICON.IC.zoom ? RX_LICON.svg('zoom') : '+'}</span><span><div class="lh-ct">${NM()}</div><div class="lh-cd">${P('물방울에서 쿼크까지 계속 확대해 보기', 'Zoom from a water drop down to quarks')}</div></span>`;
+          b.addEventListener('click', () => { HUB = 'zoom'; try{ SFX.pick(); }catch(_){} openHub(); });
+          prev.after(b);
+        } }catch(e){}
+      return r; }
+    try{ setFocus(false); }catch(e){}
+    try{ QZ.on = false; QZ.q = null; MEM.on = false; }catch(e){}
+    try{ clearFill(); }catch(e){}
+    qBarEl.classList.remove('on');
+    quizEl.classList.add('on');
+    hubHead();
+    render();
+  };
+  try{ RX_LICON.IC.zoom = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><circle cx="10.5" cy="10.5" r="1.6"/><circle cx="10.5" cy="10.5" r="3.8" stroke-dasharray="1.6 2"/>';
+    const u = c => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${c}' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>${RX_LICON.IC.zoom}</svg>`)}")`;
+    const st = document.createElement('style'); st.textContent = `.hubt[data-h="zoom"]::before{background-image:${u('#b9c2ff')}!important}.hubt.on[data-h="zoom"]::before{background-image:${u('#ffffff')}!important}`; document.head.appendChild(st); }catch(e){}
+  window.rxZoom = (w) => { HUB = 'zoom'; openHub(); if(w != null) go(w); };
 })();
 </script>
 
