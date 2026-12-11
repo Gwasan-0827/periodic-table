@@ -6421,7 +6421,8 @@ const CHANGELOG = [
     "슬라임에 액체 탭: 초록 슬라임이 끈적하게 뭉쳐서 출렁이고, 잡아서 던질 수도 있어요",
     "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요",
     "액체를 얼리면 나오는 문구를 물질마다 다르게: 물만 「얼음도 광물이랍니다!」, 아세트산은 빙초산 이름 유래, 바닷물은 소금이 밀려나는 얘기, 에탄올·질산 등은 어는점",
-    "액체를 얼린 채로 다른 탭에 갔다 오면 얼음이 네모 칸으로 보이던 버그 고침"],
+    "액체를 얼린 채로 다른 탭에 갔다 오면 얼음이 네모 칸으로 보이던 버그 고침",
+    "숨은 업적 하나 추가 (힌트: 달력을 보세요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6550,7 +6551,8 @@ const CHANGELOG = [
     "Slime now has a Liquid tab: a gooey green blob that wobbles, and you can grab and throw it",
     "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”",
     "Freezing a liquid now gives its own note: only water says “Ice is a mineral too!”, acetic acid explains the name glacial acetic acid, seawater pushes out its salt, and ethanol, nitric acid and others give their freezing points",
-    "Fixed frozen liquids turning into plain square tiles after switching tabs and coming back"],
+    "Fixed frozen liquids turning into plain square tiles after switching tabs and coming back",
+    "One more hidden achievement (hint: check the calendar)"],
     },
   },
   {
@@ -74187,6 +74189,24 @@ void main(){
 })();
 </script>
 
+
+<script>
+/* ACH100D 4.7.5 (과산 지정): 숨은 업적 「1 0 0 D A Y S」 = 페테 탄생(v0.0, 2026-09-06) 100일(한국식, 태어난 날이 1일)인 2026-12-14부터 열면 언제든 받음. 설명은 과산 원문 그대로. 1 0 0 0 바로 뒤 */
+(function(){
+  if(typeof ACH === 'undefined' || ACH.some(a => a.id === 'born100')) return;
+  const DAY = new Date(2026, 11, 14).getTime();
+  const a = { id:'born100', secret:true, need:() => { try{ return Date.now() >= DAY; }catch(e){ return false; } },
+    ko:['1 0 0 D A Y S', '이 주기율표는 태어난 지 100일 만에 정체성을 잃었습니다'],
+    en:['1 0 0 D A Y S', 'This periodic table lost its identity just 100 days after it was born'] };
+  let i = ACH.findIndex(x => x.id === 'c1000'); if(i < 0) i = ACH.findIndex(x => x.id === 'pigeon');
+  if(i >= 0) ACH.splice(i + 1, 0, a); else ACH.push(a);
+  try{ RX_ACH_IC.born100 = '<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M6.6 13.6l1-.7v5.3"/><ellipse cx="11.2" cy="15.6" rx="1.5" ry="2.6"/><ellipse cx="16.2" cy="15.6" rx="1.5" ry="2.6"/></svg>'; }catch(e){}
+  // 날짜 조건이라 아무것도 안 해도 받을 수 있게: 다 열린 뒤 한 번, 그 뒤로 10분마다 확인
+  const chk = () => { try{ if(!loadAch().has('born100') && Date.now() >= DAY) checkAch(); }catch(e){} };
+  const go = () => { setTimeout(chk, 4000); setInterval(chk, 600000); };
+  if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();
+</script>
 
 </body>
 </html>
