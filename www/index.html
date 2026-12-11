@@ -6407,7 +6407,8 @@ const CHANGELOG = [
     "확대하기의 양성자·쿼크 단계를 원자핵 탐색기 쿼크 그림으로: Y자 글루온 끈, 에너지 구슬, 전하 배지(+⅔, −⅓), 1.4초마다 바뀌는 색전하. 더 확대하면 위 쿼크 하나로 따라 들어가요",
     "확대하기의 글루온 끈을 Y자 대신 삼각형으로 (쿼크 둘씩 바로 이어져요)",
     "원자핵 탐색기의 쿼크 단계도 글루온 끈을 삼각형으로 (색이 바뀔 때 날아가는 글루온 알갱이도 변을 따라가요)",
-    "양성자·중성자를 속이 비치는 유리구슬로: 원자핵 탐색기, 동위원소 탐색기, 확대하기 전부 (쿼크 구슬처럼 투명해요)"],
+    "양성자·중성자를 속이 비치는 유리구슬로: 원자핵 탐색기, 동위원소 탐색기, 확대하기 전부 (쿼크 구슬처럼 투명해요)",
+    "확대하기(원자핵·양성자·쿼크 단계)와 동위원소 탐색기 핵 모형 아래에 한 줄: 이렇게 작은 입자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없고, 구슬은 구분하려고 그린 그림이에요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6530,7 +6531,8 @@ const CHANGELOG = [
     "The proton and quark steps of Zoom in now use the nucleus explorer’s quark art: Y-shaped gluon strings, glowing beads, charge badges (+⅔, −⅓) and colour charges that swap every 1.4 s. Zoom further and you follow one up quark in",
     "Zoom in’s gluon strings are now a triangle instead of a Y, linking each pair of quarks directly",
     "The nucleus explorer’s quark step now draws its gluon strings as a triangle too, and the gluon sparks travel along its sides",
-    "Protons and neutrons are now see-through glass beads in the nucleus explorer, the isotope explorer and Zoom in, just like the quark beads"],
+    "Protons and neutrons are now see-through glass beads in the nucleus explorer, the isotope explorer and Zoom in, just like the quark beads",
+    "Zoom in (nucleus, proton and quark steps) and the isotope explorer now note that particles this small are far smaller than light’s wavelength, so they have no colour or transparency and the beads are just a drawing"],
     },
   },
   {
@@ -73430,6 +73432,7 @@ void main(){
 .ix2-pick select{flex:1;min-width:0;padding:0 10px}
 .ix2-stage{position:relative;display:grid;place-items:center}
 .ix2-cv{width:100%;max-width:300px;aspect-ratio:1/1;display:block}
+.ix2-note{margin:2px auto 0;max-width:300px;text-align:center;font-size:10.5px;line-height:1.45;color:#7f86b4}
 .ix2-nm{text-align:center;margin-top:4px}
 .ix2-nm b{display:block;font-size:24px;font-weight:900;color:#fff}
 .ix2-nm b sup{font-size:.55em;margin-right:1px}
@@ -73664,6 +73667,7 @@ void main(){
       <div class="ix2-intro">${P('<b>중성자</b>는 동위원소를 결정하는 데 중요한 역할을 하는 입자예요. 양성자 수가 같아도 중성자 수가 다르면 서로 다른 <b>동위원소</b>가 된답니다! 아래에서 중성자를 하나씩 넣었다 빼 보세요.', '<b>Neutrons</b> decide which isotope an atom is. Same number of protons, different number of neutrons: a different <b>isotope</b>! Add and remove neutrons below.')}</div>
       <div class="ix2-box"><div class="ix2-pick"><button type="button" data-d="-1" aria-label="prev">‹</button><select aria-label="element">${opts}</select><button type="button" data-d="1" aria-label="next">›</button></div>
         <div class="ix2-stage"><canvas class="ix2-cv" width="600" height="600"></canvas></div>
+        <div class="ix2-note">${P('양성자·중성자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없어요. 구슬 모양과 색은 구분하려고 그린 그림이에요.', 'Protons and neutrons are far smaller than the wavelength of light, so they have no colour or transparency. The beads are just a drawing to tell them apart.')}</div>
         <div class="ix2-nm"></div><div class="ix2-st"></div>
         <div class="ix2-sl"><button type="button" data-k="-1" aria-label="-n">−</button><input type="range" step="1"><button type="button" data-k="1" aria-label="+n">+</button><label></label></div>
         <div class="ix2-dc"></div></div>
@@ -74158,7 +74162,7 @@ void main(){
     lab.innerHTML = `${P('화면 폭', 'width')} ≈ ${fmtW(W)} <span style="opacity:.6">· 10${SUP(Math.round(W))} m</span><i style="width:${Math.round(40 + 0 * w)}px"></i>`;
     const k = stageOf(W);
     if(k !== lastK){ lastK = k; const s = ST[k], en = EN();
-      box.querySelector('.zm2-info').innerHTML = `<div class="sz">${k + 1} / ${ST.length}</div><h3>${en ? s[2] : s[1]}</h3><div class="sz">${en ? s[4] : s[3]}</div><p>${en ? s[6] : s[5]}</p>`;
+      box.querySelector('.zm2-info').innerHTML = `<div class="sz">${k + 1} / ${ST.length}</div><h3>${en ? s[2] : s[1]}</h3><div class="sz">${en ? s[4] : s[3]}</div><p>${en ? s[6] : s[5]}</p>${k >= 4 && k <= 6 ? `<small>${P('이렇게 작은 입자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없어요. 구슬 모양과 색은 구분하려고 그린 그림이에요.', 'Particles this small are far smaller than the wavelength of light, so they have no colour and no transparency. The beads and colours are just a drawing to tell them apart.')}</small>` : ''}`;
       box.querySelectorAll('.zm2-chips button').forEach((b, i) => b.classList.toggle('on', i === k)); }
   }
   const go = w => { TW = Math.max(WMIN, Math.min(WMAX, w)); if(!RAF) RAF = requestAnimationFrame(draw); };
@@ -74268,6 +74272,7 @@ void main(){
   }
 })();
 </script>
+
 
 </body>
 </html>
