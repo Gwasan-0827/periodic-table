@@ -806,6 +806,8 @@ $('cPhase').classList.toggle('on', st.phase); $('cOne').classList.toggle('on', !
 if(st.vol) mode(true);
 // 바뀔 때마다 저장 (1초마다 비교)
 { let last = ''; setInterval(() => { const o = {}; PREF_KEYS.concat(ORB_KEYS).forEach(k => o[k] = st[k]); if(o.mode === 'fill' && !o.fillAll) o.mode = 'orb'; const j = JSON.stringify(o); if(j !== last){ last = j; try{ localStorage.setItem('pt_orbv', j); }catch(e){} } }, 1000); }
+// 앱에서 iframe으로 열렸으면 돌아가기 = 부모(페테)에게 닫아 달라고 (페이지를 다시 불러오지 않게)
+if(window.parent !== window) $('back').addEventListener('click', e => { e.preventDefault(); try{ parent.postMessage('ptOrbClose', '*'); }catch(_){} });
 texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
