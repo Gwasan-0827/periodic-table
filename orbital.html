@@ -120,7 +120,7 @@ const t = k => TX[LANG][k];
 const $ = id => document.getElementById(id);
 // 페테 오비탈 색 규칙: s 하늘 · p 연두 · d 노랑 · f 연보라 · g 민트, 부호 − 는 분홍
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#9ee07a'];
-const PLUS = '#78beff', MINUS = '#ff78a0';
+const MINUS = '#ff78a0'; const PLUS_ = () => LCOL[st.l] || '#78beff';   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
 const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true };
 // ── 수학: 수소 파동 함수 (원자 단위, a0 = 1) ──
@@ -262,7 +262,7 @@ function frame(now){
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
     gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 2.6 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, st.l ? .7 : .5); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
     gl.uniform1f(VU.n, st.n); gl.uniform1f(VU.l, st.l); gl.uniform1f(VU.m, st.m);
-    gl.uniform3fv(VU.cp, st.phase ? hex(PLUS) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
+    gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
     gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
     return;
@@ -270,7 +270,7 @@ function frame(now){
   gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniformMatrix3fv(U.R, false, M); gl.uniform1f(U.sc, sc); gl.uniform1f(U.asp, asp);
   gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
-  gl.uniform3fv(U.cp, st.phase ? hex(PLUS) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
+  gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
   gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
   gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
@@ -308,7 +308,7 @@ function info(){
   try{ history.replaceState(null, '', `#${st.n}${LET[st.l]}${st.m}`); }catch(e){}
   legend();
 }
-function legend(){ $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
+function legend(){ $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
 function texts(){
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
