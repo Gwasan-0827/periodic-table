@@ -211,7 +211,7 @@ float h=sqrt(max(0.,zr*zr-dot(e0.xy,e0.xy)));float dz=2.*h/float(N);
 float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 for(int i=0;i<N;i++){float t=(float(i)+jt)/float(N);vec3 q=vec3(e0.xy,-h+t*2.*h);vec3 o=(q*R)/sc;if(cut>.5&&o.x>0.)continue;
 float rr=length(o)/Rb;float f=psi(o)*pow(rr,wr),d=min(1.5,f*f*inv);if(d<1e-6)continue;
-float rim=exp(-pow((d-.22)/.07,2.))*.9;float g=.72+.56*n3(o*3.);vec3 c=f>=0.?cp:cm;
+float rim=exp(-pow((d-.22)/.07,2.))*1.25;float g=.8+.4*n3(o*.7);vec3 c=f>=0.?cp:cm;
 float w=(sqrt(d)*1.1+d*.8+rim)*g*(dz/zr)*(.65+.35*t);acc+=c*w;aa+=w;}
 vec3 col=1.-exp(-acc*lo);float al=1.-exp(-aa*lo*.9);
 gl_FragColor=vec4(col*al,al);}`;
@@ -241,7 +241,7 @@ function upload(){
     $('busy').classList.remove('on'); dirty = true; info();
   }, 20);
 }
-function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr ? .6 : 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
+function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr ? .85 : 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
@@ -260,7 +260,7 @@ function frame(now){
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
-    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 2.6 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, st.l ? .7 : .5); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
+    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, st.l ? .7 : .5); gl.uniform1f(VU.cut, st.cut ? 1 : 0);
     gl.uniform1f(VU.n, st.n); gl.uniform1f(VU.l, st.l); gl.uniform1f(VU.m, st.m);
     gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
     gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
