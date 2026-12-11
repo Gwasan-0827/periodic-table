@@ -6413,7 +6413,8 @@ const CHANGELOG = [
     "이카루스 특징 추가: 오그보다 무거운 초중원소, 알파 붕괴하면 ³⁰⁰Og (하지만 페리니아에선 안 함)",
     "네온 카페 신메뉴: 비닐라 (바닐라 밀크셰이크, 테이크아웃은 비닐봉지에 담아 드려요). 플루오라이드는 일반 메뉴로",
     "오그·이카루스 머리 설정: 둘 다 비대칭 단발, 이카루스는 뒷머리 양쪽에 살짝 긴 머리카락 두 가닥",
-    "실물 진열장이 일부 PC에서 「3D를 그릴 수 없어요」로 뜨던 문제 고침 (모양마다 따로 그리게 해서 그래픽 카드 부담을 줄였어요)"],
+    "실물 진열장이 일부 PC에서 「3D를 그릴 수 없어요」로 뜨던 문제 고침 (모양마다 따로 그리게 해서 그래픽 카드 부담을 줄였어요)",
+    "자수정 결과 창에 「열 가하기」 버튼: 누르면 달아오르면서 노란 시트린으로 변해요 (도감엔 따로 안 들어가요, 다시 누르면 화면에서만 자수정으로 돌아와요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6534,7 +6535,8 @@ const CHANGELOG = [
     "Icarus traits added: a superheavy element heavier than Og, would alpha-decay into ³⁰⁰Og (but not in Perinia)",
     "Neon Café new menu: Vinylla (vanilla milkshake, takeaway comes in a vinyl bag). Fluoride moves to the regular menu",
     "Og and Icarus hair: both asymmetric bobs, and Icarus has two slightly longer strands at the back on each side",
-    "Fixed the real element case showing “3D is not available” on some PCs (each shape now gets its own lighter shader)"],
+    "Fixed the real element case showing “3D is not available” on some PCs (each shape now gets its own lighter shader)",
+    "New Heat it button in the amethyst result: it glows and turns into yellow citrine (not added to the codex; press again to turn it back, on screen only)"],
     },
   },
   {
@@ -73929,6 +73931,81 @@ void main(){
 
 
 
+
+<style>
+/* CITHEAT 4.7.5 (과산 "열 가하기 버튼"): 자수정 결과 창에서 구우면 시트린 (도감 등록은 안 함, 결과 창에서만) */
+#mStage.cit-heat::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;
+  background:radial-gradient(circle at 50% 58%,rgba(255,150,40,.55),rgba(255,90,20,.18) 38%,transparent 66%);animation:citHeat 1.1s ease-out forwards}
+@keyframes citHeat{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+.rtool[data-act="citheat"] svg{width:15px;height:15px;vertical-align:-2px}
+</style>
+<script>
+(function(){
+  if(typeof rxMatFill !== 'function' || typeof rxToolsHTML !== 'function' || typeof rxTool !== 'function') return;
+  const EN = () => LANG === 'en';
+  const on = () => typeof RX !== 'undefined' && RX && RX.raw === '자수정' && RX.__cit;
+  const FL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.6-5.6-3.8-8.7-.5 2-1.7 3.2-3 3.7C12.6 6.6 11 4 8.5 2c.4 3.5-3.5 6.3-3.5 11.2C5 18.8 8 22 12 22z"/><path d="M12 22c-1.8 0-3-1.3-3-3.1 0-2 1.6-3 2.4-4.6.8 1.3 3.6 2.3 3.6 4.6 0 1.8-1.2 3.1-3 3.1z"/></svg>';
+  // 모형은 그대로 두고(다시 보기 업적이 뜨므로 rxReplay 안 씀) 자수정 결정 면 색칠만 시트린 꿀색으로 바꿔 다시 그림
+  let CIT = false;
+  const paint = v => { CIT = v; };
+  const base = true;
+  const _mf = rxMatFill;
+  rxMatFill = function(fc, nx1, ny1, nz2, dif, spec, yaw, back){
+    const M = fc && fc.m;
+    if(!CIT || !M || !M.amethyst) return _mf.apply(this, arguments);
+    const t = Math.max(0, Math.min(1, (M.c[1] - 62) / 66));
+    const C = rxMix([206, 118, 20], [246, 196, 76], t).map(Math.round);
+    const e = 0.5 + 0.5 * Math.sin(nx1 * 6 + ny1 * 5 + (fc.seed || 0) * 0.5 + yaw * 1.8);
+    let col = rxMix(rxMix(C, [92, 40, 6], 0.55), rxMix(C, [255, 240, 196], 0.45), Math.pow(e, 1.4));
+    const edge = Math.pow(1 - Math.min(1, Math.abs(nz2)), 2);
+    col = rxMix(col, [255, 246, 220], edge * 0.3);
+    if(back) col = rxMix(col, [70, 30, 4], 0.5);
+    return rxShade(col, 0.9 + dif * 0.2, back ? 0 : Math.min(0.85, Math.max(0, spec) * 1.2 + Math.pow(e, 20) * 0.4));
+  };
+  let keep = null;
+  const label = () => on() ? (EN() ? 'Back' : '되돌리기') : (EN() ? 'Heat it' : '열 가하기');
+  const setText = () => {
+    const n = document.getElementById('mName'), s = document.getElementById('mSub'); if(!n || !s) return;
+    if(on()){
+      if(!keep) keep = [n.textContent, s.textContent];
+      n.textContent = EN() ? 'Citrine' : '시트린';
+      s.textContent = EN() ? 'What you get when you bake amethyst' : '자수정을 구우면 이거';
+    }else if(keep){ n.textContent = keep[0]; s.textContent = keep[1]; keep = null; }
+  };
+  const _html = rxToolsHTML;
+  rxToolsHTML = function(){
+    let h = _html.apply(this, arguments);
+    if(typeof RX !== 'undefined' && RX && RX.raw !== '자수정'){ keep = null; paint(false); }
+    if(h && typeof RX !== 'undefined' && RX && RX.raw === '자수정'){
+      const l = label();
+      if(on()) setTimeout(setText, 0);
+      h += `<button type="button" class="rtool" data-act="citheat" title="${l}" aria-label="${l}">${FL}<em>${l}</em></button>`;
+    }
+    return h;
+  };
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#mClose') ){ paint(false); keep = null; } }, true);
+  const _tool = rxTool;
+  rxTool = function(act, btn){
+    if(act === 'citheat'){
+      if(!RX) return;
+      const going = !RX.__cit;
+      RX.__cit = going;
+      const st = document.getElementById('mStage');
+      if(going && st){ st.classList.remove('cit-heat'); void st.offsetWidth; st.classList.add('cit-heat'); setTimeout(() => st.classList.remove('cit-heat'), 1200); }
+      paint(going);
+      try{ if(RX_M && RX_M.faces) rxDraw(RX_YAW, RX_PITCH); }catch(e){}
+      try{ if(typeof rxWake === 'function') rxWake(); }catch(e){}
+      setTimeout(setText, 0);
+      try{ rxSay(going
+        ? (EN() ? 'Bake it at about 400–500 °C and the iron ions inside change state, turning it yellow: citrine. Most citrine in shops is baked amethyst. In real life it does not turn back purple.' : '400~500 °C쯤으로 구우면 안에 든 철 이온 상태가 바뀌어서 노랗게 변해요. 가게에서 파는 시트린은 대부분 이렇게 구운 자수정이에요. 현실에선 다시 보라색으로 안 돌아가요.')
+        : (EN() ? 'Back to amethyst. (Only on screen!)' : '자수정으로 되돌렸어요. (화면에서만 돼요!)')); }catch(e){}
+      try{ const b = document.querySelector('.rtool[data-act="citheat"]'); if(b){ const l = label(); b.title = l; b.setAttribute('aria-label', l); const em = b.querySelector('em'); if(em) em.textContent = l; } }catch(e){}
+      return;
+    }
+    return _tool.apply(this, arguments);
+  };
+})();
+</script>
 
 </body>
 </html>
