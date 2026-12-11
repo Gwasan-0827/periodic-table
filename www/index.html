@@ -6395,7 +6395,8 @@ const CHANGELOG = [
     "실물 진열장 새 모형 4개: 탄소는 층층이 쌓인 흑연 판, 규소는 푸른 금속빛으로 깨진 덩어리, 토륨은 단면만 은빛이고 나머지는 검게 산화된 조각, 아이오딘은 앰풀 바닥의 얇은 마름모 결정",
     "실물 진열장 금속 칸이 제각각 모양으로: 마그네슘 리본, 크로뮴·망가니즈 거울 같은 깨진 덩어리, 나이오븀 등 금속 막대 6종, 니켈 등 알갱이 4종, 희토류 등 나뭇가지 결정 8종, 저마늄·안티모니·텔루륨 깨진 결정",
     "실물 진열장이 일부 PC에서 「3D를 그릴 수 없어요」로 뜨던 문제 고침 (모양마다 따로 그리게 해서 그래픽 카드 부담을 줄였어요)",
-    "자수정 결과 창에 「열 가하기」 버튼: 누르면 달아오르면서 노란 시트린으로 변해요 (도감엔 따로 안 들어가요, 다시 누르면 화면에서만 자수정으로 돌아와요)"],
+    "자수정 결과 창에 「열 가하기」 버튼: 누르면 달아오르면서 노란 시트린으로 변해요 (도감엔 따로 안 들어가요, 다시 누르면 화면에서만 자수정으로 돌아와요)",
+    "동위원소 탐색기에 드립 라인: 중성자를 너무 많이 넣거나 빼면 중성자(또는 양성자)가 튕겨 나가고 한 칸 되돌아가요. 아직 아무도 못 만든 핵종 칸도 갈 수 있어요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6506,7 +6507,8 @@ const CHANGELOG = [
     "Four new models in the real element case: carbon as stacked graphite flakes, silicon as a broken chunk with a bluish metal shine, thorium with a silvery cut face and the rest oxidised black, and iodine as thin rhombic crystals at the bottom of its ampoule",
     "Metals in the real element case now have their own shapes: a magnesium ribbon, mirror-bright chunks of chromium and manganese, six machined rods such as niobium, four sets of pellets such as nickel, eight branching rare-earth style crystals, and broken crystals of germanium, antimony and tellurium",
     "Fixed the real element case showing “3D is not available” on some PCs (each shape now gets its own lighter shader)",
-    "New Heat it button in the amethyst result: it glows and turns into yellow citrine (not added to the codex; press again to turn it back, on screen only)"],
+    "New Heat it button in the amethyst result: it glows and turns into yellow citrine (not added to the codex; press again to turn it back, on screen only)",
+    "Drip lines in the isotope explorer: add or remove too many neutrons and a neutron (or proton) flies back out and you step back. You can now also visit nuclides nobody has made yet"],
     },
   },
   {
@@ -73416,7 +73418,12 @@ void main(){
 .ix2-st .s{color:#0f2a17;background:#9ff0b0;border-color:transparent}
 .ix2-st .r{color:#ffe0b0;background:rgba(255,170,80,.12);border-color:rgba(255,170,80,.45)}
 .ix2-st .u{color:#a8aed8;background:rgba(255,255,255,.04);border-color:rgba(150,160,255,.25)}
-.ix2-st .x{color:#ff9aa8;background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.4)}
+.ix2-st .x{color:#c9c2ff;background:rgba(177,151,252,.08);border-color:rgba(177,151,252,.4);border-style:dashed}
+.ix2-st .d{color:#ffd0d6;background:rgba(255,80,110,.16);border-color:rgba(255,80,110,.6);animation:ixDrip .5s ease-out}
+@keyframes ixDrip{0%{transform:scale(1.15)}100%{transform:none}}
+.ix2-stage.drip{box-shadow:inset 0 0 40px rgba(255,80,110,.35)}
+.ix2-strip button.drip{width:38px;background:repeating-linear-gradient(135deg,rgba(255,80,110,.35) 0 4px,rgba(255,80,110,.12) 4px 8px)!important;color:#ffd0d6;border:1px dashed rgba(255,80,110,.7)}
+.ix2-strip .gap{align-self:center;padding:0 2px;color:var(--dim,#99a);font-size:12px}
 .ix2-sl{display:flex;align-items:center;gap:8px;margin-top:12px}
 .ix2-sl button{width:34px;height:34px;flex:none;font:inherit;font-size:18px;border-radius:10px;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.05);color:#e6e8ff;cursor:pointer}
 .ix2-sl input{flex:1;accent-color:#8f9bff}
@@ -73474,9 +73481,22 @@ void main(){
     if(v >= 1e4){ const e = Math.floor(Math.log10(v)); return '10' + (e < 10 ? SUP(e) : SUP(e)) + P(u[1], ' ' + u[1]); }
     return (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + P(u[1], ' ' + u[1]); };
   const famOf = (z, a) => FAM.find(f => f[0] === z && f[1] === a);
+  // 드립 라인 (과산 "2"): 베테-바이츠제커 질량 공식으로 결합 에너지 B(Z,N) 어림 → 중성자 하나 떼는 에너지 Sn, 양성자 하나 떼는 에너지 Sp가 0보다 작으면 못 붙어 있음.
+  //   알려진 핵종(지도에 있는 것)은 무조건 붙어 있는 걸로 치고, 그 바깥에서 처음으로 Sn<0 / Sp<0 되는 칸이 드립 라인
+  const BE = (z, n) => { const a = z + n; if(z <= 0 || n < 0 || a < 2) return 0;
+    const d = (z % 2 === 0 && n % 2 === 0) ? 1 : (z % 2 && n % 2) ? -1 : 0;
+    return 15.75 * a - 17.8 * Math.pow(a, 2 / 3) - .711 * z * (z - 1) / Math.cbrt(a) - 23.7 * (n - z) * (n - z) / a + d * 11.18 / Math.sqrt(a); };
+  const SN = (z, n) => BE(z, n) - BE(z, n - 1), SP = (z, n) => BE(z, n) - BE(z - 1, n);
+  const DRIP = {};
+  const drip = z => { if(DRIP[z]) return DRIP[z]; const [lo, hi] = nRange(z);
+    let nd = hi + 1; if(z > 2) while(nd < hi + 120 && SN(z, nd) >= 0) nd++;
+    let pd = lo - 1; if(z > 2) while(pd >= 0 && SP(z, pd) >= 0) pd--;
+    return DRIP[z] = [pd, nd]; };
   function status(z, n){
-    const c = cell(z, n), f = famOf(z, z + n);
-    if(c === null) return ['x', P('알려지지 않은 핵종', 'Not a known nuclide')];
+    const c = cell(z, n), f = famOf(z, z + n), [pd, nd] = drip(z);
+    if(c === null && n >= nd) return ['d', P('중성자 드립 라인 너머 — 넣은 중성자가 바로 튕겨 나가요', 'Past the neutron drip line — the extra neutron flies right back out')];
+    if(c === null && n <= pd) return ['d', P('양성자 드립 라인 너머 — 양성자가 튕겨 나가요', 'Past the proton drip line — a proton flies right out')];
+    if(c === null) return ['x', P('아직 아무도 못 만든 핵종 (계산상으로는 붙어 있어요)', 'Nobody has made this nuclide yet (on paper it should hold together)')];
     if(c === '!') return ['s', P('안정 (붕괴하지 않음)', 'Stable')];
     if(f && f[5]) return ['r', P('반감기 ', 'Half-life ') + (EN() ? f[6] : f[5])];
     if(c === '~') return ['u', P('반감기 측정값 없음', 'Half-life not measured')];
@@ -73486,7 +73506,13 @@ void main(){
   }
   // 붕괴 방향 경향 (대략): 이 원소의 안정 핵종 중성자 범위와 비교
   function decay(z, n){
-    const c = cell(z, n); if(c === null || c === '!') return '';
+    const c = cell(z, n), [pd, nd] = drip(z);
+    if(c === null && (n >= nd || n <= pd)) return (n >= nd
+      ? P('<b>중성자 드립 라인</b>: 중성자를 너무 많이 넣으면 핵이 마지막 중성자를 더는 붙잡지 못해요. 넣는 순간 바로 흘러나가서(새어 나간다는 뜻의 drip) 이 원소로는 여기가 끝이에요.', '<b>Neutron drip line</b>: pack in too many neutrons and the nucleus can no longer hold the last one. It leaks straight back out (hence “drip”), so this is the end of the line for this element.')
+      : P('<b>양성자 드립 라인</b>: 중성자가 너무 적으면 양성자끼리 밀어내는 힘을 못 버텨서 양성자가 그냥 튕겨 나가요. 이렇게 양성자를 내놓는 붕괴를 <b>양성자 방출</b>이라고 해요.', '<b>Proton drip line</b>: with too few neutrons, the protons’ mutual repulsion wins and a proton simply pops out. This kind of decay is called <b>proton emission</b>.'))
+      + `<small>${P('드립 라인 위치는 질량 공식으로 어림한 값이에요. 가벼운 원소일수록 실제와 차이가 날 수 있어요.', 'The drip line here is estimated with a mass formula, so it can be off, especially for light elements.')}</small>`;
+    if(c === null) return P('아직 실험으로 만든 적은 없지만, 질량 공식으로 계산하면 핵자들이 붙어 있을 수 있는 핵종이에요. 만들 수 있다면 아마 아주 빨리 붕괴할 거예요.', 'Never made in a lab, but a mass-formula estimate says its nucleons could still stick together. If someone made it, it would probably decay very quickly.');
+    if(c === '!') return '';
     const r = row(z); const st = []; if(r) for(let k = 0; k < r[1].length; k++) if(r[1][k] === '!') st.push(r[0] + k);
     const ab = (AB[z] || []).map(x => x[0] - z);
     const ref = st.length ? st : ab;
@@ -73503,6 +73529,9 @@ void main(){
   let BZ = -1, ROT = 0;
   const rnd = () => Math.random() * 2 - 1;
   function relax(it){
+    const all = balls; balls = all.filter(b => !b.out); try{ relax0(it); }finally{ balls = all; }
+  }
+  function relax0(it){
     const A = balls.length; if(!A) return;
     const b = Math.pow(.62 / A, 1 / 3), d2 = 2 * b * .98, lim = 1 - b;
     for(let k = 0; k < it; k++){
@@ -73514,11 +73543,12 @@ void main(){
   }
   function layout(z, n){
     if(z !== BZ){ balls = []; BZ = z; }
-    let np = balls.filter(b => b.k).length, nn = balls.length - np;
-    const fresh = !balls.length;
+    const live = balls.filter(b => !b.out); let np = live.filter(b => b.k).length, nn = live.length - np;
+    const fresh = !live.length;
     while(np < z){ balls.push(mk(1, fresh)); np++; }
     while(nn < n){ balls.splice(Math.floor(Math.random() * (balls.length + 1)), 0, mk(0, fresh)); nn++; }
-    while(nn > n){ const i = balls.map((b, k) => [b, k]).filter(x => !x[0].k).sort((a, c) => Math.hypot(c[0].tx, c[0].ty, c[0].tz) - Math.hypot(a[0].tx, a[0].ty, a[0].tz))[0][1]; balls.splice(i, 1); nn--; }
+    while(np > z){ const i = balls.findIndex(b => b.k && !b.out); balls.splice(i, 1); np--; }
+    while(nn > n){ const i = balls.map((b, k) => [b, k]).filter(x => !x[0].k && !x[0].out).sort((a, c) => Math.hypot(c[0].tx, c[0].ty, c[0].tz) - Math.hypot(a[0].tx, a[0].ty, a[0].tz))[0][1]; balls.splice(i, 1); nn--; }
     relax(fresh ? 60 : 25);
   }
   function mk(k, fresh){
@@ -73535,19 +73565,21 @@ void main(){
     let moving = false;
     if(!RX_REDUCED) ROT += .006;
     const cr = Math.cos(ROT), sr = Math.sin(ROT), ct = Math.cos(.35), st = Math.sin(.35);
+    balls = balls.filter(o => !o.out || Math.hypot(o.x, o.y) < 3.4);
     const P = balls.map(o => {
+      if(o.out){ o.tx *= 1.09; o.ty *= 1.09; o.tz *= 1.09; moving = true; }
       o.x += (o.tx - o.x) * .14; o.y += (o.ty - o.y) * .14; o.z += (o.tz - o.z) * .14;
       if(Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > .003) moving = true;
       const x1 = o.x * cr + o.z * sr, z1 = -o.x * sr + o.z * cr, y2 = o.y * ct - z1 * st, z2 = o.y * st + z1 * ct;
-      return { k: o.k, x: c + x1 * rad, y: c + y2 * rad, z: z2 };
+      return { k: o.k, x: c + x1 * rad, y: c + y2 * rad, z: z2, al: o.out ? Math.max(0, 1 - (Math.hypot(o.x, o.y) - 1) / 2.2) : 1 };
     }).sort((a, q) => a.z - q.z);
     P.forEach(p => {
       const sh = .62 + .38 * (p.z + 1) / 2, r = br * (.92 + .1 * (p.z + 1) / 2);
       const gr = g.createRadialGradient(p.x - r * .38, p.y - r * .42, r * .08, p.x, p.y, r);
       const C = p.k ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
       C.forEach((col, i) => gr.addColorStop([0, .55, 1][i], `rgb(${col.map(v => Math.round(v * sh)).join(',')})`));
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.6, r * .05); g.stroke();
+      g.globalAlpha = p.al; g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.6, r * .05); g.stroke(); g.globalAlpha = 1;
     });
     g.font = `700 ${Math.round(W * .04)}px ui-monospace,Menlo,monospace`; g.textAlign = 'left';
     g.fillStyle = '#ff7b7b'; g.fillText(P_('● 양성자 ', '● protons ') + Z, W * .04, W * .95);
@@ -73559,7 +73591,7 @@ void main(){
   const elS = z => { try{ return byNum[z].s; }catch(e){ return '?'; } };
   function update(){
     const box = qBodyEl.querySelector('.ix2'); if(!box) return;
-    const [lo, hi] = nRange(Z); N = Math.max(lo, Math.min(hi, N));
+    const [pd, nd] = drip(Z), lo = Math.max(0, pd), hi = nd; N = Math.max(lo, Math.min(hi, N));
     const A = Z + N, [sc, st] = status(Z, N), f = famOf(Z, A);
     box.querySelector('.ix2-nm').innerHTML = `<b><sup>${A}</sup>${elS(Z)}</b><small>${elNm(Z)}-${A} · Z ${Z} · N ${N} · A ${A}</small>`;
     box.querySelector('.ix2-st').innerHTML = `<span class="${sc}">${st}</span>`;
@@ -73571,12 +73603,28 @@ void main(){
     box.querySelectorAll('.ix2-strip button').forEach(b => b.classList.toggle('on', +b.dataset.n === N));
     box.querySelectorAll('.ix2-card').forEach(b => b.classList.toggle('on', +b.dataset.z === Z && +b.dataset.a === A));
     layout(Z, N); if(!RAF) RAF = requestAnimationFrame(draw);
+    clearTimeout(EJ);
+    const over = cell(Z, N) === null && (N >= nd || N <= pd);
+    box.querySelector('.ix2-stage').classList.toggle('drip', over);
+    if(over){ const side = N >= nd ? 1 : -1, z0 = Z;
+      EJ = setTimeout(() => { if(Z !== z0) return;
+        // 가장 바깥 중성자(또는 양성자) 하나를 바깥으로 날려 보냄
+        const cand = balls.filter(b => !b.out && (side > 0 ? !b.k : b.k)).sort((a, b) => Math.hypot(b.tx, b.ty, b.tz) - Math.hypot(a.tx, a.ty, a.tz))[0];
+        if(cand){ const r = Math.hypot(cand.tx, cand.ty, cand.tz) || 1; cand.out = 1; cand.tx = cand.tx / r * 1.3; cand.ty = cand.ty / r * 1.3; cand.tz = cand.tz / r * 1.3; }
+        try{ SFX.pop ? SFX.pop() : SFX.tick(); }catch(_){}
+        if(!RAF) RAF = requestAnimationFrame(draw);
+        EJ = setTimeout(() => { if(Z !== z0) return; N -= side; update(); }, 1100);
+      }, 520); }
   }
+  let EJ = 0;
   function strip(){
     const box = qBodyEl.querySelector('.ix2'); if(!box) return;
     const [lo, hi] = nRange(Z), nat = new Set((AB[Z] || []).map(x => x[0] - Z));
     let h = ''; for(let n = lo; n <= hi; n++){ const c = cell(Z, n); if(c === null) continue; const [r, g, b] = colOf(c);
       h += `<button type="button" data-n="${n}" class="${nat.has(n) ? 'nat' : ''}" style="background:rgb(${r},${g},${b})" title="${elS(Z)}-${Z + n}">${Z + n}</button>`; }
+    const [pd, nd] = drip(Z);
+    const cap = (n, t) => `<button type="button" data-n="${n}" class="drip" title="${t}">${P('튕김', 'drip')}</button>`;
+    h = (pd >= 0 ? cap(pd, P('양성자 드립 라인', 'proton drip line')) + (pd < lo - 1 ? '<span class="gap">…</span>' : '') : '') + h + (nd > hi + 1 ? '<span class="gap">…</span>' : '') + cap(nd, P('중성자 드립 라인', 'neutron drip line'));
     box.querySelector('.ix2-strip').innerHTML = h;
     const L = AB[Z] || [];
     box.querySelector('.ix2-ab .list').innerHTML = L.length ? L.map(([a, p]) => `<div class="row" data-n="${a - Z}"><span>${elS(Z)}-${a}</span><div class="bar"><i style="width:${Math.max(1.5, p)}%"></i></div><span>${p < 0.01 ? '<0.01' : p}%</span></div>`).join('')
@@ -73735,6 +73783,7 @@ void main(){
   };
 })();
 </script>
+
 
 </body>
 </html>
