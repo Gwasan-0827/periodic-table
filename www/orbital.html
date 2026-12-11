@@ -65,6 +65,17 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
 #rowFill .chip.off{opacity:.38;border-style:dashed}
 #rowFill .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fc);margin-right:5px;vertical-align:1px}
 #eHud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;pointer-events:none;font:700 12px ui-monospace,Menlo,monospace;color:#e6e9ff;background:rgba(10,13,28,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;white-space:nowrap;display:none}
+/* PTOCP 팔레트 */
+#ptocp summary{cursor:pointer;font-size:12px;color:var(--dim);list-style:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+#ptocp summary::-webkit-details-marker{display:none}
+#ptocp summary b{color:#e6e9ff;font-family:'OvAW',ui-monospace,monospace;font-weight:400;letter-spacing:.06em;margin-right:4px}
+#ptocp[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#pcList{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+#pcList button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;text-align:left;font:inherit}
+#pcList button.cur{border-color:var(--pc)}
+#pcList i{width:22px;height:22px;border-radius:7px;background:var(--pc);flex:none}
+#pcList span{display:flex;flex-direction:column;line-height:1.25;font-size:12px}
+#pcList small{font:10px ui-monospace,Menlo,monospace;color:var(--dim)}
 /* 성운 모드 알림 */
 #toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-8px);z-index:4;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(14,16,40,.9);border:1px solid rgba(200,150,255,.45);color:#f0e8ff;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -146,6 +157,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     </div>
     <div class="sec" id="rgSec"><h3 data-t="hg">지름 방향 확률 P(r)</h3><canvas id="rg"></canvas><div class="rgcap" id="rgCap"></div></div>
     <div class="sec"><div class="note" id="note"></div></div>
+    <div class="sec"><details id="ptocp"><summary><b>PTOCP</b> <span data-t="pcT">페리오딕//테이블 공식 오비탈 색 팔레트</span></summary><div id="pcList"></div><div class="hint" id="pcRule"></div></details></div>
     <div class="sec"><div class="row"><button class="chip" id="snap" data-t="snap">사진 저장</button><button class="chip" id="lang">EN</button></div></div>
     <footer id="foot"></footer>
   </aside>
@@ -164,6 +176,7 @@ const TX = {
     fAll: '전체 표시', fOut: '최외각', fNone: '전체 숨기기', fBoost: '가독성 보정', fShow: '표시 중인 부껍질', boostHint: '가독성 보정: 점 위치·개수는 그대로 두고, 안쪽 껍질만 흐리게 그린 시각적 보정이에요. 실제 확률 밀도와는 달라요.',
     eReal: '실제 전자 수', eN: k => '전자 ' + k + '개', eShots: '찍은 자리', eEmpty: '(비어 있는 오비탈이라 전자 1개를 넣어 봤어요)', eHint: '진짜 들어 있는 전자 수만큼만 빛점으로 보여 줘요. 빛점은 확률 분포를 따라 떠돌고(메트로폴리스 방법), 지나간 자리가 쌓이면 오비탈 구름이 돼요. 전자가 실제로 이렇게 움직이는 건 아니에요. 확률 분포에서 자리를 뽑는 계산 방법이에요.',
     allAtom: '전체 보기', allHint: '이 원자의 모든 오비탈을 한 번에 겹친 모습이에요. 위 칩으로 부껍질을 켜고 끌 수 있어요.',
+    pcT: '페리오딕//테이블 공식 오비탈 색 팔레트', pcNames: ['하늘', '연두', '노랑', '연보라', '민트', '살구', '미스트 블루'], pcMinus: '반대 위상 · 분홍', pcRule: '규칙: + 부호는 부껍질 색, − 부호는 어느 부껍질이든 분홍. 실제 오비탈엔 색이 없어요. 구분하려고 칠한 색이에요. 견본을 누르면 HEX 코드가 복사돼요.', pcCopied: '복사했어요',
     hmo: '분자 오비탈', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p)로 계산했어요.',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
@@ -184,6 +197,7 @@ const TX = {
     fAll: 'Show all', fOut: 'Outermost', fNone: 'Hide all', fBoost: 'Readability boost', fShow: 'Subshells shown', boostHint: 'Readability boost: dots stay where they are; inner shells are only drawn fainter. A visual aid, not the real probability density.',
     eReal: 'Real electron count', eN: k => k + (k === 1 ? ' electron' : ' electrons'), eShots: 'spots sampled', eEmpty: '(this orbital is empty, so one electron was added)', eHint: 'Only as many glowing dots as there are real electrons. Each wanders following the probability distribution (the Metropolis method) and the spots it visits build up the orbital cloud. Electrons do not actually move like this; it is a way of drawing positions from the probability.',
     allAtom: 'Whole atom', allHint: 'Every orbital of this atom overlapped at once. Use the chips above to show or hide subshells.',
+    pcT: 'Periodic//Table Orbital Color Palette', pcNames: ['Sky', 'Green', 'Yellow', 'Lilac', 'Mint', 'Apricot', 'Mist blue'], pcMinus: 'Opposite phase · Pink', pcRule: 'Rule: the + sign takes the subshell colour; the − sign is pink for every subshell. Real orbitals have no colour; these are just for telling them apart. Tap a swatch to copy its HEX.', pcCopied: 'Copied',
     hmo: 'Molecular orbitals', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge).',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
@@ -604,7 +618,7 @@ function rows(){
   [...$('rowMO').children].forEach((b, i) => b.onclick = () => { fillStop(); st.mode = 'mo'; st.mo = mk[i]; rows(); upload(); });
   $('moHint').textContent = st.mode === 'mo' ? t('moHint') : '';
   $('fillBtn').innerHTML = st.mode === 'fill' && !st.fillAll ? '■ ' + t('stop') : '▶ ' + t('fill'); $('allBtn').classList.toggle('on', st.mode === 'fill' && st.fillAll);
-  document.body.classList.toggle('m-orb', st.mode === 'orb'); try{ elUI(); }catch(e){}
+  document.body.classList.toggle('m-orb', st.mode === 'orb'); try{ elUI(); pcUI(); }catch(e){}
   // 혼성 줄: 없음 / sp / sp² / sp³ (n ≥ 2), 고르면 l·m 대신 혼성 번호
   const hs = ['', 'sp', 'sp2', 'sp3'];
   $('rowH').innerHTML = hs.map(h => chip(h ? HYL[h] : t('none'), st.mode === 'orb' && h === st.hy, h && st.n < 2)).join('');
@@ -735,6 +749,15 @@ function fillPlay(){ clearInterval(fillT); const F = FILL; if(!F) return; let i 
   const step = () => { if(st.mode !== 'fill' || FILL !== F){ clearInterval(fillT); return; } i++; st.fillStep = i; COUNT = F.segs[Math.min(i, F.segs.length) - 1].end; dirty = true; RG.data = null; info(); fillUI(); if(EW.on) eBuild(); if(i >= F.segs.length) clearInterval(fillT); };
   step(); fillT = setInterval(step, 650); }
 function fillStop(){ clearInterval(fillT); }
+// PTOCP 팔레트 카드: 지금 보는 오비탈의 부껍질은 테두리 강조, 누르면 HEX 복사
+function pcUI(){
+  const cur = st.mode === 'orb' && !st.hy ? st.l : -1, items = LCOL.map((c, l) => [c, LET[l] + ' — ' + t('pcNames')[l], 'ℓ = ' + l, l === cur]).concat([[MINUS, '− — ' + t('pcMinus'), '', false]]);
+  $('pcList').innerHTML = items.map(([c, nm, sub, on]) => `<button class="${on ? 'cur' : ''}" style="--pc:${c}" data-c="${c.toUpperCase()}"><i></i><span>${nm}<small>${c.toUpperCase()}${sub ? ' · ' + sub : ''}</small></span></button>`).join('');
+  $('pcRule').textContent = t('pcRule');
+  [...$('pcList').children].forEach(b => b.onclick = () => { const c = b.dataset.c, ok = () => toast(t('pcCopied') + ' · ' + c);
+    const old = () => { try{ const ta = document.createElement('textarea'); ta.value = c; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} ok(); };
+    try{ navigator.clipboard.writeText(c).then(ok, old); }catch(e){ old(); } });
+}
 function fillUI(){
   const on = st.mode === 'fill' && FILL; $('fillUI').style.display = on ? '' : 'none'; if(!on) return;
   const segs = FILL.segs, n = Math.min(st.fillStep, segs.length);
