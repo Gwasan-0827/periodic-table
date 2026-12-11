@@ -6409,7 +6409,8 @@ const CHANGELOG = [
     "원자핵 탐색기의 쿼크 단계도 글루온 끈을 삼각형으로 (색이 바뀔 때 날아가는 글루온 알갱이도 변을 따라가요)",
     "양성자·중성자를 속이 비치는 유리구슬로: 원자핵 탐색기, 동위원소 탐색기, 확대하기 전부 (쿼크 구슬처럼 투명해요)",
     "확대하기(원자핵·양성자·쿼크 단계)와 동위원소 탐색기 핵 모형 아래에 한 줄: 이렇게 작은 입자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없고, 구슬은 구분하려고 그린 그림이에요",
-    "설정 › 모형에 「양성자·중성자 색」 켜기/끄기: 끄면 원자핵 탐색기·동위원소 탐색기·확대하기의 핵자가 전부 색 없는 유리구슬이 돼요"],
+    "설정 › 모형에 「양성자·중성자 색」 켜기/끄기: 끄면 원자핵 탐색기·동위원소 탐색기·확대하기의 핵자가 전부 색 없는 유리구슬이 돼요",
+    "「양성자·중성자 색」 설정을 다시: 켜면 예전처럼 빨강·회색 공, 끄면(기본) 속이 비치는 유리구슬"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6534,7 +6535,8 @@ const CHANGELOG = [
     "The nucleus explorer’s quark step now draws its gluon strings as a triangle too, and the gluon sparks travel along its sides",
     "Protons and neutrons are now see-through glass beads in the nucleus explorer, the isotope explorer and Zoom in, just like the quark beads",
     "Zoom in (nucleus, proton and quark steps) and the isotope explorer now note that particles this small are far smaller than light’s wavelength, so they have no colour or transparency and the beads are just a drawing",
-    "New Settings › Model option, Proton & neutron colours: turn it off and nucleons in the nucleus explorer, isotope explorer and Zoom in all become clear glass beads"],
+    "New Settings › Model option, Proton & neutron colours: turn it off and nucleons in the nucleus explorer, isotope explorer and Zoom in all become clear glass beads",
+    "Reworked the Proton & neutron colours setting: on gives the old solid red and grey balls, off (default) gives see-through glass beads"],
     },
   },
   {
@@ -74277,16 +74279,31 @@ void main(){
 
 
 <script>
-/* NUCCOL 4.7.5 (과산 "설정에 양·중성자 색 끄기 켜기"): 설정 › 모형 탭에 「양성자·중성자 색」 켜기/끄기 (localStorage pt_nuccol, 기본 켜기).
-   끄면 rxGlassBall로 그리는 핵자(원자핵 탐색기·동위원소 탐색기·확대하기)가 전부 색 없는 유리구슬 */
+/* NUCCOL 4.7.5 (과산 "설정에 양·중성자 색 끄기 켜기" → 스샷 "이게 킨 거"): 설정 › 모형 탭 「양성자·중성자 색」.
+   켜기 = 불투명한 빨강·회색 광택 공(예전 모습), 끄기(기본) = 속이 비치는 유리구슬. localStorage pt_nucsolid
+   rxGlassBall로 그리는 핵자 전부(원자핵 탐색기·동위원소 탐색기·확대하기) */
 (function(){
   if(typeof renderSettings !== 'function') return;
-  const on = () => { try{ return rxLS.get('pt_nuccol', 'on') !== 'off'; }catch(e){ return true; } };
+  const on = () => { try{ return rxLS.get('pt_nucsolid', 'off') === 'on'; }catch(e){ return false; } };
   window.rxNucColOn = on;
+  const rgb = c => { if(Array.isArray(c)) return c; const n = parseInt(String(c).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  function solid(ctx, x, y, r, col, a){
+    if(!(r > .3)) return;
+    // 예전 모습 그대로: 양성자 [밝은 분홍 → 빨강 → 검붉음], 중성자 [흰색 → 회색 → 어두운 회색]. 넘어온 색의 밝기(깊이 그늘)는 그대로 반영
+    const [R, G, B] = rgb(col), red = R > G + 40;
+    const sh = red ? Math.min(1, R / 255) : Math.min(1, Math.max(R, G, B) / 214);
+    const C = red ? [[255, 190, 186], [235, 72, 72], [120, 18, 24]] : [[246, 247, 250], [170, 178, 188], [70, 76, 86]];
+    ctx.save(); ctx.globalAlpha *= a == null ? 1 : a;
+    const g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .08, x, y, r);
+    C.forEach((c, i) => g.addColorStop([0, .55, 1][i], `rgb(${c.map(v => Math.round(v * sh)).join(',')})`));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = Math.max(.6, r * .05); ctx.stroke();
+    ctx.restore();
+  }
   const wrap = () => {
     if(!window.rxGlassBall || rxGlassBall.__nc) return;
     const _gb = rxGlassBall;
-    window.rxGlassBall = function(ctx, x, y, r, col, a){ return _gb.call(this, ctx, x, y, r, on() ? col : [214, 224, 240], a); };
+    window.rxGlassBall = function(ctx, x, y, r, col, a){ return on() ? solid(ctx, x, y, r, col, a) : _gb.call(this, ctx, x, y, r, col, a); };
     rxGlassBall.__nc = 1;
   };
   wrap(); window.addEventListener('load', wrap);
@@ -74301,12 +74318,12 @@ void main(){
         const w = document.createElement('div');
         w.innerHTML = row(en ? 'Proton & neutron colours' : '양성자·중성자 색',
           `<div class="sseg" data-rxseg="nuccol">${[['on', en ? 'On' : '켜기'], ['off', en ? 'Off' : '끄기']].map(([k, l]) => `<button class="sopt${k0 === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')}</div>`,
-          en ? 'Off: both become clear glass beads (they have no real colour anyway). Nucleus explorer, isotope explorer and Zoom in' : '끄면 둘 다 색 없는 유리구슬이 돼요 (원래 실제 색은 없어요). 원자핵 탐색기·동위원소 탐색기·확대하기');
+          en ? 'On: solid red and grey balls. Off: see-through glass beads (they have no real colour anyway). Nucleus explorer, isotope explorer and Zoom in' : '켜면 빨강·회색 공, 끄면 속이 비치는 유리구슬이에요 (원래 실제 색은 없어요). 원자핵 탐색기·동위원소 탐색기·확대하기');
         const el = w.firstElementChild; el.dataset.tab = 'model';
         const rows = [...body.querySelectorAll(':scope > [data-tab="model"]')], last = rows[rows.length - 1];
         if(last) last.after(el); else body.appendChild(el);
         el.querySelectorAll('.sopt').forEach(b => b.addEventListener('click', () => {
-          rxLS.set('pt_nuccol', b.dataset.k);
+          rxLS.set('pt_nucsolid', b.dataset.k);
           el.querySelectorAll('.sopt').forEach(x => x.classList.toggle('on', x === b));
           try{ SFX.tick(); }catch(_){}
         }));
@@ -74316,6 +74333,7 @@ void main(){
   };
 })();
 </script>
+
 
 </body>
 </html>
