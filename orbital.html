@@ -53,6 +53,8 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
   aside{border-left:0;border-top:1px solid var(--line)}
   #big b{font-size:34px}
 }
+/* 축 이름: 양(+) 쪽 끝에 x·y·z, 축 색과 같게 */
+.axl{position:absolute;z-index:2;pointer-events:none;font:700 16px/1 ui-monospace,Menlo,Consolas,monospace;transform:translate(-50%,-50%);text-shadow:0 0 4px #000,0 0 8px #000;display:none}
 /* 이스터에그: 가운데 원자핵 — 평소엔 1픽셀 점, 올리거나 누르면 실제 크기 비교, 끝까지 확대하면 꼬리표 */
 #nuc{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;z-index:2;cursor:help;border:0;padding:0;background:none}
 #nuc i{position:absolute;left:7.5px;top:7.5px;width:1px;height:1px;background:#fff;box-shadow:0 0 1.5px rgba(255,255,255,.8)}
@@ -67,6 +69,7 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
   <div id="stage">
     <canvas id="cv"></canvas>
     <button id="nuc" aria-label="nucleus"><i></i></button><div id="nucTip"></div>
+    <b class="axl" id="axX" style="color:#ff8080">x</b><b class="axl" id="axY" style="color:#80ffa0">y</b><b class="axl" id="axZ" style="color:#80a0ff">z</b>
     <div id="hud"><div class="k">// ORBITAL VIEWER</div><h1><span>오비탈 뷰어</span></h1></div>
     <a id="back" href="./">← 페리오딕//테이블</a>
     <div id="big"><b id="bigName">1s</b><small id="bigSub">n 1 · l 0 · m 0</small></div>
@@ -257,6 +260,15 @@ function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
+// 축 이름 자리: 화면 좌표계 p → 물리 좌표 (x, y, z) = (p.x, −p.z, p.y). 축 끝 조금 바깥(1.12배)에
+function axLabels(M, sc, asp){
+  const on = st.axes, L = R90 * 1.25 * 1.12, pv = st.vol && vpr ? 0 : .25, W = cv.clientWidth, H = cv.clientHeight;
+  [['axX', [L, 0, 0]], ['axY', [0, 0, -L]], ['axZ', [0, L, 0]]].forEach(([id, p]) => {
+    const el = $(id); if(!el) return; if(!on){ el.style.display = 'none'; return; }
+    const qx = (M[0] * p[0] + M[3] * p[1] + M[6] * p[2]) * sc, qy = (M[1] * p[0] + M[4] * p[1] + M[7] * p[2]) * sc, qz = (M[2] * p[0] + M[5] * p[1] + M[8] * p[2]) * sc, w = 1 - qz * pv;
+    el.style.display = 'block'; el.style.left = (W / 2 * (1 + qx / asp / w)) + 'px'; el.style.top = (H / 2 * (1 - qy / w)) + 'px'; el.style.opacity = qz < -.05 ? .75 : 1;
+  });
+}
 // 원자핵: 양성자 지름 1.68 fm ÷ 보어 반지름 52,918 fm = 보어 단위 지름 3.17e-5 → 지금 확대 배율로 몇 픽셀인지 계산
 let nucHover = false;
 function nucUI(){
@@ -276,7 +288,7 @@ function frame(now){
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
   resize(); if(!dirty) return; dirty = false; nucUI();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat();
+  const asp = cv.width / cv.height, sc = .62 / R90 * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
   if(st.axes){ gl.useProgram(apr); gl.disable(gl.BLEND);
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(aAP); gl.vertexAttribPointer(aAP, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(aAC); gl.vertexAttribPointer(aAC, 3, gl.FLOAT, false, 24, 12);
