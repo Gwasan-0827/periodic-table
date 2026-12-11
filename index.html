@@ -6412,7 +6412,8 @@ const CHANGELOG = [
     "원소 의인화 도감에 새 친구: 이카루스 (애칭 비닐, 120번 운비닐륨). 일러스트는 준비 중이에요",
     "이카루스 특징 추가: 오그보다 무거운 초중원소, 알파 붕괴하면 ³⁰⁰Og (하지만 페리니아에선 안 함)",
     "네온 카페 신메뉴: 비닐라 (바닐라 밀크셰이크, 테이크아웃은 비닐봉지에 담아 드려요). 플루오라이드는 일반 메뉴로",
-    "오그·이카루스 머리 설정: 둘 다 비대칭 단발, 이카루스는 뒷머리 양쪽에 살짝 긴 머리카락 두 가닥"],
+    "오그·이카루스 머리 설정: 둘 다 비대칭 단발, 이카루스는 뒷머리 양쪽에 살짝 긴 머리카락 두 가닥",
+    "실물 진열장이 일부 PC에서 「3D를 그릴 수 없어요」로 뜨던 문제 고침 (모양마다 따로 그리게 해서 그래픽 카드 부담을 줄였어요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6532,7 +6533,8 @@ const CHANGELOG = [
     "New friend in the Element Persona Index: Icarus (nickname Vinyl), element 120 unbinilium. Art coming soon",
     "Icarus traits added: a superheavy element heavier than Og, would alpha-decay into ³⁰⁰Og (but not in Perinia)",
     "Neon Café new menu: Vinylla (vanilla milkshake, takeaway comes in a vinyl bag). Fluoride moves to the regular menu",
-    "Og and Icarus hair: both asymmetric bobs, and Icarus has two slightly longer strands at the back on each side"],
+    "Og and Icarus hair: both asymmetric bobs, and Icarus has two slightly longer strands at the back on each side",
+    "Fixed the real element case showing “3D is not available” on some PCs (each shape now gets its own lighter shader)"],
     },
   },
   {
@@ -72892,7 +72894,7 @@ function rxCsAmp(){
   const CONT = { gas: 0, gasc: 1, liq: 2, hg: 3, amp: 4, ampi: 6 };
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
-uniform vec2 R;uniform mat3 Mi;uniform mat3 Mr;uniform float SH,CT,MET,RGH,IRI,SEED,LIQ;uniform vec3 COL;uniform vec4 CSL;
+uniform vec2 R;uniform mat3 Mi;uniform mat3 Mr;uniform float CT,MET,RGH,IRI,SEED,LIQ;uniform vec3 COL;uniform vec4 CSL;
 // 세슘: 결과 창 세슘 앰풀(b925·b932)과 같은 단면 수식을 그대로 가져옴 (u = 앰풀 좌표, 1 = 0.25)
 const float CSC=.33,CCA=-.42;
 vec3 csU(vec3 p){float c=cos(CCA),s=sin(CCA);vec3 b=vec3(p.x*c+p.y*s,-p.x*s+p.y*c,p.z);return b/CSC+vec3(.181,0.,0.);}
@@ -73009,7 +73011,21 @@ float dend0(vec3 p){
     vec3 m=o+dir*L*.55;vec3 sd=normalize(cross(dir,vec3(h3(vec3(f,9.,SEED))-.5,0.,1.)));
     d=min(d,ndl(p,m,m+normalize(sd+dir*.6)*L*.36,.06));}
   return d*.8;}
-float scn(vec3 p){return SH<.5?lump(p):SH<1.5?cube(p):SH<2.5?amp(p,0.):SH<3.5?csOut(csU(p))*CSC:SH<4.5?foil(p):SH<5.5?sulf(p):SH<6.5?graph(p):SH<7.5?sil(p):SH<8.5?thor(p):SH<9.5?coil(p):SH<10.5?rodD(p):SH<11.5?bds(p):dend(p);}
+// SH는 프로그램마다 상수라서 쓰지 않는 모양은 컴파일러가 통째로 지움 (삼항 연산자는 D3D에서 양쪽 다 계산해서 무거워짐 → if로)
+float scn(vec3 p){
+  if(SH<.5)return lump(p);
+  if(SH<1.5)return cube(p);
+  if(SH<2.5)return amp(p,0.);
+  if(SH<3.5)return csOut(csU(p))*CSC;
+  if(SH<4.5)return foil(p);
+  if(SH<5.5)return sulf(p);
+  if(SH<6.5)return graph(p);
+  if(SH<7.5)return sil(p);
+  if(SH<8.5)return thor(p);
+  if(SH<9.5)return coil(p);
+  if(SH<10.5)return rodD(p);
+  if(SH<11.5)return bds(p);
+  return dend(p);}
 vec3 env(vec3 r){float up=r.y;vec3 c=mix(vec3(.13,.13,.16),vec3(.70,.71,.76),smoothstep(-.35,.8,up));
   c+=vec3(1.)*smoothstep(.86,.975,dot(r,normalize(vec3(-.5,.7,.55))))*2.4;
   c+=vec3(.9,.92,1.)*exp(-pow((r.x+.25)*5.,2.))*smoothstep(-.2,.6,up)*.7;
@@ -73129,7 +73145,7 @@ void main(){
   vec3 col=Cg+inner*(1.-F*.7);float alpha=clamp(max(aG,ai)+aG*ai*.2,0.,1.);
   gl_FragColor=vec4(col*al,alpha*al);
 }`;
-  let cv = null, gl = null, U = {}, bad = false, PR = null, MP = null, MU = {}, QB = null, MB = {};
+  let cv = null, gl = null, U = {}, bad = false, PR = null, PRS = {}, SHC = null, LOC = 0, MP = null, MU = {}, QB = null, MB = {};
   const MVS = `attribute vec3 p;attribute vec3 n;uniform mat3 Mr;uniform float F;varying vec3 vw,nw,vo;
 void main(){vec3 q=Mr*p;vw=q;nw=Mr*n;vo=p;float w=3.-q.z;gl_Position=vec4(q.xy*F*2./w,-q.z*.25,1.);}`;
   const MFS = `precision highp float;varying vec3 vw,nw,vo;uniform vec3 COL;uniform float SEED,MM;
@@ -73179,19 +73195,32 @@ void main(){
       gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true, depth: true, preserveDrawingBuffer: true });
       if(!gl) throw 0;
       const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
-      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-      if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr);
-      gl.useProgram(pr); PR = pr;
+      SHC = sh;
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; PRS = {}; MB = {}; MP = null; PR = null; }, false);
       const b = gl.createBuffer(); QB = b; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'Mi', 'Mr', 'SH', 'CT', 'MET', 'RGH', 'IRI', 'SEED', 'LIQ', 'COL', 'CSL'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
-      U._p = loc;
+      if(!useSH(0)) throw 'sdf';
       try{
         const mp = gl.createProgram(); gl.attachShader(mp, sh(gl.VERTEX_SHADER, MVS)); gl.attachShader(mp, sh(gl.FRAGMENT_SHADER, MFS)); gl.linkProgram(mp);
         if(gl.getProgramParameter(mp, gl.LINK_STATUS)){ MP = mp; ['Mr', 'F', 'COL', 'SEED', 'MM'].forEach(k => MU[k] = gl.getUniformLocation(mp, k)); MU.p = gl.getAttribLocation(mp, 'p'); MU.n = gl.getAttribLocation(mp, 'n'); }
       }catch(e){ MP = null; }
       return true;
     }catch(e){ bad = true; gl = null; try{ console.warn('realpt gl', e); }catch(_){} return false; }
+  }
+  // 모양(SH)마다 따로 컴파일한 프로그램 (한 프로그램에 다 넣으면 컴파일·실행이 너무 무거워서 일부 PC GPU가 포기함)
+  function useSH(v){
+    let P = PRS[v];
+    if(!P){
+      try{
+        const pr = gl.createProgram(); gl.attachShader(pr, SHC(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, SHC(gl.FRAGMENT_SHADER, FS.replace('precision highp float;', 'precision highp float;const float SH=' + v.toFixed(1) + ';'))); gl.linkProgram(pr);
+        if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr);
+        const u = {}; ['R', 'Mi', 'Mr', 'CT', 'MET', 'RGH', 'IRI', 'SEED', 'LIQ', 'COL', 'CSL'].forEach(k => u[k] = gl.getUniformLocation(pr, k));
+        P = PRS[v] = { pr, u, loc: gl.getAttribLocation(pr, 'p') };
+      }catch(e){ PRS[v] = P = { bad: true }; try{ console.warn('realpt sh ' + v, e); }catch(_){} }
+    }
+    if(P.bad) return false;
+    gl.useProgram(P.pr); PR = P.pr; U = P.u; U._p = P.loc; LOC = P.loc;
+    gl.bindBuffer(gl.ARRAY_BUFFER, QB); gl.enableVertexAttribArray(P.loc); gl.vertexAttribPointer(P.loc, 2, gl.FLOAT, false, 0, 0);
+    return true;
   }
   // 물체 회전 (y축 yaw → x축 pitch)
   function mats(yaw, pitch){
@@ -73232,13 +73261,12 @@ void main(){
       gl.uniform3f(MU.COL, c[0] / 255, c[1] / 255, c[2] / 255);
       if(MB[n][3]){ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, MB[n][3]); gl.drawElements(gl.TRIANGLES, MB[n][2], gl.UNSIGNED_SHORT, 0); } else gl.drawArrays(gl.TRIANGLES, 0, MB[n][2]);
       gl.disableVertexAttribArray(MU.p); gl.disableVertexAttribArray(MU.n); gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(PR); gl.bindBuffer(gl.ARRAY_BUFFER, QB); gl.enableVertexAttribArray(U._p); gl.vertexAttribPointer(U._p, 2, gl.FLOAT, false, 0, 0);
       return cv;
     }
     const amp = CONT[k] !== undefined;
+    if(!useSH(k === 'cs' ? 3 : amp ? 2 : (SHAPE[k] || 0))) return null;
     gl.uniform2f(U.R, size, size);
     gl.uniformMatrix3fv(U.Mr, false, new Float32Array(Mr)); gl.uniformMatrix3fv(U.Mi, false, new Float32Array(Mi));
-    gl.uniform1f(U.SH, k === 'cs' ? 3 : amp ? 2 : (SHAPE[k] || 0));
     if(k === 'cs'){
       // 화면 위(중력 반대) = 보기 +y → 물체: Mi·(0,1,0) → 앰풀 좌표(z축 −0.42 돌림, y 그대로)
       const ox = Mi[3], oy = Mi[4], oz = Mi[5], cc = Math.cos(-.42), ss = Math.sin(-.42);
@@ -73894,6 +73922,7 @@ void main(){
   window.rxIsox = (z, a) => { if(z){ Z = z; N = a ? a - z : null; } HUB = 'isox'; openHub(); if(z && a) pickEl(z, a - z); };
 })();
 </script>
+
 
 
 
