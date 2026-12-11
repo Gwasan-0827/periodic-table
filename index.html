@@ -6414,7 +6414,8 @@ const CHANGELOG = [
     "네온 카페 신메뉴: 비닐라 (바닐라 밀크셰이크, 테이크아웃은 비닐봉지에 담아 드려요). 플루오라이드는 일반 메뉴로",
     "오그·이카루스 머리 설정: 둘 다 비대칭 단발, 이카루스는 뒷머리 양쪽에 살짝 긴 머리카락 두 가닥",
     "실물 진열장이 일부 PC에서 「3D를 그릴 수 없어요」로 뜨던 문제 고침 (모양마다 따로 그리게 해서 그래픽 카드 부담을 줄였어요)",
-    "자수정 결과 창에 「열 가하기」 버튼: 누르면 달아오르면서 노란 시트린으로 변해요 (도감엔 따로 안 들어가요, 다시 누르면 화면에서만 자수정으로 돌아와요)"],
+    "자수정 결과 창에 「열 가하기」 버튼: 누르면 달아오르면서 노란 시트린으로 변해요 (도감엔 따로 안 들어가요, 다시 누르면 화면에서만 자수정으로 돌아와요)",
+    "원소 의인화 도감에 「페리니아// 지도」: 가운데 광장과 분류별 구역 11곳. 구역을 누르면 그 구역 친구만 보이고, 프로필에 「사는 곳」이 생겼어요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6536,7 +6537,8 @@ const CHANGELOG = [
     "Neon Café new menu: Vinylla (vanilla milkshake, takeaway comes in a vinyl bag). Fluoride moves to the regular menu",
     "Og and Icarus hair: both asymmetric bobs, and Icarus has two slightly longer strands at the back on each side",
     "Fixed the real element case showing “3D is not available” on some PCs (each shape now gets its own lighter shader)",
-    "New Heat it button in the amethyst result: it glows and turns into yellow citrine (not added to the codex; press again to turn it back, on screen only)"],
+    "New Heat it button in the amethyst result: it glows and turns into yellow citrine (not added to the codex; press again to turn it back, on screen only)",
+    "New Perinia// map in the Element Persona Index: the central Plaza and 11 wards by category. Tap a ward to see who lives there, and profiles now show where each friend lives"],
     },
   },
   {
@@ -49269,7 +49271,21 @@ void main(){
   ];
   const BY = {}; P.forEach(p => BY[p.s] = p);
   // 아직 표에 없는 원소 (120번 이카루스)
-  const XEL = { Ubn: { n: 120, s: 'Ubn', ko: '운비닐륨', en: 'Unbinilium', g: 2, p: 8 } };
+  const XEL = { Ubn: { n: 120, s: 'Ubn', ko: '운비닐륨', en: 'Unbinilium', g: 2, p: 8, c: 'unknown' } };
+  // 페리니아// 지도 (과산 설정): 가운데 광장 + 분류마다 구역. 사는 곳 = 원소 분류(EL의 c). 오그·이카루스는 성질 미확인 구역
+  const DIST = [['alkali', '알칼리 구역', 'Alkali Ward', 'Li'], ['alkaline', '알칼리 구역(土)', 'Alkaline Earth Ward', 'Be'], ['transition', '전이 구역', 'Transition Ward', 'Fe'], ['post', '전이후 구역', 'Post-transition Ward', 'Al'], ['metalloid', '준 구역', 'Metalloid Ward', 'B'], ['nonmetal', '비 구역', 'Nonmetal Ward', 'C'], ['halogen', '할로젠 구역', 'Halogen Ward', 'F'], ['noble', '비활성 구역', 'Noble Ward', 'Ne'], ['lanthanide', '란타노이드 구역', 'Lanthanoid Ward', 'La'], ['actinide', '악티노이드 구역', 'Actinoid Ward', 'Ac'], ['unknown', '성질 미확인 구역', 'Uncharted Ward', 'Og']];
+  const dcol = d => { try{ return rxColor(d[3]); }catch(_){ return '#aab'; } };
+  const distOf = p => { const e = EL.find(x => x.s === p.s) || XEL[p.s]; return e ? DIST.find(d => d[0] === e.c) : null; };
+  const mapHTML = () => { const L = EN(); const live = P.filter(p => !p.wip);
+    return `<div class="elp-map"><div class="elp-plaza"><b>${L ? 'PLAZA' : '광장'}</b><span>${L ? 'Where elements hang out most' : '원소들이 가장 많이 가는 곳'}</span></div>
+      <div class="elp-wards">${DIST.map(d => { const n = live.filter(p => distOf(p) === d).length; return `<button type="button" class="elp-ward${FLT === 'd:' + d[0] ? ' on' : ''}${n ? '' : ' empty'}" data-d="${d[0]}" style="--wc:${dcol(d)}"><i></i>${L ? d[2] : d[1]}<b>${n}</b></button>`; }).join('')}</div></div>`; };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('.elp-ward'); if(!b) return;
+    const k = 'd:' + b.dataset.d; FLT = FLT === k ? 'all' : k;
+    document.querySelectorAll('#elpDex .elp-ward').forEach(x => x.classList.toggle('on', FLT === 'd:' + x.dataset.d));
+    document.querySelectorAll('#elpDex .elp-flt button[data-f]').forEach(x => x.classList.toggle('on', x.dataset.f === FLT));
+    fltApply(); try{ SFX.tick(); }catch(_){}
+  });
   const el = s => EL.find(e => e.s === s) || XEL[s];
   const tile = (p, cls) => { const e = el(p.s); return `<div class="elp-tile${cls || ''}"><em>${e.n}</em><b>${p.s}</b><u>${p.ic}</u></div>`; };
   const thumb = p => p.art ? `<div class="elp-thumb"${p.bg ? ` style="background:url(${p.bg}) 50% 40%/cover"` : ''}><img src="${p.art}" alt="" loading="lazy" draggable="false"></div>`
@@ -49279,11 +49295,11 @@ void main(){
   const fltHTML = () => { const L = EN(); const F = [['all', L ? 'All' : '전체'], ['hal', L ? 'Halogens' : '할로젠 (17족)'], ['nob', L ? 'Noble gases' : '비활성 기체 (18족)'], ['etc', L ? 'Others' : '그 밖의 친구들'], ['art', L ? 'With art' : '일러스트 있음']];
     return `<div class="elp-flt">${F.map(([k, n]) => `<button type="button" data-f="${k}" class="${FLT === k ? 'on' : ''}">${n}<b>${k === 'all' ? P.filter(p => !p.wip).length : k === 'art' ? P.filter(p => p.art && !p.wip).length : P.filter(p => !p.wip && grpOf(p) === k).length}</b></button>`).join('')}
       <button type="button" class="rnd" id="elpRand">🎲 ${L ? 'Random friend' : '랜덤 친구'}</button></div>`; };
-  const fltApply = () => { document.querySelectorAll('#elpDex .elp-card[data-s]:not(.soon)').forEach(c => { const p = BY[c.dataset.s]; c.hidden = !(FLT === 'all' || (FLT === 'art' ? !!p.art : grpOf(p) === FLT)); }); };
+  const fltApply = () => { document.querySelectorAll('#elpDex .elp-card[data-s]:not(.soon)').forEach(c => { const p = BY[c.dataset.s]; c.hidden = !(FLT === 'all' || (FLT.startsWith('d:') ? (distOf(p) || [])[0] === FLT.slice(2) : FLT === 'art' ? !!p.art : grpOf(p) === FLT)); }); };
   document.addEventListener('click', ev => {
     const b = ev.target.closest && ev.target.closest('.elp-flt button'); if(!b) return;
     if(b.id === 'elpRand'){ const live = P.filter(p => !p.wip); detail(live[(Math.random() * live.length) | 0].s); return; }
-    FLT = b.dataset.f; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fltApply(); try{ SFX.tick(); }catch(_){}
+    FLT = b.dataset.f; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#elpDex .elp-ward').forEach(x => x.classList.remove('on')); fltApply(); try{ SFX.tick(); }catch(_){}
   });
 
   function detail(s){
@@ -49293,7 +49309,7 @@ void main(){
       `<div class="elp-prof" style="--c:${p.c}"><div class="elp-top">${tile(p)}<div><div class="elp-nm">${t.nm}</div><div class="elp-el">${e.n} · ${EN() ? e.en : e.ko} (${e.s})</div></div></div>
        ${p.art ? `<div class="elp-art${p.stk ? ' stk' : ''}${p.bg ? ' bg' : ''}"${p.bg ? ` style="background-image:linear-gradient(180deg,transparent 55%,rgba(10,14,24,.35)),url(${p.bg})"` : ''}><img src="${p.stk || p.art}" alt="${t.nm}" draggable="false"></div>` : ''}
        ${p.sheet ? `<button type="button" class="elp-shbtn" data-s="${p.s}">${EN() ? '🖼 View character sheet' : '🖼 설정화 크게 보기'}</button>` : ''}
-       <dl>${t.prof.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+       <dl>${t.prof.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${distOf(p) ? `<dt>${EN() ? 'Lives in' : '사는 곳'}</dt><dd>${EN() ? 'Perinia// · ' + distOf(p)[2] : '페리니아// · ' + distOf(p)[1]}</dd>` : ''}</dl>
        ${sec(EN() ? 'TRAITS' : '특징', t.facts)}${s === 'Ne' ? `<button type="button" class="elp-shbtn elp-menubtn">${EN() ? 'Menu!!' : '메뉴 모음!!'}</button>` : ''}${sec(EN() ? 'SKILLS' : '스킬', t.skills)}
        ${t.q ? `<div class="elp-q">"${t.q}"</div>` : ''}</div>`);
     try{ SFX.tick(); }catch(_){}
@@ -49319,6 +49335,7 @@ void main(){
         <div class="elp-law"><div><b>${EN() ? 'LAW 1' : '제1법칙'}</b><span class="rd" title="${EN() ? 'Classified' : '기밀'}">██████ ████ ███████</span></div>
         <div><b>${EN() ? 'LAW 2' : '제2법칙'}</b><span><code>λ ≡ Undefined</code> ${EN() ? 'Every element in Perinia is judged a stable isotope.' : '페리니아의 모든 원소는 안정 동위원소로 판정된다.'}</span></div></div></div>
         <div class="elp-big">${P.filter(p => !p.wip).length}<small> / 118</small></div></div>
+      ${mapHTML()}
       <div class="elp-mt">${mt}</div>
       ${fltHTML()}<div class="elp-grid">${P.map(p => { const t = p[L], e = el(p.s); return `<div class="elp-card${p.wip ? ' wip' : ''}" role="button" tabindex="0" data-s="${p.s}" style="--c:${p.c}">${thumb(p)}
         <div class="elp-top">${tile(p)}<div><div class="elp-nm">${t.nm}</div><div class="elp-el">${e.n} · ${EN() ? e.en : e.ko}${p.wip ? ` <b class="elp-wip">${EN() ? 'IN PROGRESS' : '작업 중'}</b>` : ''}</div></div></div>
@@ -60338,6 +60355,17 @@ const RX_EL_IF = {"H": ["우주에 별이 거의 생기지 않아요. 물도, �
 
 <style>
   /* 페리니아// 법칙 칸 (의인화 도감 머리) */
+  .elp-map{margin:12px 0 14px;padding:12px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(177,151,252,.12),transparent 70%),rgba(255,255,255,.025);border:1px solid rgba(177,151,252,.18)}
+  .elp-plaza{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 10px;padding:9px 18px;width:max-content;max-width:100%;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);box-shadow:0 0 22px rgba(177,151,252,.18)}
+  .elp-plaza b{font-size:13px;letter-spacing:.12em;color:#fff}
+  .elp-plaza span{font-size:11.5px;color:var(--dim,#aab)}
+  .elp-wards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .elp-ward{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:inherit;font-size:12px;color:#e6e8ff;cursor:pointer;
+    background:color-mix(in srgb,var(--wc) 12%,transparent);border:1px solid color-mix(in srgb,var(--wc) 40%,transparent)}
+  .elp-ward i{width:8px;height:8px;border-radius:50%;background:var(--wc);box-shadow:0 0 6px var(--wc)}
+  .elp-ward b{font-size:11px;font-weight:800;color:var(--wc)}
+  .elp-ward.empty{opacity:.45}
+  .elp-ward.on{background:color-mix(in srgb,var(--wc) 30%,transparent);border-color:var(--wc)}
   .elp-law{margin-top:10px;display:grid;gap:5px;font-size:12.5px;line-height:1.5;color:var(--dim,#aab)}
   .elp-law>div{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:9px;background:rgba(177,151,252,.07);border:1px solid rgba(177,151,252,.2)}
   .elp-law b{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;color:#d0bfff;min-width:46px}
@@ -74006,6 +74034,7 @@ void main(){
   };
 })();
 </script>
+
 
 </body>
 </html>
