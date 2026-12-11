@@ -66,11 +66,16 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
 #rowFill .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fc);margin-right:5px;vertical-align:1px}
 #eHud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;pointer-events:none;font:700 12px ui-monospace,Menlo,monospace;color:#e6e9ff;background:rgba(10,13,28,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;white-space:nowrap;display:none}
 /* PTOCP 팔레트 */
-#ptocp summary{cursor:pointer;font-size:12px;color:var(--dim);list-style:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+#ptocp{position:absolute;right:16px;bottom:16px;z-index:3;width:min(300px,calc(100% - 32px));background:rgba(10,13,28,.86);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ptocp.drag{opacity:.85}
+#ptocp summary{cursor:grab;touch-action:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none;font-size:12px;color:var(--dim);list-style:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 #ptocp summary::-webkit-details-marker{display:none}
 #ptocp summary b{color:#e6e9ff;font-family:'OvAW',ui-monospace,monospace;font-weight:400;letter-spacing:.06em;margin-right:4px}
+#ptocp:not([open]){width:auto;max-width:calc(100% - 32px)}
+#ptocp .hint{padding:0 10px 8px;margin:0}
 #ptocp[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
-#pcList{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+#pcList{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#ptocp[open] .hint{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding-top:4px}
 #pcList button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;text-align:left;font:inherit}
 #pcList button.cur{border-color:var(--pc)}
 #pcList i{width:22px;height:22px;border-radius:7px;background:var(--pc);flex:none}
@@ -103,6 +108,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
+    <details id="ptocp"><summary><b>PTOCP</b> <span data-t="pcT">페리오딕//테이블 공식 오비탈 색 팔레트</span></summary><div id="pcList"></div><div class="hint" id="pcRule"></div></details>
     <button id="nuc" aria-label="nucleus"><i></i></button><div id="nucTip"></div>
     <b class="axl" id="axX" style="color:#ff8080">x</b><b class="axl" id="axY" style="color:#80ffa0">y</b><b class="axl" id="axZ" style="color:#80a0ff">z</b>
     <div id="hud"><div class="k">// ORBITAL VIEWER</div><h1><span>오비탈 뷰어</span></h1></div>
@@ -157,7 +163,6 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     </div>
     <div class="sec" id="rgSec"><h3 data-t="hg">지름 방향 확률 P(r)</h3><canvas id="rg"></canvas><div class="rgcap" id="rgCap"></div></div>
     <div class="sec"><div class="note" id="note"></div></div>
-    <div class="sec"><details id="ptocp"><summary><b>PTOCP</b> <span data-t="pcT">페리오딕//테이블 공식 오비탈 색 팔레트</span></summary><div id="pcList"></div><div class="hint" id="pcRule"></div></details></div>
     <div class="sec"><div class="row"><button class="chip" id="snap" data-t="snap">사진 저장</button><button class="chip" id="lang">EN</button></div></div>
     <footer id="foot"></footer>
   </aside>
@@ -749,6 +754,17 @@ function fillPlay(){ clearInterval(fillT); const F = FILL; if(!F) return; let i 
   const step = () => { if(st.mode !== 'fill' || FILL !== F){ clearInterval(fillT); return; } i++; st.fillStep = i; COUNT = F.segs[Math.min(i, F.segs.length) - 1].end; dirty = true; RG.data = null; info(); fillUI(); if(EW.on) eBuild(); if(i >= F.segs.length) clearInterval(fillT); };
   step(); fillT = setInterval(step, 650); }
 function fillStop(){ clearInterval(fillT); }
+{ const card = $('ptocp'), sum = card.querySelector('summary'), stage = $('stage');
+  const place = (x, y) => { const W = stage.clientWidth, H = stage.clientHeight, w = card.offsetWidth, h = card.offsetHeight;
+    x = Math.max(8, Math.min(W - w - 8, x)); y = Math.max(8, Math.min(H - h - 8, y)); card.style.left = x + 'px'; card.style.top = y + 'px'; card.style.right = 'auto'; card.style.bottom = 'auto'; return [x / W, y / H]; };
+  try{ const P = JSON.parse(localStorage.getItem('pt_ptocp') || 'null'); if(P) requestAnimationFrame(() => place(P[0] * stage.clientWidth, P[1] * stage.clientHeight)); }catch(e){}
+  let d = null;
+  sum.addEventListener('pointerdown', e => { const b = card.getBoundingClientRect(), sb = stage.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, ox: b.left - sb.left, oy: b.top - sb.top, moved: false }; sum.setPointerCapture(e.pointerId); });
+  sum.addEventListener('pointermove', e => { if(!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if(!d.moved && Math.hypot(dx, dy) < 5) return; d.moved = true; card.classList.add('drag'); d.rel = place(d.ox + dx, d.oy + dy); });
+  sum.addEventListener('pointerup', () => { if(d && d.moved){ card.classList.remove('drag'); try{ localStorage.setItem('pt_ptocp', JSON.stringify(d.rel)); }catch(e){} sum._skip = true; } d = null; });
+  sum.addEventListener('click', e => { if(sum._skip){ e.preventDefault(); sum._skip = false; } });
+  card.addEventListener('toggle', () => { const b = card.getBoundingClientRect(), sb = stage.getBoundingClientRect(); if(card.style.left) place(b.left - sb.left, b.top - sb.top); });
+  addEventListener('resize', () => { try{ const P = JSON.parse(localStorage.getItem('pt_ptocp') || 'null'); if(P) place(P[0] * stage.clientWidth, P[1] * stage.clientHeight); }catch(e){} }); }
 // PTOCP 팔레트 카드: 지금 보는 오비탈의 부껍질은 테두리 강조, 누르면 HEX 복사
 function pcUI(){
   const cur = st.mode === 'orb' && !st.hy ? st.l : -1, items = LCOL.map((c, l) => [c, LET[l] + ' — ' + t('pcNames')[l], 'ℓ = ' + l, l === cur]).concat([[MINUS, '− — ' + t('pcMinus'), '', false]]);
