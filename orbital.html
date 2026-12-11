@@ -127,13 +127,13 @@ footer{margin-top:14px;font-size:11px;color:#6d73a0;line-height:1.6}
 let LANG = (() => { try{ const q = new URLSearchParams(location.search).get('lang'); if(q) return q === 'en' ? 'en' : 'ko'; const s = JSON.parse(localStorage.getItem('pt_lang') || 'null'); if(s === 'en' || s === 'ko') return s; }catch(e){} return (navigator.language || '').startsWith('ko') ? 'ko' : 'en'; })();
 const TX = {
   ko: { rand: '랜덤 오비탈', hn: '주 양자수 n', hl: '부 양자수 l', hm: '자기 양자수 m', hp: '파티클', cnt: '점 개수', size: '점 크기', hv: '보기', hr: '렌더링', pts: '점 구름', vol: '볼륨', bri: '밝기', phase: '위상 색', one: '한 색', cut: '반 자르기', axes: '축', spin: '자동 회전',
-    hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', back: '← 페리오딕//테이블', title: '오비탈 뷰어', plus: '+ 위상', minus: '− 위상',
+    hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', busy2: '오비탈 불러오는 중...', back: '← 페리오딕//테이블', title: '오비탈 뷰어', plus: '+ 위상', minus: '− 위상',
     note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
     noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
     nucHere: '<b>원자핵</b> (여기 있어요)', nucTip: n => '<b>원자핵</b> · 실제로는 이 점보다 약 ' + n + '배 작아요',
     foot: '수소 원자(전자 1개)의 정확한 해예요. 전자가 여러 개인 원자도 모양은 비슷하지만 크기와 에너지가 달라요. 단위 Å = 10⁻¹⁰ m.', nogl: '이 기기에서는 3D(WebGL)를 그릴 수 없어요.' },
   en: { rand: 'Random orbital', hn: 'Principal n', hl: 'Angular l', hm: 'Magnetic m', hp: 'Particles', cnt: 'Points', size: 'Point size', hv: 'View', hr: 'Rendering', pts: 'Point cloud', vol: 'Volume', bri: 'Brightness', phase: 'Phase colour', one: 'One colour', cut: 'Cut in half', axes: 'Axes', spin: 'Auto-rotate',
-    hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', back: '← Periodic//Table', title: 'Orbital Viewer', plus: '+ phase', minus: '− phase',
+    hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', busy2: 'Loading orbital...', back: '← Periodic//Table', title: 'Orbital Viewer', plus: '+ phase', minus: '− phase',
     note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
     noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
     nucHere: '<b>Nucleus</b> (it is right here)', nucTip: n => '<b>Nucleus</b> · actually about ' + n + '× smaller than this dot',
@@ -249,7 +249,7 @@ const psiU = (x, y, z) => { const r = Math.hypot(x, y, z) + 1e-6, ct = z / r, am
 let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true;
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 function upload(){
-  $('busy').classList.add('on');
+  $('busy').textContent = t(Math.random() < .5 ? 'busy' : 'busy2'); $('busy').classList.add('on');
   setTimeout(() => {
     const S = sample(st.n, st.l, st.m, st.N);
     COUNT = S.count; R90 = S.r90 || 1;
