@@ -6419,7 +6419,8 @@ const CHANGELOG = [
     "동위원소 탐색기에 드립 라인: 중성자를 너무 많이 넣거나 빼면 중성자(또는 양성자)가 튕겨 나가고 한 칸 되돌아가요. 아직 아무도 못 만든 핵종 칸도 갈 수 있어요",
     "새 물질: 슬라임 (PVA + 붕산 이온 + 물, 「물인데 안 흘러내림」). 붕산 이온이 사슬 두 가닥을 붙잡았다 놓았다 하는 가교 모형",
     "슬라임에 액체 탭: 초록 슬라임이 끈적하게 뭉쳐서 출렁이고, 잡아서 던질 수도 있어요",
-    "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요"],
+    "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요",
+    "액체를 얼리면 나오는 문구를 물질마다 다르게: 물만 「얼음도 광물이랍니다!」, 아세트산은 빙초산 이름 유래, 바닷물은 소금이 밀려나는 얘기, 에탄올·질산 등은 어는점"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6546,7 +6547,8 @@ const CHANGELOG = [
     "Drip lines in the isotope explorer: add or remove too many neutrons and a neutron (or proton) flies back out and you step back. You can now also visit nuclides nobody has made yet",
     "New substance: slime (PVA + borate + water, “Mostly water, refuses to drip”), with a model of a borate ion cross-linking two chains",
     "Slime now has a Liquid tab: a gooey green blob that wobbles, and you can grab and throw it",
-    "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”"],
+    "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”",
+    "Freezing a liquid now gives its own note: only water says “Ice is a mineral too!”, acetic acid explains the name glacial acetic acid, seawater pushes out its salt, and ethanol, nitric acid and others give their freezing points"],
     },
   },
   {
@@ -74136,6 +74138,43 @@ void main(){
 </script>
 
 
+
+<script>
+/* FREEZETMI 4.7.5 (과산 '고칠까'): 액체를 얼리면 늘 '얼음도 광물이랍니다!'가 떴음 → 물만 그대로, 나머지 액체는 각자 어는 이야기 */
+(function(){
+  if(typeof rxToolsSync !== 'function') return;
+  const T = {
+    '바닷물': ['바닷물이 얼 때 소금은 얼음 밖으로 밀려나서, 바다 얼음은 생각보다 덜 짜요. 어는점은 −2 °C쯤이에요.', 'When seawater freezes, the salt gets pushed out of the ice, so sea ice is less salty than you would think. It freezes at about −2 °C.'],
+    '눈물': ['눈물도 소금이 녹아 있어서 0 °C보다 조금 더 차가워야 얼어요.', 'Tears have salt dissolved in them, so they need to get a little colder than 0 °C to freeze.'],
+    '라면 국물': ['국물은 소금 때문에 0 °C보다 차가워야 얼어요. 기름은 그보다 먼저 굳어서 위에 하얗게 떠요.', 'The salt means soup has to get below 0 °C to freeze. The fat sets first and floats on top as a white layer.'],
+    '과산화수소': ['순수한 과산화수소는 −0.4 °C에서 얼어요. 물이랑 거의 같아요.', 'Pure hydrogen peroxide freezes at −0.4 °C, almost the same as water.'],
+    '메탄올': ['메탄올은 −98 °C까지 내려가야 얼어요.', 'Methanol does not freeze until −98 °C.'],
+    '에탄올': ['에탄올은 −114 °C까지 내려가야 얼어요. 그래서 알코올 온도계는 아주 추운 곳에서도 쓸 수 있어요.', 'Ethanol does not freeze until −114 °C, which is why alcohol thermometers work even somewhere bitterly cold.'],
+    '아세트산': ['아세트산은 16.6 °C에서 얼어요. 겨울 실험실에서 저절로 얼어 버려서 「빙초산」이라는 이름이 붙었어요.', 'Acetic acid freezes at 16.6 °C. It froze on its own in cold winter labs, hence the name glacial acetic acid.'],
+    '폼산': ['폼산은 8.4 °C에서 얼어요. 냉장고에 넣으면 굳어요.', 'Formic acid freezes at 8.4 °C, so it sets in the fridge.'],
+    '이황화탄소': ['이황화 탄소는 −112 °C까지 내려가야 얼어요.', 'Carbon disulfide does not freeze until −112 °C.'],
+    '황산': ['순수한 황산은 10 °C에서 얼고, 98% 진한 황산은 3 °C쯤에서 얼어요.', 'Pure sulfuric acid freezes at 10 °C, and 98% concentrated acid at about 3 °C.'],
+    '질산': ['질산은 −42 °C까지 내려가야 얼어요.', 'Nitric acid does not freeze until −42 °C.'],
+    '인산트라이메틸': ['인산 트라이메틸은 −46 °C까지 내려가야 얼어요.', 'Trimethyl phosphate does not freeze until −46 °C.'],
+    '염산': ['염산은 물에 염화 수소가 녹아 있어서 물보다 훨씬 낮은 온도에서 얼어요.', 'Hydrochloric acid is hydrogen chloride dissolved in water, so it freezes far below water’s freezing point.'],
+    '플루오린화수소산': ['플루오린화 수소산도 물에 녹은 용액이라 물보다 훨씬 낮은 온도에서 얼어요.', 'Hydrofluoric acid is a solution too, so it freezes far below water’s freezing point.'],
+    '브로민 덩어리': ['브로민은 −7.2 °C에서 얼어서 검붉은 결정이 돼요.', 'Bromine freezes at −7.2 °C into dark red crystals.'],
+  };
+  const _ts = rxToolsSync;
+  rxToolsSync = function(){
+    const r = _ts.apply(this, arguments);
+    try{
+      const nm = RX && RX.raw;
+      if(nm && nm !== '물' && nm !== '슬라임' && RX_M && RX_M.liquid && !RX_M.metal && RX_M.atoms.some(a => a.solid)){
+        const mn = document.getElementById('mMolNote'); if(!mn) return r;
+        const t = T[nm], en = LANG === 'en';
+        mn.textContent = 'TMI: ' + (t ? t[en ? 1 : 0] : (en ? 'Frozen solid. (Only water ice counts as a mineral!)' : '꽁꽁 얼었어요. (광물로 치는 얼음은 물 얼음뿐이에요!)'));
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
 
 </body>
 </html>
