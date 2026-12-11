@@ -6405,7 +6405,8 @@ const CHANGELOG = [
     "숨은 업적 하나 추가 (힌트: 달력을 보세요)",
     "학습 › 탐구에 「확대하기」: 물 한 방울에서 시작해 물 분자 → 원자 → 텅 빈 원자 속 → 원자핵 → 양성자(쿼크 3개 + 글루온) → 쿼크 → 아무도 모르는 영역까지 계속 확대해 봐요",
     "확대하기의 양성자·쿼크 단계를 원자핵 탐색기 쿼크 그림으로: Y자 글루온 끈, 에너지 구슬, 전하 배지(+⅔, −⅓), 1.4초마다 바뀌는 색전하. 더 확대하면 위 쿼크 하나로 따라 들어가요",
-    "확대하기의 글루온 끈을 Y자 대신 삼각형으로 (쿼크 둘씩 바로 이어져요)"],
+    "확대하기의 글루온 끈을 Y자 대신 삼각형으로 (쿼크 둘씩 바로 이어져요)",
+    "원자핵 탐색기의 쿼크 단계도 글루온 끈을 삼각형으로 (색이 바뀔 때 날아가는 글루온 알갱이도 변을 따라가요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6526,7 +6527,8 @@ const CHANGELOG = [
     "One more hidden achievement (hint: check the calendar)",
     "New Learn › Explore tab, Zoom in: start from a drop of water and keep zooming through molecules, an atom, the empty space inside it, the nucleus, a proton (three quarks and gluons), a single quark and on into the unknown",
     "The proton and quark steps of Zoom in now use the nucleus explorer’s quark art: Y-shaped gluon strings, glowing beads, charge badges (+⅔, −⅓) and colour charges that swap every 1.4 s. Zoom further and you follow one up quark in",
-    "Zoom in’s gluon strings are now a triangle instead of a Y, linking each pair of quarks directly"],
+    "Zoom in’s gluon strings are now a triangle instead of a Y, linking each pair of quarks directly",
+    "The nucleus explorer’s quark step now draws its gluon strings as a triangle too, and the gluon sparks travel along its sides"],
     },
   },
   {
@@ -45942,25 +45944,24 @@ void main(){
     }
     const scr = N.q.map(q => [cx + q.x * S, cy + q.y * S]);
     const cols = N.q.map(q => N.real ? '#eef1f5' : RX_NUC_COL[(q.c + shift) % 3]);
-    // ── Y자 플럭스 튜브: 가운데 점(세 쿼크의 무게중심) ──
+    // ── 글루온 끈: 삼각형(Δ) (과산 4.7.5 "Y자가 아니라 삼각형으로") — 쿼크 둘씩 바로 이어짐. 한 변 = 양 끝 쿼크 색 → 가운데 흰색 ──
     const jx = (scr[0][0] + scr[1][0] + scr[2][0]) / 3, jy = (scr[0][1] + scr[1][1] + scr[2][1]) / 3;
-    N.q.forEach((q, i) => {
-      const far = Math.hypot(q.x - q.hx, q.y - q.hy), tense = Math.min(1, far / 1.5);
-      // 끈은 구체 가장자리에서 시작 (반투명한 구체 속으로 비치지 않게)
-      const dx0 = jx - scr[i][0], dy0 = jy - scr[i][1], d0 = Math.hypot(dx0, dy0) || 1, k0 = Math.min(.9, 24 / d0);
-      tube(ctx, scr[i][0] + dx0 * k0, scr[i][1] + dy0 * k0, jx, jy, cols[i], N.t, tense, i * 2.1);
+    const tens = N.q.map(q => Math.min(1, Math.hypot(q.x - q.hx, q.y - q.hy) / 1.5));
+    [[0, 1], [1, 2], [2, 0]].forEach(([i, j], e) => {
+      const mx = (scr[i][0] + scr[j][0]) / 2, my = (scr[i][1] + scr[j][1]) / 2;
+      [[i, j], [j, i]].forEach(([a, b], h) => {
+        // 끈은 구체 가장자리에서 시작 (반투명한 구체 속으로 비치지 않게)
+        const dx0 = mx - scr[a][0], dy0 = my - scr[a][1], d0 = Math.hypot(dx0, dy0) || 1, k0 = Math.min(.9, 24 / d0);
+        tube(ctx, scr[a][0] + dx0 * k0, scr[a][1] + dy0 * k0, mx, my, cols[a], N.t, Math.max(tens[a], tens[b]), e * 2.1 + h * 3.14);
+      });
     });
-    // 가운데 이음매
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const jg = ctx.createRadialGradient(jx, jy, 0, jx, jy, 16); jg.addColorStop(0, 'rgba(255,255,255,.95)'); jg.addColorStop(.4, 'rgba(255,255,255,.35)'); jg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = jg; ctx.beginPath(); ctx.arc(jx, jy, 16 + Math.sin(N.t * 4) * 2, 0, 6.2832); ctx.fill(); ctx.restore();
     // ── 색이 바뀔 때: 글루온 빛 알갱이가 한 쿼크에서 다음 쿼크로 ──
     if(!N.real && shift !== lastShift){ if(lastShift >= 0) for(let i = 0; i < 3; i++) flights.push({ a: i, b: (i + 1) % 3, t: 0, c: cols[i] }); lastShift = shift; }
     flights = flights.filter(f => f.t < 1);
     flights.forEach(f => {
       f.t += dt * 1.8; const u = f.t, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
       const [ax, ay] = scr[f.a], [bx, by] = scr[f.b];
-      const mx = (ax + bx) / 2 + (jx - (ax + bx) / 2) * .6, my = (ay + by) / 2 + (jy - (ay + by) / 2) * .6;   // 가운데 쪽으로 휘어서
+      const mx = (ax + bx) / 2 + (jx - (ax + bx) / 2) * .12, my = (ay + by) / 2 + (jy - (ay + by) / 2) * .12;   // 삼각형 변을 따라 (살짝만 안쪽으로)
       const px = (1 - e) * (1 - e) * ax + 2 * (1 - e) * e * mx + e * e * bx, py = (1 - e) * (1 - e) * ay + 2 * (1 - e) * e * my + e * e * by;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(u * 3.1416);
       const s = ctx.createRadialGradient(px, py, 0, px, py, 10); s.addColorStop(0, '#fff'); s.addColorStop(.35, rgba(f.c, .9)); s.addColorStop(1, rgba(f.c, 0));
@@ -74230,6 +74231,7 @@ void main(){
   window.rxZoom = (w) => { HUB = 'zoom'; openHub(); if(w != null) go(w); };
 })();
 </script>
+
 
 
 
