@@ -6418,7 +6418,8 @@ const CHANGELOG = [
     "원소 의인화 도감에 「페리니아// 지도」: 가운데 광장과 분류별 구역 11곳. 구역을 누르면 그 구역 친구만 보이고, 프로필에 「사는 곳」이 생겼어요",
     "동위원소 탐색기에 드립 라인: 중성자를 너무 많이 넣거나 빼면 중성자(또는 양성자)가 튕겨 나가고 한 칸 되돌아가요. 아직 아무도 못 만든 핵종 칸도 갈 수 있어요",
     "새 물질: 슬라임 (PVA + 붕산 이온 + 물, 「물인데 안 흘러내림」). 붕산 이온이 사슬 두 가닥을 붙잡았다 놓았다 하는 가교 모형",
-    "슬라임에 액체 탭: 초록 슬라임이 끈적하게 뭉쳐서 출렁이고, 잡아서 던질 수도 있어요"],
+    "슬라임에 액체 탭: 초록 슬라임이 끈적하게 뭉쳐서 출렁이고, 잡아서 던질 수도 있어요",
+    "슬라임을 얼리면 「얼음도 광물이랍니다!」 대신 「속에 든 물만 얼어요. 녹이면 다시 말랑해져요」가 떠요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6544,7 +6545,8 @@ const CHANGELOG = [
     "New Perinia// map in the Element Persona Index: the central Plaza and 11 wards by category. Tap a ward to see who lives there, and profiles now show where each friend lives",
     "Drip lines in the isotope explorer: add or remove too many neutrons and a neutron (or proton) flies back out and you step back. You can now also visit nuclides nobody has made yet",
     "New substance: slime (PVA + borate + water, “Mostly water, refuses to drip”), with a model of a borate ion cross-linking two chains",
-    "Slime now has a Liquid tab: a gooey green blob that wobbles, and you can grab and throw it"],
+    "Slime now has a Liquid tab: a gooey green blob that wobbles, and you can grab and throw it",
+    "Freezing slime now says only the water inside freezes and it goes squishy again when thawed, instead of “Ice is a mineral too!”"],
     },
   },
   {
@@ -74113,11 +74115,26 @@ void main(){
         return m;
       };
     }catch(e){}
+    // 얼리기 안내 (과산 '얼리기 😭'): 물 액체용 '얼음도 광물이랍니다!' 대신 슬라임 전용 문구
+    try{
+      const _ts = rxToolsSync;
+      rxToolsSync = function(){
+        const r = _ts.apply(this, arguments);
+        try{
+          if(RX && RX.raw === NM && RX_M && RX_M.liquid && RX_M.atoms.some(a => a.solid)){
+            const mn = document.getElementById('mMolNote');
+            if(mn) mn.textContent = LANG === 'en' ? 'TMI: Freezing slime only freezes the water inside. Thaw it and it goes squishy again.' : 'TMI: 슬라임을 얼리면 속에 든 물만 얼어요. 녹이면 다시 말랑해져요.';
+          }
+        }catch(e){}
+        return r;
+      };
+    }catch(e){}
     try{ const _k = rxKindOf; rxKindOf = function(n){ return n === '슬라임' ? 'kMix' : _k.apply(this, arguments); }; }catch(e){}
     try{ RX_DEX_ALIAS[NM] = '슬라임 액체괴물 액괴 slime 폴리비닐 알코올 PVA polyvinyl alcohol 붕사 borax 붕산 이온 borate 가교 cross-link 물풀 glue'; }catch(e){}
   }catch(e){}
 })();
 </script>
+
 
 
 </body>
