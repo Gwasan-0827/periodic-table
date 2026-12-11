@@ -6421,7 +6421,8 @@ const CHANGELOG = [
     "오비탈 뷰어 「실제 전자 수」: 진짜 들어 있는 전자 수만큼만 빛점이 확률 분포를 따라 떠돌고, 지나간 자리가 쌓여 오비탈 구름이 돼요",
     "「실제 전자 수」 빨리감기 ×1·×10·×100",
     "「실제 전자 수」 자국이 오래될수록 서서히 흐려지다가 자연스럽게 사라져요",
-    "오비탈 뷰어 원자 「전체 보기」: 그 원자의 모든 오비탈을 한 번에 겹쳐서 (부껍질 칩으로 켜고 끄기)"],
+    "오비탈 뷰어 원자 「전체 보기」: 그 원자의 모든 오비탈을 한 번에 겹쳐서 (부껍질 칩으로 켜고 끄기)",
+    "원소 오비탈 크게 보기에 「오비탈 뷰어에서 보기」 버튼: 그 원소 전체 보기로, 부껍질을 골라 뒀으면 그 오비탈로 바로 열려요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6558,7 +6559,8 @@ const CHANGELOG = [
     "Orbital Viewer Real electron count: only as many glowing dots as real electrons wander along the probability distribution, and their trail builds up the orbital cloud",
     "Real electron count fast-forward: ×1, ×10, ×100",
     "Real electron count: old trail spots now fade out gradually instead of vanishing",
-    "Orbital Viewer Whole atom: every orbital of the atom overlapped at once (subshell chips to show or hide)"],
+    "Orbital Viewer Whole atom: every orbital of the atom overlapped at once (subshell chips to show or hide)",
+    "Open in Orbital Viewer button in the element orbital view: opens that element’s whole atom, or the subshell you picked"],
     },
   },
   {
@@ -74384,6 +74386,29 @@ void main(){
 
 
 
+
+
+<script>
+/* ORBVLINK 4.7.5 — 페테 오비탈 크게 보기 → 오비탈 뷰어로 바로 (그 원소 전체 보기, 부껍질 골랐으면 그 오비탈) */
+(() => {
+  const orig = window.rxOrbUI || (typeof rxOrbUI === 'function' ? rxOrbUI : null); if(!orig) return;
+  const url = () => {
+    const O = RX_ORB, z = O.el && O.el.n; if(!z) return 'orbital.html';
+    const m = O.sub && /^(\d)([spdf])$/.exec(O.sub);
+    const h = m ? `#${m[1]}${m[2]}0` + (z > 1 ? 'z' + z : '') : '#allz' + z;
+    return 'orbital.html' + (LANG === 'en' ? '?lang=en' : '') + h;
+  };
+  const ensure = () => {
+    const acts = document.querySelector('#orbBig .orb-acts'); if(!acts) return;
+    let b = document.getElementById('orbVLink');
+    if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'orbVLink'; b.className = 'orb-btn ghost'; acts.appendChild(b);
+      b.addEventListener('click', () => { try{ rxOrbClose(); }catch(e){} location.href = url(); }); }
+    b.textContent = LANG === 'en' ? 'Open in Orbital Viewer' : '오비탈 뷰어에서 보기';
+  };
+  rxOrbUI = function(){ const r = orig.apply(this, arguments); try{ ensure(); }catch(e){} return r; };
+  window.rxOrbUI = rxOrbUI;
+})();
+</script>
 
 
 </body>
