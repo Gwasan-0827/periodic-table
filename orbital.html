@@ -364,13 +364,13 @@ function buildFill(Z, N){
 // ── WebGL ──
 const cv = $('cv'), gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 if(!gl){ $('nogl').style.display = 'grid'; return; }
-const VS = `attribute vec3 p;attribute float s;uniform mat3 R;uniform float sc,asp,ps,cut,dpr,hall;uniform vec3 cp,cm,h0,h1,h2,h3;varying vec3 vc;varying float vd;
-void main(){vec3 q=R*p*sc;vd=q.z;if(s<0.)vc=cm;else if(hall<.5)vc=cp;else{float i=floor(abs(s)+.5);vc=i<1.5?h0:i<2.5?h1:i<3.5?h2:h3;}if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
+const VS = `attribute vec3 p;attribute float s;attribute float b;uniform mat3 R;uniform float sc,asp,ps,cut,dpr,hall,now,life;uniform vec3 cp,cm,h0,h1,h2,h3;varying vec3 vc;varying float vd;
+void main(){vec3 q=R*p*sc;vd=q.z;if(s<0.)vc=cm;else if(hall<.5)vc=cp;else{float i=floor(abs(s)+.5);vc=i<1.5?h0:i<2.5?h1:i<3.5?h2:h3;}if(life>0.){float a=clamp((now-b)/life,0.,1.);vc*=1.-a*a;}if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
 const FS = `precision mediump float;varying vec3 vc;varying float vd;uniform float al;
 void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vc;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
 const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
-const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.linkProgram(pr); gl.useProgram(pr);
-const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al', 'hall', 'h0', 'h1', 'h2', 'h3'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.bindAttribLocation(pr, 2, 'b'); gl.linkProgram(pr); gl.useProgram(pr);
+const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al', 'now', 'life', 'hall', 'h0', 'h1', 'h2', 'h3'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
 const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
 const bP = gl.createBuffer(), bS = gl.createBuffer();
 // 축 (따로 선으로)
@@ -422,10 +422,11 @@ let COUNT = 0, R90 = 1, yaw = .6, pitch = .35, zoom = 1, lastT = 0, dirty = true
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 let busyTk = 0, FILL = null, fillT = null, LASTPOS = null;
 // ── 실제 전자 수: 전자마다 |ψ|²를 따라 걷는 빛점(메트로폴리스) + 지나간 자리 자국 ──
-const TRN = 40000, EW = { spd: 1, on: false, w: [], tp: new Float32Array(TRN * 3), ts: new Float32Array(TRN), ti: 0, tn: 0, shots: 0, empty: false, acc: 0 };
-const bET = gl.createBuffer(), bETS = gl.createBuffer(), bEH = gl.createBuffer(), bEHS = gl.createBuffer();
+const TRN = 40000, EW = { spd: 1, on: false, w: [], tp: new Float32Array(TRN * 3), ts: new Float32Array(TRN), tb: new Float32Array(TRN), ti: 0, tn: 0, shots: 0, empty: false, acc: 0 };
+const bET = gl.createBuffer(), bETS = gl.createBuffer(), bETB = gl.createBuffer(), bEH = gl.createBuffer(), bEHS = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferData(gl.ARRAY_BUFFER, EW.tp.byteLength, gl.DYNAMIC_DRAW);
 gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferData(gl.ARRAY_BUFFER, EW.ts.byteLength, gl.DYNAMIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER, bETB); gl.bufferData(gl.ARRAY_BUFFER, EW.tb.byteLength, gl.DYNAMIC_DRAW);
 function psiNLM(n, l, m, zf, x, y, z){ const r = Math.hypot(x, y, z) * zf + 1e-6, ct = z * zf / r, am = Math.abs(m); let Y = legendreP(l, am, ct); if(am){ const ph = Math.atan2(y, x); Y *= m > 0 ? Math.cos(am * ph) : Math.sin(am * ph); } return radial(n, l, r) * Y; }
 const hundW = (e, l) => { const w = []; for(let m = 0; m < 2 * l + 1; m++) w.push(Math.min(2, Math.floor(e / (2 * l + 1)) + ((e % (2 * l + 1)) > m ? 1 : 0))); return w; };
 function eBuild(){
@@ -456,11 +457,11 @@ function eStep(dt){
     if(rng() < .02){ const [jx, jy, jz] = w.jump(); w.x = jx; w.y = jy; w.z = jz; w.v = w.f(jx, jy, jz); }
     const nx = w.x + gauss() * w.sig, ny = w.y + gauss() * w.sig, nz = w.z + gauss() * w.sig, nv = w.f(nx, ny, nz);
     if(st.cut && nx > 0){} else if(rng() * w.v * w.v <= nv * nv){ w.x = nx; w.y = ny; w.z = nz; w.v = nv; }
-    const i = EW.ti; EW.tp[i * 3] = w.x; EW.tp[i * 3 + 1] = w.y; EW.tp[i * 3 + 2] = w.z; EW.ts[i] = w.sgf(w.v); EW.ti = (i + 1) % TRN; EW.tn = Math.min(TRN, EW.tn + 1); EW.shots++;
+    const i = EW.ti; EW.tp[i * 3] = w.x; EW.tp[i * 3 + 1] = w.y; EW.tp[i * 3 + 2] = w.z; EW.ts[i] = w.sgf(w.v); EW.tb[i] = EW.shots; EW.ti = (i + 1) % TRN; EW.tn = Math.min(TRN, EW.tn + 1); EW.shots++;
   });
   const k = 1 - Math.exp(-dt * 9); EW.w.forEach(w => { w.dx += (w.x - w.dx) * k; w.dy += (w.y - w.dy) * k; w.dz += (w.z - w.dz) * k; });
   // 새 자국만 GPU로 (고리 버퍼라 둘로 나뉠 수 있음)
-  const put = (a, b) => { if(b <= a) return; gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferSubData(gl.ARRAY_BUFFER, a * 12, EW.tp.subarray(a * 3, b * 3)); gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, EW.ts.subarray(a, b)); };
+  const put = (a, b) => { if(b <= a) return; gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.bufferSubData(gl.ARRAY_BUFFER, a * 12, EW.tp.subarray(a * 3, b * 3)); gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, EW.ts.subarray(a, b)); gl.bindBuffer(gl.ARRAY_BUFFER, bETB); gl.bufferSubData(gl.ARRAY_BUFFER, a * 4, EW.tb.subarray(a, b)); };
   if(EW.ti >= t0) put(t0, EW.ti); else { put(t0, TRN); put(0, EW.ti); }
   const H = new Float32Array(EW.w.length * 3), HS = new Float32Array(EW.w.length);
   EW.w.forEach((w, i) => { H[i * 3] = w.dx; H[i * 3 + 1] = w.dy; H[i * 3 + 2] = w.dz; HS[i] = w.sgf(w.v); });
@@ -556,6 +557,7 @@ function frame(now){
   gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
   gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
   const fl = st.mode === 'fill';
+  gl.uniform1f(U.life, 0); gl.vertexAttrib1f(2, 0);
   gl.uniform1f(U.hall, fl || (st.mode === 'orb' && st.hy && st.hk === 0) ? 1 : 0); [U.h0, U.h1, U.h2, U.h3].forEach((u, i) => gl.uniform3fv(u, hex(fl ? LCOL[i] : st.phase ? HCOL[i] : HYONE)));
   gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
   gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
@@ -564,7 +566,9 @@ function frame(now){
     eStep(dt); dirty = true;
     gl.uniform1f(U.al, .5);
     gl.bindBuffer(gl.ARRAY_BUFFER, bET); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bETS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bETB); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0); gl.uniform1f(U.now, EW.shots); gl.uniform1f(U.life, TRN);
     if(EW.tn) gl.drawArrays(gl.POINTS, 0, EW.tn);
+    gl.disableVertexAttribArray(2); gl.uniform1f(U.life, 0);
     gl.uniform1f(U.ps, 26 * Math.sqrt(zoom)); gl.uniform1f(U.al, 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, bEH); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bEHS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
     if(EW.w.length){ gl.drawArrays(gl.POINTS, 0, EW.w.length); gl.uniform1f(U.ps, 9 * Math.sqrt(zoom)); gl.drawArrays(gl.POINTS, 0, EW.w.length); }
