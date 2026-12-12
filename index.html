@@ -6467,7 +6467,8 @@ const CHANGELOG = [
     "오비탈 뷰어 「색약 모드」: + 파랑 / − 주황(오카베–이토), 점 구름은 − 를 빈 고리로, 볼륨은 − 쪽에 줄무늬",
     "셀룰로스 TMI에 종이 스펙 추가: 내구도 허접함, 인간에게 주는 고통 상당함, 알파선 차폐 능력 우수함",
     "비스무트 결정 TMI에 스펙 추가: 외형 전설 등급, 내충격성 허접함, 재활용성 우수함, 반감기 우주 서버 종료까지",
-    "오비탈 뷰어: 폰처럼 작은 화면에선 점 크기를 자동으로 줄여서 가운데가 하얗게 날아가지 않게"],
+    "오비탈 뷰어: 폰처럼 작은 화면에선 점 크기를 자동으로 줄여서 가운데가 하얗게 날아가지 않게",
+    "학습 › 확대하기: 쿼크 다음에 「진공 요동」 단계 추가 — 쿼크–반쿼크 쌍이 생겼다 사라지고, 양성자 질량 대부분은 여기서 나와요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6642,7 +6643,8 @@ const CHANGELOG = [
     "Orbital Viewer Colour-blind mode: + blue / − orange (Okabe–Ito); − shown as hollow rings in point clouds and striped in volume",
     "Cellulose TMI now lists paper stats: flimsy durability, considerable pain dealt to humans, excellent alpha shielding",
     "Bismuth crystal TMI now lists stats: legendary looks, flimsy impact resistance, excellent recyclability, half-life until the universe servers shut down",
-    "Orbital Viewer: points shrink automatically on small screens like phones, so the centre no longer washes out white"],
+    "Orbital Viewer: points shrink automatically on small screens like phones, so the centre no longer washes out white",
+    "Learn › Zoom: new Vacuum fluctuations stage after the quark, where quark–antiquark pairs flicker in and out and most of the proton’s mass comes from"],
     },
   },
   {
@@ -74350,11 +74352,14 @@ void main(){
     [-16.3, '쿼크', 'Quark', '크기 측정값 없음 (10⁻¹⁸ m보다 작음)', 'no measured size (smaller than 10⁻¹⁸ m)',
       '위 쿼크 하나예요. 지금까지 어떤 실험으로도 쿼크의 크기를 잰 적이 없어서, 물리학에서는 크기가 없는 <b>점</b>으로 다뤄요. 적어도 10⁻¹⁸ m보다는 작아요. 전자도 마찬가지로 점이에요.',
       'A single up quark. No experiment has ever measured a size for it, so physics treats it as a <b>point</b> with no size; it is at least smaller than 10⁻¹⁸ m. Electrons are points too.', -17.2],
-    [-18.4, '...', '...', '아무도 몰라요', 'nobody knows',
+    [-18.2, '진공 요동', 'Vacuum fluctuations', '약 10⁻¹⁹ m 언저리 (그림은 어림)', 'around 10⁻¹⁹ m (the picture is a sketch)',
+      '쿼크 둘레의 「빈 공간」도 사실 조용하지 않아요. <b>쿼크–반쿼크 쌍</b>과 글루온이 아주 잠깐 생겼다가 바로 사라지기를 끝없이 되풀이해요(진공 요동). 놀랍게도 양성자 질량의 <b>약 99%</b>는 쿼크 세 개의 질량이 아니라, 이렇게 들끓는 글루온장과 쿼크가 움직이는 에너지에서 나와요(E = mc²). 쿼크 자체의 질량은 1% 남짓이에요.',
+      'The “empty space” around a quark is not quiet at all. <b>Quark–antiquark pairs</b> and gluons pop into existence for a split second and vanish again, over and over (vacuum fluctuations). Amazingly, <b>about 99%</b> of a proton’s mass comes not from its three quarks but from the energy of this seething gluon field and the quarks’ motion (E = mc²). The quarks’ own mass is only about 1%.', -19.2],
+    [-20.2, '...', '...', '아무도 몰라요', 'nobody knows',
       '여기부터는 아무도 몰라요. 쿼크 안에 무언가 더 있는지, 끈 이론처럼 아주 작은 끈이 떨고 있는 건지는 아직 가설이에요. 플랑크 길이(약 10⁻³⁵ m)쯤 가면 「길이」라는 말 자체가 의미를 잃을지도 몰라요.',
-      'From here on, nobody knows. Whether there is anything inside a quark, or tiny vibrating strings as string theory suggests, is still only a hypothesis. Around the Planck length (about 10⁻³⁵ m), the very idea of length may stop making sense.', -19.3],
+      'From here on, nobody knows. Whether there is anything inside a quark, or tiny vibrating strings as string theory suggests, is still only a hypothesis. Around the Planck length (about 10⁻³⁵ m), the very idea of length may stop making sense.', -21.2],
   ];
-  const WMAX = -1.6, WMIN = -19.6;
+  const WMAX = -1.6, WMIN = -21.6;
   const stageOf = w => { let k = 0; ST.forEach((s, i) => { if(w < s[0]) k = i; }); return k; };
   // 단위 붙인 화면 폭
   const fmtW = w => { const v = Math.pow(10, w);
@@ -74486,7 +74491,7 @@ void main(){
       });
     }
     // 5) 양성자 속 쿼크 (원자핵 탐색기 쿼크 단계 그림 재탕: 빛나는 주머니 + Y자 글루온 플럭스 튜브 + 에너지 구슬 + 전하 배지)
-    const qA = fade(W, -14.5, -14.9) * (1 - fade(W, -18.6, -19.2));
+    const qA = fade(W, -14.5, -14.9) * (1 - fade(W, -20.1, -20.7));
     if(qA > .01){
       const rp = RP * px;
       // 확대할수록 위 쿼크(u)가 화면 가운데로 오게: u의 화면 위치 = 가운데 − uOff (최대 화면의 30%, 깊이 들어가면 0)
@@ -74516,13 +74521,41 @@ void main(){
       g.restore();
     }
     // 6) 쿼크 하나: 크기 없는 점 (그 이상 확대해도 점 그대로)
-    const ptA = fade(W, -16.2, -16.8) * (1 - fade(W, -18.7, -19.3));
+    const ptA = fade(W, -16.2, -16.8) * (1 - fade(W, -17.8, -18.3));
     if(ptA > .01){
       g.font = `800 ${Math.round(S * .028)}px ui-sans-serif,system-ui`; g.fillStyle = `rgba(255,230,225,${ptA})`; g.textAlign = 'center';
       g.fillText(P('확대해도 점 그대로 · 크기 측정값 없음', 'Still a point however far you zoom · no measured size'), c, c + S * .16);
     }
-    // 7) ... : 아무도 모르는 영역 (흐릿하게 떨리는 끈 + 물음표)
-    const mA = fade(W, -18.4, -19.1);
+    // 7) 진공 요동: 쿼크–반쿼크 쌍이 생겼다 사라짐 (채운 점 = 쿼크, 빈 고리 = 반쿼크) + 흐릿한 글루온장
+    const vA = fade(W, -17.9, -18.5) * (1 - fade(W, -20.0, -20.6));
+    if(vA > .01){
+      const COL = (typeof RX_NUC_COL !== 'undefined' && RX_NUC_COL) || ['#ff6b6b', '#51cf66', '#4dabf7'];
+      g.save(); g.globalAlpha = vA;
+      // 글루온장: 화면을 가로지르는 흐릿한 물결선
+      g.lineWidth = 1.2;
+      for(let k = 0; k < 9; k++){ g.strokeStyle = rgba(COL[k % 3], .12); g.beginPath();
+        for(let i = 0; i <= 60; i++){ const x = i / 60 * S, y = (k + .5) / 9 * S + Math.sin(i * .35 + t * (1.1 + k * .13) + k) * S * .025 + Math.sin(i * .9 - t * 1.7 + k * 2) * S * .01; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.stroke(); }
+      // 쌍: 슬롯마다 주기 T, 주기마다 새 자리
+      const hs = (a, b) => { const u = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return u - Math.floor(u); };
+      for(let i = 0; i < 46; i++){
+        const T = 1.6 + hs(i, 1) * 2.2, tt = t / T + hs(i, 2), cyc = Math.floor(tt), ph = tt - cyc;
+        if(ph > .82) continue;
+        const p = ph / .82, life = Math.sin(Math.PI * p), x = S * (.06 + .88 * hs(i, cyc + 3)), y = S * (.06 + .88 * hs(i, cyc + 9));
+        if(Math.hypot(x - c, y - c) < S * .07) continue;
+        const ang = hs(i, cyc + 5) * 6.283, d = S * (.012 + .045 * life), dx = Math.cos(ang) * d, dy = Math.sin(ang) * d;
+        const col = COL[Math.floor(hs(i, cyc + 7) * 3) % 3], r = Math.max(2.4, S * .009);
+        g.strokeStyle = rgba(col, .35 * life); g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke();
+        const gl = g.createRadialGradient(x, y, 0, x, y, d + r * 3); gl.addColorStop(0, rgba(col, .18 * life)); gl.addColorStop(1, rgba(col, 0)); g.fillStyle = gl; g.beginPath(); g.arc(x, y, d + r * 3, 0, 6.283); g.fill();
+        g.fillStyle = rgba(col, .95 * life); g.beginPath(); g.arc(x - dx, y - dy, r, 0, 6.283); g.fill();
+        g.strokeStyle = rgba(col, .95 * life); g.lineWidth = Math.max(1.4, r * .55); g.beginPath(); g.arc(x + dx, y + dy, r * .9, 0, 6.283); g.stroke();
+      }
+      g.font = `700 ${Math.round(S * .024)}px ui-sans-serif,system-ui`; g.fillStyle = 'rgba(225,230,255,.85)'; g.textAlign = 'center';
+      g.fillText(P('● 쿼크  ○ 반쿼크 · 생겼다가 금방 사라져요', '● quark  ○ antiquark · they appear and vanish in an instant'), c, S * .07);
+      g.restore();
+    }
+    // 8) ... : 아무도 모르는 영역 (흐릿하게 떨리는 끈 + 물음표)
+    const mA = fade(W, -20.2, -20.9);
     if(mA > .01){
       g.strokeStyle = `rgba(190,170,255,${.55 * mA})`; g.lineWidth = 2; g.beginPath();
       for(let k = 0; k <= 200; k++){ const f = k / 200 * 6.283, r = S * .2 * (1 + .12 * Math.sin(5 * f + t * 4) + .06 * Math.sin(9 * f - t * 6)); const x = c + Math.cos(f) * r, y = c + Math.sin(f) * r * .82; k ? g.lineTo(x, y) : g.moveTo(x, y); }
@@ -74540,14 +74573,14 @@ void main(){
     lab.innerHTML = `${P('화면 폭', 'width')} ≈ ${fmtW(W)} <span style="opacity:.6">· 10${SUP(Math.round(W))} m</span><i style="width:${Math.round(40 + 0 * w)}px"></i>`;
     const k = stageOf(W);
     if(k !== lastK){ lastK = k; const s = ST[k], en = EN();
-      box.querySelector('.zm2-info').innerHTML = `<div class="sz">${k + 1} / ${ST.length}</div><h3>${en ? s[2] : s[1]}</h3><div class="sz">${en ? s[4] : s[3]}</div><p>${en ? s[6] : s[5]}</p>${k >= 4 && k <= 6 ? `<small>${P('이렇게 작은 입자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없어요. 구슬 모양과 색은 구분하려고 그린 그림이에요.', 'Particles this small are far smaller than the wavelength of light, so they have no colour and no transparency. The beads and colours are just a drawing to tell them apart.')}</small>` : ''}`;
+      box.querySelector('.zm2-info').innerHTML = `<div class="sz">${k + 1} / ${ST.length}</div><h3>${en ? s[2] : s[1]}</h3><div class="sz">${en ? s[4] : s[3]}</div><p>${en ? s[6] : s[5]}</p>${k >= 4 && k <= 7 ? `<small>${P('이렇게 작은 입자는 빛의 파장보다 훨씬 작아서 색도 투명함도 없어요. 구슬 모양과 색은 구분하려고 그린 그림이에요.', 'Particles this small are far smaller than the wavelength of light, so they have no colour and no transparency. The beads and colours are just a drawing to tell them apart.')}</small>` : ''}`;
       box.querySelectorAll('.zm2-chips button').forEach((b, i) => b.classList.toggle('on', i === k)); }
   }
   const go = w => { TW = Math.max(WMIN, Math.min(WMAX, w)); if(!RAF) RAF = requestAnimationFrame(draw); };
   function render(){
     cancelAnimationFrame(RAF); RAF = 0; lastK = -1;
     qBodyEl.innerHTML = `<div class="zm2">
-      <div class="zm2-intro">${P('<b>물질</b>을 계속 확대하면 무엇이 나올까요? 물 한 방울에서 시작해서 <b>분자 → 원자 → 원자핵 → 양성자 → 쿼크</b>, 그리고 그 너머까지 들어가 봐요. 화면을 스크롤하거나 아래 막대를 움직이세요.', 'What do you find if you keep zooming into <b>matter</b>? Start from a drop of water and dive through <b>molecules → atoms → nuclei → protons → quarks</b> and beyond. Scroll on the picture or drag the bar below.')}</div>
+      <div class="zm2-intro">${P('<b>물질</b>을 계속 확대하면 무엇이 나올까요? 물 한 방울에서 시작해서 <b>분자 → 원자 → 원자핵 → 양성자 → 쿼크 → 진공</b>, 그리고 그 너머까지 들어가 봐요. 화면을 스크롤하거나 아래 막대를 움직이세요.', 'What do you find if you keep zooming into <b>matter</b>? Start from a drop of water and dive through <b>molecules → atoms → nuclei → protons → quarks → the vacuum</b> and beyond. Scroll on the picture or drag the bar below.')}</div>
       <div class="zm2-box"><div class="zm2-stage"><canvas class="zm2-cv" width="720" height="720"></canvas><div class="zm2-scale"></div></div>
         <div class="zm2-sl"><button type="button" data-k="1" aria-label="zoom out">−</button><input type="range" min="${-WMAX}" max="${-WMIN}" step="0.01"><button type="button" data-k="-1" aria-label="zoom in">+</button></div>
         <div class="zm2-chips">${ST.map((s, i) => `<button type="button" data-i="${i}">${EN() ? s[2] : s[1]}</button>`).join('')}</div></div>
@@ -74800,6 +74833,7 @@ void main(){
   };
 })();
 </script>
+
 
 
 
