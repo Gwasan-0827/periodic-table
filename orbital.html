@@ -147,7 +147,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
         <button class="chip on" id="cPhase" data-t="phase">위상 색</button>
         <button class="chip" id="cOne" data-t="one">한 색</button>
         <button class="chip" id="cut" data-t="cut">반 자르기</button>
-        <button class="chip on" id="axes" data-t="axes">축</button>
+        <button class="chip on" id="axes" data-t="axes">축</button><button class="chip" id="cbBtn" data-t="cbMode">색약 모드</button>
         <button class="chip on" id="spin" data-t="spin">자동 회전</button>
       </div>
       <div class="leg" id="leg"></div>
@@ -183,6 +183,7 @@ const TX = {
     eReal: '실제 전자 수', eN: k => '전자 ' + k + '개', eShots: '찍은 자리', eEmpty: '(비어 있는 오비탈이라 전자 1개를 넣어 봤어요)', eHint: '진짜 들어 있는 전자 수만큼만 빛점으로 보여 줘요. 빛점은 확률 분포를 따라 떠돌고(메트로폴리스 방법), 지나간 자리가 쌓이면 오비탈 구름이 돼요. 전자가 실제로 이렇게 움직이는 건 아니에요. 확률 분포에서 자리를 뽑는 계산 방법이에요.',
     allAtom: '전체 보기', allHint: '이 원자의 모든 오비탈을 한 번에 겹친 모습이에요. 위 칩으로 부껍질을 켜고 끌 수 있어요.',
     pcT: '페리오딕//테이블 공식 오비탈 색 팔레트', pcNames: ['하늘', '연두', '노랑', '연보라', '민트', '살구', '미스트 블루'], pcMinus: '반대 위상 · 분홍', pcRule: '규칙: + 부호는 부껍질 색, − 부호는 어느 부껍질이든 분홍. 실제 오비탈엔 색이 없어요. 구분하려고 칠한 색이에요. 견본을 누르면 HEX 코드가 복사돼요.', pcCopied: '복사했어요',
+    cbMode: '색약 모드', cbNote: '지금은 색약 모드라 + 파랑 ● / − 주황 ○ (점 구름은 − 를 빈 고리로, 볼륨은 − 쪽에 줄무늬)로 보여요.',
     hmo: '분자 오비탈', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p)로 계산했어요.',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
@@ -204,6 +205,7 @@ const TX = {
     eReal: 'Real electron count', eN: k => k + (k === 1 ? ' electron' : ' electrons'), eShots: 'spots sampled', eEmpty: '(this orbital is empty, so one electron was added)', eHint: 'Only as many glowing dots as there are real electrons. Each wanders following the probability distribution (the Metropolis method) and the spots it visits build up the orbital cloud. Electrons do not actually move like this; it is a way of drawing positions from the probability.',
     allAtom: 'Whole atom', allHint: 'Every orbital of this atom overlapped at once. Use the chips above to show or hide subshells.',
     pcT: 'Periodic//Table Orbital Color Palette', pcNames: ['Sky', 'Green', 'Yellow', 'Lilac', 'Mint', 'Apricot', 'Mist blue'], pcMinus: 'Opposite phase · Pink', pcRule: 'Rule: the + sign takes the subshell colour; the − sign is pink for every subshell. Real orbitals have no colour; these are just for telling them apart. Tap a swatch to copy its HEX.', pcCopied: 'Copied',
+    cbMode: 'Colour-blind mode', cbNote: 'Colour-blind mode is on: + blue ● / − orange ○ (− shown as hollow rings in point clouds, striped in volume).',
     hmo: 'Molecular orbitals', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge).',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
@@ -219,9 +221,9 @@ const t = k => TX[LANG][k];
 const $ = id => document.getElementById(id);
 // 페테 오비탈 색 규칙: s 하늘 · p 연두 · d 노랑 · f 연보라 · g 민트, 부호 − 는 분홍
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
-const MINUS = '#ff78a0'; const PLUS_ = () => st.mode === 'mo' ? LCOL[MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
+const MINUS0 = '#ff78a0', CBP = '#56b4e9', CBM = '#e69f00'; const minusC = () => st.cb ? CBM : MINUS0; const PLUS_ = () => st.cb ? CBP : st.mode === 'mo' ? LCOL[MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
-const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, cb: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
 // ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
 const R2 = Math.SQRT1_2, R3 = 1 / Math.sqrt(3), R6 = 1 / Math.sqrt(6), R23 = Math.sqrt(2 / 3);
 const HYB = {
@@ -386,13 +388,13 @@ function buildFill(Z, N){
 // ── WebGL ──
 const cv = $('cv'), gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 if(!gl){ $('nogl').style.display = 'grid'; return; }
-const VS = `attribute vec3 p;attribute float s;attribute float b;uniform mat3 R;uniform float sc,asp,ps,cut,dpr,hall,now,life;uniform vec3 cp,cm,h0,h1,h2,h3;varying vec3 vc;varying float vd;
-void main(){vec3 q=R*p*sc;vd=q.z;if(s<0.)vc=cm;else if(hall<.5)vc=cp;else{float i=floor(abs(s)+.5);vc=i<1.5?h0:i<2.5?h1:i<3.5?h2:h3;}if(life>0.){float a=clamp((now-b)/life,0.,1.);vc*=1.-a*a;}if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
-const FS = `precision mediump float;varying vec3 vc;varying float vd;uniform float al;
-void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 c=vc;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
+const VS = `attribute vec3 p;attribute float s;attribute float b;uniform mat3 R;uniform float sc,asp,ps,cut,dpr,hall,now,life,cbm;varying float vn;uniform vec3 cp,cm,h0,h1,h2,h3;varying vec3 vc;varying float vd;
+void main(){vec3 q=R*p*sc;vd=q.z;vn=(cbm>.5&&s<0.)?1.:0.;if(s<0.)vc=cm;else if(hall<.5)vc=cp;else{float i=floor(abs(s)+.5);vc=i<1.5?h0:i<2.5?h1:i<3.5?h2:h3;}if(life>0.){float a=clamp((now-b)/life,0.,1.);vc*=1.-a*a;}if(cut>.5&&(p.x>0.))q=vec3(9.);float w=1.-q.z*.25;if(w<.12){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w*(cbm>.5&&s<0.?1.7:1.);}`;
+const FS = `precision mediump float;varying vec3 vc;varying float vd;varying float vn;uniform float al;
+void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);if(vn>.5){if(r<.075)discard;f=smoothstep(.075,.11,r)*(1.-smoothstep(.17,.25,r))*.32;}vec3 c=vc;vec3 o=c*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
 const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 's'); gl.bindAttribLocation(pr, 2, 'b'); gl.linkProgram(pr); gl.useProgram(pr);
-const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al', 'now', 'life', 'hall', 'h0', 'h1', 'h2', 'h3'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+const U = {}; ['R', 'sc', 'asp', 'ps', 'cut', 'dpr', 'cp', 'cm', 'al', 'now', 'life', 'cbm', 'hall', 'h0', 'h1', 'h2', 'h3'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
 const aP = gl.getAttribLocation(pr, 'p'), aS = gl.getAttribLocation(pr, 's');
 const bP = gl.createBuffer(), bS = gl.createBuffer();
 // 축 (따로 선으로)
@@ -403,7 +405,7 @@ const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 
 const bA = gl.createBuffer(), bAC = gl.createBuffer(); let axReady = false;
 // ── 볼륨 렌더링: 화면 픽셀마다 광선을 쏴서 |ψ|²를 직접 계산하며 쌓음 (점 대신 연속된 구름) ──
 const VVS = `attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}`;
-const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m,hy,hall,nh,ns,np,neb,mo,mt,ms,mz,mR;uniform vec3 cp,cm,k0,k1,k2,k3;uniform vec4 c0,c1,c2,c3;
+const VFS = `precision highp float;varying vec2 v;uniform mat3 R;uniform float sc,asp,Rb,inv,lo,wr,cut,n,l,m,hy,hall,nh,ns,np,neb,mo,mt,ms,mz,mR,cbm;uniform vec3 cp,cm,k0,k1,k2,k3;uniform vec4 c0,c1,c2,c3;
 float lag(float k,float a,float x){if(k<.5)return 1.;float L0=1.,L1=1.+a-x;for(int i=1;i<7;i++){if(float(i)>=k-.5)break;float fi=float(i);float L2=((2.*fi+1.+a-x)*L1-(fi+a)*L0)/(fi+1.);L0=L1;L1=L2;}return L1;}
 float leg(float L,float M,float x){float pmm=1.,s=sqrt(max(0.,1.-x*x));for(int i=1;i<7;i++){if(float(i)>M+.5)break;pmm*=(2.*float(i)-1.)*s;}if(L<M+.5)return pmm;float pm1=x*(2.*M+1.)*pmm;if(L<M+1.5)return pm1;float pl=0.;for(int j=2;j<8;j++){float LL=M+float(j);if(LL>L+.5)break;pl=(x*(2.*LL-1.)*pm1-(LL+M-1.)*pmm)/(LL-M);pmm=pm1;pm1=pl;}return pl;}
 float psi(vec3 o){vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/n;float rad=exp(-rho*.5)*(l>.5?pow(rho,l):1.)*lag(n-l-1.,2.*l+1.,rho);
@@ -413,7 +415,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 gO;
 vec3 nebc(vec3 o,float d){vec3 u=o/Rb*5.;float a=smoothstep(.25,.75,n3(u*.9+7.)),b=smoothstep(.3,.7,n3(u*1.7-3.)),e=n3(u*3.3+11.);vec3 c=mix(mix(vec3(1.,.22,.62),vec3(.2,.38,1.),a),mix(vec3(1.,.55,.18),vec3(.15,1.,.75),a),b);c=mix(c,vec3(.6,.25,1.),e*.4);return mix(c,vec3(1.,.96,.9),smoothstep(.7,1.4,d)*.5);}
-void add(float f,vec3 cpp,float wt,inout vec3 acc,inout float aa){float d=min(1.5,f*f*inv);if(d<1e-6)return;float rim=exp(-pow((d-.22)/.07,2.))*1.25;vec3 c=f>=0.?cpp:cm;
+void add(float f,vec3 cpp,float wt,inout vec3 acc,inout float aa){float d=min(1.5,f*f*inv);if(d<1e-6)return;float rim=exp(-pow((d-.22)/.07,2.))*1.25;vec3 c=f>=0.?cpp:cm;if(cbm>.5&&f<0.){float sp=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/9.));d*=.35+.65*sp;}
 if(neb>.5){vec3 u=gO/Rb*5.;float w2=n3(u*2.2)+.5*n3(u*4.7+5.)+.25*n3(u*9.+2.);d*=.1+.9*w2*w2;rim=0.;c=nebc(gO,d);}float w=(sqrt(d)*1.1+d*.8+rim)*wt;acc+=c*w;aa+=w;}
 void main(){vec3 acc=vec3(0.);float aa=0.;const int N=110;float zr=Rb*sc;vec3 e0=vec3(v.x*asp,v.y,0.);
 bool inS=length(e0.xy)<=zr;if(!inS&&neb<.5){gl_FragColor=vec4(0.);return;}
@@ -435,7 +437,7 @@ let vpr = null, VU = {}, aVQ = -1; const bQ = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, VFS)); gl.bindAttribLocation(vpr, 0, 'q'); gl.linkProgram(vpr);
   if(!gl.getProgramParameter(vpr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(vpr);
-  ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm', 'hy', 'hall', 'nh', 'ns', 'np', 'k0', 'k1', 'k2', 'k3', 'neb', 'mo', 'mt', 'ms', 'mz', 'mR', 'c0', 'c1', 'c2', 'c3'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
+  ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'n', 'l', 'm', 'cp', 'cm', 'hy', 'hall', 'nh', 'ns', 'np', 'k0', 'k1', 'k2', 'k3', 'neb', 'mo', 'mt', 'ms', 'mz', 'mR', 'cbm', 'c0', 'c1', 'c2', 'c3'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
 }catch(e){ vpr = null; try{ console.warn('volume', e); }catch(_){} }
 let INV = 1;
 // JS 쪽 같은 식(정규화 상수 없이)으로 최댓값 → 셰이더 밝기 기준
@@ -562,14 +564,14 @@ function frame(now){
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
-    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, wrNow()); gl.uniform1f(VU.neb, st.neb ? 1 : 0);
+    gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, wrNow()); gl.uniform1f(VU.neb, st.neb ? 1 : 0); gl.uniform1f(VU.cbm, st.cb ? 1 : 0);
     { const o = st.mode === 'mo' ? MOS[st.mo] : null; gl.uniform1f(VU.mo, o ? 1 : 0); if(o){ gl.uniform1f(VU.mt, o.t); gl.uniform1f(VU.ms, o.s); gl.uniform1f(VU.mz, o.z); gl.uniform1f(VU.mR, o.R); } } gl.uniform1f(VU.cut, st.cut ? 1 : 0);
     gl.uniform1f(VU.n, st.n); gl.uniform1f(VU.l, st.l); gl.uniform1f(VU.m, st.m);
     { const set = st.hy ? HYB[st.hy] : null; gl.uniform1f(VU.hy, set && st.mode === 'orb' ? 1 : 0); gl.uniform1f(VU.hall, set && st.hk === 0 ? 1 : 0); gl.uniform1f(VU.nh, set ? set.length : 0);
       if(set){ gl.uniform1f(VU.ns, nS(st.n)); gl.uniform1f(VU.np, nP(st.n)); const cs = st.hk === 0 ? set : [set[st.hk - 1]];
         [VU.c0, VU.c1, VU.c2, VU.c3].forEach((u, i) => gl.uniform4fv(u, cs[i] || [0, 0, 0, 0])); }
       [VU.k0, VU.k1, VU.k2, VU.k3].forEach((u, i) => gl.uniform3fv(u, hex(st.phase ? HCOL[i] : HYONE))); }
-    gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(MINUS) : one);
+    gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(minusC()) : one);
     gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
     return;
@@ -577,9 +579,9 @@ function frame(now){
   gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniformMatrix3fv(U.R, false, M); gl.uniform1f(U.sc, sc); gl.uniform1f(U.asp, asp);
   gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
-  gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(MINUS) : one);
+  gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(minusC()) : one);
   const fl = st.mode === 'fill';
-  gl.uniform1f(U.life, 0); gl.vertexAttrib1f(2, 0);
+  gl.uniform1f(U.life, 0); gl.vertexAttrib1f(2, 0); gl.uniform1f(U.cbm, st.cb ? 1 : 0);
   gl.uniform1f(U.hall, fl || (st.mode === 'orb' && st.hy && st.hk === 0) ? 1 : 0); [U.h0, U.h1, U.h2, U.h3].forEach((u, i) => gl.uniform3fv(u, hex(fl ? LCOL[i] : st.phase ? HCOL[i] : HYONE)));
   gl.uniform1f(U.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, COUNT)) / Math.max(.6, st.size)));
   gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
@@ -731,8 +733,8 @@ function info(){
 }
 function legend(){
   if(st.mode === 'fill'){ const ls = [...new Set((FILL ? FILL.segs : []).map(g => g.l))]; $('leg').innerHTML = ls.map(l => `<span><i style="background:${LCOL[l]}"></i>${LET[l]}</span>`).join(''); return; }
-  if(st.mode === 'orb' && st.hy && st.hk === 0){ $('leg').innerHTML = HYB[st.hy].map((c, i) => `<span><i style="background:${st.phase ? HCOL[i] : HYONE}"></i>#${i + 1}</span>`).join('') + (st.phase ? `<span><i style="background:${MINUS}"></i>${t('minus')}</span>` : ''); return; }
-  $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}</span><span><i style="background:${MINUS}"></i>${t('minus')}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
+  if(st.mode === 'orb' && st.hy && st.hk === 0){ $('leg').innerHTML = HYB[st.hy].map((c, i) => `<span><i style="background:${st.phase ? HCOL[i] : HYONE}"></i>#${i + 1}</span>`).join('') + (st.phase ? `<span><i style="background:${minusC()}"></i>${t('minus')}</span>` : ''); return; }
+  $('leg').innerHTML = st.phase ? `<span><i style="background:${PLUS_()}"></i>${t('plus')}${st.cb ? ' ●' : ''}</span><span><i style="${st.cb ? 'background:transparent;box-shadow:inset 0 0 0 2px ' + minusC() : 'background:' + minusC()}"></i>${t('minus')}${st.cb ? ' ○' : ''}</span>` : `<span><i style="background:${LCOL[st.l]}"></i>${LET[st.l]}</span>`; }
 function texts(){
   document.documentElement.lang = LANG; try{ rgDraw(); }catch(e){}
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
@@ -768,9 +770,9 @@ function fillStop(){ clearInterval(fillT); }
   addEventListener('resize', () => { try{ const P = JSON.parse(localStorage.getItem('pt_ptocp') || 'null'); if(P) place(P[0] * stage.clientWidth, P[1] * stage.clientHeight); }catch(e){} }); }
 // PTOCP 팔레트 카드: 지금 보는 오비탈의 부껍질은 테두리 강조, 누르면 HEX 복사
 function pcUI(){
-  const cur = st.mode === 'orb' && !st.hy ? st.l : -1, items = LCOL.map((c, l) => [c, LET[l] + ' — ' + t('pcNames')[l], 'ℓ = ' + l, l === cur]).concat([[MINUS, '− — ' + t('pcMinus'), '', false]]);
+  const cur = st.mode === 'orb' && !st.hy ? st.l : -1, items = LCOL.map((c, l) => [c, LET[l] + ' — ' + t('pcNames')[l], 'ℓ = ' + l, l === cur]).concat([[MINUS0, '− — ' + t('pcMinus'), '', false]]);
   $('pcList').innerHTML = items.map(([c, nm, sub, on]) => `<button class="${on ? 'cur' : ''}" style="--pc:${c}" data-c="${c.toUpperCase()}"><i></i><span>${nm}<small>${c.toUpperCase()}${sub ? ' · ' + sub : ''}</small></span></button>`).join('');
-  $('pcRule').textContent = t('pcRule');
+  $('pcRule').textContent = t('pcRule') + (st.cb ? ' ' + t('cbNote') : '');
   [...$('pcList').children].forEach(b => b.onclick = () => { const c = b.dataset.c, ok = () => toast(t('pcCopied') + ' · ' + c);
     const old = () => { try{ const ta = document.createElement('textarea'); ta.value = c; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} ok(); };
     try{ navigator.clipboard.writeText(c).then(ok, old); }catch(e){ old(); } });
@@ -798,6 +800,7 @@ $('cPhase').onclick = () => { st.phase = true; $('cPhase').classList.add('on'); 
 $('cOne').onclick = () => { st.phase = false; $('cOne').classList.add('on'); $('cPhase').classList.remove('on'); dirty = true; legend(); };
 tog('cut', 'cut'); tog('axes', 'axes'); tog('spin', 'spin');
 const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol && !st.neb); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); dirty = true; resize(); };
+$('cbBtn').onclick = () => { st.cb = !st.cb; $('cbBtn').classList.toggle('on', st.cb); legend(); pcUI(); dirty = true; };
 function eUI(){ $('eSpd').style.display = EW.on ? '' : 'none';
   $('eSpd').innerHTML = [1, 10, 100].map(v => `<button class="chip${EW.spd === v ? ' on' : ''}">×${v}</button>`).join('');
   [...$('eSpd').children].forEach((b, i) => b.onclick = () => { EW.spd = [1, 10, 100][i]; eUI(); });
@@ -831,7 +834,7 @@ $('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.b
 $('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; try{ localStorage.setItem('pt_lang', LANG); }catch(e){} texts(); elUI(); rows(); info(); eUI(); };
 // 주소 #3d0 같은 걸로 바로 열기
 // 지난번 설정 불러오기: 보기 설정은 늘, 오비탈은 주소(#…)가 없을 때만
-const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo', 'fillAll'];
+const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost', 'cb'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo', 'fillAll'];
 try{ const P = JSON.parse(localStorage.getItem('pt_orbv') || 'null');
   if(P){ PREF_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(!location.hash) ORB_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(st.mode === 'fill' && !st.fillAll) st.mode = 'orb'; } }catch(e){}
 try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[1] >= 1 && +zm[1] <= 118) st.Z = +zm[1];
@@ -844,6 +847,7 @@ try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[
 $('cnt').value = st.N; $('cntV').textContent = st.N.toLocaleString(); $('size').value = st.size; $('sizeV').textContent = st.size.toFixed(1); $('bri').value = st.bri; $('briV').textContent = st.bri.toFixed(1);
 $('cPhase').classList.toggle('on', st.phase); $('cOne').classList.toggle('on', !st.phase); ['cut', 'axes', 'spin'].forEach(k => $(k).classList.toggle('on', st[k]));
 if(st.vol) mode(true);
+$('cbBtn').classList.toggle('on', st.cb);
 // 바뀔 때마다 저장 (1초마다 비교)
 { let last = ''; setInterval(() => { const o = {}; PREF_KEYS.concat(ORB_KEYS).forEach(k => o[k] = st[k]); if(o.mode === 'fill' && !o.fillAll) o.mode = 'orb'; const j = JSON.stringify(o); if(j !== last){ last = j; try{ localStorage.setItem('pt_orbv', j); }catch(e){} } }, 1000); }
 // 앱에서 iframe으로 열렸으면 돌아가기 = 부모(페테)에게 닫아 달라고 (페이지를 다시 불러오지 않게)
