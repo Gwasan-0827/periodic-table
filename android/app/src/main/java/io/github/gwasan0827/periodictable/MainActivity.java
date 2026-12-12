@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GallerySavePlugin.class);   // 카드 이미지를 갤러리에 바로 저장
         super.onCreate(savedInstanceState);
+        // 폰 설정에서 글자 크기를 키우면 웹뷰 글자만 커져서 원소 칸 번호·기호가 겹침 → 앱 안 글자 배율은 100%로 고정
+        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception ignored) {}
         applyBars();
     }
 
