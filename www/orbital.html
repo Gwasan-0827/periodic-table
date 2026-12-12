@@ -127,6 +127,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     <div class="sec"><h3 data-t="hm">자기 양자수 m</h3><div class="row" id="rowM"></div></div>
     <div class="sec"><h3 data-t="hh">혼성 오비탈</h3><div class="row" id="rowH"></div><div class="hint" id="hyHint"></div></div>
     <div class="sec"><h3 data-t="hmo">분자 오비탈</h3><div class="row" id="rowMO"></div><div class="hint" id="moHint"></div></div>
+    <div class="sec"><h3 data-t="hbz">벤젠 π 분자 오비탈</h3><div class="row" id="rowBZ"></div><div class="hint" id="bzHint"></div></div>
     <div class="sec"><h3 data-t="hz">원자</h3><select id="elSel"></select>
       <div class="row" style="margin-top:8px"><button class="chip" id="real" data-t="real">실제 크기 비율</button><button class="chip" id="allBtn" data-t="allAtom">전체 보기</button><button class="chip" id="fillBtn">▶ <span data-t="fill">전자 채우기</span></button></div>
       <div id="fillUI" style="display:none;margin-top:10px"><div class="row" id="rowFill"></div><div class="hint" id="fillCnt"></div>
@@ -184,7 +185,7 @@ const TX = {
     allAtom: '전체 보기', allHint: '이 원자의 모든 오비탈을 한 번에 겹친 모습이에요. 위 칩으로 부껍질을 켜고 끌 수 있어요.',
     pcT: '페리오딕//테이블 공식 오비탈 색 팔레트', pcNames: ['하늘', '연두', '노랑', '연보라', '민트', '살구', '미스트 블루'], pcMinus: '반대 위상 · 분홍', pcRule: '규칙: + 부호는 부껍질 색, − 부호는 어느 부껍질이든 분홍. 실제 오비탈엔 색이 없어요. 구분하려고 칠한 색이에요. 견본을 누르면 HEX 코드가 복사돼요.', pcCopied: '복사했어요',
     cbMode: '색약 모드', cbNote: '지금은 색약 모드라 + 파랑 ● / − 주황 ○ (점 구름은 − 를 빈 고리로, 볼륨은 − 쪽에 줄무늬)로 보여요.',
-    hmo: '분자 오비탈', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
+    hmo: '분자 오비탈', hbz: '벤젠 π 분자 오비탈', bzHint: '벤젠 고리 탄소 6개의 2p 오비탈(고리 위아래로 선 것) 6개가 섞여서 π 분자 오비탈 6개가 돼요. 위로 갈수록(ψ₁ → ψ₆) 고리를 가로지르는 마디 면이 0 · 1 · 1 · 2 · 2 · 3개로 늘고 에너지도 높아져요. 전자 6개가 ψ₁ · ψ₂ · ψ₃를 꽉 채워서 벤젠이 특별히 안정해요(방향족, 4n + 2 규칙). ψ₂·ψ₃가 HOMO, ψ₄·ψ₅가 LUMO예요. 휘켈 근사(겹침은 무시)로 계산한 모양이에요.', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p), 3d는 Cr₂(1.68 Å)로 계산했어요. δ(델타)는 d끼리만 만들 수 있는 결합이에요. 잎 네 장이 얼굴을 마주 보듯 겹치고, 두 핵을 잇는 축을 품은 마디 면이 두 개라 가장 약해요. σ·π·δ를 다 합치면 Cr₂는 6중 결합인데(페테 도감 「육중결합」 Mo₂와 같은 구조), 실제 Cr₂ 결합은 의외로 약해요. φ(파이)는 f끼리만 만들 수 있는, 마디 면이 세 개인 결합이에요. U₂(2.43 Å)는 2005년 계산에서 φ 결합 후보였지만, 스핀–궤도 효과까지 넣은 뒤의 계산에선 결합이 그보다 약하다고 나와서 아직 논란이에요. 실험으로 확인된 적은 없어요(계산상).', calc: '계산상',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
     hh: '혼성 오비탈', hz: '원자', real: '실제 크기 비율', zf: '유효 핵전하 Zeff', oc: '이 원자의 전자', none: '없음', all: '전부', empty: '비어 있음',
@@ -206,7 +207,7 @@ const TX = {
     allAtom: 'Whole atom', allHint: 'Every orbital of this atom overlapped at once. Use the chips above to show or hide subshells.',
     pcT: 'Periodic//Table Orbital Color Palette', pcNames: ['Sky', 'Green', 'Yellow', 'Lilac', 'Mint', 'Apricot', 'Mist blue'], pcMinus: 'Opposite phase · Pink', pcRule: 'Rule: the + sign takes the subshell colour; the − sign is pink for every subshell. Real orbitals have no colour; these are just for telling them apart. Tap a swatch to copy its HEX.', pcCopied: 'Copied',
     cbMode: 'Colour-blind mode', cbNote: 'Colour-blind mode is on: + blue ● / − orange ○ (− shown as hollow rings in point clouds, striped in volume).',
-    hmo: 'Molecular orbitals', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
+    hmo: 'Molecular orbitals', hbz: 'Benzene π molecular orbitals', bzHint: 'The six 2p orbitals standing above and below the ring of carbons mix into six π molecular orbitals. Going up (ψ₁ → ψ₆), the number of node planes cutting across the ring grows 0, 1, 1, 2, 2, 3, and so does the energy. Benzene’s six π electrons fill ψ₁, ψ₂ and ψ₃ completely, which makes it unusually stable (aromatic, the 4n + 2 rule). ψ₂ and ψ₃ are the HOMO, ψ₄ and ψ₅ the LUMO. Shapes come from the Hückel approximation (overlap ignored).', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge), 3d uses Cr₂ (1.68 Å). δ (delta) bonds only form between d orbitals: four lobes overlap face to face, with two node planes containing the bond axis, so they are the weakest. Add σ, π and δ together and Cr₂ has a sextuple bond (the same pattern as Mo₂, the sextuple bond in the Periodic//Table codex), yet the real Cr₂ bond is surprisingly weak. φ (phi) bonds only form between f orbitals and have three node planes. U₂ (2.43 Å) was a φ-bond candidate in 2005 calculations, but later ones that include spin–orbit effects found weaker bonding, so it is still debated. It has never been confirmed by experiment (computed only).', calc: 'computed only',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
     hh: 'Hybrid orbitals', hz: 'Atom', real: 'True size ratio', zf: 'Effective charge Zeff', oc: 'Electrons here', none: 'None', all: 'All', empty: 'empty',
@@ -221,7 +222,7 @@ const t = k => TX[LANG][k];
 const $ = id => document.getElementById(id);
 // 페테 오비탈 색 규칙: s 하늘 · p 연두 · d 노랑 · f 연보라 · g 민트, 부호 − 는 분홍
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
-const MINUS0 = '#ff78a0', CBP = '#56b4e9', CBM = '#e69f00'; const minusC = () => st.cb ? CBM : MINUS0; const PLUS_ = () => st.cb ? CBP : st.mode === 'mo' ? LCOL[MOS[st.mo].t >= 6 ? 3 : MOS[st.mo].t >= 3 ? 2 : MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
+const MINUS0 = '#ff78a0', CBP = '#56b4e9', CBM = '#e69f00'; const minusC = () => st.cb ? CBM : MINUS0; const PLUS_ = () => st.cb ? CBP : st.mode === 'mo' ? LCOL[MOS[st.mo].t === 7 ? 1 : MOS[st.mo].t >= 6 ? 3 : MOS[st.mo].t >= 3 ? 2 : MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
 const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, cb: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
 // ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
@@ -253,9 +254,19 @@ const MOS = {
   // 5f φ: U₂ (2.43 Å = 4.59 보어, Gagliardi & Roos 2005 계산). 수소꼴 5f 지름 부분 r³(20 − ζr)e^(−ζr/5), ζ 9는 덩이가 닿게 고른 어림값. x(x²−3y²)는 z와 무관해서 더하면 결합
   ff:  { t: 6, s: 1,  z: 9,    R: 4.59, nm: 'φ5f',  mol: 'U₂',  bond: 1, calc: 1 },
   ffx: { t: 6, s: -1, z: 9,    R: 4.59, nm: 'φ*5f', mol: 'U₂',  bond: 0, calc: 1 },
+  // 벤젠 π (휘켈): t 7, 탄소 6개 고리(물리 xy 평면, 반지름 1.39 Å = 2.63 보어), 2pz ζ 3.25(슬레이터 C). s = 계수 모양 번호 (0 전부 같음 · 1 cos · 2 sin · 3 cos2 · 4 sin2 · 5 번갈아)
+  b1: { t: 7, s: 0, z: 3.25, R: 2.63, nm: 'ψ₁', mol: 'C₆H₆ π', bond: 1, e: 'α + 2β' },
+  b2: { t: 7, s: 1, z: 3.25, R: 2.63, nm: 'ψ₂', mol: 'C₆H₆ π', bond: 1, e: 'α + β · HOMO' },
+  b3: { t: 7, s: 2, z: 3.25, R: 2.63, nm: 'ψ₃', mol: 'C₆H₆ π', bond: 1, e: 'α + β · HOMO' },
+  b4: { t: 7, s: 3, z: 3.25, R: 2.63, nm: 'ψ₄*', mol: 'C₆H₆ π', bond: 0, e: 'α − β · LUMO' },
+  b5: { t: 7, s: 4, z: 3.25, R: 2.63, nm: 'ψ₅*', mol: 'C₆H₆ π', bond: 0, e: 'α − β · LUMO' },
+  b6: { t: 7, s: 5, z: 3.25, R: 2.63, nm: 'ψ₆*', mol: 'C₆H₆ π', bond: 0, e: 'α − 2β' },
 };
+const bzC = (k, j) => { const a = j * Math.PI / 3; return k === 0 ? 1 / Math.sqrt(6) : k === 1 ? Math.cos(a) / Math.sqrt(3) : k === 2 ? Math.sin(a) / Math.sqrt(3) : k === 3 ? Math.cos(2 * a) / Math.sqrt(3) : k === 4 ? Math.sin(2 * a) / Math.sqrt(3) : (j % 2 ? -1 : 1) / Math.sqrt(6); };
+const bzAt = (o, j) => [o.R * Math.cos(j * Math.PI / 3), o.R * Math.sin(j * Math.PI / 3)];
+const psiBZ = (o, x, y, z) => { let f = 0; for(let j = 0; j < 6; j++){ const c = bzC(o.s, j); if(Math.abs(c) < 1e-9) continue; const [ax, ay] = bzAt(o, j); f += c * phiA(1, o.z, x - ax, y - ay, z); } return f; };
 const phiA = (t, z, x, y, zz) => { const r = Math.hypot(x, y, zz); return t === 0 ? Math.exp(-z * r) : t <= 2 ? (t === 1 ? zz : x) * Math.exp(-z * r / 2) : t <= 5 ? (t === 3 ? 2 * zz * zz - x * x - y * y : t === 4 ? x * zz : x * y) * Math.exp(-z * r / 3) : x * (x * x - 3 * y * y) * (20 - z * r) * Math.exp(-z * r / 5); };
-const psiMO = (o, x, y, z) => phiA(o.t, o.z, x, y, z + o.R / 2) + o.s * phiA(o.t, o.z, x, y, z - o.R / 2);
+const psiMO = (o, x, y, z) => o.t === 7 ? psiBZ(o, x, y, z) : phiA(o.t, o.z, x, y, z + o.R / 2) + o.s * phiA(o.t, o.z, x, y, z - o.R / 2);
 const SUPN = '⁰¹²³⁴⁵⁶⁷⁸⁹', sup = k => String(k).split('').map(d => SUPN[d]).join('');                                       // 혼성 하나: s 하늘 + p 연두 사이
 // ── 원자 (전자 여러 개): 쌓음 원리로 전자 배치 → 슬레이터 규칙 유효 핵전하 ──
 const SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
@@ -366,6 +377,18 @@ function sampleHyb(n, set, which, N){
 }
 // 분자 오비탈: 원자 오비탈 점(두 핵 중 하나에 무작위로)을 제안으로, |a ± b|² / (2(|a|² + |b|²)) 로 받아들임
 function sampleMO(o, N){
+  if(o.t === 7){   // 벤젠: 탄소 하나의 2pz 점을 제안으로, |Σcφ|² / (Σc² · Σφ²) 로 받아들임 (코시–슈바르츠 상한)
+    const base = sample(2, 1, 0, N), pos = new Float32Array(N * 3), sg = new Float32Array(N), ds = []; let k = 0, guard = 0;
+    const C = [0, 1, 2, 3, 4, 5].map(j => bzC(o.s, j)), cs = C.reduce((a, c) => a + c * c, 0);
+    while(k < N && guard < N * 40){ guard++;
+      const i = Math.floor(rng() * base.count), j = Math.floor(rng() * 6), [ax, ay] = bzAt(o, j);
+      const x = base.pos[i * 3] / o.z + ax, y = -base.pos[i * 3 + 2] / o.z + ay, z = base.pos[i * 3 + 1] / o.z;
+      let f = 0, q = 0; for(let jj = 0; jj < 6; jj++){ const [bx, by] = bzAt(o, jj), ph = phiA(1, o.z, x - bx, y - by, z); f += C[jj] * ph; q += ph * ph; }
+      if(rng() * cs * q > f * f) continue;
+      pos[k * 3] = x; pos[k * 3 + 1] = z; pos[k * 3 + 2] = -y; sg[k] = f >= 0 ? 1 : -1; ds.push(Math.hypot(x, y, z)); k++; }
+    ds.sort((p, q) => p - q);
+    return { pos: pos.subarray(0, k * 3), sg: sg.subarray(0, k), count: k, r90: ds[Math.floor(ds.length * .9)] || 1 };
+  }
   const base = o.t === 0 ? sample(1, 0, 0, N) : o.t <= 2 ? sample(2, 1, o.t === 1 ? 0 : 1, N) : o.t <= 5 ? sample(3, 2, o.t === 3 ? 0 : o.t === 4 ? 1 : -2, N) : sample(5, 3, 3, N);
   const pos = new Float32Array(N * 3), sg = new Float32Array(N), ds = []; let k = 0, guard = 0;
   while(k < N && guard < N * 30){
@@ -433,7 +456,8 @@ float h=sqrt(max(0.,zr*zr-dot(e0.xy,e0.xy)));float dz=2.*h/float(N);if(!inS)h=0.
 float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 for(int i=0;i<N;i++){if(!inS)break;float t=(float(i)+jt)/float(N);vec3 q=vec3(e0.xy,-h+t*2.*h);vec3 o=(q*R)/sc;gO=o;if(cut>.5&&o.x>0.)continue;
 float pw=pow(length(o)/Rb,wr);float g=.8+.4*n3(o*.7),wt=g*(dz/zr)*(.65+.35*t);
-if(mo>.5){vec3 P=vec3(o.x,-o.z,o.y);vec3 A=P+vec3(0.,0.,mR*.5),B=P-vec3(0.,0.,mR*.5);float ra=length(A),rb=length(B);float fa=mt<.5?exp(-mz*ra):mt<2.5?(mt<1.5?A.z:A.x)*exp(-mz*ra*.5):(mt<5.5?(mt<3.5?2.*A.z*A.z-A.x*A.x-A.y*A.y:mt<4.5?A.x*A.z:A.x*A.y)*exp(-mz*ra/3.):A.x*(A.x*A.x-3.*A.y*A.y)*(20.-mz*ra)*exp(-mz*ra/5.)),fb=mt<.5?exp(-mz*rb):mt<2.5?(mt<1.5?B.z:B.x)*exp(-mz*rb*.5):(mt<5.5?(mt<3.5?2.*B.z*B.z-B.x*B.x-B.y*B.y:mt<4.5?B.x*B.z:B.x*B.y)*exp(-mz*rb/3.):B.x*(B.x*B.x-3.*B.y*B.y)*(20.-mz*rb)*exp(-mz*rb/5.));add((fa+ms*fb)*pw,cp,wt,acc,aa);}
+if(mo>.5&&mt>6.5){vec3 P=vec3(o.x,-o.z,o.y);float f=0.;for(int j=0;j<6;j++){float a=float(j)*1.0471976;float c=ms<.5?.40825:ms<1.5?cos(a)*.57735:ms<2.5?sin(a)*.57735:ms<3.5?cos(2.*a)*.57735:ms<4.5?sin(2.*a)*.57735:(mod(float(j),2.)<.5?.40825:-.40825);vec3 A=P-vec3(mR*cos(a),mR*sin(a),0.);f+=c*A.z*exp(-mz*length(A)*.5);}add(f*pw,cp,wt,acc,aa);}
+else if(mo>.5){vec3 P=vec3(o.x,-o.z,o.y);vec3 A=P+vec3(0.,0.,mR*.5),B=P-vec3(0.,0.,mR*.5);float ra=length(A),rb=length(B);float fa=mt<.5?exp(-mz*ra):mt<2.5?(mt<1.5?A.z:A.x)*exp(-mz*ra*.5):(mt<5.5?(mt<3.5?2.*A.z*A.z-A.x*A.x-A.y*A.y:mt<4.5?A.x*A.z:A.x*A.y)*exp(-mz*ra/3.):A.x*(A.x*A.x-3.*A.y*A.y)*(20.-mz*ra)*exp(-mz*ra/5.)),fb=mt<.5?exp(-mz*rb):mt<2.5?(mt<1.5?B.z:B.x)*exp(-mz*rb*.5):(mt<5.5?(mt<3.5?2.*B.z*B.z-B.x*B.x-B.y*B.y:mt<4.5?B.x*B.z:B.x*B.y)*exp(-mz*rb/3.):B.x*(B.x*B.x-3.*B.y*B.y)*(20.-mz*rb)*exp(-mz*rb/5.));add((fa+ms*fb)*pw,cp,wt,acc,aa);}
 else if(hy<.5){add(psi(o)*pw,cp,wt,acc,aa);}
 else{vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/n,ex=exp(-rho*.5);float rs=ns*ex*lag(n-1.,1.,rho)*.2820948,rp=np*ex*rho*lag(n-2.,3.,rho)*.4886025/r;
 if(hall<.5)add((c0.x*rs+rp*dot(c0.yzw,P))*pw,cp,wt,acc,aa);
@@ -631,10 +655,13 @@ function rows(){
   const ms = []; for(let m = -st.l; m <= st.l; m++) ms.push(m);
   $('rowM').innerHTML = ms.map(m => chip(st.l > 0 && st.l <= 3 ? orbName(st.n, st.l, m, true).replace(/^\d+[a-z]/, '').replace(/^<sub>|<\/sub>$/g, '') || '0' : (m > 0 ? '+' : '') + m, m === st.m)).join('');
   // 분자 오비탈 줄
-  const mk = Object.keys(MOS);
+  const mk = Object.keys(MOS).filter(k => MOS[k].t !== 7), bk = Object.keys(MOS).filter(k => MOS[k].t === 7), isBZ = st.mode === 'mo' && MOS[st.mo].t === 7;
   $('rowMO').innerHTML = mk.map(k => chip(MOS[k].nm, st.mode === 'mo' && st.mo === k)).join('');
   [...$('rowMO').children].forEach((b, i) => b.onclick = () => { fillStop(); st.mode = 'mo'; st.mo = mk[i]; rows(); upload(); });
-  $('moHint').textContent = st.mode === 'mo' ? t('moHint') : '';
+  $('rowBZ').innerHTML = bk.map(k => chip(MOS[k].nm, st.mode === 'mo' && st.mo === k)).join('');
+  [...$('rowBZ').children].forEach((b, i) => b.onclick = () => { fillStop(); const was = st.mode === 'mo' && MOS[st.mo].t === 7; st.mode = 'mo'; st.mo = bk[i]; if(!was && pitch < .6){ pitch = .75; dirty = true; } rows(); upload(); });
+  $('moHint').textContent = st.mode === 'mo' && !isBZ ? t('moHint') : '';
+  $('bzHint').textContent = isBZ ? t('bzHint') : '';
   $('fillBtn').innerHTML = st.mode === 'fill' && !st.fillAll ? '■ ' + t('stop') : '▶ ' + t('fill'); $('allBtn').classList.toggle('on', st.mode === 'fill' && st.fillAll);
   document.body.classList.toggle('m-orb', st.mode === 'orb'); try{ elUI(); pcUI(); }catch(e){}
   // 혼성 줄: 없음 / sp / sp² / sp³ (n ≥ 2), 고르면 l·m 대신 혼성 번호
@@ -717,7 +744,7 @@ function info(){
       $('iZ').textContent = st.Z; $('iOcc').textContent = `${e} ${t('electrons')}`;
     } else {
       $('bigName').innerHTML = o.nm.replace('*', '<sup>*</sup>');
-      $('bigSub').textContent = `${o.mol} · ${o.bond ? t('bond') : t('anti')}${o.calc ? ' · ' + t('calc') : ''}`;
+      $('bigSub').textContent = `${o.mol} · ${o.bond ? t('bond') : t('anti')}${o.e ? ' · ' + o.e : ''}${o.calc ? ' · ' + t('calc') : ''}`;
       $('iZ').textContent = '—'; $('iOcc').textContent = '—';
     }
     $('iRad').textContent = '—'; $('iAng').textContent = '—'; $('iE').textContent = '—';
@@ -848,7 +875,7 @@ const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'r
 try{ const P = JSON.parse(localStorage.getItem('pt_orbv') || 'null');
   if(P){ PREF_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(!location.hash) ORB_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(st.mode === 'fill' && !st.fillAll) st.mode = 'orb'; } }catch(e){}
 try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[1] >= 1 && +zm[1] <= 118) st.Z = +zm[1];
-  const mm = hs.match(/^#mo_(\w+)/); if(mm && MOS[mm[1]]){ st.mode = 'mo'; st.mo = mm[1]; }
+  const mm = hs.match(/^#mo_(\w+)/); if(mm && MOS[mm[1]]){ st.mode = 'mo'; st.mo = mm[1]; if(MOS[mm[1]].t === 7) pitch = .75; }
   if(/^#fillz/.test(hs)) st.mode = 'fill';
   if(/^#allz/.test(hs)){ st.mode = 'fill'; st.fillAll = true; }
   const hh = hs.match(/^#(\d)(sp[23]?)h(\d)/); if(hh){ const n = +hh[1], k = +hh[3]; if(n >= 2 && n <= 7 && k <= HYB[hh[2]].length){ st.n = n; st.hy = hh[2]; st.hk = k; st.l = 1; } }
