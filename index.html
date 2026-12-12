@@ -6475,7 +6475,8 @@ const CHANGELOG = [
     "오비탈 뷰어 파비콘: 페테 로딩 화면 느낌의 움직이는 아이콘, 가운데엔 5g 꽃잎 8장이 천천히 돌아요",
     "폰 조합 칸: 화학식 · 최근 버튼을 아이콘으로 바꿔 담은 칸 줄 끝으로 (두 줄로 커지던 것 고침), 앱은 폰 글자 크기 설정과 상관없이 원소 칸 번호·기호가 안 겹치게",
     "원자 모형: 전자 구름에서 보어 모형으로 바꿀 때 구름이 잠깐 같이 남던 버그 고침",
-    "원자 모형: 전자 구름에서 껍질(3d · 4s 등)을 골랐다 풀 때 그 오비탈이 잠깐 남던 버그 고침"],
+    "원자 모형: 전자 구름에서 껍질(3d · 4s 등)을 골랐다 풀 때 그 오비탈이 잠깐 남던 버그 고침",
+    "(웹) 로딩 화면 다시 보기: 설정 › 정보 탭 버튼, 또는 왼쪽 위 Pt 로고 길게 누르기"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6658,7 +6659,8 @@ const CHANGELOG = [
     "Orbital Viewer favicon: an animated icon in the style of the Periodic//Table loading screen, with eight 5g petals slowly turning in the middle",
     "Phone mix tray: Formula and Recent are now icon buttons at the end of the chip row (the tray no longer grows to two rows), and in the app, element numbers and symbols no longer overlap when the phone font size is enlarged",
     "Atom model: fixed the electron cloud lingering for a moment when switching to the Bohr model",
-    "Atom model: fixed the chosen subshell orbital (3d, 4s, …) lingering for a moment after deselecting it in the electron cloud"],
+    "Atom model: fixed the chosen subshell orbital (3d, 4s, …) lingering for a moment after deselecting it in the electron cloud",
+    "(Web) Watch the loading screen again: a button in Settings › Info, or long-press the Pt logo at the top left"],
     },
   },
   {
@@ -74875,6 +74877,45 @@ void main(){
 
 
 
+
+
+<script>
+/* INTROAGAIN 4.7.5 (웹 전용, 과산 "로딩 화면 다시 보기" → "둘 다"): ① 설정 › 정보 탭 「로딩 화면 / 다시 보기」 줄 ② 헤더 Pt 로고(#hdLogo) 0.8초 길게 누르기 (로고 5번 연타는 도감 완성 축하 다시 보기가 이미 씀). 둘 다 설정 창 닫고 rxIntro(true) */
+(function(){
+  const EN = () => typeof LANG !== 'undefined' && LANG === 'en';
+  function replay(){
+    try{ if(document.getElementById('rxIntro')) return; if(typeof closeSettings === 'function') closeSettings(); }catch(_){}
+    setTimeout(() => { try{ rxIntro(true); }catch(_){} }, 120);
+  }
+  window.rxIntroAgain = replay;
+  if(typeof renderSettings === 'function'){
+    const _rs = renderSettings;
+    renderSettings = function(){
+      const r = _rs.apply(this, arguments);
+      try{
+        const body = document.getElementById('setBody');
+        if(body && !body.querySelector('[data-introagain]')){
+          const w = document.createElement('div');
+          w.innerHTML = row(EN() ? 'Loading screen' : '로딩 화면', `<button class="sbtn" type="button" data-introagain="1">${EN() ? 'Watch again' : '다시 보기'}</button>`, EN() ? 'Too pretty to see only once' : '한 번만 보기엔 아까워서');
+          const el = w.firstElementChild; el.dataset.tab = 'info';
+          const sa = body.querySelector('[data-safeagain]'), sr = sa && sa.closest('.srow');
+          if(sr && sr.parentNode === body) sr.after(el); else body.appendChild(el);
+        }
+      }catch(e){}
+      return r;
+    };
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-introagain]');
+    if(b){ e.preventDefault(); e.stopPropagation(); replay(); }
+  }, true);
+  let hold = 0;
+  const off = () => { clearTimeout(hold); hold = 0; };
+  document.addEventListener('pointerdown', e => { if(!e.target.closest || !e.target.closest('#hdLogo')) return; off(); hold = setTimeout(() => { hold = 0; replay(); }, 800); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, off, true));
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('#hdLogo')) e.preventDefault(); });
+})();
+</script>
 
 
 </body>
