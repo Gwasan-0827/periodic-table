@@ -6426,7 +6426,8 @@ const CHANGELOG = [
     "앱에서 오비탈 뷰어를 열었다가 뒤로가기를 누르면 페테를 처음부터 다시 불러오던 것 고침 (이제 바로 돌아와요)",
     "오비탈 뷰어에 PTOCP(페리오딕//테이블 공식 오비탈 색 팔레트) 카드: s~i 7색과 − 분홍, 누르면 HEX 복사",
     "PTOCP 카드를 화면 오른쪽 아래로 옮김: 평소엔 접혀 있고, 제목 줄을 끌어서 자리를 옮길 수 있어요 (자리 기억)",
-    "오비탈 뷰어로 넘어갈 때 페테 화면이 암전되고, 오비탈 뷰어는 까만 화면에서 밝아지며 시작해요"],
+    "오비탈 뷰어로 넘어갈 때 페테 화면이 암전되고, 오비탈 뷰어는 까만 화면에서 밝아지며 시작해요",
+    "오비탈 뷰어로 넘어가는 암전 화면이 오래 걸리면 「뭐야 왜 오래걸려;」"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6568,7 +6569,8 @@ const CHANGELOG = [
     "App: pressing Back from the Orbital Viewer no longer reloads the whole app; it returns instantly",
     "Orbital Viewer gets the PTOCP card (Periodic//Table Orbital Color Palette): the seven s–i colours plus − pink, tap to copy HEX",
     "PTOCP card moved onto the view (bottom right): collapsed by default, drag its title bar to move it (position remembered)",
-    "Going to the Orbital Viewer now fades the app to black, and the viewer fades in from black"],
+    "Going to the Orbital Viewer now fades the app to black, and the viewer fades in from black",
+    "If the fade to the Orbital Viewer takes too long: Wait, why is this taking so long;"],
     },
   },
   {
@@ -74423,7 +74425,10 @@ void main(){
 /* ORBFRAME 4.7.5 (앱 전용) */
 #orbFrame{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;transition:opacity .38s}
 #orbFrame.on{opacity:1}
-#orbFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05070f}
+#orbFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#orbFrame b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;color:rgba(220,226,255,.75);font:600 14px ui-sans-serif,system-ui,sans-serif;opacity:0;transition:opacity .5s;white-space:nowrap;pointer-events:none}
+#orbFrame b.on{opacity:1}
+#orbFrame iframe.ld{z-index:1}
 </style>
 <script>
 /* ORBFRAME 4.7.5 (앱 전용): 앱에서 오비탈 뷰어로 페이지를 옮기면 뒤로가기 때 페테를 처음부터 다시 불러와서(로딩 화면) →
@@ -74434,7 +74439,10 @@ void main(){
   window.rxGoOrb = url => {
     if(fr) return;
     fr = document.createElement('div'); fr.id = 'orbFrame';
-    const ifr = document.createElement('iframe'); ifr.src = url; ifr.setAttribute('allow', 'fullscreen'); fr.appendChild(ifr);
+    const msg = document.createElement('b'); msg.textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? 'Wait, why is this taking so long;' : '뭐야 왜 오래걸려;'; fr.appendChild(msg);
+    const ifr = document.createElement('iframe'); ifr.src = url; ifr.setAttribute('allow', 'fullscreen'); ifr.style.opacity = '0'; fr.appendChild(ifr);
+    const slow = setTimeout(() => msg.classList.add('on'), 1700);
+    ifr.addEventListener('load', () => { clearTimeout(slow); msg.classList.remove('on'); ifr.style.opacity = '1'; ifr.classList.add('ld'); });
     document.body.appendChild(fr); requestAnimationFrame(() => fr && fr.classList.add('on'));
     try{ history.pushState({ orbv: 1 }, ''); }catch(e){}
   };
@@ -74450,6 +74458,8 @@ void main(){
 /* ORBFADE 4.7.5 — 오비탈 뷰어로 갈 때 페테 화면 암전 */
 #orbFade{position:fixed;inset:0;z-index:2147483600;background:#000;opacity:0;pointer-events:none;transition:opacity .38s ease}
 #orbFade.on{opacity:1;pointer-events:auto}
+#orbFade b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(220,226,255,.75);font:600 14px ui-sans-serif,system-ui,sans-serif;opacity:0;transition:opacity .5s;white-space:nowrap}
+#orbFade b.on{opacity:1}
 </style>
 <script>
 /* ORBFADE 4.7.5: 웹은 까맣게 덮인 뒤 이동, 오비탈 뷰어는 까만 화면에서 밝아지며 시작 */
@@ -74458,11 +74468,15 @@ void main(){
     let f = document.getElementById('orbFade'); if(!f){ f = document.createElement('div'); f.id = 'orbFade'; document.body.appendChild(f); }
     requestAnimationFrame(() => f.classList.add('on'));
     setTimeout(() => { location.href = u; }, 400);
+    // 오래 걸리면 (과산 문구)
+    if(!f.firstChild) f.appendChild(document.createElement('b')); f.firstChild.textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? 'Wait, why is this taking so long;' : '뭐야 왜 오래걸려;'; f.firstChild.classList.remove('on');
+    clearTimeout(f._slow); f._slow = setTimeout(() => f.firstChild.classList.add('on'), 1700);
     // 뒤로가기로 돌아왔을 때(bfcache) 까만 채로 남지 않게
-    addEventListener('pageshow', () => f.classList.remove('on'), { once: true });
+    addEventListener('pageshow', () => { f.classList.remove('on'); clearTimeout(f._slow); if(f.firstChild) f.firstChild.classList.remove('on'); }, { once: true });
   };
 })();
 </script>
+
 
 
 </body>
