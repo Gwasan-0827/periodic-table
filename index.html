@@ -6476,7 +6476,8 @@ const CHANGELOG = [
     "폰 조합 칸: 화학식 · 최근 버튼을 아이콘으로 바꿔 담은 칸 줄 끝으로 (두 줄로 커지던 것 고침), 앱은 폰 글자 크기 설정과 상관없이 원소 칸 번호·기호가 안 겹치게",
     "원자 모형: 전자 구름에서 보어 모형으로 바꿀 때 구름이 잠깐 같이 남던 버그 고침",
     "원자 모형: 전자 구름에서 껍질(3d · 4s 등)을 골랐다 풀 때 그 오비탈이 잠깐 남던 버그 고침",
-    "(웹) 로딩 화면 다시 보기: 설정 › 정보 탭 버튼, 또는 왼쪽 위 Pt 로고 길게 누르기"],
+    "(웹) 로딩 화면 다시 보기: 설정 › 정보 탭 버튼, 또는 왼쪽 위 Pt 로고 길게 누르기",
+    "도감 완성 보상 「제목 금빛」을 설정 › 화면 탭에서 켜고 끌 수 있어요 (도감을 다 채운 사람에게만 보임)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6660,7 +6661,8 @@ const CHANGELOG = [
     "Phone mix tray: Formula and Recent are now icon buttons at the end of the chip row (the tray no longer grows to two rows), and in the app, element numbers and symbols no longer overlap when the phone font size is enlarged",
     "Atom model: fixed the electron cloud lingering for a moment when switching to the Bohr model",
     "Atom model: fixed the chosen subshell orbital (3d, 4s, …) lingering for a moment after deselecting it in the electron cloud",
-    "(Web) Watch the loading screen again: a button in Settings › Info, or long-press the Pt logo at the top left"],
+    "(Web) Watch the loading screen again: a button in Settings › Info, or long-press the Pt logo at the top left",
+    "The codex-complete reward Gold title can now be turned on or off in Settings › Display (only shown once your codex is complete)"],
     },
   },
   {
@@ -74914,6 +74916,44 @@ void main(){
   document.addEventListener('pointerdown', e => { if(!e.target.closest || !e.target.closest('#hdLogo')) return; off(); hold = setTimeout(() => { hold = 0; replay(); }, 800); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, off, true));
   document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('#hdLogo')) e.preventDefault(); });
+})();
+</script>
+
+
+<script>
+/* GOLDTOG 4.7.5 (과산 "설정에 타이틀 금빛 끄기 켜기"): 도감 완성(pt_dexall) 보상인 html.pt-gold(제목·로고 금빛)를 설정 › 화면 탭에서 켜고 끔.
+   줄은 도감을 다 채운 사람에게만 보임. 끄면 pt-gold를 떼서 제목이 원래처럼 고른 원소 분류색으로 물듦. localStorage pt_goldoff */
+(function(){
+  if(typeof renderSettings !== 'function') return;
+  const H = document.documentElement;
+  const won = () => { try{ return !!rxLS.get('pt_dexall', 0); }catch(e){ return false; } };
+  const off = () => { try{ return rxLS.get('pt_goldoff', 'off') === 'on'; }catch(e){ return false; } };
+  const apply = () => { if(off()) H.classList.remove('pt-gold'); else if(won()) H.classList.add('pt-gold'); };
+  apply();
+  new MutationObserver(() => { if(off() && H.classList.contains('pt-gold')) H.classList.remove('pt-gold'); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+  const _rs = renderSettings;
+  renderSettings = function(){
+    const r = _rs.apply(this, arguments);
+    try{
+      const body = document.getElementById('setBody');
+      if(body && won() && !body.querySelector('[data-rxseg="gold"]')){
+        const en = typeof LANG !== 'undefined' && LANG === 'en', k0 = off() ? 'off' : 'on';
+        const w = document.createElement('div');
+        w.innerHTML = row(en ? 'Gold title' : '제목 금빛',
+          `<div class="sseg" data-rxseg="gold">${[['on', en ? 'On' : '켜기'], ['off', en ? 'Off' : '끄기']].map(([k, l]) => `<button class="sopt${k0 === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')}</div>`,
+          en ? 'Your codex-complete reward. Off: the title goes back to the colour of the element you pick' : '도감 완성 보상이에요. 끄면 제목이 다시 고른 원소의 분류색으로 바뀌어요');
+        const el = w.firstElementChild; el.dataset.tab = 'view';
+        const rows = [...body.querySelectorAll(':scope > [data-tab="view"]')], last = rows[rows.length - 1];
+        if(last) last.after(el); else body.appendChild(el);
+        el.querySelectorAll('.sopt').forEach(b => b.addEventListener('click', () => {
+          rxLS.set('pt_goldoff', b.dataset.k === 'off' ? 'on' : 'off'); apply();
+          el.querySelectorAll('.sopt').forEach(x => x.classList.toggle('on', x === b));
+          try{ SFX.tick(); }catch(_){}
+        }));
+      }
+    }catch(e){}
+    return r;
+  };
 })();
 </script>
 
