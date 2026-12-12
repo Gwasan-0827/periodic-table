@@ -6425,7 +6425,8 @@ const CHANGELOG = [
     "원소 오비탈 크게 보기에 「오비탈 뷰어에서 보기」 버튼: 그 원소 전체 보기로, 부껍질을 골라 뒀으면 그 오비탈로 바로 열려요",
     "앱에서 오비탈 뷰어를 열었다가 뒤로가기를 누르면 페테를 처음부터 다시 불러오던 것 고침 (이제 바로 돌아와요)",
     "오비탈 뷰어에 PTOCP(페리오딕//테이블 공식 오비탈 색 팔레트) 카드: s~i 7색과 − 분홍, 누르면 HEX 복사",
-    "PTOCP 카드를 화면 오른쪽 아래로 옮김: 평소엔 접혀 있고, 제목 줄을 끌어서 자리를 옮길 수 있어요 (자리 기억)"],
+    "PTOCP 카드를 화면 오른쪽 아래로 옮김: 평소엔 접혀 있고, 제목 줄을 끌어서 자리를 옮길 수 있어요 (자리 기억)",
+    "오비탈 뷰어로 넘어갈 때 페테 화면이 암전되고, 오비탈 뷰어는 까만 화면에서 밝아지며 시작해요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6566,7 +6567,8 @@ const CHANGELOG = [
     "Open in Orbital Viewer button in the element orbital view: opens that element’s whole atom, or the subshell you picked",
     "App: pressing Back from the Orbital Viewer no longer reloads the whole app; it returns instantly",
     "Orbital Viewer gets the PTOCP card (Periodic//Table Orbital Color Palette): the seven s–i colours plus − pink, tap to copy HEX",
-    "PTOCP card moved onto the view (bottom right): collapsed by default, drag its title bar to move it (position remembered)"],
+    "PTOCP card moved onto the view (bottom right): collapsed by default, drag its title bar to move it (position remembered)",
+    "Going to the Orbital Viewer now fades the app to black, and the viewer fades in from black"],
     },
   },
   {
@@ -74374,7 +74376,7 @@ void main(){
   const add = () => {
     const q = document.getElementById('quizBtn'); if(!q || document.getElementById('orbVBtn')) return;
     const b = document.createElement('button'); b.className = 'tbtn'; b.id = 'orbVBtn'; b.type = 'button';
-    b.addEventListener('click', () => { try{ SFX.pick(); }catch(e){} (window.rxGoOrb || (u => { location.href = u; }))('orbital.html' + ((typeof LANG !== 'undefined' && LANG === 'en') ? '?lang=en' : '')); });
+    b.addEventListener('click', () => { try{ SFX.pick(); }catch(e){} (window.rxGoOrb || window.rxOrbFadeGo || (u => { location.href = u; }))('orbital.html' + ((typeof LANG !== 'undefined' && LANG === 'en') ? '?lang=en' : '')); });
     b.style.setProperty('--ic', IC); q.after(b); sync();
   };
   const sync = () => { const b = document.getElementById('orbVBtn'); if(!b) return; const [s, t] = L(); b.textContent = s; b.title = t; b.setAttribute('aria-label', t); };
@@ -74408,7 +74410,7 @@ void main(){
     const acts = document.querySelector('#orbBig .orb-acts'); if(!acts) return;
     let b = document.getElementById('orbVLink');
     if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'orbVLink'; b.className = 'orb-btn ghost'; acts.appendChild(b);
-      b.addEventListener('click', () => { try{ rxOrbClose(); }catch(e){} (window.rxGoOrb || (u => { location.href = u; }))(url()); }); }
+      b.addEventListener('click', () => { try{ rxOrbClose(); }catch(e){} (window.rxGoOrb || window.rxOrbFadeGo || (u => { location.href = u; }))(url()); }); }
     b.textContent = LANG === 'en' ? 'Open in Orbital Viewer' : '오비탈 뷰어에서 보기';
   };
   rxOrbUI = function(){ const r = orig.apply(this, arguments); try{ ensure(); }catch(e){} return r; };
@@ -74419,7 +74421,7 @@ void main(){
 
 <style>
 /* ORBFRAME 4.7.5 (앱 전용) */
-#orbFrame{position:fixed;inset:0;z-index:2147483000;background:#05070f;opacity:0;transition:opacity .2s}
+#orbFrame{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;transition:opacity .38s}
 #orbFrame.on{opacity:1}
 #orbFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05070f}
 </style>
@@ -74442,6 +74444,25 @@ void main(){
 </script>
 
 
+
+
+<style>
+/* ORBFADE 4.7.5 — 오비탈 뷰어로 갈 때 페테 화면 암전 */
+#orbFade{position:fixed;inset:0;z-index:2147483600;background:#000;opacity:0;pointer-events:none;transition:opacity .38s ease}
+#orbFade.on{opacity:1;pointer-events:auto}
+</style>
+<script>
+/* ORBFADE 4.7.5: 웹은 까맣게 덮인 뒤 이동, 오비탈 뷰어는 까만 화면에서 밝아지며 시작 */
+(() => {
+  window.rxOrbFadeGo = u => {
+    let f = document.getElementById('orbFade'); if(!f){ f = document.createElement('div'); f.id = 'orbFade'; document.body.appendChild(f); }
+    requestAnimationFrame(() => f.classList.add('on'));
+    setTimeout(() => { location.href = u; }, 400);
+    // 뒤로가기로 돌아왔을 때(bfcache) 까만 채로 남지 않게
+    addEventListener('pageshow', () => f.classList.remove('on'), { once: true });
+  };
+})();
+</script>
 
 
 </body>
