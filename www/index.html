@@ -6439,7 +6439,8 @@ const CHANGELOG = [
     "오비탈 뷰어에 「벤젠 π 분자 오비탈」 6개 추가 (휘켈): ψ₁ ~ ψ₆, 마디 면 0~3개, HOMO · LUMO 표시",
     "오비탈 뷰어 파비콘: 페테 로딩 화면 느낌의 움직이는 아이콘, 가운데엔 5g 꽃잎 8장이 천천히 돌아요",
     "폰 조합 칸: 화학식 · 최근 버튼을 아이콘으로 바꿔 담은 칸 줄 끝으로 (두 줄로 커지던 것 고침), 앱은 폰 글자 크기 설정과 상관없이 원소 칸 번호·기호가 안 겹치게",
-    "원자 모형: 전자 구름에서 보어 모형으로 바꿀 때 구름이 잠깐 같이 남던 버그 고침"],
+    "원자 모형: 전자 구름에서 보어 모형으로 바꿀 때 구름이 잠깐 같이 남던 버그 고침",
+    "원자 모형: 전자 구름에서 껍질(3d · 4s 등)을 골랐다 풀 때 그 오비탈이 잠깐 남던 버그 고침"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6594,7 +6595,8 @@ const CHANGELOG = [
     "Orbital Viewer: six benzene π molecular orbitals (Hückel), ψ₁ to ψ₆ with 0 to 3 node planes, HOMO and LUMO marked",
     "Orbital Viewer favicon: an animated icon in the style of the Periodic//Table loading screen, with eight 5g petals slowly turning in the middle",
     "Phone mix tray: Formula and Recent are now icon buttons at the end of the chip row (the tray no longer grows to two rows), and in the app, element numbers and symbols no longer overlap when the phone font size is enlarged",
-    "Atom model: fixed the electron cloud lingering for a moment when switching to the Bohr model"],
+    "Atom model: fixed the electron cloud lingering for a moment when switching to the Bohr model",
+    "Atom model: fixed the chosen subshell orbital (3d, 4s, …) lingering for a moment after deselecting it in the electron cloud"],
     },
   },
   {
@@ -52326,7 +52328,8 @@ void main(){
         window.RX_BAND = band(w, h);
         // 고퀄: 껍질 칩을 고르면 그 오비탈 하나(잎 모양), 아니면 원자 전체 안개 (둘 다 WebGL. 안 되면 2D 안개)
         let drew = false;
-        if(useGL){ drew = RX_CV_FOCUS ? !!rxOrbGL.draw() : !!rxFogGL.draw(); }
+        if(useGL){ drew = RX_CV_FOCUS ? !!rxOrbGL.draw() : !!rxFogGL.draw();
+          try{ if(RX_CV_FOCUS){ if(okFog) rxFogGL.hide(); } else if(okOrb) rxOrbGL.hide(); }catch(_){} }   // 다른 쪽 캔버스는 바로 숨김 (예전엔 0.7초 남아 있었음)
         RX_ORBGL_ON = drew && !!RX_CV_FOCUS;
         if(drew) ctx.clearRect(0, 0, w, h);
         else { const B = window.RX_BAND; ctx.save(); if(B){ const k = B.sc / (Math.min(w, h) * .46); ctx.translate(B.cx, B.cy); ctx.scale(k, k); ctx.translate(-w / 2, -h / 2); }
@@ -74544,6 +74547,7 @@ void main(){
   };
 })();
 </script>
+
 
 
 
