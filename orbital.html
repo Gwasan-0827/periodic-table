@@ -578,7 +578,7 @@ function frame(now){
   }
   gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniformMatrix3fv(U.R, false, M); gl.uniform1f(U.sc, sc); gl.uniform1f(U.asp, asp);
-  gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom)); gl.uniform1f(U.cut, st.cut ? 1 : 0);
+  gl.uniform1f(U.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(U.ps, 4.4 * st.size * Math.sqrt(zoom) * Math.max(.5, Math.min(1, Math.min(cv.clientWidth, cv.clientHeight) / 820))); gl.uniform1f(U.cut, st.cut ? 1 : 0);
   gl.uniform3fv(U.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(U.cm, st.phase ? hex(minusC()) : one);
   const fl = st.mode === 'fill';
   gl.uniform1f(U.life, 0); gl.vertexAttrib1f(2, 0); gl.uniform1f(U.cbm, st.cb ? 1 : 0);
