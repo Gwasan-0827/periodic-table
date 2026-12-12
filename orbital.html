@@ -105,6 +105,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
 </style>
 </head>
 <body>
+<div id="fadeIn" style="position:fixed;inset:0;z-index:2147483600;background:#000;pointer-events:none;transition:opacity .7s ease"></div>
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
@@ -847,6 +848,13 @@ if(st.vol) mode(true);
 { let last = ''; setInterval(() => { const o = {}; PREF_KEYS.concat(ORB_KEYS).forEach(k => o[k] = st[k]); if(o.mode === 'fill' && !o.fillAll) o.mode = 'orb'; const j = JSON.stringify(o); if(j !== last){ last = j; try{ localStorage.setItem('pt_orbv', j); }catch(e){} } }, 1000); }
 // 앱에서 iframe으로 열렸으면 돌아가기 = 부모(페테)에게 닫아 달라고 (페이지를 다시 불러오지 않게)
 if(window.parent !== window) $('back').addEventListener('click', e => { e.preventDefault(); try{ parent.postMessage('ptOrbClose', '*'); }catch(_){} });
+// 들어올 때: 까만 화면 → 첫 그림이 그려지고 나서 밝아짐
+{ const fi = $('fadeIn'); let done = false; const go = () => { if(done) return; done = true; fi.style.opacity = '0'; setTimeout(() => fi.style.display = 'none', 750); };
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 120))); setTimeout(go, 1500);
+  addEventListener('pageshow', e => { if(e.persisted){ fi.style.display = ''; fi.style.opacity = '0'; } });
+  // 웹에서 돌아갈 때: 다시 암전 후 이동
+  if(window.parent === window) $('back').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const href = $('back').getAttribute('href');
+    fi.style.display = ''; fi.style.transition = 'opacity .38s ease'; requestAnimationFrame(() => { fi.style.opacity = '1'; }); setTimeout(() => { location.href = href; }, 400); }); }
 texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
