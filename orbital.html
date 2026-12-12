@@ -899,5 +899,69 @@ if(window.parent !== window) $('back').addEventListener('click', e => { e.preven
 texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
+<script>/* FAVI */
+(function(){
+  // 오비탈 뷰어 파비콘: 페테 로딩 화면 갬성 (남보라 하늘 + 지평선 격자 + 원 + 픽셀 고리 + 네 갈래 별 + 5g 꽃잎)
+  const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  let link = document.querySelector('link[rel="icon"]'); if(!link){ link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+  link.type = 'image/png';
+  const TAU = Math.PI * 2;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const star = (x, y, r, a) => { g.save(); g.globalAlpha = a; g.fillStyle = '#c9ccff'; g.shadowColor = '#8f94ff'; g.shadowBlur = 5; g.beginPath();
+    for(let i = 0; i < 8; i++){ const ang = i * Math.PI / 4 - Math.PI / 2, rad = i % 2 ? r * .22 : r; g.lineTo(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad); } g.closePath(); g.fill(); g.restore(); };
+  const lobe = dir => { g.beginPath(); g.moveTo(32, 31);
+    g.bezierCurveTo(29, 31 + dir * 3, 23.5, 31 + dir * 6, 24, 31 + dir * 12);
+    g.bezierCurveTo(24.5, 31 + dir * 19, 39.5, 31 + dir * 19, 40, 31 + dir * 12);
+    g.bezierCurveTo(40.5, 31 + dir * 6, 35, 31 + dir * 3, 32, 31); };
+  function draw(t){
+    g.clearRect(0, 0, S, S);
+    g.save(); rr(0, 0, 64, 64, 14); g.clip();
+    // 하늘: 남보라 그라데이션
+    const sky = g.createLinearGradient(0, 0, 0, 64); sky.addColorStop(0, '#12133a'); sky.addColorStop(.62, '#3a37a8'); sky.addColorStop(.66, '#7f84ff'); sky.addColorStop(.67, '#1a1850'); sky.addColorStop(1, '#0c0b2a');
+    g.fillStyle = sky; g.fillRect(0, 0, 64, 64);
+    // 지평선 빛 + 바닥 격자 (앞으로 흘러옴)
+    g.fillStyle = 'rgba(160,165,255,.9)'; g.fillRect(0, 42, 64, 1);
+    g.strokeStyle = 'rgba(140,146,255,.35)'; g.lineWidth = .8;
+    for(let i = -6; i <= 6; i++){ g.beginPath(); g.moveTo(32 + i * 3, 43); g.lineTo(32 + i * 14, 64); g.stroke(); }
+    const sh = (t * .6) % 1; for(let k = 0; k < 4; k++){ const q = (k + sh) / 4, y = 43 + q * q * 21; g.globalAlpha = .25 + .5 * q; g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); } g.globalAlpha = 1;
+    // 큰 원 + 점선 고리(돎)
+    g.strokeStyle = 'rgba(205,208,255,.9)'; g.lineWidth = 1.3; g.shadowColor = '#8f94ff'; g.shadowBlur = 6; g.beginPath(); g.arc(32, 30, 19, 0, TAU); g.stroke(); g.shadowBlur = 0;
+    g.save(); g.translate(32, 30); g.rotate(t * .5); g.setLineDash([1.6, 2.4]); g.strokeStyle = 'rgba(190,195,255,.6)'; g.lineWidth = .9; g.beginPath(); g.arc(0, 0, 23, 0, TAU); g.stroke(); g.restore();
+    // 픽셀 고리: 네모 점들이 호를 그리며 반대로 돎
+    g.save(); g.translate(32, 30); g.rotate(-t * .35); g.fillStyle = '#d7d9ff';
+    for(let i = 0; i < 26; i++){ const a = Math.PI * .55 + i / 26 * Math.PI * 1.05, r = 27; const s = 2.2 - i * .045; g.globalAlpha = .95 - i * .025; g.fillRect(Math.cos(a) * r - s / 2, Math.sin(a) * r - s / 2, s, s); }
+    g.restore(); g.globalAlpha = 1;
+    // 가는 마름모 선(삼각형 대신, 천천히 돎)
+    g.save(); g.translate(32, 30); g.rotate(t * .25); g.strokeStyle = 'rgba(200,204,255,.45)'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -21); g.lineTo(18, 10); g.lineTo(-18, 10); g.closePath(); g.stroke(); g.restore();
+    // 가운데 5g (m = 4): 위에서 본 꽃잎 8장, + 민트 / − 분홍이 번갈아, 천천히 돎
+    const pul = .5 + .5 * Math.sin(t * 2);
+    g.save(); g.translate(32, 30); g.rotate(t * .4); g.lineWidth = 1.3; g.lineJoin = 'round';
+    for(let k = 0; k < 8; k++){
+      const c = k * Math.PI / 4, plus = k % 2 === 0;
+      g.beginPath();
+      for(let i = 0; i <= 24; i++){ const ph = c - Math.PI / 8 + i / 24 * Math.PI / 4, r = 15 * Math.pow(Math.abs(Math.cos(4 * (ph - c))), .75); g.lineTo(Math.cos(ph) * r, Math.sin(ph) * r); }
+      g.closePath();
+      g.shadowBlur = 5 + 3 * pul; g.shadowColor = plus ? '#6ee8e8' : '#ff78a0';
+      g.fillStyle = plus ? 'rgba(110,232,232,.28)' : 'rgba(255,120,160,.26)'; g.fill();
+      g.strokeStyle = plus ? '#bff8f8' : '#ffb3c9'; g.stroke();
+    }
+    g.shadowBlur = 6; g.shadowColor = '#fff'; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 1.1, 0, TAU); g.fill();
+    g.restore();
+    // 네 갈래 별 (반짝)
+    star(11, 12, 6.5, .55 + .45 * Math.sin(t * 2.6));
+    star(53, 47, 5, .55 + .45 * Math.sin(t * 2.6 + 2));
+    // 흐르는 금빛 선
+    const gx = ((t * 18) % 110) - 25; g.strokeStyle = 'rgba(255,190,90,.85)'; g.lineWidth = .9; g.beginPath(); g.moveTo(gx, 50); g.lineTo(gx + 22, 48.5); g.stroke();
+    g.restore();
+    // 테두리: 퍼스널 컬러
+    const bd = g.createLinearGradient(0, 0, 64, 64); bd.addColorStop(0, '#6b70ff'); bd.addColorStop(1, '#5bffa7'); g.strokeStyle = bd; g.lineWidth = 2; rr(1, 1, 62, 62, 13); g.stroke();
+  }
+  window.__faviDraw = draw; window.__faviCv = cv;
+  draw(0); link.href = cv.toDataURL('image/png');
+  let last = 0; const T0 = performance.now();
+  const tick = now => { requestAnimationFrame(tick); if(document.hidden || now - last < 100) return; last = now; draw((now - T0) / 1000); link.href = cv.toDataURL('image/png'); };
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
