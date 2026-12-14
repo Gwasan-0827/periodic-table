@@ -6502,7 +6502,8 @@ const CHANGELOG = [
     "커피(CoFFe)를 바나나 친구들이 있는 말장난 칸으로 옮기고, 그 자리에 팔각 향 분자 아네톨 추가",
     "폰에서 오비탈 뷰어 「볼륨」 보기가 버벅이던 것 고침 (원소 정보 오비탈처럼 가볍게 그리고, 그래도 느리면 알아서 더 가볍게)",
     "오비탈 뷰어 「볼륨」 보기를 폰에서 한 번 더 가볍게 (그리는 횟수·계산 단계를 줄이고, 느리면 더 많이 낮춤)",
-    "분자 크게 보기에서 아래 버튼 줄이 보기 탭(막대-공·공간 채움…) 위에 겹쳐 있던 것 고침"],
+    "분자 크게 보기에서 아래 버튼 줄이 보기 탭(막대-공·공간 채움…) 위에 겹쳐 있던 것 고침",
+    "막대-공 모형의 결합 색이 이제 양쪽 원자 색을 그대로 따라가요 (탄소 쪽이 더 이상 밝게 바뀌지 않음)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6713,7 +6714,8 @@ const CHANGELOG = [
     "Moved CoFFe to the Puns tab with BaNaNa and friends, and added anethole, the smell of star anise, in its place",
     "Fixed the orbital viewer Volume mode lagging on phones (lighter rendering like the element-info orbitals, and it lightens itself further if still slow)",
     "Made the orbital viewer Volume mode even lighter on phones (fewer frames and ray steps, scaling down further when slow)",
-    "Fixed the button row overlapping the view tabs (ball-and-stick, space-filling…) in the molecule big view"],
+    "Fixed the button row overlapping the view tabs (ball-and-stick, space-filling…) in the molecule big view",
+    "Ball-and-stick bonds now use the exact colours of the atoms on each end (no more lightened carbon)"],
     },
   },
   {
@@ -70654,7 +70656,7 @@ body.w95 .fg2-v,body.w95 .fg2-cv{border-radius:0}
   const lift = h => { const m = String(h).match(/^#?([0-9a-f]{6})$/i); if(!m) return h; const c = [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16));
     const L = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, k = L < .55 ? .55 - L * .6 : .12;   // 어두운 색(탄소 등)은 배경에 묻히니 밝게
     return 'rgb(' + c.map(v => Math.round(v + (255 - v) * k)).join(',') + ')'; };
-  const col = s => { let c; try{ c = rxCpk(s); }catch(e){ c = '#a5b0c2'; } return { base: lift(c) }; };
+  const col = s => { let c; try{ c = rxCpk(s); }catch(e){ c = '#a5b0c2'; } return { base: c }; };   // b1066 (과산 「결합색은 자기 원자색 따라가야」): lift(밝게) 빼고 원자색 그대로. 안 보이는 건 어두운 테두리·광택 줄이 맡음
   const skip = m => !m || m.stick || m.fill || (m.crystal && (m.bonds || []).length > 320) || m.faint || m.rods || m.polys || m.mesh || m.tiles || m.glyphs || m.liquid || m.kin || !m.lines || !m.lines.length;
   const _mount = rxMount;
   rxMount = function(model, svgEl){
@@ -75526,6 +75528,7 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
   d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
 })();
 </script>
+
 
 
 
