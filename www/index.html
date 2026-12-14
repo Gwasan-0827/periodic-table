@@ -6446,7 +6446,8 @@ const CHANGELOG = [
     "「핵융합」을 도감에서 뺐어요 (물질이 아니라 반응이라서). 수소 + 헬륨은 이제 우주 최초의 분자 HeH⁺이고, 번쩍 효과도 그쪽으로 옮겼어요. 도감 1000종",
     "「터져서 없어짐 · 수고하세요」는 이제 물 폭발 시리즈(나트륨 · 칼륨 · 루비듐 · 세슘 + 물)에만 떠요",
     "「녹아내리는 세슘」 · 「리튬 덴드라이트」가 「가상 결과」로 뜨던 것 고침 (이제 원소, 「경고용」 꼬리표 대신 위험 표시)",
-    "녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」 (세슘은 광물이 아니라서)"],
+    "녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」 (세슘은 광물이 아니라서)",
+    "오스뮴 결정 탭 이름도 「광물」 → 「결정」"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6609,7 +6610,8 @@ const CHANGELOG = [
     "Removed Nuclear fusion from the codex (it is a reaction, not a substance). Hydrogen + helium is now HeH⁺, the first molecule in the universe, and it inherits the flash. Codex: 1000 substances",
     "The BLEW UP. GONE. stamp now only shows for the water-explosion series (sodium, potassium, rubidium, caesium + water)",
     "Fixed Melting caesium and Lithium dendrite showing as Just for fun (now Element, with a real hazard label instead of the Warning only tag)",
-    "Melting caesium ampoule tab renamed from Mineral to Sample (caesium is not a mineral)"],
+    "Melting caesium ampoule tab renamed from Mineral to Sample (caesium is not a mineral)",
+    "Osmium crystal tab renamed from Mineral to Crystal"],
     },
   },
   {
@@ -74637,18 +74639,19 @@ void main(){
 })();
 </script>
 <script>
-/* CSTAB 4.7.5 (과산 '세슘은 광물이 아니라 샘플'): 녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」 */
+/* CSTAB 4.7.5 (과산 '세슘은 광물이 아니라 샘플'): 녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」, 오스뮴 결정 → 「결정」 */
 (function(){
   try{ Object.assign(RXT.ko, { rxTabSample:'샘플' }); Object.assign(RXT.en, { rxTabSample:'Sample' }); }catch(e){}
-  const SAMPLE = new Set(['녹아내리는 세슘']);
+  const SAMPLE = new Set(['녹아내리는 세슘']), XTAL = new Set(['오스뮴 결정']);
   const fix = () => { try{
     const tm = document.getElementById('mTabMin');
-    if(tm && RX && SAMPLE.has(RX.raw) && tm.dataset.v === 'min') tm.textContent = rt('rxTabSample');
+    if(tm && RX && tm.dataset.v === 'min'){ if(SAMPLE.has(RX.raw)) tm.textContent = rt('rxTabSample'); else if(XTAL.has(RX.raw)) tm.textContent = rt('rxTabCrystal'); }
   }catch(e){} };
   const _r = rxRender;
   rxRender = function(){ const r = _r.apply(this, arguments); fix(); return r; };
-  window.RX_TAB_SAMPLE = SAMPLE;
+  window.RX_TAB_SAMPLE = SAMPLE; window.RX_TAB_XTAL = XTAL;
 })();
 </script>
+
 </body>
 </html>
