@@ -555,7 +555,9 @@ function upload(){
     setTimeout(() => { if(tk === busyTk) $('busy').classList.remove('on'); }, Math.max(0, 500 - (performance.now() - t0))); dirty = true; info();
   }, 20);
 }
-function resize(){ const d = Math.min(2, devicePixelRatio || 1) * (st.vol && vpr ? .85 : 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
+// VOLPERF b1060: 폰(가로 700 미만)에서 볼륨은 페테 원소 정보 오비탈처럼 화면 배율 1부터 시작, 계속 느리면 .6까지 자동으로 낮춤
+let VQ = 1, volSlow = 0;
+function resize(){ const d = st.vol && vpr ? (innerWidth < 700 ? VQ : Math.min(2, devicePixelRatio || 1) * .85) : Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
@@ -585,7 +587,8 @@ function nucUI(){
   nb.addEventListener('click', e => { e.stopPropagation(); nucHover = !nucHover; nucUI(); }); }
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - lastT) / 1000 || 0); lastT = now;
+  const rdt = (now - lastT) / 1000 || 0, dt = Math.min(.05, rdt); lastT = now;
+  if(st.vol && vpr && innerWidth < 700 && !document.hidden && rdt < .5){ volSlow = rdt > .034 ? volSlow + 1 : Math.max(0, volSlow - 1); if(volSlow > 24 && VQ > .6){ VQ = Math.max(.6, VQ - .15); volSlow = 0; dirty = true; } }
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
   resize(); if(!dirty) return; dirty = false; nucUI();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -959,7 +962,7 @@ texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
   window.__faviDraw = draw; window.__faviCv = cv;
   draw(0); link.href = cv.toDataURL('image/png');
   let last = 0; const T0 = performance.now();
-  const tick = now => { requestAnimationFrame(tick); if(document.hidden || now - last < 100) return; last = now; draw((now - T0) / 1000); link.href = cv.toDataURL('image/png'); };
+  const tick = now => { if(window !== window.top) return; requestAnimationFrame(tick); if(document.hidden || now - last < 100) return; last = now; draw((now - T0) / 1000); link.href = cv.toDataURL('image/png'); };
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
 })();
 </script>
