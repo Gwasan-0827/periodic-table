@@ -6464,7 +6464,8 @@ const CHANGELOG = [
     "(앱) 숨은 상상 분자 헴 Hg를 앱에서 뺐어요 (웹 전용 이스터에그로)",
     "숨은 분자 하나 추가: 탄소 39개와 수소 17개로 만드는 세상에서 제일 작은 크리스마스트리",
     "(앱) 커피(CoFFe) TMI 마지막 한 줄 정리",
-    "커피(CoFFe)를 바나나 친구들이 있는 말장난 칸으로 옮기고, 그 자리에 팔각 향 분자 아네톨 추가"],
+    "커피(CoFFe)를 바나나 친구들이 있는 말장난 칸으로 옮기고, 그 자리에 팔각 향 분자 아네톨 추가",
+    "(앱) 오비탈 뷰어를 보는 동안 뒤에 있는 주기율표 화면은 쉬어요 (덜 버벅이고 배터리 아낌)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6645,7 +6646,8 @@ const CHANGELOG = [
     "(App) The hidden imaginary molecule Heme Hg is now web-only",
     "Added a hidden molecule: the world’s smallest Christmas tree, made from 39 carbons and 17 hydrogens",
     "(App) Trimmed the last line of the CoFFe trivia",
-    "Moved CoFFe to the Puns tab with BaNaNa and friends, and added anethole, the smell of star anise, in its place"],
+    "Moved CoFFe to the Puns tab with BaNaNa and friends, and added anethole, the smell of star anise, in its place",
+    "(App) The periodic table behind the orbital viewer now rests while the viewer is open (smoother, saves battery)"],
     },
   },
   {
@@ -75104,6 +75106,39 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
   else EXACT[d.key] = [d.f, d.n, d.raw];
   try{ REC_EN[d.n] = [d.en, d.esub]; RX_SMILES[d.n] = d.smi; RX_TMI[d.n] = d.tk; RX_TMI_EN[d.n] = d.te; RX_DEX_ALIAS[d.n] = 'anethole 아네톨 팔각 스타 아니스 star anise 회향 fennel'; }catch(e){}
   d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
+})();
+</script>
+<style>
+/* ORBPAUSE (앱 전용, b1059): 오비탈 뷰어(#orbFrame)가 열려 있는 동안 뒤에 깔린 페테는 그리지 않음 */
+body.orb-pause > *:not(#orbFrame){visibility:hidden!important}
+body.orb-pause *{animation-play-state:paused!important}
+#orbFrame, #orbFrame *{animation-play-state:running!important}
+</style>
+<script>
+/* ORBPAUSE: requestAnimationFrame 을 잠시 보류 → 닫으면 보류했던 콜백을 다음 프레임에 한꺼번에 다시 돌림 (iframe 쪽 rAF 는 따로라 영향 없음) */
+(() => {
+  const RAF = window.requestAnimationFrame.bind(window), CAF = window.cancelAnimationFrame.bind(window);
+  let paused = false, seq = 1e9; const held = new Map();
+  window.requestAnimationFrame = cb => {
+    if(!paused) return RAF(cb);
+    const id = ++seq; held.set(id, cb); return id;
+  };
+  window.cancelAnimationFrame = id => { if(held.delete(id)) return; CAF(id); };
+  let hideT = 0;
+  const pause = () => {
+    if(paused) return; paused = true;
+    clearTimeout(hideT); hideT = setTimeout(() => { if(paused) document.body.classList.add('orb-pause'); }, 320);
+  };
+  const resume = () => {
+    if(!paused) return; paused = false; clearTimeout(hideT);
+    document.body.classList.remove('orb-pause');
+    const L = [...held.values()]; held.clear();
+    L.forEach(cb => RAF(cb));
+  };
+  window.__ptOrbPause = { pause, resume, get on(){ return paused; } };
+  const check = () => { const f = document.getElementById('orbFrame'); if(f && f.classList.contains('on')) pause(); else resume(); };
+  const mo = new MutationObserver(check);
+  mo.observe(document.body, { childList: true, subtree: false, attributes: true, attributeFilter: ['class'], subtree: true });
 })();
 </script>
 </body>
