@@ -6466,7 +6466,8 @@ const CHANGELOG = [
     "(앱) 커피(CoFFe) TMI 마지막 한 줄 정리",
     "커피(CoFFe)를 바나나 친구들이 있는 말장난 칸으로 옮기고, 그 자리에 팔각 향 분자 아네톨 추가",
     "(앱) 오비탈 뷰어를 보는 동안 뒤에 있는 주기율표 화면은 쉬어요 (덜 버벅이고 배터리 아낌)",
-    "폰에서 오비탈 뷰어 「볼륨」 보기가 버벅이던 것 고침 (원소 정보 오비탈처럼 가볍게 그리고, 그래도 느리면 알아서 더 가볍게)"],
+    "폰에서 오비탈 뷰어 「볼륨」 보기가 버벅이던 것 고침 (원소 정보 오비탈처럼 가볍게 그리고, 그래도 느리면 알아서 더 가볍게)",
+    "(앱) 발열 원인을 찾기 위한 숨은 측정 창 추가"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6649,7 +6650,8 @@ const CHANGELOG = [
     "(App) Trimmed the last line of the CoFFe trivia",
     "Moved CoFFe to the Puns tab with BaNaNa and friends, and added anethole, the smell of star anise, in its place",
     "(App) The periodic table behind the orbital viewer now rests while the viewer is open (smoother, saves battery)",
-    "Fixed the orbital viewer Volume mode lagging on phones (lighter rendering like the element-info orbitals, and it lightens itself further if still slow)"],
+    "Fixed the orbital viewer Volume mode lagging on phones (lighter rendering like the element-info orbitals, and it lightens itself further if still slow)",
+    "(App) Added a hidden performance meter to track down heat"],
     },
   },
   {
@@ -75144,5 +75146,89 @@ body.orb-pause *{animation-play-state:paused!important}
 })();
 </script>
 
+<style>
+/* PERFHUD (앱, b1061): 발열 원인 찾기용 숨은 측정 창. 헤더 제목을 3초 안에 7번 누르면 열림 */
+#ptHud{position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));z-index:2147483647;isolation:isolate;max-width:min(360px,calc(100vw - 12px));
+  background:rgba(4,6,14,.86);color:#d8ddff;border:1px solid rgba(154,168,255,.35);border-radius:10px;padding:7px 9px 8px;
+  font:500 10.5px/1.42 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:hidden;pointer-events:auto;user-select:none}
+#ptHud .phhd{display:flex;gap:8px;align-items:center;margin-bottom:3px;font-weight:800;color:#9aa8ff}
+#ptHud .phhd span{flex:1}
+#ptHud button{font:inherit;color:#d8ddff;background:rgba(154,168,255,.16);border:1px solid rgba(154,168,255,.3);border-radius:6px;padding:1px 7px}
+#ptHud.min .phbd{display:none}
+#ptHud q-v{display:inline!important;position:static!important;margin:0!important;padding:0!important;font:inherit!important;background:none!important;border:0!important}
+#ptHud q-v{color:#fff;font-weight:800}
+#ptHud q-v.w{color:#ffb86b}
+#ptHud q-v.r{color:#ff7b8f}
+</style>
+<script>
+(function(){
+  let taps = [], hud = null, on = false, raf0 = null, gl0 = null, lt = null, timer = 0, probeOn = false;
+  const fnKey = new WeakMap();
+  const keyOf = cb => { let k = fnKey.get(cb); if(!k){ const s = String(cb).replace(/\s+/g, ' '); k = (cb.name || 'anon') + ' ' + s.slice(s.indexOf('{') + 1, s.indexOf('{') + 34).trim(); fnKey.set(cb, k); } return k; };
+  let loops = new Map(), frames = 0, gl = new Map(), ltN = 0, ltMs = 0, t0 = performance.now(), batt = null;
+  function install(){
+    raf0 = window.requestAnimationFrame;
+    window.requestAnimationFrame = function(cb){
+      if(typeof cb !== 'function') return raf0.call(window, cb);
+      const k = keyOf(cb);
+      return raf0.call(window, function(now){ const a = performance.now(); try{ return cb(now); } finally { const d = performance.now() - a, L = loops.get(k) || loops.set(k, { n: 0, ms: 0 }).get(k); L.n++; L.ms += d; } });
+    };
+    gl0 = [];
+    [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(C => { if(!C) return; ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'].forEach(m => {
+      const P = C.prototype, f = P[m]; if(!f) return; gl0.push([P, m, f]);
+      P[m] = function(){ try{ const c = this.canvas, id = (c && (c.id || c.className || '?')) + (c ? ' ' + c.width + 'x' + c.height : ''); gl.set(id, (gl.get(id) || 0) + 1); }catch(e){} return f.apply(this, arguments); };
+    }); });
+    try{ lt = new PerformanceObserver(l => l.getEntries().forEach(e => { ltN++; ltMs += e.duration; })); lt.observe({ entryTypes: ['longtask'] }); }catch(e){ lt = null; }
+    try{ navigator.getBattery && navigator.getBattery().then(b => { batt = b; }); }catch(e){}
+    probeOn = true; const probe = () => { if(!probeOn) return; frames++; raf0.call(window, probe); }; raf0.call(window, probe);
+  }
+  function uninstall(){
+    probeOn = false;
+    if(raf0){ window.requestAnimationFrame = raf0; raf0 = null; }
+    (gl0 || []).forEach(([P, m, f]) => { P[m] = f; }); gl0 = null;
+    try{ lt && lt.disconnect(); }catch(e){} lt = null;
+  }
+  const pad = (s, n) => (s + '').padEnd(n).slice(0, n);
+  function report(){
+    const now = performance.now(), sec = Math.max(.001, (now - t0) / 1000); t0 = now;
+    const fps = frames / sec; frames = 0;
+    const L = [...loops.entries()].map(([k, v]) => [k, v.n / sec, v.ms / sec]).sort((a, b) => b[2] - a[2]); loops = new Map();
+    const js = L.reduce((s, x) => s + x[2], 0);
+    const G = [...gl.entries()].map(([k, v]) => [k, v / sec]).sort((a, b) => b[1] - a[1]); gl = new Map();
+    const gTot = G.reduce((s, x) => s + x[1], 0);
+    let css = 0; try{ css = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.getClientRects().length).length; }catch(e){}
+    const cv = [...document.querySelectorAll('canvas')].filter(c => c.getClientRects().length && getComputedStyle(c).visibility !== 'hidden');
+    const px = cv.reduce((s, c) => s + c.width * c.height, 0);
+    const cls = document.documentElement.classList, b = document.body.classList;
+    const col = (v, w, r) => v >= r ? 'r' : v >= w ? 'w' : '';
+    let h = '';
+    h += `화면 <q-v style="display:inline!important;float:none!important;width:auto!important" class="${col(fps, 45, 90)}">${fps.toFixed(0)}</q-v>fps  상한 ${window.RX_FPS_CAP || '-'}  ${cls.contains('lowpow') ? '저전력' : 'PC모드'}${cls.contains('idle') ? '·쉼' : ''}${b.contains('ovl') ? '·창덮음' : ''}${b.contains('rx-saving') ? '·화면보호' : ''}\n`;
+    h += `JS <q-v style="display:inline!important;float:none!important;width:auto!important" class="${col(js, 120, 300)}">${js.toFixed(0)}</q-v>ms/초 (${(js / 10).toFixed(0)}%)  긴작업 ${(ltN / sec).toFixed(1)}개/초 ${(ltMs / sec).toFixed(0)}ms/초\n`; ltN = 0; ltMs = 0;
+    h += `GL 그리기 <q-v style="display:inline!important;float:none!important;width:auto!important" class="${col(gTot, 300, 1500)}">${gTot.toFixed(0)}</q-v>회/초  CSS애니 ${css}  보이는 캔버스 ${cv.length}개 ${(px / 1e6).toFixed(2)}M픽셀\n`;
+    if(batt) h += `배터리 ${Math.round(batt.level * 100)}%${batt.charging ? ' 충전중' : ''}\n`;
+    h += '── 루프 (ms/초 · 회/초)\n';
+    L.slice(0, 7).forEach(([k, n, ms]) => { h += `<q-v style="display:inline!important;float:none!important;width:auto!important" class="${col(ms, 40, 120)}">${pad(ms.toFixed(1), 6)}${pad(n.toFixed(0), 4)}</q-v>${k.replace(/</g, '&lt;').slice(0, 34)}\n`; });
+    if(G.length){ h += '── GL 캔버스 (그리기/초)\n'; G.slice(0, 4).forEach(([k, v]) => { h += `${pad(v.toFixed(0), 6)}${k.replace(/</g, '&lt;').slice(0, 36)}\n`; }); }
+    const bd = hud.querySelector('.phbd'); if(bd) bd.innerHTML = h.trimEnd();
+  }
+  function open(){
+    if(on) return; on = true; install();
+    hud = document.createElement('div'); hud.id = 'ptHud';
+    hud.innerHTML = '<div class="phhd"><span>발열 측정 (2초마다)</span><button data-a="min">접기</button><button data-a="x">닫기</button></div><div class="phbd">측정 중…</div>';
+    hud.addEventListener('click', e => { const a = e.target.closest('button') && e.target.closest('button').dataset.a; e.stopPropagation();
+      if(a === 'min'){ hud.classList.toggle('min'); e.target.textContent = hud.classList.contains('min') ? '펴기' : '접기'; }
+      if(a === 'x') close(); }, true);
+    document.body.appendChild(hud); t0 = performance.now(); frames = 0; loops = new Map(); gl = new Map();
+    timer = setInterval(report, 2000);
+  }
+  function close(){ if(!on) return; on = false; clearInterval(timer); uninstall(); hud && hud.remove(); hud = null; }
+  window.ptPerfHud = { open, close };
+  document.addEventListener('click', e => {
+    if(!e.target.closest || !e.target.closest('header h1')) return;
+    const n = performance.now(); taps = taps.filter(t => n - t < 3000); taps.push(n);
+    if(taps.length >= 7){ taps = []; on ? close() : open(); }
+  }, true);
+})();
+</script>
 </body>
 </html>
