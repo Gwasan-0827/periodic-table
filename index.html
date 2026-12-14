@@ -6490,7 +6490,8 @@ const CHANGELOG = [
     "세슘-133에 깨알TMI: 시간은 금이 아니라 세슘",
     "질량수 이스터에그 6종(탄소-14 · 산소-18 · 칼슘-48 · 철-56 · 세슘-133 · 납-208)이 이제 원자 하나 대신 3D 원자핵으로 떠요 (끌어서 돌리기). 세슘-133엔 「원자시계」: 9,192,631,770번 세면 = 1초",
     "얼음에 「광물」 탭: 냉동실 각얼음 (가운데 흰 심 + 기포). 결정형 버튼은 원자 탭에서 바뀌어요",
-    "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포"],
+    "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포",
+    "(웹) 네온 카페 메뉴판에 「오비탈 디저트」 8종 (1s 초코볼 ~ 7i 타르트, Gwasan 레시피): 누르면 실제 파동 함수로 그린 오비탈이 돌아가요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6689,7 +6690,8 @@ const CHANGELOG = [
     "Caesium-133 gets a tiny-TMI line (Korean only): time is not gold, it is caesium",
     "The six mass-number easter eggs (C-14, O-18, Ca-48, Fe-56, Cs-133, Pb-208) now show a 3D nucleus instead of a lone atom (drag to rotate). Caesium-133 also gets an Atomic clock: count to 9,192,631,770 and that is one second",
     "Ice gets a Mineral tab: a freezer ice cube (cloudy core + bubbles). The ice-form button switches the atom tab",
-    "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles"],
+    "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles",
+    "(Web) Neon Café menu adds eight Orbital Desserts (1s choco ball to 7i tart, recipes by Gwasan): tap one to see its real wavefunction spinning"],
     },
   },
   {
@@ -72938,6 +72940,13 @@ function rxCsAmp(){
 #neItem h5{margin:4px 0 8px}
 #neItem .ni-ill{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:14px;border:1px dashed rgba(255,143,208,.35);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);color:#c9a9bb;font-size:13px;letter-spacing:.04em;overflow:hidden}
 #neItem .ni-ill img{width:100%;height:100%;object-fit:cover}
+#neItem .ni-ill canvas{width:100%;height:100%;display:block;border-radius:14px}
+#neItem .ni-ill.orb{border-style:solid;border-color:rgba(126,240,255,.25);background:radial-gradient(90% 80% at 50% 45%,#1b1630,#0a0912 75%)}
+#neMenu li:has(.pr)::after{margin-left:8px}
+#neMenu li .pr{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#ffd2bf}
+#neMenu li .ob{font-family:ui-monospace,Menlo,monospace;font-weight:800;margin-right:2px}
+#neMenu .nm-orbnote{font-size:11.5px;color:#8f8aa6;margin:-2px 0 6px;word-break:keep-all}
+#neItem .ni-pr{margin-top:3px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#ffd2bf}
 #neItem .ni-nm{margin-top:14px;font-size:21px;font-weight:800;color:#ffe3d6;text-shadow:0 0 10px rgba(255,110,70,.45)}
 #neItem .ni-sub{margin-top:3px;font-size:12px;color:#b59cab}
 #neItem .ni-d{margin-top:10px;font-size:13.5px;line-height:1.6;color:#e6d8df;word-break:keep-all}
@@ -72952,17 +72961,81 @@ function rxCsAmp(){
       sig: ['SIGNATURE', [['네오네이드', '네온 자체 제작']]],
       neu: { h: 'NEW', nm: '비닐라', sub: '바닐라 밀크셰이크', d: '테이크아웃은 비닐봉지에 담아 드려요.', g: '' },
       menu: ['MENU', [['플루오라이드', '청포도 · 레몬 · 라임', '청포도, 레몬, 라임의 상큼함에 극강의 탄산을 더했습니다. 마시는 순간 전자를 빼앗기는 듯한 기분을 경험해 보세요!', '형석처럼 정팔면체로 깎은 얼음'], ['비스무트 결정 케이크'], ['라듐케이크', '라돈 언니 라듐 콜라보'], ['아스타티네이드'], ['텅스텐 큐브 젤리'], ['허브 롤케이크'], ['옥시데인', '아이스 서비스'], ['드라이아이스', '인 척하는 얼음'], ['소금 큐브', 'NaCl'], ['수은차'], ['나트륨 팝핑캔디'], ['카밀크', 'Ca Milk'], ['형석 젤리'], ['허브녹차'], ['오그 빅 파르페'], ['아르곤 구름 주스'], ['제논 칵테일', '무알콜']]],
+      orb: ['ORBITAL DESSERT', '실제 파동 함수 모양 그대로, 색은 PTOCP (분홍 = 부호 반대)'],
       collab: ['COLLAB', [['멜트다운', '멜티(Ga) 콜라보'], ['오스뮴 큐브', '오스 콜라보'], ['라도네이드', '라돈 콜라보']]], close: '닫기', back: '‹ 메뉴판', ill: '일러스트 준비중...', wait: '메뉴 설명 준비중...' },
     en: { title: 'NEON CAFÉ', sub: 'Inside a ruined cathedral, under the night sky · Anyone is welcome',
       sig: ['SIGNATURE', [['Neonade', 'Neon’s own recipe']]],
       neu: { h: 'NEW', nm: 'Vinylla', sub: 'Vanilla milkshake', d: 'Takeaway comes in a vinyl bag.', g: '' },
       menu: ['MENU', [['Fluoride', 'green grape · lemon · lime', 'The zing of green grape, lemon and lime, topped with ultra-strong fizz. Take a sip and feel like your electrons are being stolen!', 'Ice cut into octahedra, like fluorite'], ['Bismuth crystal cake'], ['Radium cake', 'collab with Radium, Radon’s big sister'], ['Astatinade'], ['Tungsten cube jelly'], ['Herb roll cake'], ['Oxidane', 'served iced'], ['Dry ice', 'actually just ice'], ['Salt cube', 'NaCl'], ['Mercury tea'], ['Sodium popping candy'], ['Ca milk'], ['Fluorite jelly'], ['Herb green tea'], ['Og big parfait'], ['Argon cloud juice'], ['Xenon cocktail', 'alcohol-free']]],
+      orb: ['ORBITAL DESSERT', 'Shaped by real wavefunctions, coloured in PTOCP (pink = opposite sign)'],
       collab: ['COLLAB', [['Meltdown', 'with Melty, Ga'], ['Osmium cube', 'with Os'], ['Radonade', 'with Radon']]], close: 'Close', back: '‹ Menu', ill: 'Illustration coming soon...', wait: 'Description coming soon...' }
   };
   const CAT = '<svg viewBox="0 0 44 40" fill="none" stroke="#ffb59a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36V14L5 4l9 6h16l9-6-3 10v22z"/><path d="M15 21h.01M29 21h.01"/><path d="M19 27l3 2 3-2"/></svg>';
   const OCT = '<svg viewBox="0 0 24 24" fill="none" stroke="#dfe8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.6 13H7.6z"/><path d="M5 8c0-2.5 3-4 7-4s7 1.5 7 4"/><path d="M14 4l2-3"/><path d="M7 13h10"/></svg>';
+  // 오비탈 디저트 (과산 b1046): [오비탈, ko 이름, ko 재료, ko 설명, en 이름, en 재료, en 설명, 가격, n, l, m, 보는 각도, 부호 뒤집기]
+  const ORB = [
+    ['1s', '초코볼', '하늘색 초코 · 팝핑캔디 · 바닐라 아이스크림', '겉은 하늘색 초코, 속은 팝핑캔디랑 바닐라 아이스크림. 1s 오비탈처럼 동글동글한 공 하나예요.', 'Choco ball', 'sky-blue chocolate · popping candy · vanilla ice cream', 'Sky-blue chocolate outside, popping candy and vanilla ice cream inside. One round ball, just like the 1s orbital.', 1000, 1, 0, 0, .35, 0],
+    ['2s', '초코볼 (선택)', '1s 초코볼 + 안쪽 분홍 코팅', '1s 초코볼 안쪽에 분홍 코팅이 한 겹 더 들어가요. 2s는 속에 공 모양 마디가 하나 있어서, 안쪽 공과 바깥 껍질의 부호가 반대거든요.', 'Choco ball (option)', '1s choco ball + inner pink coating', 'The 1s choco ball with an extra pink coating inside. 2s has one spherical node, so the inner ball and the outer shell have opposite signs.', 1000, 2, 0, 0, .35, 1],
+    ['2p', '마카롱', '연두 · 크림 · 분홍', '위는 연두, 가운데는 크림, 아래는 분홍. 크림 자리가 바로 전자가 절대 없는 마디 평면이에요.', 'Macaron', 'lime · cream · pink', 'Lime on top, cream in the middle, pink underneath. The cream sits exactly on the node plane, where the electron never is.', 2000, 2, 1, 0, .25, 0],
+    ['3d', '와플', '노랑 · 분홍', '노랑과 분홍이 번갈아 칠해진 네잎클로버 와플. 3d_xy처럼 네 조각이에요.', 'Waffle', 'yellow · pink', 'A four-leaf clover waffle in alternating yellow and pink, four pieces just like 3d_xy.', 3000, 3, 2, -2, 1.15, 0],
+    ['4f', '코하쿠토', '연보라 · 분홍', '정육면체 꼭짓점 자리에 놓인 코하쿠토 8개. 연보라와 분홍이 번갈아 있어요. 4f_xyz 그대로예요.', 'Kohakutō', 'lilac · pink', 'Eight kohakutō set on the corners of a cube, alternating lilac and pink. Exactly 4f_xyz.', 4000, 4, 3, -2, .42, 0],
+    ['5g', '구미젤리', '민트 · 분홍', '꽃잎 8장이 붙어 있는 구미젤리. 민트와 분홍이 번갈아 있어요.', 'Gummy jelly', 'mint · pink', 'A gummy jelly with eight petals joined together, alternating mint and pink.', 5000, 5, 4, 4, 1.1, 0],
+    ['6h', '카스테라', '살구 · 분홍 · 효모 반죽 · 크림', '살구색과 분홍이 층층이 번갈아 쌓인 카스테라. 안에는 효모 반죽과 크림이 들어 있어요. 6h_z⁵처럼 층층이에요.', 'Castella', 'apricot · pink · yeast dough · cream', 'A castella stacked in alternating apricot and pink layers, with yeast dough and cream inside. Layered just like 6h_z⁵.', 6000, 6, 5, 0, .25, 0],
+    ['7i', '타르트', '미스트 블루 · 분홍 · 초코 꽃잎', '미스트 블루와 분홍 꽃잎 12장으로 꾸민 타르트. 꽃잎은 초코라서 먹을 수 있어요.', 'Tart', 'mist blue · pink · chocolate petals', 'A tart decorated with twelve mist-blue and pink petals. The petals are chocolate, so you can eat them.', 7000, 7, 6, 6, 1.15, 0]
+  ];
+  const LCOL = [[120, 190, 255], [130, 230, 170], [255, 214, 90], [200, 150, 255], [110, 232, 232], [255, 158, 122], [174, 192, 233]], NEG = [255, 120, 160];
+  const won = (v, en) => en ? '₩' + v.toLocaleString('en-US') : v.toLocaleString('ko-KR') + '원';
+  // 수소 오비탈 ψ = R_nl(r) · 실수 구면 조화 함수 (부호까지)
+  function orbFn(n, l, m){
+    const lag = x => { let a = 1, b = 1 + 2 * l + 1 - x; const k = n - l - 1; if(k === 0) return 1; for(let j = 1; j < k; j++){ const c = ((2 * j + 2 * l + 2 - x) * b - (j + 2 * l + 1) * a) / (j + 1); a = b; b = c; } return b; };
+    const R = r => Math.pow(r, l) * Math.exp(-r / n) * lag(2 * r / n);
+    const am = Math.abs(m);
+    const P = x => { let pmm = 1; const s = Math.sqrt(Math.max(0, 1 - x * x)); for(let i = 1; i <= am; i++) pmm *= -(2 * i - 1) * s; if(l === am) return pmm; let p1 = x * (2 * am + 1) * pmm; if(l === am + 1) return p1; let p0 = pmm; for(let ll = am + 2; ll <= l; ll++){ const p2 = (x * (2 * ll - 1) * p1 - (ll + am - 1) * p0) / (ll - am); p0 = p1; p1 = p2; } return p1; };
+    // 99% 반지름
+    let tot = 0; const RS = []; for(let i = 1; i <= 800; i++){ const r = i * .05 * n * n / 4 + .01; const v = r * r * R(r) ** 2; tot += v; RS.push([r, tot]); }
+    let rmax = RS[RS.length - 1][0]; for(const [r, c] of RS) if(c >= tot * .985){ rmax = r; break; }
+    // 표 (빠르게)
+    const NT = 600, RT = new Float32Array(NT + 1), PT = new Float32Array(NT + 1), rm = rmax * 1.5;
+    for(let i = 0; i <= NT; i++){ RT[i] = R(i / NT * rm); PT[i] = P(i / NT * 2 - 1); }
+    const psi = (x, y, z) => { const r = Math.hypot(x, y, z); if(r >= rm) return 0; const ri = r / rm * NT, i0 = ri | 0, f = ri - i0; const rr = RT[i0] + (RT[i0 + 1] - RT[i0]) * f;
+      const ct = r > 1e-6 ? z / r : 1, pi = (ct + 1) / 2 * NT, j0 = Math.min(NT - 1, pi | 0), g = pi - j0; const pp = PT[j0] + (PT[j0 + 1] - PT[j0]) * g;
+      const ph = m === 0 ? 1 : m > 0 ? Math.cos(m * Math.atan2(y, x)) : Math.sin(am * Math.atan2(y, x)); return rr * pp * ph; };
+    return { psi, rmax };
+  }
+  let ORAF = 0;
+  function orbDraw(box, o){
+    const cv = document.createElement('canvas'), W = 120, H = 90, D = 40; box.innerHTML = ''; box.classList.add('orb'); box.appendChild(cv);
+    const off = document.createElement('canvas'); off.width = W; off.height = H; const oc = off.getContext('2d'), img = oc.createImageData(W, H);
+    const F = orbFn(o[8], o[9], o[10]), el = o[11], sg = o[12] ? -1 : 1, cp = LCOL[o[9]];
+    const ext = F.rmax * 1.05; let norm = 0, t0 = performance.now();
+    const red = typeof RX_REDUCED !== 'undefined' && RX_REDUCED;
+    const frame = now => {
+      if(!cv.isConnected){ ORAF = 0; return; }
+      const a = red ? .6 : .6 + (now - t0) * .00035, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(el), se = Math.sin(el);
+      const rx = [ca, sa, 0], f0 = [-sa, ca, 0], fw = [f0[0] * ce, f0[1] * ce, -se], up = [f0[0] * se, f0[1] * se, ce];
+      // 앞에서 뒤로 쌓기 (앞 덩이가 뒤 덩이를 가림 → 부호 색이 섞이지 않음)
+      const sc = ext * 1.15, P = new Float32Array(W * H), N = new Float32Array(W * H), A = new Float32Array(W * H);
+      if(!norm){ let mx = 0; for(let k = 0; k < 4000; k++){ const x = (Math.random() * 2 - 1) * ext, y = (Math.random() * 2 - 1) * ext, z = (Math.random() * 2 - 1) * ext, v = F.psi(x, y, z); if(v * v > mx) mx = v * v; } norm = mx || 1; }
+      const kk = .8 / norm;
+      for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){
+        const sx = (i - W / 2 + .5) / (H / 2) * sc, sy = -(j - H / 2 + .5) / (H / 2) * sc; let p = 0, q = 0, T = 1;
+        for(let k = 0; k < D && T > .02; k++){ const s = (1 - k / (D - 1) * 2) * ext;
+          const x = rx[0] * sx + up[0] * sy - fw[0] * s, y = rx[1] * sx + up[1] * sy - fw[1] * s, z = up[2] * sy - fw[2] * s;
+          const v = F.psi(x, y, z) * sg, a = 1 - Math.exp(-v * v * kk); if(a > 1e-4){ if(v > 0) p += T * a; else q += T * a; T *= 1 - a; } }
+        P[j * W + i] = p; N[j * W + i] = q; A[j * W + i] = 1 - T; }
+      for(let i = 0; i < W * H; i++){ const p = P[i], q = N[i], s = p + q, al = Math.min(1, A[i] * 1.15), w = s > 0 ? p / s : 1, b = .92;
+        img.data[i * 4] = Math.min(255, (cp[0] * w + NEG[0] * (1 - w)) * b); img.data[i * 4 + 1] = Math.min(255, (cp[1] * w + NEG[1] * (1 - w)) * b); img.data[i * 4 + 2] = Math.min(255, (cp[2] * w + NEG[2] * (1 - w)) * b); img.data[i * 4 + 3] = al * 255; }
+      oc.putImageData(img, 0, 0);
+      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if(cv.width !== Math.round(r.width * dpr)){ cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.globalCompositeOperation = 'lighter'; g.drawImage(off, 0, 0, cv.width, cv.height); g.globalAlpha = .3; g.filter = 'blur(' + Math.round(6 * dpr) + 'px)'; g.drawImage(off, 0, 0, cv.width, cv.height); g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.font = `800 ${Math.round(13 * dpr)}px ui-monospace,Menlo,monospace`; g.fillStyle = `rgb(${cp})`; g.fillText(o[0], 10 * dpr, 20 * dpr);
+      ORAF = red ? 0 : requestAnimationFrame(frame);
+    };
+    if(ORAF) cancelAnimationFrame(ORAF); ORAF = requestAnimationFrame(frame);
+  }
   let IT = [];
-  const reg = (sec, nm, sub, d, g) => { IT.push({ sec, nm, sub, d, g }); return IT.length - 1; };
+  const reg = (sec, nm, sub, d, g, orb) => { IT.push({ sec, nm, sub, d, g, orb }); return IT.length - 1; };
   const li = (a, sec) => `<li data-k="${reg(sec, a[0], a[1], a[2], a[3])}"><span>${a[0]}</span>${a[1] ? `<small>${a[1]}</small>` : ''}</li>`;
   const lang = () => (typeof EN === 'function' && EN()) || (typeof LANG !== 'undefined' && LANG === 'en') ? 'en' : 'ko';
   function item(k){
@@ -72973,9 +73046,10 @@ function rxCsAmp(){
     d.innerHTML = `<div class="ni-top"><button type="button" class="ni-back">${T.back}</button><button type="button" class="ni-x" aria-label="${T.close}">×</button></div>
       <h5${pk ? ' class="pk"' : ''}>${it.sec}</h5>
       <div class="ni-ill">${it.img ? `<img src="${it.img}" alt="">` : T.ill}</div>
-      <div class="ni-nm">${it.nm}</div>${it.sub ? `<div class="ni-sub">${it.sub}</div>` : ''}
+      <div class="ni-nm">${it.nm}</div>${it.sub ? `<div class="ni-sub">${it.sub}</div>` : ''}${it.orb ? `<div class="ni-pr">${won(it.orb[7], lang() === 'en')}</div>` : ''}
       ${it.d ? `<div class="ni-d">${it.d}</div>` : `<div class="ni-d wait">${T.wait}</div>`}${it.g ? `<div class="ni-g">${it.g}</div>` : ''}`;
     box.appendChild(d);
+    if(it.orb) try{ orbDraw(d.querySelector('.ni-ill'), it.orb); }catch(_){}
     box.querySelector('.nm-board').classList.add('dim');
     try{ SFX.tick(); }catch(_){}
   }
@@ -72989,6 +73063,7 @@ function rxCsAmp(){
       <h5>${T.sig[0]}</h5><ul>${T.sig[1].map(a => `<li class="nm-sig" data-k="${reg(T.sig[0], a[0], a[1], a[2])}"><span>${a[0]}</span><small>${a[1]}</small></li>`).join('')}</ul>
       <h5 class="pk">${T.neu.h}</h5><div class="nm-new" data-k="${reg(T.neu.h, T.neu.nm, T.neu.sub, T.neu.d, T.neu.g)}"><div class="t">${OCT}${T.neu.nm}<i>NEW</i></div>${T.neu.sub ? `<div class="s">${T.neu.sub}</div>` : ''}<div class="d">${T.neu.d}</div>${T.neu.g ? `<div class="g">${T.neu.g}</div>` : ''}</div>
       <h5>${T.menu[0]}</h5><ul>${T.menu[1].map(a => li(a, T.menu[0])).join('')}</ul>
+      <h5>${T.orb[0]}</h5><div class="nm-orbnote">${T.orb[1]}</div><ul>${ORB.map(o => { const en = lang() === 'en', nm = `${o[0]} ${en ? o[4] : o[1]}`; return `<li data-k="${reg(T.orb[0], nm, en ? o[5] : o[2], en ? o[6] : o[3], '', o)}"><span><b class="ob" style="color:rgb(${LCOL[o[9]]})">${o[0]}</b> ${en ? o[4] : o[1]}</span><span class="pr">${won(o[7], en)}</span></li>`; }).join('')}</ul>
       <h5 class="pk">${T.collab[0]}</h5><ul>${T.collab[1].map(a => li(a, T.collab[0])).join('')}</ul></div>`;
     document.body.appendChild(box);
     box.addEventListener('click', e => {
@@ -75284,6 +75359,7 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
   }catch(e){}
 })();
 </script>
+
 
 </body>
 </html>
