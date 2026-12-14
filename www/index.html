@@ -6456,7 +6456,8 @@ const CHANGELOG = [
     "얼음에 「광물」 탭: 냉동실 각얼음 (가운데 흰 심 + 기포). 결정형 버튼은 원자 탭에서 바뀌어요",
     "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포",
     "(앱) 도감 정리: 이름을 가렸던 약물 3종을 빼고 알칼로이드 3종으로 바꿨어요 (테오필린 · 트리고넬린 · 베르베린). 도감은 그대로 1000종",
-    "테오브로민 깨알TMI: 이름에 브로민이 있지만 브로민은 없어요 (테오브로마 = 신의 음식)"],
+    "테오브로민 깨알TMI: 이름에 브로민이 있지만 브로민은 없어요 (테오브로마 = 신의 음식)",
+    "폰에서 조합 칸 「화학식」을 누르면 키보드가 올라오자마자 창이 닫히던 것 고침"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6629,7 +6630,8 @@ const CHANGELOG = [
     "Ice gets a Mineral tab: a freezer ice cube (cloudy core + bubbles). The ice-form button switches the atom tab",
     "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles",
     "(App) Codex tidy-up: the three name-censored drugs are replaced with three alkaloids (theophylline, trigonelline, berberine). Still 1000 substances",
-    "Theobromine tiny-TMI (Korean only): no bromine despite the name, it comes from Theobroma, food of the gods"],
+    "Theobromine tiny-TMI (Korean only): no bromine despite the name, it comes from Theobroma, food of the gods",
+    "Fixed the Formula box closing the moment the phone keyboard opened"],
     },
   },
   {
@@ -73438,6 +73440,9 @@ void main(){
     const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
     let x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), y = r.top - h - 10;
     if(y < 8) y = r.bottom + 10;
+    // 폰 키보드가 올라와 화면이 줄었거나 버튼이 접혀서 안 보이면 보이는 칸 안으로 (TRAYKB)
+    if(!r.width || y + h > innerHeight - 8) y = Math.max(8, Math.min(y, innerHeight - h - 8));
+    if(!r.width) x = Math.max(8, (innerWidth - w) / 2);
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
   }
   function openF(){
@@ -73479,7 +73484,8 @@ void main(){
   cb.addEventListener('click', e => { e.stopPropagation(); mode === 'r' ? close() : openR(); });
   document.addEventListener('pointerdown', e => { if(pop && !pop.contains(e.target) && e.target !== fb && e.target !== cb && !fb.contains(e.target) && !cb.contains(e.target)) close(); }, true);
   addEventListener('keydown', e => { if(e.key === 'Escape' && pop){ close(); } });
-  addEventListener('resize', close);
+  // TRAYKB: 앱(폰)에서 입력칸을 누르면 키보드 때문에 resize가 와서 창이 바로 닫히던 것 → 닫지 말고 자리만 다시 잡기
+  addEventListener('resize', () => { if(pop) try{ place(mode === 'r' ? cb : fb); }catch(e){} });
   // 언어 바뀌면 글자도
   try{ new MutationObserver(() => lab()).observe(document.getElementById('randBtn'), { childList: true, characterData: true, subtree: true }); }catch(e){}
   window.rxTrayParse = parse;
@@ -74976,5 +74982,6 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 /* THEOBR 4.7.5 (과산 '이녀석 특: 브로민 안들어감' → 깨알TMI): 테오브로민 */
 (function(){ try{ if(typeof RX_TMI2 !== 'undefined' && !RX_TMI2['테오브로민']) RX_TMI2['테오브로민'] = '이름에 브로민이 있지만 브로민(Br)은 하나도 없어요. 카카오나무 학명 테오브로마(Theobroma, 신의 음식)에서 따온 이름이에요.'; }catch(e){} })();
 </script>
+
 </body>
 </html>
