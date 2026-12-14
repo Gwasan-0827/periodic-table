@@ -6454,7 +6454,8 @@ const CHANGELOG = [
     "세슘-133에 깨알TMI: 시간은 금이 아니라 세슘",
     "질량수 이스터에그 6종(탄소-14 · 산소-18 · 칼슘-48 · 철-56 · 세슘-133 · 납-208)이 이제 원자 하나 대신 3D 원자핵으로 떠요 (끌어서 돌리기). 세슘-133엔 「원자시계」: 9,192,631,770번 세면 = 1초",
     "얼음에 「광물」 탭: 냉동실 각얼음 (가운데 흰 심 + 기포). 결정형 버튼은 원자 탭에서 바뀌어요",
-    "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포"],
+    "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포",
+    "(앱) 도감 정리: 이름을 가렸던 약물 3종을 빼고 알칼로이드 3종으로 바꿨어요 (테오필린 · 트리고넬린 · 베르베린). 도감은 그대로 1000종"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6625,7 +6626,8 @@ const CHANGELOG = [
     "Caesium-133 gets a tiny-TMI line (Korean only): time is not gold, it is caesium",
     "The six mass-number easter eggs (C-14, O-18, Ca-48, Fe-56, Cs-133, Pb-208) now show a 3D nucleus instead of a lone atom (drag to rotate). Caesium-133 also gets an Atomic clock: count to 9,192,631,770 and that is one second",
     "Ice gets a Mineral tab: a freezer ice cube (cloudy core + bubbles). The ice-form button switches the atom tab",
-    "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles"],
+    "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles",
+    "(App) Codex tidy-up: the three name-censored drugs are replaced with three alkaloids (theophylline, trigonelline, berberine). Still 1000 substances"],
     },
   },
   {
@@ -74930,5 +74932,43 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 })();
 </script>
 
+<script>
+/* ── APPSWAP3 4.7.5 (앱 전용, 과산 "앱에서 검열 삼인방 없앨까" → 2): 플레이 스토어용으로 코█인 · 카█ · 테트라하이드로칸█비놀을 앱 도감에서 빼고,
+   안전한 알칼로이드 3종(테오필린 · 트리고넬린 · 베르베린)으로 채워서 1000종 유지. 알칼로이드 꼬리표 수도 그대로(11) ── */
+(function(){
+  if(typeof EXACT === 'undefined') return;
+  const OUT = ['코█인', '카█', '테트라하이드로칸█비놀'];
+  Object.keys(EXACT).forEach(k => {
+    const L = RX_ISOMERS[k];
+    if(L) RX_ISOMERS[k] = L.filter(x => !OUT.includes(x[1]));
+    if(EXACT[k] && OUT.includes(EXACT[k][1])){
+      const R = RX_ISOMERS[k];
+      if(R && R.length){ EXACT[k] = R.shift(); if(!R.length) delete RX_ISOMERS[k]; }
+      else delete EXACT[k];
+    }
+  });
+  OUT.forEach(n => { try{ Object.values(RX_TAGSET).forEach(S => S && S.delete && S.delete(n)); }catch(e){} try{ delete RX_SMILES[n]; delete RX_TMI[n]; delete RX_TMI_EN[n]; delete REC_EN[n]; }catch(e){} });
+  const D = [
+    { n: '테오필린', key: 'C7+H8+N4+O2', f: 'C₇H₈N₄O₂', raw: '녹차에 숨어 있는 카페인 동생', en: 'Theophylline', esub: 'Caffeine’s little sibling hiding in tea',
+      smi: 'Cn1c2nc[nH]c2c(=O)n(C)c1=O', tags: ['alka', 'ring', 'food', 'med'],
+      tk: '카페인에서 메틸기 하나가 빠진 모양이에요. 찻잎에 아주 조금 들어 있고, 기관지를 넓혀 줘서 오래전부터 천식약으로 써 왔어요. 테오브로민(초콜릿)과는 메틸기 자리만 다른 형제예요.',
+      te: 'Caffeine with one methyl group missing. Tea leaves contain a little of it, and because it opens up the airways it has long been used as an asthma medicine. It is a sibling of theobromine (chocolate), differing only in where one methyl group sits.' },
+    { n: '트리고넬린', key: 'C7+H7+N1+O2', f: 'C₇H₇NO₂', raw: '커피 볶으면 비타민이 됨', en: 'Trigonelline', esub: 'Roast coffee and it turns into a vitamin',
+      smi: 'C[n+]1cccc(c1)C(=O)[O-]', tags: ['alka', 'ring', 'aro', 'food'],
+      tk: '생 커피콩에 꽤 많이 들어 있는 알칼로이드예요. 커피를 볶으면 일부가 비타민 B3(나이아신)로 바뀌고, 나머지는 볶은 커피 향을 만드는 데 보태요. 그래서 많이 볶을수록 줄어들어요.',
+      te: 'An alkaloid found in good amounts in green coffee beans. Roasting turns part of it into vitamin B3 (niacin), and the rest helps build roasted-coffee aroma, so the darker the roast, the less is left.' },
+    { n: '베르베린', key: 'C20+H18+N1+O4', f: 'C₂₀H₁₈NO₄⁺', raw: '쓴데 노랗고 자외선 받으면 빛남', en: 'Berberine', esub: 'Bitter, yellow, and glows under UV',
+      smi: 'COc1ccc2cc3[n+](cc2c1OC)CCc1cc2OCOc2cc1-3', tags: ['alka', 'ring', 'aro', 'color'],
+      tk: '황련·황벽나무 같은 약초를 노랗게 만드는 알칼로이드예요. 아주 쓰고, 옛날부터 천을 노랗게 물들이는 염료로도 썼어요. 자외선을 비추면 노란빛 형광을 내요.',
+      te: 'The alkaloid that makes herbs like goldthread and the Amur cork tree yellow. It is very bitter and was used for centuries as a yellow dye for cloth. Under UV light it glows with a yellow fluorescence.' }
+  ];
+  D.forEach(d => {
+    if(EXACT[d.key]){ const L = RX_ISOMERS[d.key] = RX_ISOMERS[d.key] || []; if(EXACT[d.key][1] !== d.n && !L.some(x => x[1] === d.n)) L.push([d.f, d.n, d.raw]); }
+    else EXACT[d.key] = [d.f, d.n, d.raw];
+    try{ REC_EN[d.n] = [d.en, d.esub]; RX_SMILES[d.n] = d.smi; RX_TMI[d.n] = d.tk; RX_TMI_EN[d.n] = d.te; RX_DEX_ALIAS[d.n] = d.en.toLowerCase() + ' ' + d.n + ' 알칼로이드 alkaloid'; }catch(e){}
+    d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
+  });
+})();
+</script>
 </body>
 </html>
