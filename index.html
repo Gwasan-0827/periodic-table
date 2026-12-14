@@ -6494,7 +6494,8 @@ const CHANGELOG = [
     "(웹) 네온 카페 메뉴판에 「오비탈 디저트」 8종 (1s 초코볼 ~ 7i 타르트, Gwasan 레시피): 누르면 실제 파동 함수로 그린 오비탈이 돌아가요",
     "새 물질 3종: 테오필린 · 트리고넬린 · 베르베린 (알칼로이드). 도감 1003종",
     "테오브로민 깨알TMI: 이름에 브로민이 있지만 브로민은 없어요 (테오브로마 = 신의 음식)",
-    "폰에서 조합 칸 「화학식」을 누르면 키보드가 올라오자마자 창이 닫히던 것 고침"],
+    "폰에서 조합 칸 「화학식」을 누르면 키보드가 올라오자마자 창이 닫히던 것 고침",
+    "화학식 칸은 영어 자판이 먼저 뜨게, 앱은 키보드가 올라와도 뒤 화면이 찌그러지지 않게"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6697,7 +6698,8 @@ const CHANGELOG = [
     "(Web) Neon Café menu adds eight Orbital Desserts (1s choco ball to 7i tart, recipes by Gwasan): tap one to see its real wavefunction spinning",
     "Three new substances: theophylline, trigonelline, berberine (alkaloids). Codex: 1003 substances",
     "Theobromine tiny-TMI (Korean only): no bromine despite the name, it comes from Theobroma, food of the gods",
-    "Fixed the Formula box closing the moment the phone keyboard opened"],
+    "Fixed the Formula box closing the moment the phone keyboard opened",
+    "The Formula box now opens with an English keyboard, and in the app the screen no longer squashes when the keyboard appears"],
     },
   },
   {
@@ -73850,7 +73852,7 @@ void main(){
   function openF(){
     close(); mode = 'f'; fb.classList.add('on');
     pop = document.createElement('div'); pop.id = 'trayPop';
-    pop.innerHTML = `<h6>${P('화학식으로 담기', 'LOAD A FORMULA')}</h6><div class="tp-row"><input type="text" spellcheck="false" autocomplete="off" placeholder="${P('예: C6H12O6, Ca(OH)2', 'e.g. C6H12O6, Ca(OH)2')}"><button type="button" class="tp-go" disabled>${P('담기', 'Load')}</button></div><div class="tp-pv"></div>`;
+    pop.innerHTML = `<h6>${P('화학식으로 담기', 'LOAD A FORMULA')}</h6><div class="tp-row"><input type="url" inputmode="url" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="${P('예: C6H12O6, Ca(OH)2', 'e.g. C6H12O6, Ca(OH)2')}"><button type="button" class="tp-go" disabled>${P('담기', 'Load')}</button></div><div class="tp-pv"></div>`;
     document.body.appendChild(pop); place(fb);
     const inp = pop.querySelector('input'), go = pop.querySelector('.tp-go'), pv = pop.querySelector('.tp-pv');
     let cur = null;
@@ -75401,6 +75403,7 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 /* THEOBR 4.7.5 (과산 '이녀석 특: 브로민 안들어감' → 깨알TMI): 테오브로민 */
 (function(){ try{ if(typeof RX_TMI2 !== 'undefined' && !RX_TMI2['테오브로민']) RX_TMI2['테오브로민'] = '이름에 브로민이 있지만 브로민(Br)은 하나도 없어요. 카카오나무 학명 테오브로마(Theobroma, 신의 음식)에서 따온 이름이에요.'; }catch(e){} })();
 </script>
+
 
 </body>
 </html>
