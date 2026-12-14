@@ -6489,7 +6489,8 @@ const CHANGELOG = [
     "얼음 종류 배지 「무기 화합물」 → 「광물 표본」 (얼음은 국제광물학회 정식 광물)",
     "세슘-133에 깨알TMI: 시간은 금이 아니라 세슘",
     "질량수 이스터에그 6종(탄소-14 · 산소-18 · 칼슘-48 · 철-56 · 세슘-133 · 납-208)이 이제 원자 하나 대신 3D 원자핵으로 떠요 (끌어서 돌리기). 세슘-133엔 「원자시계」: 9,192,631,770번 세면 = 1초",
-    "얼음에 「광물」 탭: 냉동실 각얼음 (가운데 흰 심 + 기포). 결정형 버튼은 원자 탭에서 바뀌어요"],
+    "얼음에 「광물」 탭: 냉동실 각얼음 (가운데 흰 심 + 기포). 결정형 버튼은 원자 탭에서 바뀌어요",
+    "각얼음을 WebGL로: 하늘빛으로 물든 투명한 얼음, 굴절해서 비치는 구름 같은 흰 심, 반짝이는 기포"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6687,7 +6688,8 @@ const CHANGELOG = [
     "Ice kind badge changed from Inorganic compound to Mineral (ice is an official IMA mineral)",
     "Caesium-133 gets a tiny-TMI line (Korean only): time is not gold, it is caesium",
     "The six mass-number easter eggs (C-14, O-18, Ca-48, Fe-56, Cs-133, Pb-208) now show a 3D nucleus instead of a lone atom (drag to rotate). Caesium-133 also gets an Atomic clock: count to 9,192,631,770 and that is one second",
-    "Ice gets a Mineral tab: a freezer ice cube (cloudy core + bubbles). The ice-form button switches the atom tab"],
+    "Ice gets a Mineral tab: a freezer ice cube (cloudy core + bubbles). The ice-form button switches the atom tab",
+    "The ice cube is now drawn in WebGL: sky-blue transparent ice, a cloudy core seen through refraction, and glinting bubbles"],
     },
   },
   {
@@ -41914,6 +41916,49 @@ vec4 trShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
   C+=G*hal*.12*(1.-A);
   return vec4(C*alpha,A*alpha);
 }
+uniform float ICEC;
+// ── 각얼음(b1045): 과산 ChatGPT IceCube.obj 치수(한 변 2, 모서리 둥글기 .16)를 수식으로. 하늘빛 얼음 몸통(지나간 길이만큼 물듦) + 굴절해서 보이는 흰 심(노이즈 구름) + 기포 11개 ──
+const float IK=70.;
+float icH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float icN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(icH(i),icH(i+vec3(1,0,0)),f.x),mix(icH(i+vec3(0,1,0)),icH(i+vec3(1,1,0)),f.x),f.y),mix(mix(icH(i+vec3(0,0,1)),icH(i+vec3(1,0,1)),f.x),mix(icH(i+vec3(0,1,1)),icH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float icBox(vec3 u){vec3 q=abs(u)-vec3(.84);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.16;}
+float icCore(vec3 u){vec3 q=(u-vec3(-.01,.03,-.03))/vec3(.54,.28,.49);return (length(q)-1.)*.3+(icN(u*5.)-.5)*.16+(icN(u*11.)-.5)*.06;}
+void icB(vec3 c,float r,vec3 o,vec3 d,float tmax,float tr,inout vec3 col,inout float a){
+  vec3 oc=o-c;float b=dot(oc,d),cc=dot(oc,oc)-r*r,h=b*b-cc;if(h<0.)return;float t=-b-sqrt(h);if(t<0.||t>tmax)return;
+  float e=sqrt(max(0.,1.-h/(r*r)));float rim=pow(e,3.);col+=vec3(.95,.98,1.)*(.25+rim*.9)*tr;a+=(.25+rim*.6)*tr;}
+vec4 iceShade(vec3 o,vec3 d,mat3 Mi,vec3 ro){
+  float pxo=1.6/(SC*MAP.z*MAP.w);
+  float bR=1.75*IK;float bb=dot(o,d),bc=dot(o,o)-bR*bR,bd=bb*bb-bc;if(bd<0.)return vec4(0.);
+  float t=max(0.,-bb-sqrt(bd)),t1=-bb+sqrt(bd),hit=-1.,mind=1e9,tm=t;
+  for(int i=0;i<90;i++){float sd=icBox((o+d*t)/IK)*IK;if(sd<mind){mind=sd;tm=t;}if(sd<pxo*.25){hit=t;break;}t+=max(sd,pxo*.35);if(t>t1)break;}
+  float alpha=hit>=0.?1.:1.-smoothstep(0.,pxo*1.6,mind);if(alpha<=0.)return vec4(0.);
+  vec3 P=(o+d*(hit>=0.?hit:tm))/IK;float e=.003;
+  vec3 n=normalize(vec3(icBox(P+vec3(e,0,0))-icBox(P-vec3(e,0,0)),icBox(P+vec3(0,e,0))-icBox(P-vec3(0,e,0)),icBox(P+vec3(0,0,e))-icBox(P-vec3(0,0,e))));
+  vec3 N=normalize(M*n);vec3 V=normalize(ro-(M*(P*IK+OC)));
+  float ndv=max(0.,dot(N,V)),F=.02+.98*pow(1.-ndv,5.);
+  vec3 Env=mix(vec3(.60,.76,.92),cEnv(reflect(-V,N))*vec3(.82,.92,1.06),.7);
+  vec3 H=normalize(L+V);float sp=pow(max(0.,dot(N,H)),90.)*1.2+pow(max(0.,dot(N,H)),12.)*.08;
+  // 굴절해서 속으로
+  vec3 dr=refract(d,n,1./1.31);if(dot(dr,dr)<.01)dr=d;
+  float tt=.04,ex=3.4;for(int i=0;i<48;i++){float sd=-icBox(P+dr*tt);if(sd<.002){ex=tt;break;}tt+=max(sd,.012);if(tt>3.4)break;}
+  // 흰 심 (구름처럼) + 기포
+  vec3 cc=vec3(0.);float ca=0.,tr=1.;
+  for(int i=0;i<36;i++){float s=(float(i)+.5)/36.*ex;vec3 q=P+dr*s;float dc=icCore(q);if(dc<.04){float k=clamp((.04-dc)*7.,0.,1.)*ex/36.*9.;vec3 w=vec3(.93,.96,1.)*(.75+.25*icN(q*14.));cc+=w*k*tr;ca+=k*tr;tr*=1.-min(.95,k);if(tr<.03)break;}}
+  vec3 bc2=vec3(0.);float ba=0.;
+  icB(vec3(-0.490,-0.310,0.265),.044,P,dr,ex,tr,bc2,ba);icB(vec3(-0.395,-0.390,0.370),.019,P,dr,ex,tr,bc2,ba);
+  icB(vec3(0.300,-0.420,-0.425),.037,P,dr,ex,tr,bc2,ba);icB(vec3(0.513,-0.160,0.135),.025,P,dr,ex,tr,bc2,ba);
+  icB(vec3(0.568,0.002,-0.032),.017,P,dr,ex,tr,bc2,ba);icB(vec3(0.330,0.280,0.485),.042,P,dr,ex,tr,bc2,ba);
+  icB(vec3(-0.260,0.346,-0.480),.028,P,dr,ex,tr,bc2,ba);icB(vec3(-0.145,0.277,-0.565),.014,P,dr,ex,tr,bc2,ba);
+  icB(vec3(-0.610,0.123,-0.104),.024,P,dr,ex,tr,bc2,ba);icB(vec3(0.070,-0.279,0.536),.022,P,dr,ex,tr,bc2,ba);
+  icB(vec3(0.050,0.418,-0.237),.019,P,dr,ex,tr,bc2,ba);
+  // 하늘빛: 얼음 속을 지나간 길이만큼
+  float lk=1.-exp(-ex*.75);vec3 tint=mix(vec3(.74,.90,1.),vec3(.36,.68,.98),lk);
+  float edge=pow(1.-ndv,2.)*.35;
+  vec3 inner=tint*(.36+.3*lk)+cc+bc2;float ai=clamp(.16+lk*.26+edge+min(1.,ca)*.85+min(1.,ba)*.5,0.,1.);
+  vec3 C=Env*F*1.15+inner*(1.-F)+vec3(1.)*sp;float A=clamp(F*1.05+ai*(1.-F)+sp,0.,1.);
+  return vec4(C*alpha,A*alpha);
+}
 uniform float JADE;
 // ── 제이드(b872): 살짝 울퉁불퉁한 조약돌을 스피어 트레이싱, 얇은 곳일수록 밝게 비치는 초록 + 솜 같은 결 + 왁스 광택 ──
 float jsd(vec3 p){vec3 q=p/AX;float disp=(vn(q*2.3+7.)-.5)*.07+(vn(q*4.7+3.)-.5)*.025;return (length(q)-1.-disp)*min(AX.x,min(AX.y,AX.z))*.85;}
@@ -41969,6 +42014,7 @@ void main(){
   if(JADE>.5){gl_FragColor=jadeShade(o,d,Mi,ro);return;}
   if(CSAMP>.5){gl_FragColor=csShade(o,d,Mi,ro);return;}
   if(TRIT>.5){gl_FragColor=trShade(o,d,Mi,ro);return;}
+  if(ICEC>.5){gl_FragColor=iceShade(o,d,Mi,ro);return;}
   vec3 os=o/AX,ds=d/AX;
   float a=dot(ds,ds),b=dot(os,ds),c=dot(os,os)-1.;
   float disc=b*b-a*c;
@@ -42040,7 +42086,7 @@ void main(){
       gl.useProgram(prog);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP', 'CSL', 'CSW', 'TRIT', 'TCOL', 'TCOL2'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+      ['R', 'MAP', 'CEN', 'AX', 'M', 'L', 'SC', 'T', 'LOW', 'OC', 'MOON', 'JADE', 'CSAMP', 'CSL', 'CSW', 'TRIT', 'TCOL', 'TCOL2', 'ICEC'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; off(); });
       return true;
     }catch(e){ failed = true; cv = null; gl = null; return false; }
@@ -42097,6 +42143,7 @@ void main(){
     gl.uniform1f(U.JADE, m.jadeGL ? 1 : 0);
     gl.uniform1f(U.CSAMP, m.csGL ? 1 : 0);
     gl.uniform1f(U.TRIT, m.trGL ? 1 : 0);
+    gl.uniform1f(U.ICEC, m.iceGL ? 1 : 0);
     if(m.trGL){ const T = (typeof RX_TRIT !== 'undefined' && (RX_TRIT[RX_TRIT_I] || RX_TRIT[0])) || [0, [90, 240, 150], [220, 255, 225]]; gl.uniform3f(U.TCOL, T[1][0] / 255, T[1][1] / 255, T[1][2] / 255); gl.uniform3f(U.TCOL2, T[2][0] / 255, T[2][1] / 255, T[2][2] / 255); }
     if(m.csGL){ const q = m._csl || [0, 1, 0, -.02, 0, 0]; gl.uniform4f(U.CSL, q[0], q[1], q[2], q[3]); gl.uniform4f(U.CSW, q[4], q[5], 0, 0); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -75215,9 +75262,9 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 (function(){
   if(typeof rxCluster !== 'function' || typeof rxMineral !== 'function') return;
   function rxIceCubeMin(){
-    const mats = [{ c: [196, 228, 252], clear: 0.28 }, { c: [246, 250, 255], clear: 0.5 }, { c: [255, 255, 255], clear: 0.62 }];
+    const mats = [{ c: [170, 214, 250], clear: 0.28 }, { c: [246, 250, 255], clear: 0.5 }, { c: [255, 255, 255], clear: 0.62 }];
     const faces = rxCluster(RX_ICECUBE_V, RX_ICECUBE_F, { seg: 999, mats, noClip: true });
-    return { atoms: [], bonds: [], faces, crystal: true, mineral: true, twoSided: true, tilt: -0.42, yaw0: 0.55, maxScale: 1.15, boxCenter: true, col: '#d6eafa' };
+    return { atoms: [], bonds: [], faces, crystal: true, mineral: true, twoSided: true, opalGL: true, iceGL: true, _oax: { c: [0, 0, 0], a: [72, 72, 72] }, tilt: -0.42, yaw0: 0.55, maxScale: 1.15, boxCenter: true, col: '#d6eafa' };
   }
   const _m = rxMineral;
   rxMineral = function(name){ if(name === '얼음') return rxIceCubeMin(); return _m.apply(this, arguments); };
@@ -75237,5 +75284,6 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
   }catch(e){}
 })();
 </script>
+
 </body>
 </html>
