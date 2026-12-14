@@ -6442,7 +6442,8 @@ const CHANGELOG = [
     "원자 모형: 전자 구름에서 보어 모형으로 바꿀 때 구름이 잠깐 같이 남던 버그 고침",
     "원자 모형: 전자 구름에서 껍질(3d · 4s 등)을 골랐다 풀 때 그 오비탈이 잠깐 남던 버그 고침",
     "도감 완성 보상 「제목 금빛」을 설정 › 화면 탭에서 켜고 끌 수 있어요 (도감을 다 채운 사람에게만 보임)",
-    "원소 색 편집기에 오스뮴(Os) 추가, 실제 색은 청회색"],
+    "원소 색 편집기에 오스뮴(Os) 추가, 실제 색은 청회색",
+    "결과 창: 종류 배지와 이름이 같은 꼬리표는 한 번만 (하이퍼큐베인 「예측 화합물」이 두 번 뜨던 것)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6600,7 +6601,8 @@ const CHANGELOG = [
     "Atom model: fixed the electron cloud lingering for a moment when switching to the Bohr model",
     "Atom model: fixed the chosen subshell orbital (3d, 4s, …) lingering for a moment after deselecting it in the electron cloud",
     "The codex-complete reward Gold title can now be turned on or off in Settings › Display (only shown once your codex is complete)",
-    "Added osmium (Os) to the element colour editor, with a blue-grey real colour"],
+    "Added osmium (Os) to the element colour editor, with a blue-grey real colour",
+    "Result window: a tag with the same name as the kind badge is shown only once (Hypercubane showed Predicted twice)"],
     },
   },
   {
@@ -61441,8 +61443,9 @@ function rxOrgOf(name, formula){
       if(!box){ box = document.createElement('span'); box.id = 'mTagChips'; }
       if(box.parentElement !== row) row.appendChild(box);
       let tg = [];
-      if(ok){ try{ tg = rxDexTagsOf(RX.raw, RX.formula).filter(k => SHOW.includes(k)).slice(0, 2); }catch(_){} }
       const T = rxHazT().tags;
+      // 종류 배지와 같은 이름의 꼬리표는 빼기 (예: 하이퍼큐베인 「예측 화합물」 두 번)
+      if(ok){ try{ tg = rxDexTagsOf(RX.raw, RX.formula).filter(k => SHOW.includes(k) && !(kb && !kb.hidden && T[k] === kb.textContent)).slice(0, 2); }catch(_){} }
       box.innerHTML = tg.map(k => `<div class="rx-kind" style="--tc:${COL[k]}">${T[k]}</div>`).join('');
     }catch(e){}
     return r;
@@ -74603,6 +74606,7 @@ void main(){
   };
 })();
 </script>
+
 
 
 
