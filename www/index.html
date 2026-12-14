@@ -6451,7 +6451,8 @@ const CHANGELOG = [
     "종류 배지 고침: 폴리질소 「합금」 → 「원소」, 생수 「이온」 → 「혼합물」",
     "비스무트 결정 · Ce:YAG는 사람이 키운 결정이라 「광물 표본」 → 「원소」 · 「화합물」, 탭 이름도 「결정」",
     "얼음 종류 배지 「무기 화합물」 → 「광물 표본」 (얼음은 국제광물학회 정식 광물)",
-    "세슘-133에 깨알TMI: 시간은 금이 아니라 세슘"],
+    "세슘-133에 깨알TMI: 시간은 금이 아니라 세슘",
+    "질량수 이스터에그 6종(탄소-14 · 산소-18 · 칼슘-48 · 철-56 · 세슘-133 · 납-208)이 이제 원자 하나 대신 3D 원자핵으로 떠요 (끌어서 돌리기). 세슘-133엔 「원자시계」: 9,192,631,770번 세면 = 1초"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6619,7 +6620,8 @@ const CHANGELOG = [
     "Kind badge fixes: Polymeric nitrogen Alloy to Element, Bottled water Ion to Mixture",
     "Bismuth crystal and Ce:YAG are lab-grown, so they are now Element and Compound instead of Mineral, with a Crystal tab",
     "Ice kind badge changed from Inorganic compound to Mineral (ice is an official IMA mineral)",
-    "Caesium-133 gets a tiny-TMI line (Korean only): time is not gold, it is caesium"],
+    "Caesium-133 gets a tiny-TMI line (Korean only): time is not gold, it is caesium",
+    "The six mass-number easter eggs (C-14, O-18, Ca-48, Fe-56, Cs-133, Pb-208) now show a 3D nucleus instead of a lone atom (drag to rotate). Caesium-133 also gets an Atomic clock: count to 9,192,631,770 and that is one second"],
     },
   },
   {
@@ -74670,6 +74672,183 @@ void main(){
 <script>
 /* CSTIME 4.7.5 (과산 '시간은 금이다' 밈 → 깨알TMI): 세슘-133 */
 (function(){ try{ if(typeof RX_TMI2 !== 'undefined' && !RX_TMI2['세슘-133']) RX_TMI2['세슘-133'] = '시간은 금이 아니라 세슘이에요. 1초 = 세슘-133이 9,192,631,770번 진동하는 시간'; }catch(e){} })();
+</script>
+<style>
+/* ISONUC 4.7.5 (과산 '세슘-133 원자 하나만 나와서 불쌍' → 1·2): 질량수 이스터에그 6종 = 원자핵 3D + 세슘-133 원자시계 */
+#isoOv{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;border-radius:inherit;overflow:hidden;background:radial-gradient(110% 85% at 50% 42%,#141a3a,#070914 72%);touch-action:none}
+#isoOv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#isoOv canvas:active{cursor:grabbing}
+#isoOv .io-top{position:absolute;left:12px;top:10px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#isoOv .io-nm{color:#e6e9ff;font-weight:800;font-size:15px;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#isoOv .io-nm small{display:block;font-weight:600;font-size:12px;color:#9aa3d6;margin-top:2px;word-break:keep-all}
+#isoOv .io-btns{display:flex;gap:6px;pointer-events:auto;flex:none}
+#isoOv .io-btns button{font:inherit;font-size:12px;font-weight:700;height:28px;padding:0 10px;border-radius:9px;border:1px solid rgba(150,160,255,.3);background:rgba(20,24,52,.75);color:#cdd3ff;cursor:pointer}
+#isoOv .io-btns button.on{background:#6b70ff;border-color:#6b70ff;color:#fff}
+#isoOv .io-note{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1.4;color:#7f88bd;padding:0 12px;pointer-events:none;word-break:keep-all}
+#isoOv.cmp .io-nm small,#isoOv.cmp .io-note{display:none}
+#mStage.iso-on #mTabs{visibility:hidden}
+#mStage.iso-on #mTools,#mStage.iso-on .rx-cap,#mStage.iso-on #mMolNote{z-index:6!important}
+</style>
+<script>
+(function(){
+  if(typeof rxToolsHTML !== 'function' || typeof rxTool !== 'function') return;
+  const EN = () => (typeof LANG !== 'undefined' && LANG === 'en');
+  const P = (k, e) => EN() ? e : k;
+  const ISO = {
+    '탄소-14':  { z: 6,  n: 8,   s: 'C',  ko: '방사성 · 반감기 약 5,730년 · 붕괴하면 질소-14', en: 'Radioactive · half-life about 5,730 years · decays to nitrogen-14' },
+    '산소-18':  { z: 8,  n: 10,  s: 'O',  ko: '안정 · 자연 산소의 약 0.2%', en: 'Stable · about 0.2% of natural oxygen' },
+    '칼슘-48':  { z: 20, n: 28,  s: 'Ca', ko: '이중 마법수 (양성자 20 · 중성자 28)', en: 'Doubly magic (20 protons · 28 neutrons)' },
+    '철-56':    { z: 26, n: 30,  s: 'Fe', ko: '핵자 하나당 결합 에너지가 가장 큰 축', en: 'Among the most tightly bound nuclei per nucleon' },
+    '세슘-133': { z: 55, n: 78,  s: 'Cs', ko: '안정 · 자연 세슘의 100%', en: 'Stable · 100% of natural caesium' },
+    '납-208':   { z: 82, n: 126, s: 'Pb', ko: '이중 마법수 (양성자 82 · 중성자 126)', en: 'Doubly magic (82 protons · 126 neutrons)' }
+  };
+  const CLOCK = '세슘-133';
+  const SUP = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  const red = () => (typeof RX_REDUCED !== 'undefined' && RX_REDUCED);
+  let OV = null, raf = 0, MODE = 'nuc', lastRX = null;
+
+  function close(){ if(raf) cancelAnimationFrame(raf); raf = 0; if(OV){ OV.remove(); OV = null; } const st = document.getElementById('mStage'); if(st) st.classList.remove('iso-on'); }
+
+  function build(z, n){
+    const A = z + n, b = Math.pow(.62 / A, 1 / 3), d2 = 2 * b * .98, lim = 1 - b, rnd = () => Math.random() * 2 - 1;
+    const B = [];
+    for(let i = 0; i < A; i++){ let x = rnd(), y = rnd(), w = rnd(); const r = Math.hypot(x, y, w) || 1, s = Math.cbrt(Math.random()) / r * .8; B.push({ k: 0, x: x * s, y: y * s, z: w * s }); }
+    // 양성자는 고르게 섞이게 무작위 자리
+    const idx = B.map((_, i) => i).sort(() => Math.random() - .5); for(let i = 0; i < z; i++) B[idx[i]].k = 1;
+    for(let k = 0; k < 70; k++){
+      for(let i = 0; i < A; i++){ const p = B[i];
+        for(let j = i + 1; j < A; j++){ const q = B[j]; let dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z; const d = Math.hypot(dx, dy, dz) || 1e-4;
+          if(d < d2){ const m = (d2 - d) / d * .5; dx *= m; dy *= m; dz *= m; p.x -= dx; p.y -= dy; p.z -= dz; q.x += dx; q.y += dy; q.z += dz; } }
+        const r = Math.hypot(p.x, p.y, p.z); if(r > lim){ const f = lim / r; p.x *= f; p.y *= f; p.z *= f; } else { p.x *= .995; p.y *= .995; p.z *= .995; } }
+    }
+    return { B, b };
+  }
+
+  function open(mode){
+    const stage = document.getElementById('mStage'); const raw = RX && RX.raw, I = ISO[raw];
+    if(!stage || !I) return;
+    close();
+    MODE = (mode === 'clock' && raw === CLOCK) ? 'clock' : 'nuc';
+    OV = document.createElement('div'); OV.id = 'isoOv'; OV.dataset.raw = raw;
+    const btns = raw === CLOCK ? `<button type="button" data-m="nuc">${P('원자핵', 'Nucleus')}</button><button type="button" data-m="clock">${P('원자시계', 'Atomic clock')}</button>` : '';
+    OV.innerHTML = `<canvas></canvas><div class="io-top"><div class="io-nm"></div><div class="io-btns">${btns}<button type="button" data-x>${P('닫기', 'Close')}</button></div></div><div class="io-note"></div>`;
+    stage.appendChild(OV); stage.classList.add('iso-on');
+    OV.addEventListener('pointerdown', e => e.stopPropagation());
+    OV.querySelector('[data-x]').addEventListener('click', e => { e.stopPropagation(); close(); });
+    OV.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); MODE = b.dataset.m; t0 = performance.now(); sync(); }));
+    const cv = OV.querySelector('canvas'), ctx = cv.getContext('2d');
+    const nuc = build(I.z, I.n);
+    let W = 0, H = 0, dpr = 1, rot = .4, tilt = .35, drag = null, t0 = performance.now(), Y0 = 40, Y1 = 200;
+    const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr); };
+    // 아래 한줄평 칸·도구 줄 위까지만 덮기
+    const fit = () => { try{
+      const sr = stage.getBoundingClientRect(), cap = stage.querySelector('.rx-cap');
+      let bot = 0; if(cap && cap.offsetParent){ const cr = cap.getBoundingClientRect(); if(cr.height && cr.top > sr.top + sr.height * .5) bot = Math.max(0, sr.bottom - cr.top + 4); }
+      OV.style.bottom = bot + 'px';
+      const tl = stage.querySelector('#mTools'); const tr = tl && tl.getBoundingClientRect();
+      const ob = sr.bottom - bot, nb = tr && tr.height && tr.top < ob ? ob - tr.top + 6 : 8;
+      OV.classList.toggle('cmp', OV.getBoundingClientRect().height < 330);
+      const nt = OV.querySelector('.io-note'); nt.style.bottom = nb + 'px';
+      const oh = OV.getBoundingClientRect().height; Y0 = OV.querySelector('.io-top').offsetHeight + 14; Y1 = Math.max(Y0 + 60, oh - nb - (nt.offsetHeight || 0) - 6);
+    }catch(e){} };
+    function sync(){
+      if(!OV) return;
+      OV.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
+      const A = I.z + I.n;
+      OV.querySelector('.io-nm').innerHTML = MODE === 'clock'
+        ? `${P('세슘 원자시계', 'Caesium atomic clock')}<small>${P('마이크로파 9.19 GHz · 바깥 전자가 두 상태를 오감', '9.19 GHz microwaves · outer electron flips between two states')}</small>`
+        : `${SUP(A)}${I.s} ${P('원자핵', 'nucleus')}<small>${P('양성자', 'protons')} ${I.z} · ${P('중성자', 'neutrons')} ${I.n} · ${P(I.ko, I.en)}</small>`;
+      OV.querySelector('.io-note').textContent = MODE === 'clock'
+        ? P('진짜로는 이게 딱 1초 동안 일어나요. 여기선 5초로 늘려서 보여 주는 중', 'In reality this all happens in exactly one second. Stretched to five here')
+        : P('끌어서 돌려 보기 · 실제 핵은 원자보다 약 10만 배 작아요 · 구슬 색은 구분용', 'Drag to rotate · a real nucleus is about 100,000 times smaller than its atom · colours are just labels');
+      fit();
+    }
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, r: rot, t: tilt }; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+    cv.addEventListener('pointermove', e => { if(!drag) return; rot = drag.r + (e.clientX - drag.x) * .01; tilt = Math.max(-1.4, Math.min(1.4, drag.t + (e.clientY - drag.y) * .01)); });
+    const up = () => { drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+    function drawNuc(g){
+      const cx = W / 2, cy = (Y0 + Y1) / 2, R = Math.min(W * .3, (Y1 - Y0) * .46), br = nuc.b * R * 1.08;
+      const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6); gl.addColorStop(0, 'rgba(143,155,255,.18)'); gl.addColorStop(1, 'rgba(143,155,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+      if(!drag && !red()) rot += .005;
+      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+      nuc.B.map(o => { const x1 = o.x * cr + o.z * sr, z1 = -o.x * sr + o.z * cr, y2 = o.y * ct - z1 * st, z2 = o.y * st + z1 * ct; return { k: o.k, x: cx + x1 * R, y: cy + y2 * R, z: z2 }; })
+        .sort((a, q) => a.z - q.z).forEach(p => {
+          const sh = .62 + .38 * (p.z + 1) / 2, r = br * (.92 + .1 * (p.z + 1) / 2);
+          const col = (p.k ? [255, 107, 107] : [201, 206, 214]).map(v => Math.round(v * (.7 + .3 * sh)));
+          if(window.rxGlassBall) rxGlassBall(g, p.x, p.y, r, col, 1);
+          else { g.globalAlpha = .75; g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); g.globalAlpha = 1; }
+        });
+    }
+
+    const TOT = 9192631770, DUR = 5000, HOLD = 2600;
+    function drawClock(g, now){
+      const hh = Y1 - Y0, fs = Math.max(16, Math.min(32, W * .062, hh * .14)), R = Math.min(W * .17, (hh - fs * 2.6) * .42);
+      const cx = W / 2, cy = Y0 + R * 1.1, ty = cy + R * 1.2 + fs;
+      let t = red() ? DUR : (now - t0) % (DUR + HOLD), p = Math.min(1, t / DUR);
+      const done = t >= DUR, cnt = Math.round(TOT * (1 - Math.pow(1 - p, 3)));
+      // 마이크로파 (원자 뒤로 지나감)
+      const ph = now * .012, amp = R * .32;
+      g.lineWidth = 2; g.strokeStyle = 'rgba(116,192,252,.55)'; g.beginPath();
+      for(let x = 0; x <= W; x += 3){ const y = cy + Math.sin(x * .045 - ph) * amp * (.55 + .45 * Math.sin(x / W * Math.PI)); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+      // 세슘 원자: 바깥 전자 구름이 두 상태 사이를 깜빡이며 오감
+      const fl = done ? 1 : .5 + .5 * Math.sin(now * .03), c1 = [116, 192, 252], c2 = [91, 255, 167];
+      const col = c1.map((v, i) => Math.round(v + (c2[i] - v) * fl));
+      const cl = g.createRadialGradient(cx, cy, R * .05, cx, cy, R * 1.15);
+      cl.addColorStop(0, `rgba(${col},.55)`); cl.addColorStop(.55, `rgba(${col},.22)`); cl.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = cl; g.beginPath(); g.arc(cx, cy, R * 1.15, 0, 7); g.fill();
+      g.strokeStyle = `rgba(${col},.5)`; g.lineWidth = 1.5; g.setLineDash([4, 6]); g.beginPath(); g.arc(cx, cy, R * (.86 + .06 * fl), 0, 7); g.stroke(); g.setLineDash([]);
+      if(window.rxGlassBall) rxGlassBall(g, cx, cy, Math.max(5, R * .14), [255, 214, 120], 1);
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.font = `800 ${Math.max(12, R * .24)}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffe8a8'; g.fillText('Cs', cx, cy - R * .3);
+      // 카운터 + 「번 진동 = 1초」
+      g.font = `800 ${fs}px ui-monospace,Menlo,monospace`; g.fillStyle = '#eef1ff';
+      g.fillText(cnt.toLocaleString('en-US'), cx, ty);
+      const f2 = Math.max(12, fs * .5), l2 = ty + f2 * 1.6, a = P('번 진동', 'oscillations '), b = P('  = 1초', ' = 1 s');
+      g.font = `700 ${f2}px system-ui,sans-serif`;
+      const wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = cx - (wa + (done ? wb : 0)) / 2;
+      g.textAlign = 'left'; g.fillStyle = '#8f98cc'; g.fillText(a, x0, l2);
+      if(done){
+        const k = red() ? 1 : Math.min(1, (t - DUR) / 260), sc = 1 + (1 - k) * 1.4;
+        g.save(); g.translate(x0 + wa + wb / 2, l2 - f2 * .35); g.scale(sc, sc); g.globalAlpha = k;
+        g.font = `900 ${f2 * 1.25}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5bffa7'; g.fillText(b, 0, 0); g.restore(); g.globalAlpha = 1;
+      }
+      g.textAlign = 'center';
+    }
+
+    size(); sync();
+    const loop = now => {
+      if(!OV || !OV.isConnected || !(RX && ISO[RX.raw] === I)){ close(); return; }
+      const r = cv.getBoundingClientRect(); if(Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1){ size(); fit(); }
+      if(W > 0){ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); MODE === 'clock' ? drawClock(ctx, now) : drawNuc(ctx); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  const IC_N = '<svg class="rx-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="10" r="3.2"/><circle cx="15" cy="10" r="3.2"/><circle cx="12" cy="15" r="3.2"/></svg>';
+  const IC_C = '<svg class="rx-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
+  const _html = rxToolsHTML;
+  rxToolsHTML = function(){
+    let h = _html.apply(this, arguments);
+    const raw = RX && RX.raw;
+    if(!ISO[raw]){ close(); lastRX = RX; return h; }
+    const b = (act, ic, lab) => `<button type="button" class="rtool" data-act="${act}" title="${lab}" aria-label="${lab}"><span aria-hidden="true">${ic}</span><em>${lab}</em></button>`;
+    h += b('isonuc', IC_N, P('원자핵', 'Nucleus'));
+    if(raw === CLOCK) h += b('csclock', IC_C, P('원자시계', 'Atomic clock'));
+    // 새 결과로 열릴 때마다 원자핵을 자동으로 띄움 (원자 하나만 덩그러니 있지 않게)
+    if(RX !== lastRX){ lastRX = RX; setTimeout(() => { if(RX && ISO[RX.raw] && (!OV || OV.dataset.raw !== RX.raw)) open('nuc'); }, 60); }
+    return h;
+  };
+  const _tool = rxTool;
+  rxTool = function(act){
+    if(act === 'isonuc'){ if(OV && MODE === 'nuc') close(); else open('nuc'); return; }
+    if(act === 'csclock'){ if(OV && MODE === 'clock') close(); else open('clock'); return; }
+    return _tool.apply(this, arguments);
+  };
+  window.rxIsoNuc = open;
+})();
 </script>
 </body>
 </html>
