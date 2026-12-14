@@ -6447,7 +6447,8 @@ const CHANGELOG = [
     "「터져서 없어짐 · 수고하세요」는 이제 물 폭발 시리즈(나트륨 · 칼륨 · 루비듐 · 세슘 + 물)에만 떠요",
     "「녹아내리는 세슘」 · 「리튬 덴드라이트」가 「가상 결과」로 뜨던 것 고침 (이제 원소, 「경고용」 꼬리표 대신 위험 표시)",
     "녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」 (세슘은 광물이 아니라서)",
-    "오스뮴 결정 탭 이름도 「광물」 → 「결정」"],
+    "오스뮴 결정 탭 이름도 「광물」 → 「결정」",
+    "종류 배지 고침: 폴리질소 「합금」 → 「원소」, 생수 「이온」 → 「혼합물」"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6611,7 +6612,8 @@ const CHANGELOG = [
     "The BLEW UP. GONE. stamp now only shows for the water-explosion series (sodium, potassium, rubidium, caesium + water)",
     "Fixed Melting caesium and Lithium dendrite showing as Just for fun (now Element, with a real hazard label instead of the Warning only tag)",
     "Melting caesium ampoule tab renamed from Mineral to Sample (caesium is not a mineral)",
-    "Osmium crystal tab renamed from Mineral to Crystal"],
+    "Osmium crystal tab renamed from Mineral to Crystal",
+    "Kind badge fixes: Polymeric nitrogen Alloy to Element, Bottled water Ion to Mixture"],
     },
   },
   {
@@ -74649,9 +74651,13 @@ void main(){
   }catch(e){} };
   const _r = rxRender;
   rxRender = function(){ const r = _r.apply(this, arguments); fix(); return r; };
+  // 종류 배지 바로잡기: 폴리질소 'cg-N'의 하이픈이 합금 규칙에, 생수 'Ca²⁺'가 이온 규칙에 걸렸음
+  const KFIX = { '폴리질소': 'kElem', '생수': 'kMix' };
+  try{ const _k = rxKindOf; rxKindOf = function(name, formula, kind){ if(kind !== 'fail' && KFIX[name]) return KFIX[name]; return _k.apply(this, arguments); }; }catch(e){}
   window.RX_TAB_SAMPLE = SAMPLE; window.RX_TAB_XTAL = XTAL;
 })();
 </script>
+
 
 </body>
 </html>
