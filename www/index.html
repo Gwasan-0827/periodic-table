@@ -6449,7 +6449,8 @@ const CHANGELOG = [
     "녹아내리는 세슘 앰풀 탭 이름 「광물」 → 「샘플」 (세슘은 광물이 아니라서)",
     "오스뮴 결정 탭 이름도 「광물」 → 「결정」",
     "종류 배지 고침: 폴리질소 「합금」 → 「원소」, 생수 「이온」 → 「혼합물」",
-    "비스무트 결정 · Ce:YAG는 사람이 키운 결정이라 「광물 표본」 → 「원소」 · 「화합물」, 탭 이름도 「결정」"],
+    "비스무트 결정 · Ce:YAG는 사람이 키운 결정이라 「광물 표본」 → 「원소」 · 「화합물」, 탭 이름도 「결정」",
+    "얼음 종류 배지 「무기 화합물」 → 「광물 표본」 (얼음은 국제광물학회 정식 광물)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6615,7 +6616,8 @@ const CHANGELOG = [
     "Melting caesium ampoule tab renamed from Mineral to Sample (caesium is not a mineral)",
     "Osmium crystal tab renamed from Mineral to Crystal",
     "Kind badge fixes: Polymeric nitrogen Alloy to Element, Bottled water Ion to Mixture",
-    "Bismuth crystal and Ce:YAG are lab-grown, so they are now Element and Compound instead of Mineral, with a Crystal tab"],
+    "Bismuth crystal and Ce:YAG are lab-grown, so they are now Element and Compound instead of Mineral, with a Crystal tab",
+    "Ice kind badge changed from Inorganic compound to Mineral (ice is an official IMA mineral)"],
     },
   },
   {
@@ -74654,11 +74656,12 @@ void main(){
   const _r = rxRender;
   rxRender = function(){ const r = _r.apply(this, arguments); fix(); return r; };
   // 종류 배지 바로잡기: 폴리질소 'cg-N'의 하이픈이 합금 규칙에, 생수 'Ca²⁺'가 이온 규칙에 걸렸음
-  const KFIX = { '폴리질소': 'kElem', '생수': 'kMix', '비스무트 결정': 'kElem', 'Ce:YAG': 'kComp' };  // 비스무트 결정·Ce:YAG는 사람이 키운 결정이라 광물 표본 아님
+  const KFIX = { '폴리질소': 'kElem', '생수': 'kMix', '비스무트 결정': 'kElem', 'Ce:YAG': 'kComp', '얼음': 'kMin' };  // 얼음은 IMA 정식 광물  // 비스무트 결정·Ce:YAG는 사람이 키운 결정이라 광물 표본 아님
   try{ const _k = rxKindOf; rxKindOf = function(name, formula, kind){ if(kind !== 'fail' && KFIX[name]) return KFIX[name]; return _k.apply(this, arguments); }; }catch(e){}
   window.RX_TAB_SAMPLE = SAMPLE; window.RX_TAB_XTAL = XTAL;
 })();
 </script>
+
 
 
 
