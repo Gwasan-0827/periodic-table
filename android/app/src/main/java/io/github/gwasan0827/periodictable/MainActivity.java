@@ -2,6 +2,10 @@ package io.github.gwasan0827.periodictable;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
+import android.webkit.WebView;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -28,6 +32,38 @@ public class MainActivity extends BridgeActivity {
         } else {
             c.show(WindowInsetsCompat.Type.systemBars());
         }
+    }
+
+    /* 키보드 (b1052): Capacitor SystemBars가 키보드 높이만큼 화면 아래를 띄워서 웹뷰가 줄어들었음
+       → 화면이 가로로 넓어진 것처럼 바뀌어 레이아웃이 무너짐. 키보드는 웹뷰 위에 덮고(높이 그대로), 키보드 높이만 웹에 알려 줌 (window.__ptKb, 'ptkb' 이벤트) */
+    private int lastKb = -1;
+    private void installInsets() {
+        final View decor = getWindow().getDecorView();
+        ViewCompat.setOnApplyWindowInsetsListener(decor, (v, insets) -> {
+            Insets sb = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean kb = insets.isVisible(WindowInsetsCompat.Type.ime());
+            v.setPadding(sb.left, sb.top, sb.right, sb.bottom);
+            float d = getResources().getDisplayMetrics().density;
+            int kbH = kb ? Math.max(0, Math.round((ime.bottom - sb.bottom) / d)) : 0;
+            if (kbH != lastKb) {
+                lastKb = kbH;
+                try {
+                    WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                    if (wv != null) wv.post(() -> wv.evaluateJavascript("window.__ptKb=" + kbH + ";try{window.dispatchEvent(new Event('ptkb'))}catch(e){}", null));
+                } catch (Exception ignored) {}
+            }
+            return new WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.of(0, 0, 0, 0))
+                .build();
+        });
+        ViewCompat.requestApplyInsets(decor);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        installInsets();
     }
 
     @Override

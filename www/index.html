@@ -6458,7 +6458,8 @@ const CHANGELOG = [
     "(앱) 도감 정리: 이름을 가렸던 약물 3종을 빼고 알칼로이드 3종으로 바꿨어요 (테오필린 · 트리고넬린 · 베르베린). 도감은 그대로 1000종",
     "테오브로민 깨알TMI: 이름에 브로민이 있지만 브로민은 없어요 (테오브로마 = 신의 음식)",
     "폰에서 조합 칸 「화학식」을 누르면 키보드가 올라오자마자 창이 닫히던 것 고침",
-    "화학식 칸은 영어 자판이 먼저 뜨게, 앱은 키보드가 올라와도 뒤 화면이 찌그러지지 않게"],
+    "화학식 칸은 영어 자판이 먼저 뜨게, 앱은 키보드가 올라와도 뒤 화면이 찌그러지지 않게",
+    "다시 고침: 앱은 키보드가 화면을 덮기만 하고(뒤 화면 그대로), 화학식 칸은 한글 자판으로 쳐도 읽어요 (ㅊㅐ2 → CO₂). 소문자만 쳐도 co2 → CO₂, nacl → NaCl"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6633,7 +6634,8 @@ const CHANGELOG = [
     "(App) Codex tidy-up: the three name-censored drugs are replaced with three alkaloids (theophylline, trigonelline, berberine). Still 1000 substances",
     "Theobromine tiny-TMI (Korean only): no bromine despite the name, it comes from Theobroma, food of the gods",
     "Fixed the Formula box closing the moment the phone keyboard opened",
-    "The Formula box now opens with an English keyboard, and in the app the screen no longer squashes when the keyboard appears"],
+    "The Formula box now opens with an English keyboard, and in the app the screen no longer squashes when the keyboard appears",
+    "Fixed again: in the app the keyboard now just covers the screen (nothing squashes), and the Formula box reads Korean-keyboard input too. Lowercase works as well: co2 → CO₂, nacl → NaCl"],
     },
   },
   {
@@ -73395,7 +73397,9 @@ void main(){
     while(i < s.length){
       let sym = null;
       if(cased){ const m = s.slice(i).match(/^([A-Z][a-z]?)/); if(!m) return null; sym = m[1]; if(!SYM[sym] && sym.length === 2 && SYM[sym[0]]) sym = sym[0]; }
-      else { const two = s.slice(i, i + 2), cap = x => x[0].toUpperCase() + x.slice(1); if(two.length === 2 && /^[a-z]{2}$/.test(two) && SYM[cap(two)]) sym = cap(two); else if(/[a-z]/.test(s[i]) && SYM[s[i].toUpperCase()]) sym = s[i].toUpperCase(); else return null; }
+      else { const two = s.slice(i, i + 2), cap = x => x[0].toUpperCase() + x.slice(1), C1 = 'hcno', nx = s[i + 1];
+        // 소문자만이면 헷갈림(co = CO? Co?) → H·C·N·O 다음에 H·C·N·O·숫자·끝이 오면 한 글자로 (co2 → CO₂, oh → OH, nacl → NaCl, cu → Cu)
+        if(C1.includes(s[i]) && (!nx || /\d/.test(nx) || C1.includes(nx))) sym = s[i].toUpperCase(); else if(two.length === 2 && /^[a-z]{2}$/.test(two) && SYM[cap(two)]) sym = cap(two); else if(/[a-z]/.test(s[i]) && SYM[s[i].toUpperCase()]) sym = s[i].toUpperCase(); else return null; }
       if(!SYM[sym]) return null;
       i += sym.length;
       const d = s.slice(i).match(/^\d+/); const n = d ? +d[0] : 1; if(d) i += d[0].length;
@@ -73443,10 +73447,22 @@ void main(){
     let x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), y = r.top - h - 10;
     if(y < 8) y = r.bottom + 10;
     // 폰 키보드가 올라와 화면이 줄었거나 버튼이 접혀서 안 보이면 보이는 칸 안으로 (TRAYKB)
-    if(!r.width || y + h > innerHeight - 8) y = Math.max(8, Math.min(y, innerHeight - h - 8));
+    const vh = innerHeight - (window.__ptKb || 0);   // 앱: 키보드가 덮는 높이(네이티브가 알려 줌)
+    if(!r.width || y + h > vh - 8) y = Math.max(8, Math.min(y, vh - h - 8));
     if(!r.width) x = Math.max(8, (innerWidth - w) / 2);
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
   }
+  // TRAYKO: 한글 자판 그대로 쳐도 읽기 (두벌식 자리 → 영문, ㅊ6ㅗ12ㅐ6 → c6h12o6). 대소문자는 parse가 소문자만으로도 읽음
+  const KO_KEY = {ㄱ:'r',ㄲ:'R',ㄴ:'s',ㄷ:'e',ㄸ:'E',ㄹ:'f',ㅁ:'a',ㅂ:'q',ㅃ:'Q',ㅅ:'t',ㅆ:'T',ㅇ:'d',ㅈ:'w',ㅉ:'W',ㅊ:'c',ㅋ:'z',ㅌ:'x',ㅍ:'v',ㅎ:'g',
+    ㅏ:'k',ㅐ:'o',ㅑ:'i',ㅒ:'O',ㅓ:'j',ㅔ:'p',ㅕ:'u',ㅖ:'P',ㅗ:'h',ㅘ:'hk',ㅙ:'ho',ㅚ:'hl',ㅛ:'y',ㅜ:'n',ㅝ:'nj',ㅞ:'np',ㅟ:'nl',ㅠ:'b',ㅡ:'m',ㅢ:'ml',ㅣ:'l',
+    ㄳ:'rt',ㄵ:'sw',ㄶ:'sg',ㄺ:'fr',ㄻ:'fa',ㄼ:'fq',ㄽ:'ft',ㄾ:'fx',ㄿ:'fv',ㅀ:'fg',ㅄ:'qt'};
+  const KO_I = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KO_M = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', KO_F = [''].concat('ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'.split(''));
+  const ko2en = s => String(s).replace(/[\uAC00-\uD7A3\u3131-\u318E]/g, ch => {
+    const c = ch.charCodeAt(0);
+    if(c >= 0xAC00 && c <= 0xD7A3){ const i = c - 0xAC00; return (KO_KEY[KO_I[Math.floor(i / 588)]] || '') + (KO_KEY[KO_M[Math.floor(i % 588 / 28)]] || '') + (KO_KEY[KO_F[i % 28]] || ''); }
+    return KO_KEY[ch] || ch;
+  });
+  window.rxKo2En = ko2en;
   function openF(){
     close(); mode = 'f'; fb.classList.add('on');
     pop = document.createElement('div'); pop.id = 'trayPop';
@@ -73455,7 +73471,7 @@ void main(){
     const inp = pop.querySelector('input'), go = pop.querySelector('.tp-go'), pv = pop.querySelector('.tp-pv');
     let cur = null;
     const upd = () => {
-      const q = inp.value.trim(); cur = q ? parse(q) : null;
+      const q = ko2en(inp.value).trim(); cur = q ? parse(q) : null;
       pv.classList.remove('bad');
       if(!q){ pv.textContent = ''; go.disabled = true; return; }
       if(!cur){ pv.textContent = P('화학식을 못 읽었어요', 'Could not read that formula'); pv.classList.add('bad'); go.disabled = true; return; }
@@ -73488,6 +73504,7 @@ void main(){
   addEventListener('keydown', e => { if(e.key === 'Escape' && pop){ close(); } });
   // TRAYKB: 앱(폰)에서 입력칸을 누르면 키보드 때문에 resize가 와서 창이 바로 닫히던 것 → 닫지 말고 자리만 다시 잡기
   addEventListener('resize', () => { if(pop) try{ place(mode === 'r' ? cb : fb); }catch(e){} });
+  addEventListener('ptkb', () => { if(pop) try{ place(mode === 'r' ? cb : fb); }catch(e){} });
   // 언어 바뀌면 글자도
   try{ new MutationObserver(() => lab()).observe(document.getElementById('randBtn'), { childList: true, characterData: true, subtree: true }); }catch(e){}
   window.rxTrayParse = parse;
@@ -74984,6 +75001,7 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 /* THEOBR 4.7.5 (과산 '이녀석 특: 브로민 안들어감' → 깨알TMI): 테오브로민 */
 (function(){ try{ if(typeof RX_TMI2 !== 'undefined' && !RX_TMI2['테오브로민']) RX_TMI2['테오브로민'] = '이름에 브로민이 있지만 브로민(Br)은 하나도 없어요. 카카오나무 학명 테오브로마(Theobroma, 신의 음식)에서 따온 이름이에요.'; }catch(e){} })();
 </script>
+
 
 
 </body>
