@@ -556,8 +556,9 @@ function upload(){
   }, 20);
 }
 // VOLPERF b1060: 폰(가로 700 미만)에서 볼륨은 페테 원소 정보 오비탈처럼 화면 배율 1부터 시작, 계속 느리면 .6까지 자동으로 낮춤
-let VQ = innerWidth < 700 ? .75 : 1, volSlow = 0, lastVol = 0;   // VOLPERF2 b1063: 폰은 .75에서 시작, 광선 단계 110→72, 볼륨은 초당 30번까지
-function resize(){ const d = st.vol && vpr ? (innerWidth < 700 ? VQ : Math.min(2, devicePixelRatio || 1) * .85) : Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
+let VQ = innerWidth < 700 ? .6 : 1, lastVol = 0, volMoveT = 0, volSharp = true, vfN = 0, vt0 = 0, volMoving = false;
+// VOLPERF3 b1067: 폰 볼륨 = 움직이는 동안은 낮은 해상도로 초당 60번(실제 GPU 시간을 재서 10ms 안에 들게 VQ 자동 조절), 멈추면 선명한 한 장(배율 1)
+function resize(){ const d = st.vol && vpr ? (innerWidth < 700 ? (volMoving ? VQ : 1) : Math.min(2, devicePixelRatio || 1) * .85) : Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
@@ -589,12 +590,13 @@ function frame(now){
   requestAnimationFrame(frame);
   const rdt = (now - lastT) / 1000 || 0, dt = Math.min(.05, rdt); lastT = now;
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
-  if(st.vol && vpr && innerWidth < 700 && dirty && !document.hidden){
-    if(now - lastVol < 31) return;
-    const vdt = (now - lastVol) / 1000; lastVol = now;
-    if(vdt < .5){ volSlow = vdt > .045 ? volSlow + 1 : Math.max(0, volSlow - 1); if(volSlow > 12 && VQ > .45){ VQ = Math.max(.45, VQ - .1); volSlow = 0; } }
-  }
-  resize(); if(!dirty) return; dirty = false; nucUI();
+  if(st.vol && vpr && innerWidth < 700 && !document.hidden){
+    if(dirty && (drag || st.spin || pts.size)) volMoveT = now;
+    const mv = now - volMoveT < 220;
+    if(mv){ volSharp = false; volMoving = true; if(dirty && now - lastVol < 16) return; if(dirty) lastVol = now; }
+    else if(!volSharp){ volSharp = true; volMoving = false; dirty = true; }   // 멈췄으니 선명하게 한 장
+  } else volMoving = false;
+  resize(); if(!dirty) return; dirty = false; nucUI(); vt0 = performance.now();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const asp = cv.width / cv.height, sc = .62 / frameR() * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
   if(st.axes && axReady){ gl.useProgram(apr); gl.disable(gl.BLEND);
@@ -615,6 +617,7 @@ function frame(now){
     gl.uniform3fv(VU.cp, st.phase ? hex(PLUS_()) : one); gl.uniform3fv(VU.cm, st.phase ? hex(minusC()) : one);
     gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
+    if(volMoving && ++vfN % 8 === 0){ gl.finish(); const c = performance.now() - vt0; if(c > 0){ VQ = Math.max(.35, Math.min(.7, VQ * Math.max(.85, Math.min(1.12, Math.sqrt(10 / c))))); } }
     return;
   }
   gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
