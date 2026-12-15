@@ -6477,7 +6477,8 @@ const CHANGELOG = [
     "도감에서 올림피아단 그림이 화면 밖으로 길게 뻗은 줄로 깨져 나오던 것 고침",
     "업적을 다 모았는데도 「조합을 더 해 보면 다음 목표가 떠요」라고 나오던 것 고침 (이제 「전부 모음」, 숨은 업적만 남으면 따로 알려 줘요)",
     "도감에 「숨은 분자」 칸 추가: 조합하면 나오지만 목록엔 없는 분자들을 모아 봐요 (못 찾은 건 ??? + 힌트)",
-    "세슘 앰풀에서 둥근 끝과 몸통이 만나는 자리에 보이던 가는 선 고침"],
+    "세슘 앰풀에서 둥근 끝과 몸통이 만나는 자리에 보이던 가는 선 고침",
+    "세슘-133 TMI에 한 줄: 2030년쯤 1초의 정의가 광격자 시계(스트론튬·이터븀)로 바뀔 수도 있어요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6671,7 +6672,8 @@ const CHANGELOG = [
     "Fixed the Olympiadane thumbnail in the index breaking into long lines shooting off the card",
     "Achievements: no more “mix more for your next goal” after you have collected everything (now shows “All done”, with a separate hint when only secret ones are left)",
     "New “Secrets” tab in the index: molecules you can make that are not on the list (unfound ones show ??? and a hint)",
-    "Fixed the thin seam line where the rounded end meets the body of the caesium ampoule"],
+    "Fixed the thin seam line where the rounded end meets the body of the caesium ampoule",
+    "Caesium-133 trivia: the second may be redefined around 2030 with optical lattice clocks (strontium, ytterbium)"],
     },
   },
   {
@@ -75507,5 +75509,17 @@ window.RX_HIDDEN = window.RX_HIDDEN || [];
 })();
 </script>
 
+<script>
+/* CS2030 (b1072, 과산 광격자 시계 검색 → 「ㅇㅇ」): 세슘-133 TMI에 1초 재정의 한 줄 (BIPM: 2030 CGPM에서 결정 예정, 합의·기준 충족 시) */
+(function(){
+  try{
+    const k = '세슘-133', ko = ' 다만 2030년쯤 1초의 정의가 바뀔 수도 있어요. 레이저로 만든 빛의 격자에 원자를 가둬 가시광선으로 째깍이는 광격자 시계가 세슘 시계보다 훨씬 정확해졌거든요. 그땐 시간이 스트론튬이나 이터븀이 될지도 몰라요.',
+      en = ' The second may be redefined around 2030, though: optical lattice clocks, which trap atoms in a grid of laser light and tick at visible-light frequencies, are now far more precise than caesium clocks. Time might become strontium or ytterbium.';
+    const add = (o, s, mark) => { if(!o || !o[k] || o[k].includes(mark)) return; const i = o[k].search(/ 조합칸에| An easter egg/); o[k] = i > 0 ? o[k].slice(0, i) + s + o[k].slice(i) : o[k] + s; };
+    add(window.RX_TMI || (typeof RX_TMI !== 'undefined' ? RX_TMI : null), ko, '광격자');
+    add(window.RX_TMI_EN || (typeof RX_TMI_EN !== 'undefined' ? RX_TMI_EN : null), en, 'optical lattice');
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
