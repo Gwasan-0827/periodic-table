@@ -6506,7 +6506,8 @@ const CHANGELOG = [
     "막대-공 모형의 결합 색이 이제 양쪽 원자 색을 그대로 따라가요 (탄소 쪽이 더 이상 밝게 바뀌지 않음)",
     "오비탈 뷰어 「볼륨」: 폰에서 돌리는 동안은 가볍게 부드럽게(초당 60번, 폰 성능을 재서 해상도 자동 조절), 멈추면 선명하게 한 장",
     "도감에서 올림피아단 그림이 화면 밖으로 길게 뻗은 줄로 깨져 나오던 것 고침",
-    "업적을 다 모았는데도 「조합을 더 해 보면 다음 목표가 떠요」라고 나오던 것 고침 (이제 「전부 모음」, 숨은 업적만 남으면 따로 알려 줘요)"],
+    "업적을 다 모았는데도 「조합을 더 해 보면 다음 목표가 떠요」라고 나오던 것 고침 (이제 「전부 모음」, 숨은 업적만 남으면 따로 알려 줘요)",
+    "도감에 「숨은 분자」 칸 추가: 조합하면 나오지만 목록엔 없는 분자들을 모아 봐요 (못 찾은 건 ??? + 힌트)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6721,7 +6722,8 @@ const CHANGELOG = [
     "Ball-and-stick bonds now use the exact colours of the atoms on each end (no more lightened carbon)",
     "Orbital viewer Volume on phones: smooth and light while it turns (60 fps, resolution tuned to your phone), then one sharp frame when it stops",
     "Fixed the Olympiadane thumbnail in the index breaking into long lines shooting off the card",
-    "Achievements: no more “mix more for your next goal” after you have collected everything (now shows “All done”, with a separate hint when only secret ones are left)"],
+    "Achievements: no more “mix more for your next goal” after you have collected everything (now shows “All done”, with a separate hint when only secret ones are left)",
+    "New “Secrets” tab in the index: molecules you can make that are not on the list (unfound ones show ??? and a hint)"],
     },
   },
   {
@@ -75546,5 +75548,120 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
 
 
 
+<style>
+/* HIDNAV (b1070): 도감 왼쪽 메뉴에 「숨은 분자」 칸 — 말장난 칸 틀 그대로, 못 찾은 건 ??? + 힌트 */
+#dexPane[data-cur="hid"] > #hidRow{display:block!important}
+body:not(.w95) #dexPane[data-cur="hid"] > .dxh{display:none!important}
+#hidRow{padding:14px 0 0}
+#hidRow .pnrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+#hidRow .pn{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  border:1px dashed rgba(154,168,255,.18);background:repeating-linear-gradient(135deg,rgba(154,168,255,.035) 0 6px,transparent 6px 12px),rgba(8,10,16,.38);transition:transform .18s,border-color .2s,box-shadow .2s}
+#hidRow .pn::after{content:attr(data-no);position:absolute;right:10px;top:10px;font:700 9.5px/1 ui-monospace,monospace;color:rgba(201,208,255,.45)}
+#hidRow .pn.on{cursor:pointer;border-style:solid;border-color:rgba(201,208,255,.28);background:radial-gradient(100% 70% at 50% 0%,rgba(154,168,255,.14),transparent 72%),rgba(8,10,16,.5)}
+#hidRow .pn.on:hover{transform:translateY(-2px);border-color:#c9d0ff;box-shadow:0 8px 22px rgba(154,168,255,.12)}
+#hidRow .pnv{min-height:92px;padding:26px 10px 12px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;border-bottom:1px solid rgba(154,168,255,.1)}
+#hidRow .pnv i{--ec:#9aa8ff;font:600 15px/1 Kanit,system-ui,sans-serif;font-style:normal;min-width:26px;padding:7px 4px 6px;text-align:center;border-radius:6px;
+  color:var(--ec);background:color-mix(in srgb,var(--ec) 14%,rgba(8,10,16,.6));border:1px solid color-mix(in srgb,var(--ec) 45%,transparent)}
+#hidRow .pn:not(.on) .pnv i{color:rgba(201,208,255,.28);background:rgba(154,168,255,.04);border-color:rgba(154,168,255,.14)}
+#hidRow .pnt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+#hidRow .pnw{font:600 17px/1.15 Kanit,system-ui,sans-serif;color:#e8f6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hidRow .pnn{font-size:13px;font-weight:800;word-break:keep-all}
+#hidRow .pns{font-size:11px;line-height:1.45;color:var(--dim);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hidRow .pn:not(.on) .pnw, #hidRow .pn:not(.on) .pnn{color:rgba(201,208,255,.35);letter-spacing:.25em}
+#dexPane.d-anim #hidRow .pn:nth-child(-n+24){animation:dx2In .4s cubic-bezier(.2,1.2,.4,1) both}
+#dexPane.d-anim #hidRow .pn:nth-child(n+7){animation-delay:.06s}
+#dexPane.d-anim #hidRow .pn:nth-child(n+13){animation-delay:.12s}
+@media (max-width:700px){ #hidRow .pnrow{grid-template-columns:1fr 1fr;gap:8px} #hidRow .pnv{min-height:80px;padding:24px 6px 10px} #hidRow .pnv i{min-width:22px;font-size:13px;padding:6px 3px 5px} }
+body.w95 #hidRow .pn{border-radius:0;background:#fff;border:2px solid #808080}
+
+#hidRow .pn{border-color:rgba(125,255,170,.18)}
+#hidRow .pn.on{border-color:rgba(125,255,170,.35);background:radial-gradient(100% 70% at 50% 0%,rgba(125,255,170,.12),transparent 72%),rgba(8,10,16,.5)}
+#hidRow .pn.on:hover{border-color:#9fe3a8;box-shadow:0 8px 22px rgba(125,255,170,.12)}
+#hidRow .pnh{font-size:11.5px;line-height:1.5;color:#9fe3a8;word-break:keep-all}
+#hidRow .pnh b{font-weight:800;margin-right:4px}
+
+</style>
+<script>
+/* HIDNAV (b1070, 과산 「도감에 새 카테고리 만들어서 시크릿(숨은 분자)」 → 새 탭, 못 찾은 건 ???+힌트)
+   새 숨은 분자를 넣으면 RX_HIDDEN 에 { n: 이름, h: [힌트 ko, en] } 하나 추가. 그 판에 EXACT 에 없는 건(앱의 헴 Hg) 자동으로 빠짐 */
+window.RX_HIDDEN = window.RX_HIDDEN || [];
+[
+  { n: '크리스마스센', h: ['탄소로 지은 아주 작은 겨울 장식. 뉴스에 나온 지 얼마 안 됐어요', 'A tiny winter decoration built from carbon. Fresh from the news'] },
+  { n: '헴 Hg', h: ['어느 은빛 소녀의 피. 진짜 피와 거의 같지만 한 칸이 다른 금속이에요', 'The blood of a certain silver girl. Almost real blood, but one metal is swapped'] },
+].forEach(x => { if(!RX_HIDDEN.some(y => y.n === x.n)) RX_HIDDEN.push(x); });
+(function(){
+  if(typeof openDex !== 'function') return;
+  const P = (ko, en) => LANG === 'en' ? en : ko;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const col = s => { try{ return rxColor(s); }catch(e){ return '#9fe3a8'; } };
+  // 숨은 분자는 도감 목록(allEntries/rxEntry)에서 빠져 있으니 EXACT 에서 이름으로 직접 찾음
+  const byName = n => { try{ for(const k in EXACT){ const v = EXACT[k]; if(v && v[1] === n) return { formula: v[0], name: v[1], sub: v[2] || '' }; } }catch(_){} return null; };
+  const list = () => RX_HIDDEN.map(h => { const e = byName(h.n); return e ? { name: h.n, e, h: h.h } : null; }).filter(Boolean);
+  const cnt = L => [L.filter(x => found.has(x.name)).length, L.length];
+  function hero(got, tot){
+    const R = 34, C = 2 * Math.PI * R, f = tot ? got / tot : 0;
+    return `<div class="dx2-hero"><div class="rg"><svg viewBox="0 0 80 80"><defs><linearGradient id="hdGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b8f5c8"/><stop offset="1" stop-color="#5fe39a"/></linearGradient></defs><circle cx="40" cy="40" r="${R}" class="bg"/><circle cx="40" cy="40" r="${R}" class="fg" stroke="url(#hdGrad)" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C * (1 - f)}"/></svg><b>${Math.round(f * 100)}%</b></div>
+      <div><div class="k">HIDDEN // ${P('숨은 분자', 'SECRETS')}</div><div class="big">${got}<span>/ ${tot}</span></div><div class="sub">${P('조합하면 나오지만 도감 목록엔 없는 분자들. 도감 숫자엔 안 들어가요', 'Molecules you can make that are not on the index list. Not counted in the index')}</div></div></div>`;
+  }
+  function render(){
+    const pane = document.getElementById('dexPane'); if(!pane) return;
+    let row = document.getElementById('hidRow');
+    if(!row){ row = document.createElement('div'); row.id = 'hidRow'; pane.appendChild(row); }
+    const L = list(), [got, tot] = cnt(L);
+    row.innerHTML = hero(got, tot) + '<div class="pnrow">' + L.map((x, i) => {
+      const on = found.has(x.name);
+      const syms = [...new Set(String(x.e.formula).match(/[A-Z][a-z]?/g) || [])];
+      let r = [x.e.formula, x.name, x.e.sub]; try{ if(on) r = locRec(r); }catch(_){}
+      return `<div class="pn${on ? ' on' : ''}" data-name="${esc(x.name)}" data-no="HD.${String(i + 1).padStart(2, '0')}">
+        <div class="pnv">${syms.map(s => `<i style="--ec:${col(s)}">${on ? s : '?'}</i>`).join('')}</div>
+        <div class="pnt"><div class="pnw">${on ? esc(x.e.formula) : '???'}</div><div class="pnn">${on ? esc(r[1]) : '? ? ?'}</div>
+        ${on ? `<div class="pns">${esc(r[2] || '')}</div>` : `<div class="pnh"><b>${P('힌트', 'Hint')}</b>${esc(P(x.h[0], x.h[1]))}</div>`}</div></div>`;
+    }).join('') + '</div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => row.querySelectorAll('.dx2-hero .fg').forEach(c => c.setAttribute('stroke-dashoffset', c.dataset.to))));
+  }
+  function navBtn(){
+    const nav = document.getElementById('dexNav'); if(!nav) return;
+    const L = list(); if(!L.length) return;
+    const [got, tot] = cnt(L);
+    let b = nav.querySelector('.dn[data-t="hid"]');
+    const on = document.getElementById('dexPane') && document.getElementById('dexPane').dataset.cur === 'hid';
+    const html = `${P('숨은 분자', 'Secrets')}<small>${got} / ${tot}</small><i><b style="width:${tot ? got / tot * 100 : 0}%"></b></i>`;
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.className = 'dn'; b.dataset.t = 'hid';
+      const pn = nav.querySelector('.dn[data-t="pun"]') || nav.querySelector('.dn[data-t="sp"]');
+      if(pn) pn.after(b); else nav.appendChild(b);
+    }
+    if(b._h !== html){ b.innerHTML = html; b._h = html; }
+    b.classList.toggle('on', !!on);
+  }
+  function show(){
+    const pane = document.getElementById('dexPane'), nav = document.getElementById('dexNav'); if(!pane || !nav) return;
+    nav.querySelectorAll('.dn').forEach(x => x.classList.toggle('on', x.dataset.t === 'hid'));
+    pane.dataset.cur = 'hid'; pane.scrollTop = 0;
+    render();
+    pane.classList.remove('d-anim'); void pane.offsetWidth; pane.classList.add('d-anim');
+    clearTimeout(pane._ht); pane._ht = setTimeout(() => pane.classList.remove('d-anim'), 800);
+  }
+  document.addEventListener('click', e => {
+    if(!e.target || !e.target.closest) return;
+    const b = e.target.closest('#dexNav .dn[data-t="hid"]');
+    if(b){ e.stopImmediatePropagation(); e.preventDefault(); show(); return; }
+    const c = e.target.closest('#hidRow .pn.on');
+    if(c){ try{ rxShowEntry(c.dataset.name); }catch(_){} }
+  }, true);
+  const _od = openDex;
+  openDex = function(){
+    const r = _od.apply(this, arguments);
+    try{
+      navBtn();
+      const nav = document.getElementById('dexNav');
+      if(nav && !nav._hdmo){ nav._hdmo = 1; new MutationObserver(() => { if(!nav.querySelector('.dn[data-t="hid"]')) navBtn(); }).observe(nav, { childList: true }); }
+      const pane = document.getElementById('dexPane');
+      if(pane && pane.dataset.cur === 'hid') render();
+    }catch(e){ console.warn('hidnav', e); }
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
