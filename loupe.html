@@ -23,6 +23,8 @@ figure p{position:absolute;bottom:calc(5% + 51px);text-align:center;font-size:12
 header{pointer-events:auto}
 #lpBack{display:inline-block;margin-bottom:12px;font:700 12px system-ui,sans-serif;color:#d9ccd3;text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid #fff2;background:#15121ad9}
 #lpBack:hover{color:#fff;border-color:var(--pink)}
+#gF a{color:inherit;text-decoration:none;border-bottom:1px dotted #ff9ec0aa;cursor:pointer;transition:color .15s}
+#gF a:hover{color:var(--pink);border-bottom-style:solid}
 .info span{display:block}
 .lp-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(clamp(22px,4vh,52px) + 64px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100% - 32px,760px)}
 .lp-st{display:flex;gap:4px;padding:4px;border-radius:50px;border:1px solid #fff2;background:#15121ad9;backdrop-filter:blur(12px)}
@@ -241,6 +243,9 @@ function init(){
  const CHG={day:[1.6,.55,.95],bulb:[.55,2.3,.6]}, TINT={day:[1,1,1],bulb:[1.18,.86,.55]};
  let gi=0,lt='day';
  const EN=/^en/.test(new URLSearchParams(location.search).get('lang')||'')||(localStorage.getItem('pt_lang')||'').includes('en');
+ const LP_SYM=new Set(['C','O','Mg','Al','Si','Ca','V','Cr','Mn','Fe']);
+ function lpFormula(f){const b=elm('gF');b.textContent='';f.split(/([A-Z][a-z]?)/).forEach(t=>{if(LP_SYM.has(t)){const a=document.createElement('a');a.href='#';a.textContent=t;a.title=(EN?'Open in Periodic//Table: ':'페리오딕//테이블에서 보기: ')+t;a.onclick=e=>{e.preventDefault();lpGoEl(t)};b.appendChild(a)}else if(t)b.appendChild(document.createTextNode(t))})}
+ function lpGoEl(t){if(window.parent!==window){parent.postMessage({ptEl:t},'*');parent.postMessage('ptOrbClose','*');return}const u=elm('lpBack').href.split('#')[0].split('?')[0]+(EN?'?lang=en':'')+'#el='+t;const f=elm('fadeIn');f.style.transition='opacity .38s';f.style.opacity='1';setTimeout(()=>location.href=u,400)}
  function setGem(i){
    gi=i;const G=GEMS[i],st=G.st||'garnet',S=STONES.find(x=>x.k===st);
    loadGeo(st);g.uniform1f(u('disp'),G.disp?1:0);if(G.disp)g.uniform3fv(u('etaC'),G.disp);
@@ -250,7 +255,7 @@ function init(){
    g.uniform1f(u('eta'),G.n);
    g.uniform3fv(u('absorb'),G.a||CHG[lt]);
    g.uniform3fv(u('tint'),G.k==='chg'?TINT[lt]:[1,1,1]);
-   elm('gName').textContent=G.en;elm('gKr').textContent=EN?(st==='garnet'?'Garnet group':''):G.ko;elm('gF').textContent=G.f;elm('gN').textContent=G.n.toFixed(2);elm('gDesc').textContent=EN?G.de:G.d;
+   elm('gName').textContent=G.en;elm('gKr').textContent=EN?(st==='garnet'?'Garnet group':''):G.ko;lpFormula(G.f);elm('gN').textContent=G.n.toFixed(2);elm('gDesc').textContent=EN?G.de:G.d;
    elm('chips').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
    elm('lt').hidden=G.k!=='chg';
    try{history.replaceState(null,'','#'+st+'-'+G.k)}catch(e){}
