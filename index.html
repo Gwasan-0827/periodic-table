@@ -6505,7 +6505,8 @@ const CHANGELOG = [
     "분자 크게 보기에서 아래 버튼 줄이 보기 탭(막대-공·공간 채움…) 위에 겹쳐 있던 것 고침",
     "막대-공 모형의 결합 색이 이제 양쪽 원자 색을 그대로 따라가요 (탄소 쪽이 더 이상 밝게 바뀌지 않음)",
     "오비탈 뷰어 「볼륨」: 폰에서 돌리는 동안은 가볍게 부드럽게(초당 60번, 폰 성능을 재서 해상도 자동 조절), 멈추면 선명하게 한 장",
-    "도감에서 올림피아단 그림이 화면 밖으로 길게 뻗은 줄로 깨져 나오던 것 고침"],
+    "도감에서 올림피아단 그림이 화면 밖으로 길게 뻗은 줄로 깨져 나오던 것 고침",
+    "업적을 다 모았는데도 「조합을 더 해 보면 다음 목표가 떠요」라고 나오던 것 고침 (이제 「전부 모음」, 숨은 업적만 남으면 따로 알려 줘요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6719,7 +6720,8 @@ const CHANGELOG = [
     "Fixed the button row overlapping the view tabs (ball-and-stick, space-filling…) in the molecule big view",
     "Ball-and-stick bonds now use the exact colours of the atoms on each end (no more lightened carbon)",
     "Orbital viewer Volume on phones: smooth and light while it turns (60 fps, resolution tuned to your phone), then one sharp frame when it stops",
-    "Fixed the Olympiadane thumbnail in the index breaking into long lines shooting off the card"],
+    "Fixed the Olympiadane thumbnail in the index breaking into long lines shooting off the card",
+    "Achievements: no more “mix more for your next goal” after you have collected everything (now shows “All done”, with a separate hint when only secret ones are left)"],
     },
   },
   {
@@ -51908,7 +51910,12 @@ void main(){
       const left = p[1] - p[0];
       return `<div class="a2-nx${a.bad ? ' bad' : ''}" data-go="${a.id}"><span class="ic">${ic}</span><span class="ds">${a[L()][1]}</span><span class="nb">${p[0]}/${p[1]}</span>
         <span class="br"><i data-w="${(p[0] / p[1] * 100).toFixed(1)}"></i></span><span class="lf">${P(`${left}개 남았어요`, `${left} to go`)}</span></div>`;
-    }).join('') : `<div class="a2-empty">${P('조합을 더 해 보면 여기에 다음 목표가 떠요', 'Mix more and your next goals show up here')}</div>`;
+    }).join('') : (() => {   // b1069: 다 모았는데 「조합을 더 해 보면…」이 뜨던 것
+      const left = ACH.filter(a => !got.has(a.id));
+      if(!left.length) return `<div class="a2-empty">${P('업적을 전부 모았어요. 이제 남은 건 자랑뿐', 'Every achievement collected. All that is left is bragging')}</div>`;
+      if(left.every(a => a.secret)) return `<div class="a2-empty">${P('남은 건 숨은 업적뿐이에요. 여기저기 눌러 보세요', 'Only secret achievements left. Try poking around')}</div>`;
+      return `<div class="a2-empty">${P('조합을 더 해 보면 여기에 다음 목표가 떠요', 'Mix more and your next goals show up here')}</div>`;
+    })();
 
     // ── 최근 달성 ──
     const gl = [...got], rec = gl.filter(id => T[id]).sort((x, y) => T[y] - T[x]).concat(gl.filter(id => !T[id]).reverse()).slice(0, 3).map(id => ACH.find(a => a.id === id)).filter(Boolean);
@@ -51919,7 +51926,7 @@ void main(){
     }).join('') : `<div class="a2-empty">${P('아직 달성한 업적이 없어요', 'No badges yet')}</div>`;
 
     const top = document.createElement('div'); top.className = 'a2-top';
-    top.innerHTML = `<div class="a2-box"><div class="a2-h"><b>NEXT UP</b><span>${P('거의 다 왔어요', 'Almost there')}</span></div>${nearHTML}</div>
+    top.innerHTML = `<div class="a2-box"><div class="a2-h"><b>NEXT UP</b><span>${ACH.every(a => got.has(a.id)) ? P('전부 모음', 'All done') : P('거의 다 왔어요', 'Almost there')}</span></div>${nearHTML}</div>
       <div class="a2-box"><div class="a2-h"><b>RECENT</b><span>${P('최근 달성', 'Recently earned')}</span></div><div class="a2-rc">${recHTML}</div></div>`;
 
     // ── 걸러 보기 ──
@@ -75532,6 +75539,7 @@ const RX_ICECUBE_F = [3,0,0,1,2,3,0,3,4,5,3,0,6,7,1,3,0,7,8,2,3,0,1,7,2,3,0,9,10
   d.tags.forEach(t => { try{ RX_TAGSET[t] && RX_TAGSET[t].add(d.n); }catch(e){} });
 })();
 </script>
+
 
 
 
