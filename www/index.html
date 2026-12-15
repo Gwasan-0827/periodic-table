@@ -6517,7 +6517,8 @@ const CHANGELOG = [
     "등장 연출 페이지마다 다르게 + 효과음: 오비탈 뷰어는 전자 껍질이 채워지고 빛알이 터지며 열리고, 루페는 보석 면이 맞춰진 뒤 화면이 보석처럼 깨져요",
     "루페 등장 연출: 제목 금속 그라데이션도 장미빛으로",
     "등장 연출: 제목이 맞춰지는 동안 「undefined」가 깜빡이던 것 고침",
-    "루페 등장 화면 제목을 「비트리어스//루페」로 바꿈 (비트리어스 = 유리광택)"],
+    "루페 등장 화면 제목을 「비트리어스//루페」로 바꿈 (비트리어스 = 유리광택)",
+    "루페: 화학식의 원소 기호(C, Fe 등)를 누르면 페테의 그 원소 카드가 열림"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6751,7 +6752,8 @@ const CHANGELOG = [
     "Each intro now has its own scenes plus sound: the orbital viewer fills electron shells and opens with a photon burst, Loupe assembles gem facets and then shatters like a gem",
     "Loupe intro: the chrome title gradient is rose-tinted too",
     "Intro: fixed “undefined” flashing while the title decodes",
-    "Loupe intro title is now 「Vitreous//Loupe」 (vitreous = glassy lustre)"],
+    "Loupe intro title is now 「Vitreous//Loupe」 (vitreous = glassy lustre)",
+    "Loupe: tap an element symbol in the formula (C, Fe…) to open its card in Periodic//Table"],
     },
   },
   {
@@ -76092,6 +76094,34 @@ rxKyawthuite = function(){
 
 
 
+
+
+<script>
+/* ELHASH 4.7.5: 루페 화학식의 원소 기호 → 페테 원소 카드 (웹: index.html#el=Fe, 앱: iframe에서 postMessage) */
+(() => {
+  const openSym = s => {
+    let t = 0;
+    const go = () => {
+      const busy = document.getElementById('rxIntro') || document.getElementById('orbFrame');
+      if(busy && t++ < 60){ setTimeout(go, 300); return; }
+      try{
+        const e = EL.find(x => x.s === s); if(!e) return;
+        try{ select(e.n); }catch(_){}
+        window.rxElBigOpen(byNum[e.n]);
+      }catch(_){}
+    };
+    setTimeout(go, 450);
+  };
+  const fromHash = () => {
+    const m = /^#el=([A-Z][a-z]?)$/.exec(location.hash || ''); if(!m) return;
+    try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){}
+    openSym(m[1]);
+  };
+  addEventListener('hashchange', fromHash);
+  setTimeout(fromHash, 600);
+  addEventListener('message', e => { const d = e.data; if(d && typeof d === 'object' && typeof d.ptEl === 'string' && /^[A-Z][a-z]?$/.test(d.ptEl)) openSym(d.ptEl); });
+})();
+</script>
 
 </body>
 </html>
