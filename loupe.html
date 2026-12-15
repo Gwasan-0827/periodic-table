@@ -850,7 +850,7 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
       const lp = seg(t, LOGO_AT, LOGO_AT + LOGO_DUR);
       const want = Math.floor(lp * 1.12 * order.length);
       while(locked < Math.min(order.length, want)){ const i = order[locked++]; glyph[i] = TITLE[i]; }
-      if(t > LOGO_AT && now - lastTick > 55 && locked < order.length){ lastTick = now; order.slice(locked).forEach(i => glyph[i] = SYMS[(Math.random() * 118) | 0]); if(Math.random() < .6) snd('blip'); }
+      if(t > LOGO_AT && now - lastTick > 55 && locked < order.length){ lastTick = now; order.slice(locked).forEach(i => glyph[i] = SYMS[(Math.random() * SYMS.length) | 0]); if(Math.random() < .6) snd('blip'); }
       if(locked >= order.length && !lockedSnd){ lockedSnd = true; snd('lock'); }
       // 로딩바: 계단식으로 들쑥날쑥 차오르다 마지막에 꽉
       { const raw = cl(t / READY), pr = raw < 1 ? Math.min(.99, Math.floor((raw + Math.sin(raw * 23) * .025) * 40) / 40) : 1;
