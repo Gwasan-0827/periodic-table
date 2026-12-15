@@ -6530,7 +6530,8 @@ const CHANGELOG = [
     "다이아몬드 「실물 3D」는 다시 뺐어요 (반짝임이 거의 텍스처에서만 나와서). 광물 탭의 흰 기 도는 무색 투명 색은 그대로",
     "가볍게: 튜토리얼 아스리엘 대기 애니메이션을 화면에 뜨는 크기에 맞춰 다시 압축 (1 MB → 470 KB)",
     "(웹) 가볍게: 페리니아 그림 19장 다시 압축 + 똑같은 그림 하나로 합침 (1.69 MB → 1.2 MB)",
-    "오비탈 뷰어 정리: 위에 원자 · 혼성 · 분자 · 벤젠 · 움직임 탭(지금 보는 모드엔 초록 점), 렌더링·파티클·보기는 접는 「보기 설정」 하나로, 정보·P(r) 그래프는 화면 위 떠 있는 카드로"],
+    "오비탈 뷰어 정리: 위에 원자 · 혼성 · 분자 · 벤젠 · 움직임 탭(지금 보는 모드엔 초록 점), 렌더링·파티클·보기는 접는 「보기 설정」 하나로, 정보·P(r) 그래프는 화면 위 떠 있는 카드로",
+    "새 페이지 「루페」 (// LOUPE): 보석을 빛이 안에서 튕기는 그대로 계산해서 보여 주는 뷰어. 첫 손님은 가넷(트릴리언 컷) — 알만딘 · 파이로프 · 로돌라이트 · 스페서타이트 · 차보라이트 · 데만토이드 · 변색 가넷 7종. 가넷 결과 창의 「✨ 루페」 탭으로 들어가요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6769,7 +6770,8 @@ const CHANGELOG = [
     "Removed the diamond Real 3D again (its sparkle came almost entirely from the texture). The colourless mineral-tab look stays",
     "Lighter: re-encoded the tutorial Asriel idle animation at its on-screen size (1 MB → 470 KB)",
     "(Web) Lighter: re-encoded the 19 Perinia pictures and merged a duplicate (1.69 MB → 1.2 MB)",
-    "Orbital viewer tidy-up: Atom · Hybrid · Molecule · Benzene · Motion tabs on top (green dot = current mode), rendering/particles/view folded into one View settings box, info and P(r) graph moved to a floating card on the stage"],
+    "Orbital viewer tidy-up: Atom · Hybrid · Molecule · Benzene · Motion tabs on top (green dot = current mode), rendering/particles/view folded into one View settings box, info and P(r) graph moved to a floating card on the stage",
+    "New page Loupe (// LOUPE): a gem viewer that traces light bouncing inside the stone. First guest is garnet (trilliant cut) in 7 kinds: almandine, pyrope, rhodolite, spessartine, tsavorite, demantoid and colour-change garnet. Open it from the ✨ Loupe tab in the garnet result window"],
     },
   },
   {
@@ -76177,5 +76179,29 @@ rxKyawthuite = function(){
 
 
 
+<style>#mTabLoupe{background:linear-gradient(90deg,rgba(200,40,70,.28),rgba(255,255,255,.06))!important}</style>
+<script>
+/* LOUPELINK (b1095): 가넷 결과 창 탭 「✨ 루페」 → loupe.html (웹 = 암전 이동, 앱 = 오비탈 뷰어처럼 전체 화면 iframe) */
+(function(){
+  const NAMES = ['가넷', 'Garnet'];
+  const go = () => {
+    const url = 'loupe.html' + ((typeof LANG !== 'undefined' && LANG === 'en') ? '?lang=en' : '') + '#garnet-alm';
+    (window.rxGoOrb || window.rxOrbFadeGo || (u => { location.href = u; }))(url);
+  };
+  window.rxOpenLoupe = go;
+  const _render = rxRender;
+  rxRender = function(){
+    const r = _render.apply(this, arguments);
+    try{
+      const tabs = document.getElementById('mTabs'); if(!tabs) return r;
+      let b = document.getElementById('mTabLoupe');
+      const nm = ((document.getElementById('mName') || {}).textContent || '').trim(), on = NAMES.includes(nm);
+      if(on && !b){ b = document.createElement('button'); b.type = 'button'; b.id = 'mTabLoupe'; b.addEventListener('click', e => { e.stopPropagation(); go(); }); tabs.appendChild(b); }
+      if(b){ b.hidden = !on; b.textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? '✨ Loupe' : '✨ 루페'; }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
 </body>
 </html>

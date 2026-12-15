@@ -34,7 +34,7 @@ header{pointer-events:auto}
 .lp-lt button{padding:6px 14px}
 @media(max-width:720px),(max-aspect-ratio:4/5){.lp-bar{bottom:calc(clamp(22px,4vh,52px) + 112px)}.lp-chips button{padding:6px 9px;font-size:12px}.lp-d{display:none}.info small,.info span{display:none}}
 #hint{display:none}
-</style></head><body>
+</style></head><body><div id="fadeIn" style="position:fixed;inset:0;z-index:99;background:#000;pointer-events:none;transition:opacity .7s ease"></div>
 <main>
 <header><div><div class="lp-k">// LOUPE</div><div class="cut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.2 18Q5 9 11 3Q12 2 13 3Q19 9 21.8 18Q22.4 20 20 20.4Q12 22 4 20.4Q1.6 20 2.2 18Z"/><path d="M12 2.5V8L6.4 16.5 2.4 20M12 8L17.6 16.5 21.6 20M6.4 16.5H17.6M6.4 16.5L6 9M17.6 16.5L18 9M6.4 16.5L12 21 17.6 16.5"/></svg><span id="cutName">Curved Trilliant</span></div><h1 id="gName">Almandine</h1><p class="kr" id="gKr">알만딘 가넷</p><p class="lp-d" id="gDesc"></p></div>
 <div class="info"><a id="lpBack" href="./">← 페리오딕//테이블</a><small>FORMULA</small><span id="gF"></span><small>n (굴절률)</small><span id="gN"></span><small>FACETS</small><span>85</span></div></header>
@@ -165,7 +165,7 @@ function init(){
     }
     ex+=(h+l)*dist*.5;ey+=(b+t)*dist*.5;
    }
-   g.uniform3f(u('eye'),0,0,dist);g.uniform3f(u('ctr'),0,0,-.272);g.uniform1f(u('zoom'),5.82*scale);
+   g.uniform3f(u('eye'),0,0,dist);g.uniform3f(u('ctr'),0,0,-.272);g.uniform1f(u('zoom'),5.82*scale*(matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches?.82:1));
    g.uniformMatrix3fv(u('model'),false,model);g.uniformMatrix3fv(u('room'),false,room);
    const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT);g.drawElements(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0);
    if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
@@ -229,9 +229,12 @@ function init(){
  elm('chips').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{active();setGem(k)});
  elm('lt').querySelectorAll('button').forEach(b=>b.onclick=()=>{lt=b.dataset.l;elm('lt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setGem(gi)});
  if(EN){elm('lt').children[0].textContent='Daylight';elm('lt').children[1].textContent='Bulb';elm('lpBack').textContent='← Periodic//Table';elm('hint').textContent='Drag to rotate · wheel or pinch to zoom';}
- if(window.parent!==window)elm('lpBack').onclick=e=>{e.preventDefault();parent.postMessage('ptLoupeClose','*')};
+ if(window.parent!==window)elm('lpBack').onclick=e=>{e.preventDefault();parent.postMessage('ptOrbClose','*')};
  { const h=(location.hash.match(/garnet-(\w+)/)||[])[1]; const k=GEMS.findIndex(G=>G.k===h); setGem(k<0?0:k); }
  draw(false);if(g.getError()!==g.NO_ERROR)throw Error('render error');
 }
+requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{elm('fadeIn').style.opacity='0'},120)));
+elm('lpBack').addEventListener('click',e=>{if(window.parent!==window||e.defaultPrevented)return;e.preventDefault();const f=elm('fadeIn');f.style.transition='opacity .38s';f.style.opacity='1';setTimeout(()=>location.href=elm('lpBack').href,400)});
+addEventListener('pageshow',()=>{elm('fadeIn').style.opacity='0'});
 try{init()}catch(e){console.error(e);can.style.display='none';elm('err').hidden=false;elm('hint').hidden=true;document.querySelector('footer').hidden=true}
 </script></body></html>
