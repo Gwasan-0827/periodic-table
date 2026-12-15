@@ -6507,7 +6507,8 @@ const CHANGELOG = [
     "오비탈 뷰어 「볼륨」: 폰에서 돌리는 동안은 가볍게 부드럽게(초당 60번, 폰 성능을 재서 해상도 자동 조절), 멈추면 선명하게 한 장",
     "도감에서 올림피아단 그림이 화면 밖으로 길게 뻗은 줄로 깨져 나오던 것 고침",
     "업적을 다 모았는데도 「조합을 더 해 보면 다음 목표가 떠요」라고 나오던 것 고침 (이제 「전부 모음」, 숨은 업적만 남으면 따로 알려 줘요)",
-    "도감에 「숨은 분자」 칸 추가: 조합하면 나오지만 목록엔 없는 분자들을 모아 봐요 (못 찾은 건 ??? + 힌트)"],
+    "도감에 「숨은 분자」 칸 추가: 조합하면 나오지만 목록엔 없는 분자들을 모아 봐요 (못 찾은 건 ??? + 힌트)",
+    "세슘 앰풀에서 둥근 끝과 몸통이 만나는 자리에 보이던 가는 선 고침"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6723,7 +6724,8 @@ const CHANGELOG = [
     "Orbital viewer Volume on phones: smooth and light while it turns (60 fps, resolution tuned to your phone), then one sharp frame when it stops",
     "Fixed the Olympiadane thumbnail in the index breaking into long lines shooting off the card",
     "Achievements: no more “mix more for your next goal” after you have collected everything (now shows “All done”, with a separate hint when only secret ones are left)",
-    "New “Secrets” tab in the index: molecules you can make that are not on the list (unfound ones show ??? and a hint)"],
+    "New “Secrets” tab in the index: molecules you can make that are not on the list (unfound ones show ??? and a hint)",
+    "Fixed the thin seam line where the rounded end meets the body of the caesium ampoule"],
     },
   },
   {
@@ -41850,7 +41852,7 @@ float cR(float x){
   if(x<3.79)return mix(.246,.177,(x-3.44)/.35);
   if(x<4.13)return mix(.177,.100,(x-3.79)/.34);
   return max(0.,mix(.100,.0,(x-4.13)/.173));}
-float cOut(vec3 u){float rho=length(u.yz);if(u.x<XC)return length(vec2(u.x-XC,rho))-R0;return max((rho-cR(u.x))*.85,u.x-4.303);}
+float cOut(vec3 u){float rho=length(u.yz);if(u.x<XC)return (length(vec2(u.x-XC,rho))-R0)*.85;return max((rho-cR(u.x))*.85,u.x-4.303);}
 uniform vec4 CSL;uniform vec4 CSW;
 float cMet(vec3 u){
   float a=cOut(u)+RW+.014;
@@ -73252,7 +73254,7 @@ float csR(float x){
   if(x<3.79)return mix(.246,.177,(x-3.44)/.35);
   if(x<4.13)return mix(.177,.100,(x-3.79)/.34);
   return max(0.,mix(.100,.0,(x-4.13)/.173));}
-float csOut(vec3 u){float rho=length(u.yz);if(u.x<-3.292)return length(vec2(u.x+3.292,rho))-.649;return max((rho-csR(u.x))*.85,u.x-4.303);}
+float csOut(vec3 u){float rho=length(u.yz);if(u.x<-3.292)return (length(vec2(u.x+3.292,rho))-.649)*.85;return max((rho-csR(u.x))*.85,u.x-4.303);}
 float csMet(vec3 u){float a=csOut(u)+.07;float b=dot(u,CSL.xyz)-CSL.w;float k=.045;float h=clamp(.5-.5*(b-a)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -75663,5 +75665,6 @@ window.RX_HIDDEN = window.RX_HIDDEN || [];
   };
 })();
 </script>
+
 </body>
 </html>
