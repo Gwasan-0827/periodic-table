@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1004종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1002종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1004종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1002종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6516,7 +6516,8 @@ const CHANGELOG = [
     "크야수이트 모델 리워크: 새로 깎은 쿠션 컷 몸통 + 안쪽에 가는 관 모양 내포물 23개 (크기는 그대로 5.8mm)",
     "크야수이트가 한쪽으로 살짝 삐져나와 보이던 것 고침 (이제 정가운데)",
     "호박: 결과 창에 「실물 3D」 생김 (블렌더 표본: 기포 · 꽃가루 · 선 스팽글 · 흐름 결 · 고사리, 고사리 빼기와 뒤에서 빛 비추기 버튼). 광물 탭도 조약돌 모양으로",
-    "새 물질: 석탄 (호박의 형님, 나무가 통째로 굳은 화석). 도감 1004종"],
+    "새 물질: 석탄 (호박의 형님, 나무가 통째로 굳은 화석). 도감 1004종",
+    "겹치던 두 개 정리: 아이오딘화 수소는 아이오딘화수소로, 염화탄소 계열은 사염화탄소로 합쳤어요 (이미 찾았으면 그대로 남아요). 도감 1002종"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6741,7 +6742,8 @@ const CHANGELOG = [
     "Kyawthuite remodelled: a new cushion cut with 23 fine tube-like inclusions inside (still 5.8 mm)",
     "Kyawthuite now sits dead centre instead of leaning to one side",
     "Amber: new Real 3D view (Blender specimen with bubbles, pollen, sun spangles, flow lines and a fern; buttons to remove the fern and to backlight it). The mineral tab is now a pebble too",
-    "New substance: coal (amber’s big brother, a whole tree turned to stone). 1004 in the index"],
+    "New substance: coal (amber’s big brother, a whole tree turned to stone). 1004 in the index",
+    "Merged two duplicates: hydrogen iodide into hydroiodic acid, and chlorocarbons into carbon tetrachloride (already-found entries carry over). 1002 in the index"],
     },
   },
   {
@@ -75914,6 +75916,33 @@ rxKyawthuite = function(){
   try{ RX_SMILES[N] = 'Cc1cc(O)c2ccccc2c1Cc1ccc2c(c1)sc1cc(Oc3ccc4ncccc4c3)ccc12'; }catch(e){}
   try{ RX_MINERALS[N] = { habit: 'lump', mat: { c: [30, 30, 34], fleck: [96, 98, 110] } }; }catch(e){}
   try{ RX_TAGSET.ring && RX_TAGSET.ring.add(N); RX_TAGSET.aro && RX_TAGSET.aro.add(N); }catch(e){}
+})();
+</script>
+<script>
+/* ── DEDUP2 (b1080, 과산 「1,2」 → 웹·앱 둘 다): 겹치는 두 개 빼기
+   · 「아이오딘화 수소」(W5에서 RX_ISOMERS['H1+I1']로 들어감)는 원래 있던 「아이오딘화수소」와 완전히 같은 HI → 빼고, 더 자세한 TMI·위험 꼬리표·SMILES만 원래 쪽으로 옮김
+   · 「염화탄소 계열」(RECIPES 'C+Cl', 개수 없는 대충 비율 키)은 「사염화탄소」(C1+Cl4)와 같은 CCl₄ → 키째 삭제 (핵융합 때처럼 다른 비율은 실패)
+   이미 찾은 사람은 남는 쪽으로 옮겨 줌. 진열장·기록·힌트도 이름 바꿈 ── */
+(function(){
+  const MOVE = { '아이오딘화 수소': '아이오딘화수소', '염화탄소 계열': '사염화탄소' };
+  try{
+    if(RX_ISOMERS['H1+I1']){ RX_ISOMERS['H1+I1'] = RX_ISOMERS['H1+I1'].filter(x => x[1] !== '아이오딘화 수소'); if(!RX_ISOMERS['H1+I1'].length) delete RX_ISOMERS['H1+I1']; }
+    if(RECIPES['C+Cl'] && RECIPES['C+Cl'][1] === '염화탄소 계열') delete RECIPES['C+Cl'];
+  }catch(e){}
+  try{
+    const a = '아이오딘화 수소', b = '아이오딘화수소';
+    if(RX_TMI[a]) RX_TMI[b] = RX_TMI[a];
+    if(RX_TMI_EN[a]) RX_TMI_EN[b] = RX_TMI_EN[a];
+    if(typeof RX_HAZ !== 'undefined' && RX_HAZ[a] && !RX_HAZ[b]) RX_HAZ[b] = RX_HAZ[a];
+    RX_DEX_ALIAS[b] = ((RX_DEX_ALIAS[b] || '') + ' hydrogen iodide hydroiodic acid 아이오딘화 수소 요오드화수소').trim();
+  }catch(e){}
+  try{
+    let ch = false;
+    Object.entries(MOVE).forEach(([o, n]) => { if(found.has(o)){ found.delete(o); found.add(n); ch = true; } });
+    if(ch) localStorage.setItem('pt_found', JSON.stringify([...found]));
+    ['pt_shelf', 'pt_log', 'pt_hint', 'pt_fail', 'pt_dexseen'].forEach(k => { let v = localStorage.getItem(k); if(!v) return; let w = v;
+      Object.entries(MOVE).forEach(([o, n]) => { w = w.split('"' + o + '"').join('"' + n + '"'); }); if(w !== v) localStorage.setItem(k, w); });
+  }catch(e){}
 })();
 </script>
 </body>
