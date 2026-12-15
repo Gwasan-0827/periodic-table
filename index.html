@@ -6525,7 +6525,8 @@ const CHANGELOG = [
     "움직이는 전자도 볼륨으로 볼 수 있어요 (출렁이는 구름과 무지개 도넛을 픽셀마다 계산)",
     "진사: 결과 창에 「실물 3D」 생김 (블렌더 표본: 백운석 위 주홍 결정 8개, 금강광택, 「빛 쬐기」를 누르면 진사가 빛에 거뭇해지는 모습)",
     "진사 한줄평: 「수은이 황을 만났더니 갑자기 붉어짐」",
-    "다이아몬드 리워크: 하늘색 대신 흰 기가 살짝 도는 무색 투명으로, 「실물 3D」 추가 (보석상 조명 반짝임, 굴절률 세 개로 무지개 파이어, 위에서 보기, 고른 조명 비교)"],
+    "다이아몬드 리워크: 하늘색 대신 흰 기가 살짝 도는 무색 투명으로, 「실물 3D」 추가 (보석상 조명 반짝임, 굴절률 세 개로 무지개 파이어, 위에서 보기, 고른 조명 비교)",
+    "다이아몬드 실물 3D: 텍스처가 위아래 뒤집혀 붙어서 거들 쪽에 검은 띠가 보이던 것 고침, 조금 멀리서 보이게, 느린 기기에선 해상도 자동으로 낮춤"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6759,7 +6760,8 @@ const CHANGELOG = [
     "Moving electrons now work in Volume mode too (the sloshing cloud and rainbow doughnut are computed per pixel)",
     "Cinnabar: new Real 3D view (Blender specimen: eight vermilion crystals on dolomite with adamantine lustre; “Expose to light” shows how cinnabar darkens in light)",
     "Cinnabar one-liner: “Mercury met sulfur and suddenly turned red”",
-    "Diamond rework: colourless with a faint white cast instead of sky blue, plus Real 3D (jeweller lighting sparkle, three-IOR rainbow fire, face-up view, even-light comparison)"],
+    "Diamond rework: colourless with a faint white cast instead of sky blue, plus Real 3D (jeweller lighting sparkle, three-IOR rainbow fire, face-up view, even-light comparison)",
+    "Diamond Real 3D: fixed the upside-down texture that left a black band near the girdle, camera a bit further back, resolution drops automatically on slow devices"],
     },
   },
   {
@@ -76210,9 +76212,10 @@ rxKyawthuite = function(){
       for(int k=0;k<3;k++){float n=k==0?2.407:k==1?2.419:2.451;vec3 t=refract(-Vw,Nw,1./n);vec3 b=reflect(t,normalize(vec3(t.x*.9,-1.,t.z*.9)));b=reflect(b,normalize(-b*.4+up));
         float e=env(normalize(b));if(k==0)fire.r=e;else if(k==1)fire.g=e;else fire.b=e;}
       vec3 rf=reflect(-Vw,Nw);float F=.17+.83*pow(1.-nv,5.);float spec=env(rf);
-      vec3 bake=texture2D(TB,vt).rgb;float bl=dot(bake,vec3(.33));if(bl<.06)bake=vec3(.42)+fire*.35;   // 텍스처 검은 여백(거들 쪽)은 회색 바탕으로
+      vec3 bake=texture2D(TB,vec2(vt.x,1.-vt.y)).rgb;vec3 No=normalize(cross(dFdx(op),dFdy(op)));float gd=1.-smoothstep(.10,.22,abs(No.y));   // 거들(옆 띠): 텍스처 쓰지 않고 젖빛 얇은 띠
       float tw=.85+.15*sin(TM*2.+dot(op,vec3(31.,17.,23.)));
       vec3 c=bake*mix(.62,.95,EV)+fire*mix(.85,.25,EV)*tw+vec3(spec)*F*mix(1.1,.6,EV);
+      vec3 gc=vec3(.26)+vec3(.5)*pow(max(dot(N,V),0.),2.)+vec3(spec)*.35;c=mix(c,gc,gd*.35);
       c=c/(1.+c*.22);gl_FragColor=vec4(c,1.);}`;
   function open(){
     document.getElementById('diaFx')?.remove(); load();
@@ -76235,14 +76238,15 @@ rxKyawthuite = function(){
     const bp = buf(POS), bt = buf(UV), ib = buf(IDX, gl.ELEMENT_ARRAY_BUFFER);
     let tex = null; { const im = new Image(); im.onload = () => { tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = D.tx; }
-    let yaw = .4, pitch = .42, pT = .42, dist = 17, spin = true, ev = 0, evT = 0, lastInt = 0, raf = 0, last = 0;
-    const fit = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
+    let RQ = 1, slow = 0, yaw = .4, pitch = .42, pT = .42, dist = 21, spin = true, ev = 0, evT = 0, lastInt = 0, raf = 0, last = 0;
+    const fit = () => { const d = Math.min(1.5, devicePixelRatio || 1) * RQ; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
     fit(); addEventListener('resize', fit);
     gl.enable(gl.DEPTH_TEST); gl.clearColor(.055, .059, .07, 1);
     const lg = ov.querySelector('.lg');
     function frame(now){
       if(!ov.isConnected){ removeEventListener('resize', fit); return; }
-      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      const raw = now - (last || now), dt = Math.min(.05, raw / 1000); last = now;
+      if(raw > 30){ if(++slow > 20 && RQ > .5){ RQ = Math.max(.5, RQ - .15); slow = 0; fit(); } } else slow = Math.max(0, slow - 1);
       if(spin && now - lastInt > 1500) yaw += dt * .3;
       pitch += (pT - pitch) * .08; ev += (evT - ev) * .1;
       lg.textContent = evT ? P('어두운 띠가 없으니 면이 다 비슷하게 밝아서, 하얀 유리 덩어리처럼 보여요', 'With no dark bands every facet is equally bright, so it looks like a lump of white glass') : '';
@@ -76301,5 +76305,6 @@ rxKyawthuite = function(){
   try{ if(RX_MINERALS['다이아몬드']) RX_MINERALS['다이아몬드'].mat.c = [238, 240, 242]; }catch(e){}
 })();
 </script>
+
 </body>
 </html>
