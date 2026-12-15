@@ -1208,7 +1208,10 @@ try{ rxIntro(true); }catch(e){ console.error(e); const b = document.getElementBy
 /* PTTRAIL (b1133): 페테 커서 꼬리를 오비탈 뷰어 · 루페에도 (지나간 자리에 빛이 잠깐 남음). 색은 window.PT_TRAIL_COL(), 알갱이는 PT_TRAIL_KIND ('dot' 전자 / 'spark' 반짝임) */
 (() => {
   if(!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let cv = null, g = null, pts = [], raf = 0; const LIFE = 460;
+  const LS = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+  if(LS('pt_cursor', true) === false) return;
+  const OK = ({ off: 0, lo: .45, mid: 1, hi: 1.5 })[LS('pt_trailop', 'mid')] ?? 1; if(!OK) return;
+  let cv = null, g = null, pts = [], raf = 0; const LIFE = ({ short: 220, mid: 460, long: 950 })[LS('pt_traillen', 'mid')] || 460;
   const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; g.setTransform(d, 0, 0, d, 0, 0); };
   const ensure = () => { if(cv) return; cv = document.createElement('canvas'); cv.id = 'ptTrail'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:9000;pointer-events:none'; document.body.appendChild(cv); g = cv.getContext('2d'); size(); addEventListener('resize', size); };
   const star = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x + r * .18, y - r * .18, x + r, y); g.quadraticCurveTo(x + r * .18, y + r * .18, x, y + r); g.quadraticCurveTo(x - r * .18, y + r * .18, x - r, y); g.quadraticCurveTo(x - r * .18, y - r * .18, x, y - r); g.fill(); };
@@ -1219,17 +1222,17 @@ try{ rxIntro(true); }catch(e){ console.error(e); const b = document.getElementBy
     if(pts.length > 1){
       g.lineCap = 'round'; g.lineJoin = 'round';
       for(let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], k = 1 - (now - b.t) / LIFE;
-        g.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .7).toFixed(3)})`; g.lineWidth = 1 + k * 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+        g.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .7 * OK).toFixed(3)})`; g.lineWidth = 1 + k * 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
       pts.forEach((p, i) => { if(i % 4) return; const k = 1 - (now - p.t) / LIFE, x = p.x + p.jx * (1 - k) * 10, y = p.y + p.jy * (1 - k) * 10;
-        if(kind === 'spark'){ g.fillStyle = `rgba(255,255,255,${Math.min(1, k * .95).toFixed(3)})`; star(x, y, 1.5 + k * 3.2); }
-        else { g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .8).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1 + k * 1.6, 0, 6.2832); g.fill(); } });
+        if(kind === 'spark'){ g.fillStyle = `rgba(255,255,255,${Math.min(1, k * .95 * OK).toFixed(3)})`; star(x, y, 1.5 + k * 3.2); }
+        else { g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .8 * OK).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1 + k * 1.6, 0, 6.2832); g.fill(); } });
     }
     raf = pts.length ? requestAnimationFrame(frame) : 0;
   };
   addEventListener('pointermove', e => {
     if(e.pointerType !== 'mouse') return; ensure();
     pts.push({ x: e.clientX, y: e.clientY, t: performance.now(), jx: Math.random() - .5, jy: Math.random() - .5 });
-    if(pts.length > 40) pts.shift(); if(!raf) raf = requestAnimationFrame(frame);
+    if(pts.length > (LIFE > 600 ? 90 : 40)) pts.shift(); if(!raf) raf = requestAnimationFrame(frame);
   }, { passive: true });
 })();
 </script>
