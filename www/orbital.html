@@ -1329,7 +1329,10 @@ window.PT_TRAIL_KIND='dot';window.PT_TRAIL_COL=()=>{const h=location.hash||'',L=
 /* PTTRAIL (b1133): 페테 커서 꼬리를 오비탈 뷰어 · 루페에도 (지나간 자리에 빛이 잠깐 남음). 색은 window.PT_TRAIL_COL(), 알갱이는 PT_TRAIL_KIND ('dot' 전자 / 'spark' 반짝임) */
 (() => {
   if(!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let cv = null, g = null, pts = [], raf = 0; const LIFE = 460;
+  const LS = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+  if(LS('pt_cursor', true) === false) return;
+  const OK = ({ off: 0, lo: .45, mid: 1, hi: 1.5 })[LS('pt_trailop', 'mid')] ?? 1; if(!OK) return;
+  let cv = null, g = null, pts = [], raf = 0; const LIFE = ({ short: 220, mid: 460, long: 950 })[LS('pt_traillen', 'mid')] || 460;
   const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; g.setTransform(d, 0, 0, d, 0, 0); };
   const ensure = () => { if(cv) return; cv = document.createElement('canvas'); cv.id = 'ptTrail'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:9000;pointer-events:none'; document.body.appendChild(cv); g = cv.getContext('2d'); size(); addEventListener('resize', size); };
   const star = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x + r * .18, y - r * .18, x + r, y); g.quadraticCurveTo(x + r * .18, y + r * .18, x, y + r); g.quadraticCurveTo(x - r * .18, y + r * .18, x - r, y); g.quadraticCurveTo(x - r * .18, y - r * .18, x, y - r); g.fill(); };
@@ -1340,18 +1343,162 @@ window.PT_TRAIL_KIND='dot';window.PT_TRAIL_COL=()=>{const h=location.hash||'',L=
     if(pts.length > 1){
       g.lineCap = 'round'; g.lineJoin = 'round';
       for(let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], k = 1 - (now - b.t) / LIFE;
-        g.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .7).toFixed(3)})`; g.lineWidth = 1 + k * 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+        g.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .7 * OK).toFixed(3)})`; g.lineWidth = 1 + k * 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
       pts.forEach((p, i) => { if(i % 4) return; const k = 1 - (now - p.t) / LIFE, x = p.x + p.jx * (1 - k) * 10, y = p.y + p.jy * (1 - k) * 10;
-        if(kind === 'spark'){ g.fillStyle = `rgba(255,255,255,${Math.min(1, k * .95).toFixed(3)})`; star(x, y, 1.5 + k * 3.2); }
-        else { g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .8).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1 + k * 1.6, 0, 6.2832); g.fill(); } });
+        if(kind === 'spark'){ g.fillStyle = `rgba(255,255,255,${Math.min(1, k * .95 * OK).toFixed(3)})`; star(x, y, 1.5 + k * 3.2); }
+        else { g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .8 * OK).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1 + k * 1.6, 0, 6.2832); g.fill(); } });
     }
     raf = pts.length ? requestAnimationFrame(frame) : 0;
   };
   addEventListener('pointermove', e => {
     if(e.pointerType !== 'mouse') return; ensure();
     pts.push({ x: e.clientX, y: e.clientY, t: performance.now(), jx: Math.random() - .5, jy: Math.random() - .5 });
-    if(pts.length > 40) pts.shift(); if(!raf) raf = requestAnimationFrame(frame);
+    if(pts.length > (LIFE > 600 ? 90 : 40)) pts.shift(); if(!raf) raf = requestAnimationFrame(frame);
   }, { passive: true });
+})();
+</script>
+
+<script>
+/* ORBCUR2 (b1134, 과산 「재탕」): 페테 「오비탈」 커서를 그대로 — 보고 있는 오비탈의 진짜 확률 구름(볼륨 + 깜빡이는 점), 페테 커서 설정을 같이 씀.
+   h · i 오비탈 · 혼성 · 분자 등은 앞의 단면 커서(ORBCUR)로 */
+(() => {
+  if(!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const LS = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+  if(LS('pt_cursor', true) === false){ const kill = () => { const s = document.getElementById('orbCur'); if(s) s.textContent = ''; }; kill(); setInterval(kill, 300); return; }
+const RX_L = { s: 0, p: 1, d: 2, f: 3, g: 4 };
+const RX_RAD = {};
+function rxRadial(n, l){
+  const key = n + '_' + l;
+  if(RX_RAD[key]) return RX_RAD[key];
+  const k = n - l - 1, a = 2 * l + 1;
+  const lag = x => {
+    if(k <= 0) return 1;
+    let L0 = 1, L1 = 1 + a - x;
+    for(let i = 1; i < k; i++){ const L2 = ((2 * i + 1 + a - x) * L1 - (i + a) * L0) / (i + 1); L0 = L1; L1 = L2; }
+    return L1;
+  };
+  const R = r => { const rho = 2 * r / n; return Math.pow(rho, l) * Math.exp(-rho / 2) * lag(rho); };
+  const N = 800, rmax = 3 * n * n + 14;
+  const cdf = new Float64Array(N + 1);
+  for(let i = 0; i < N; i++){ const r = (i + 0.5) / N * rmax, v = R(r); cdf[i + 1] = cdf[i] + r * r * v * v; }
+  const tot = cdf[N];
+  for(let i = 0; i <= N; i++) cdf[i] /= tot;
+  const at = u => {
+    let lo = 0, hi = N;
+    while(hi - lo > 1){ const mid = (lo + hi) >> 1; if(cdf[mid] <= u) lo = mid; else hi = mid; }
+    const f = (u - cdf[lo]) / Math.max(1e-12, cdf[hi] - cdf[lo]);
+    return (lo + f) / N * rmax;
+  };
+  return (RX_RAD[key] = { R, at, q: at(0.94) });
+}
+const RX_ANG = {
+  s: [['s', () => 1]],
+  p: [['p<sub>z</sub>', (x, y, z) => z], ['p<sub>x</sub>', (x, y, z) => x], ['p<sub>y</sub>', (x, y, z) => y]],
+  d: [['d<sub>z²</sub>', (x, y, z) => 3 * z * z - 1], ['d<sub>xz</sub>', (x, y, z) => x * z], ['d<sub>yz</sub>', (x, y, z) => y * z],
+      ['d<sub>xy</sub>', (x, y, z) => x * y], ['d<sub>x²−y²</sub>', (x, y, z) => x * x - y * y]],
+  f: [['f<sub>z³</sub>', (x, y, z) => z * (5 * z * z - 3)], ['f<sub>xz²</sub>', (x, y, z) => x * (5 * z * z - 1)], ['f<sub>yz²</sub>', (x, y, z) => y * (5 * z * z - 1)],
+      ['f<sub>z(x²−y²)</sub>', (x, y, z) => z * (x * x - y * y)], ['f<sub>xyz</sub>', (x, y, z) => x * y * z],
+      ['f<sub>x(x²−3y²)</sub>', (x, y, z) => x * (x * x - 3 * y * y)], ['f<sub>y(3x²−y²)</sub>', (x, y, z) => y * (3 * x * x - y * y)]],
+  // g (l = 4): 118번까지는 쓰는 원소가 없다. 확장 주기율표(121번~)에서만 보여 준다
+  g: [['g<sub>z⁴</sub>', (x, y, z) => 35 * z * z * z * z - 30 * z * z + 3],
+      ['g<sub>xz³</sub>', (x, y, z) => x * z * (7 * z * z - 3)], ['g<sub>yz³</sub>', (x, y, z) => y * z * (7 * z * z - 3)],
+      ['g<sub>z²(x²−y²)</sub>', (x, y, z) => (x * x - y * y) * (7 * z * z - 1)], ['g<sub>xyz²</sub>', (x, y, z) => x * y * (7 * z * z - 1)],
+      ['g<sub>zx³</sub>', (x, y, z) => x * z * (x * x - 3 * y * y)], ['g<sub>zy³</sub>', (x, y, z) => y * z * (3 * x * x - y * y)],
+      ['g<sub>x⁴+y⁴</sub>', (x, y, z) => x * x * x * x - 6 * x * x * y * y + y * y * y * y], ['g<sub>xy(x²−y²)</sub>', (x, y, z) => x * y * (x * x - y * y)]],
+};
+const RX_ANG_MAX = {};
+function rxAngMax(l, m){
+  const key = l + m;
+  if(RX_ANG_MAX[key]) return RX_ANG_MAX[key];
+  const f = RX_ANG[l][m][1];
+  let mx = 0;
+  for(let i = 0; i < 4000; i++){
+    const u = (i + 0.5) / 4000 * 2 - 1, a = i * 2.399963, s = Math.sqrt(1 - u * u);
+    const v = f(Math.cos(a) * s, Math.sin(a) * s, u);
+    if(v * v > mx) mx = v * v;
+  }
+  return (RX_ANG_MAX[key] = mx * 1.04);
+}
+function rxOrbPoints(out, n, l, m, cnt, Rn, rnd, tag){
+  const rad = rxRadial(n, RX_L[l]), f = RX_ANG[l][m][1], mx = rxAngMax(l, m);
+  for(let i = 0; i < cnt; i++){
+    let x, y, z, v, guard = 0;
+    do {
+      const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      x = Math.cos(a) * s; y = Math.sin(a) * s; z = u;
+      v = f(x, y, z);
+    } while(v * v < rnd() * mx && ++guard < 60);
+    const r0 = rad.at(rnd());
+    const r = Math.min(1.12, r0 / rad.q) * Rn;
+    const sg = (v >= 0 ? 1 : -1) * (rad.R(r0) >= 0 ? 1 : -1);
+    out.push({ x: x * r, y: -z * r, z: y * r, l, sg, e: tag, k: n + l });
+  }
+}
+  const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'], LET = 'spdfghi';
+  const MAP = { p: { '-1': 2, 0: 0, 1: 1 }, d: { '-2': 3, '-1': 2, 0: 0, 1: 1, 2: 4 }, f: { '-3': 6, '-2': 4, '-1': 2, 0: 0, 1: 1, 2: 3, 3: 5 }, g: { '-4': 8, '-3': 6, '-2': 4, '-1': 2, 0: 0, 1: 1, 2: 3, 3: 5, 4: 7 }, s: { 0: 0 } };
+  const keyOf = h => { const m = /^#(\d)([spdfg])(-?\d)(?!\d)/.exec(h); if(!m || /^#\dsp/.test(h) && /h\d/.test(h)) return null; const ix = (MAP[m[2]] || {})[m[3]]; return ix == null ? null : [+m[1], m[2], ix]; };
+  const SZ = 120, C = SZ / 2, VN = 96, SPAN = 1.3, RR = 21, sc = ({ s: 1, m: 1.35, l: 1.75 })[LS('pt_cursz', 'm')] || 1.35, spd = ({ slow: .45, mid: 1, fast: 1.9 })[LS('pt_curspd', 'mid')] || 1, fog = LS('pt_curstyle', 'dot') === 'fog';
+  const el = document.createElement('canvas'); el.id = 'ovCur'; const dpr = Math.min(2, devicePixelRatio || 1); el.width = el.height = SZ * dpr;
+  el.style.cssText = `position:fixed;left:0;top:0;width:${SZ}px;height:${SZ}px;margin:${-C}px 0 0 ${-C}px;z-index:9001;pointer-events:none;opacity:0;transition:opacity .15s`;
+  document.body.appendChild(el); const g = el.getContext('2d');
+  const hide = document.createElement('style'); document.head.appendChild(hide);
+  let key = null, V = null, pts = [], top = false, col = [127, 220, 255], on = false, mx = 0, my = 0, frames = [], sNext = 0, t = 0, last = 0;
+  const build = k => {
+    pts = []; rxOrbPoints(pts, k[0], k[1], k[2], 26000, 1, Math.random, 0);
+    try{ const f = RX_ANG[k[1]][k[2]][1], am = rxAngMax(k[1], k[2]); pts = pts.filter(p => { const r = Math.hypot(p.x, p.y, p.z); if(r < .3) return false; const v = f(p.x / r, p.z / r, -p.y / r); return k[1] === 's' || Math.random() < v * v / am; }); }catch(e){}
+    top = k[1] !== 's' && !/z/.test(RX_ANG[k[1]][k[2]][0]);
+    const F = new Float32Array(pts.length * 4); pts.forEach((p, i) => { F[i * 4] = p.x; F[i * 4 + 1] = p.y; F[i * 4 + 2] = p.z; F[i * 4 + 3] = p.sg > 0 ? 1 : -1; });
+    V = { F, n: pts.length, k: 0, cache: new Map(), dp: new Float32Array(VN * VN), dm: new Float32Array(VN * VN), tmp: new Float32Array(VN * VN), cv: null };
+    const c = LCOL[LET.indexOf(k[1])]; col = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); frames = [];
+  };
+  const blur = (D, tmp) => { const K = [1, 4, 6, 4, 1]; for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){ let a = 0; for(let q = -2; q <= 2; q++) a += D[y * VN + Math.min(VN - 1, Math.max(0, x + q))] * K[q + 2]; tmp[y * VN + x] = a / 16; }
+    for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){ let a = 0; for(let q = -2; q <= 2; q++) a += tmp[Math.min(VN - 1, Math.max(0, y + q)) * VN + x] * K[q + 2]; D[y * VN + x] = a / 16; } };
+  const frameOf = (ry, ct, stl) => {
+    const step = .035, TAU = Math.PI * 2, q = Math.round((((ry % TAU) + TAU) % TAU) / step); let fr = V.cache.get(q); if(fr || !V.n) return fr;
+    const r0 = q * step, c0 = Math.cos(r0), s0 = Math.sin(r0), dp = V.dp, dm = V.dm, F = V.F; dp.fill(0); dm.fill(0); const s = VN / (2 * SPAN);
+    for(let i = 0; i < V.n; i++){ const j = i * 4, x = F[j], y = F[j + 1], z = F[j + 2], x1 = x * c0 + z * s0, z1 = -x * s0 + z * c0, y2 = y * ct - z1 * stl, z2 = y * stl + z1 * ct;
+      const px = (x1 + SPAN) * s - .5, py = (y2 + SPAN) * s - .5, ix = px | 0, iy = py | 0; if(ix < 0 || iy < 0 || ix >= VN - 1 || iy >= VN - 1) continue;
+      const fx = px - ix, fy = py - iy, w = .82 + .18 * z2, D = F[j + 3] > 0 ? dp : dm, o = iy * VN + ix; D[o] += (1 - fx) * (1 - fy) * w; D[o + 1] += fx * (1 - fy) * w; D[o + VN] += (1 - fx) * fy * w; D[o + VN + 1] += fx * fy * w; }
+    blur(dp, V.tmp); blur(dm, V.tmp);
+    if(!V.k){ let m = 0; for(let i = 0; i < VN * VN; i++) m = Math.max(m, dp[i] + dm[i]); V.k = m ? 3.6 / m : 1; }
+    const al = new Float32Array(VN * VN); fr = new Uint8Array(VN * VN * 3); for(let i = 0; i < VN * VN; i++) al[i] = 1 - Math.exp(-(dp[i] + dm[i]) * V.k);
+    for(let y = 0; y < VN; y++) for(let x = 0; x < VN; x++){ const i = y * VN + x, a = al[i]; if(a < .004) continue;
+      const gx = al[y * VN + Math.min(VN - 1, x + 1)] - al[y * VN + Math.max(0, x - 1)], gy = al[Math.min(VN - 1, y + 1) * VN + x] - al[Math.max(0, y - 1) * VN + x], rim = Math.min(1, Math.hypot(gx, gy) * 3.2) * (1 - a * .6), tp = dp[i] + dm[i];
+      fr[i * 3] = a * 255; fr[i * 3 + 1] = rim * 255; fr[i * 3 + 2] = (tp > 0 ? dp[i] / tp : 1) * 255; }
+    if(V.cache.size > 190) V.cache.delete(V.cache.keys().next().value); V.cache.set(q, fr); return fr;
+  };
+  const draw = now => {
+    requestAnimationFrame(draw);
+    const h = location.hash || '#1s0', k = keyOf(h), ks = k && k.join();
+    if(ks !== key){ key = ks; if(k) build(k); }
+    const want = !!k && on; el.style.opacity = want ? '1' : '0';
+    hide.textContent = k ? '#stage,#cv,#cv:active{cursor:none!important}' : '';
+    if(!want || document.hidden) return;
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; t += dt * spd;
+    el.style.transform = `translate(${mx}px,${my}px)`;
+    const ry = top ? t * .5 : .5 + Math.sin(t * .7) * .45, cy = Math.cos(ry), sy = Math.sin(ry), tl = top ? 1.25 : .3, ct = Math.cos(tl), stl = Math.sin(tl);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, SZ, SZ); g.translate(C, C); g.scale(sc, sc);
+    const [R, G, B] = col, halo = g.createRadialGradient(0, 0, 0, 0, 0, RR * 1.1); halo.addColorStop(0, `rgba(${R},${G},${B},.12)`); halo.addColorStop(1, `rgba(${R},${G},${B},0)`); { const bk = g.createRadialGradient(0, 0, 0, 0, 0, RR * 1.45); bk.addColorStop(0, 'rgba(5,7,15,.72)'); bk.addColorStop(.7, 'rgba(5,7,15,.45)'); bk.addColorStop(1, 'rgba(5,7,15,0)'); g.fillStyle = bk; g.beginPath(); g.arc(0, 0, RR * 1.45, 0, 6.2832); g.fill(); }
+    g.fillStyle = halo; g.beginPath(); g.arc(0, 0, RR * 1.1, 0, 6.2832); g.fill();
+    const fr = frameOf(ry, ct, stl);
+    if(fr){
+      if(!V.cv){ V.cv = document.createElement('canvas'); V.cv.width = V.cv.height = VN; V.cx = V.cv.getContext('2d'); V.im = V.cx.createImageData(VN, VN); }
+      if(V.lastFr !== fr){ V.lastFr = fr; const d = V.im.data, P = col, M = [255, 120, 160];
+        for(let i = 0, n = VN * VN; i < n; i++){ const a = fr[i * 3] / 255; if(a < .004){ d[i * 4 + 3] = 0; continue; } const rim = fr[i * 3 + 1] / 255, fp = fr[i * 3 + 2] / 255, lit = .62 + .8 * a, wh = rim * .6 + a * a * a * .28;
+          for(let c = 0; c < 3; c++) d[i * 4 + c] = Math.min(255, (M[c] + (P[c] - M[c]) * fp) * lit + 255 * wh); d[i * 4 + 3] = Math.min(255, (a * .95 + rim * .35) * 255); }
+        V.cx.putImageData(V.im, 0, 0); }
+      g.imageSmoothingEnabled = true; g.drawImage(V.cv, -SPAN * RR, -SPAN * RR, 2 * SPAN * RR, 2 * SPAN * RR);
+    }
+    if(!fog){
+      if(now > sNext){ sNext = now + 70 / spd; const pick = []; for(let q = 0; q < 36 && pts.length; q++) pick.push(pts[(Math.random() * pts.length) | 0]); frames = [pick].concat(frames.slice(0, 1)); }
+      frames.forEach((set, hh) => { const fa = [.75, .3][hh]; set.forEach(p => { const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy, y2 = p.y * ct - z1 * stl;
+        g.fillStyle = p.sg > 0 ? `rgba(225,245,255,${fa})` : `rgba(255,225,240,${fa})`; g.fillRect(x1 * RR - .6, y2 * RR - .6, 1.2, 1.2); }); });
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 1.4, 0, 6.2832); g.fill();
+  };
+  addEventListener('pointermove', e => { if(e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; const st = e.target && e.target.closest && e.target.closest('#stage'); on = !!st && !e.target.closest('#ovCard,button,input,select,details,a'); }, { passive: true });
+  document.addEventListener('pointerleave', () => { on = false; });
+  requestAnimationFrame(draw);
 })();
 </script>
 
