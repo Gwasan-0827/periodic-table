@@ -145,12 +145,14 @@ function init(){
   return c;
  }
  const poses=[[69,-2,11,121],[90,0,0,103],[25,-9,16,218]];
- let FC=760,FN=0;
+ let FC=760,FN=0,R;
  let [elev,tilt,spin,angle]=poses[0],scale=1,auto=false,req=false,wait=0,previous=0,still=true;
+ const pose=()=>mul(X(elev-90),mul(Y(tilt),Z(spin)));R=pose();
+ function ortho(m){const a=[m[0],m[1],m[2]],b=[m[3],m[4],m[5]];const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};const A=n(a);const d=A[0]*b[0]+A[1]*b[1]+A[2]*b[2];const B=n(b.map((x,i)=>x-d*A[i]));const C=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];return [...A,...B,...C]}
  function draw(fast){
    const size=Math.floor(Math.min(fast?FC:1120,can.clientWidth*1.65*devicePixelRatio));
    if(size!==can.width){can.width=can.height=size;g.viewport(0,0,size,size)}
-   const turn=mul(Y(tilt),Z(spin)),model=mul(X(elev-90),turn),room=mul(Z(angle),turn);
+   const model=R,room=mul(Z(angle),mul([1,0,0,0,0,1,0,1,0],R));
    let dist=7.64,ex=0,ey=0;
    for(let r=0;r<3;r++){
     let l=1,h=-1,b=1,t=-1;
@@ -168,7 +170,7 @@ function init(){
    if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
  }
  function frame(ts){
-   req=false;if(auto && previous)spin=(spin+Math.min(85,ts-previous)*.022)%360;
+   req=false;if(auto && previous)R=mul(Y(Math.min(85,ts-previous)*.022),R);
    previous=ts;draw(!still||auto);if(auto)queue();
  }
  function queue(){if(!req){req=true;requestAnimationFrame(frame)}}
@@ -179,13 +181,13 @@ function init(){
  function play(on){auto=on;previous=0;run.setAttribute('aria-pressed',auto);if(auto)setview(-1);update(false)}
  function active(){elm('hint').style.opacity='0'}
  buttons.forEach((b,k)=>b.onclick=()=>{play(false);active();scale=1;setview(k);
-   [elev,tilt,spin,angle]=poses[k];light.value=angle;elm('value').value=angle+'°';update(false)});
+   [elev,tilt,spin,angle]=poses[k];R=pose();light.value=angle;elm('value').value=angle+'°';update(false)});
  light.oninput=()=>{angle=+light.value;elm('value').value=angle+'°';active();update()};
  run.onclick=()=>{active();play(!auto)};
  let pts=new Map,sep=0;
  function gap(){const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
  function zoom(step){scale=Math.min(2.6,Math.max(.57,scale*step));active();update()}
- function orbit(dx,dy){elev=(elev+dy)%360;spin=(spin+dx)%360;setview(-1);active();update()}
+ function orbit(dx,dy){R=ortho(mul(X(dy),mul(Y(dx),R)));setview(-1);active();update()}
  can.onpointerdown=e=>{play(false);can.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)sep=gap()};
  can.onpointermove=e=>{
     const p=pts.get(e.pointerId);if(!p)return;
