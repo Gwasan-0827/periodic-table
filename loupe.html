@@ -55,12 +55,12 @@ function init(){
  layout(location=0) in vec3 pos;
  layout(location=1) in vec3 normal;
  uniform mat3 model;
- uniform vec3 eye;
+ uniform vec3 eye,ctr;
  uniform float zoom;
  out vec3 point; flat out vec3 N;
  void main(){
    point=pos;N=normal;
-   vec3 p=model*pos-eye;
+   vec3 p=model*(pos-ctr)-eye;
    gl_Position=vec4(p.xy*zoom,0.,-p.z);
  }`;
  const frag=`#version 300 es
@@ -69,6 +69,7 @@ function init(){
  uniform vec3 eye;
  uniform sampler2D lighting;
  uniform vec4 cuts[157];
+ uniform vec3 ctr;
  uniform float eta;
  uniform vec3 absorb,tint;
  in vec3 point;flat in vec3 N;
@@ -91,7 +92,7 @@ function init(){
    return clamp((x-.45)*1.14+.45,0.,1.);
  }
  void main(){
-   vec3 d=normalize(point-transpose(model)*eye);
+   vec3 d=normalize(point-(transpose(model)*eye+ctr));
    vec3 n=normalize(N),p=point;
    vec3 ray=refract(d,n,1./eta);
    float F=fres(-dot(n,d),-dot(n,ray),1./eta);
@@ -154,7 +155,7 @@ function init(){
    if(size!==can.width){can.width=can.height=size;g.viewport(0,0,size,size)}
    const model=R,room=mul(Z(angle),mul([1,0,0,0,0,1,0,1,0],R));
    let dist=7.64,ex=0,ey=0;
-   for(let r=0;r<3;r++){
+   for(let r=0;r<0;r++){
     let l=1,h=-1,b=1,t=-1;
     for(let j=0;j<vertices.length;j+=6){
      let x=vertices[j],y=vertices[j+1],z=vertices[j+2],d=dist-model[2]*x-model[5]*y-model[8]*z;
@@ -164,7 +165,7 @@ function init(){
     }
     ex+=(h+l)*dist*.5;ey+=(b+t)*dist*.5;
    }
-   g.uniform3f(u('eye'),ex,ey,dist);g.uniform1f(u('zoom'),5.82*scale);
+   g.uniform3f(u('eye'),0,0,dist);g.uniform3f(u('ctr'),0,0,-.272);g.uniform1f(u('zoom'),5.82*scale);
    g.uniformMatrix3fv(u('model'),false,model);g.uniformMatrix3fv(u('room'),false,room);
    const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT);g.drawElements(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0);
    if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
