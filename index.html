@@ -106,11 +106,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>페리오딕//테이블 — 주기율표</title>
-<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1003종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta name="description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1004종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta name="application-name" content="페리오딕//테이블">
 <meta property="og:site_name" content="페리오딕//테이블">
 <meta property="og:title" content="페리오딕//테이블 — 주기율표">
-<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1003종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
+<meta property="og:description" content="과학적으로 정확한 헛소리를 지향합니다. 원소를 눌러 원자 모형과 전자 구름을 보고, 원소끼리 섞어서 물질을 만드는 인터랙티브 주기율표. 원소 118개와 물질 1004종 도감, 실제 모양 그대로의 오비탈, 붕괴 사슬, 퀴즈까지. 광고·결제·회원가입 없음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gwasan-0827.github.io/periodic-table/">
 <meta property="og:locale" content="ko_KR">
@@ -6515,7 +6515,8 @@ const CHANGELOG = [
     "실물 진열장 네오디뮴 칸: 결과 창 네오디뮴 자석 큐브를 그대로 써요 (자석 큐브, 순수 네오디뮴은 금방 녹슨다는 설명)",
     "크야수이트 모델 리워크: 새로 깎은 쿠션 컷 몸통 + 안쪽에 가는 관 모양 내포물 23개 (크기는 그대로 5.8mm)",
     "크야수이트가 한쪽으로 살짝 삐져나와 보이던 것 고침 (이제 정가운데)",
-    "호박: 결과 창에 「실물 3D」 생김 (블렌더 표본: 기포 · 꽃가루 · 선 스팽글 · 흐름 결 · 고사리, 고사리 빼기와 뒤에서 빛 비추기 버튼). 광물 탭도 조약돌 모양으로"],
+    "호박: 결과 창에 「실물 3D」 생김 (블렌더 표본: 기포 · 꽃가루 · 선 스팽글 · 흐름 결 · 고사리, 고사리 빼기와 뒤에서 빛 비추기 버튼). 광물 탭도 조약돌 모양으로",
+    "새 물질: 석탄 (호박의 형님, 나무가 통째로 굳은 화석). 도감 1004종"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6739,7 +6740,8 @@ const CHANGELOG = [
     "Real element case: the neodymium square now uses the neodymium magnet cube from the result window",
     "Kyawthuite remodelled: a new cushion cut with 23 fine tube-like inclusions inside (still 5.8 mm)",
     "Kyawthuite now sits dead centre instead of leaning to one side",
-    "Amber: new Real 3D view (Blender specimen with bubbles, pollen, sun spangles, flow lines and a fern; buttons to remove the fern and to backlight it). The mineral tab is now a pebble too"],
+    "Amber: new Real 3D view (Blender specimen with bubbles, pollen, sun spangles, flow lines and a fern; buttons to remove the fern and to backlight it). The mineral tab is now a pebble too",
+    "New substance: coal (amber’s big brother, a whole tree turned to stone). 1004 in the index"],
     },
   },
   {
@@ -75894,6 +75896,24 @@ rxKyawthuite = function(){
     return { atoms: [], bonds: [], faces, crystal: true, mineral: true, boxCenter: true, tilt: -0.3, yaw0: 0.5, maxScale: 1.25, col: '#e2821c' };
   }
   if(typeof rxMineral === 'function'){ const _m = rxMineral; rxMineral = function(name){ if(name === '호박') return rxAmberMin(); return _m.apply(this, arguments); }; }
+})();
+</script>
+<script>
+/* ── COAL (b1079, 과산 「석탄 넣을까ㅋ」 → 한줄평 「식물이었다는 사실을 잊어버림」): 석탄 C33+H23+N1+O2+S1.
+   석탄은 딱 떨어지는 화학식이 없어서 역청탄 속 조각 하나를 기준으로: 메틸나프톨 –CH₂– 다이벤조싸이오펜 –O– 퀴놀린 (H/C 0.70, 실제 역청탄 0.7~0.8). 광물 탭은 윤기 나는 검은 덩어리 ── */
+(function(){
+  const K = 'C33+H23+N1+O2+S1', N = '석탄';
+  if(typeof EXACT === 'undefined' || EXACT[K]) return;
+  EXACT[K] = ['C₃₃H₂₃NO₂S', N, '식물이었다는 사실을 잊어버림'];
+  try{ REC_EN[N] = ['Coal', 'Forgot it was ever a plant']; }catch(e){}
+  try{
+    RX_TMI[N] = '약 3억 년 전 석탄기, 늪에 쓰러진 나무와 양치식물이 썩기 전에 땅속에 묻혀 열과 압력을 받으며 굳은 화석이에요. 호박이 나무의 진이 굳은 거라면 석탄은 나무 자체가 굳은 거예요. 묻힌 지 오래될수록 수소·산소가 빠지고 탄소만 남아서 토탄 → 갈탄 → 역청탄 → 무연탄 순으로 검고 단단해지고, 끝까지 가면 흑연에 가까워져요. 석탄도 딱 떨어지는 화학식이 없어서 여기선 역청탄 속 조각 하나(나프탈렌·다이벤조싸이오펜·퀴놀린 고리를 다리로 이은 것)를 기준으로 적었어요. 속에 든 황은 태우면 이산화황이 돼서 산성비의 원인이 돼요. 서양에선 크리스마스에 나쁜 어린이는 선물 대신 석탄을 받는다는 이야기가 있어요.';
+    RX_TMI_EN[N] = 'About 300 million years ago, in the Carboniferous, trees and ferns that fell into swamps were buried before they could rot, then hardened under heat and pressure into this fossil. If amber is a tree’s resin turned to stone, coal is the tree itself. The longer it stays buried, the more hydrogen and oxygen it loses and the more purely carbon it becomes: peat, then lignite, then bituminous coal, then anthracite, each darker and harder, and at the very end it approaches graphite. Coal has no single formula either, so here it is written as one fragment of bituminous coal, with naphthalene, dibenzothiophene and quinoline rings joined by bridges. The sulfur inside burns to sulfur dioxide, a cause of acid rain. And in Western tradition, naughty children get a lump of coal for Christmas instead of a present.';
+    RX_DEX_ALIAS[N] = '석탄 coal 무연탄 anthracite 역청탄 bituminous 갈탄 lignite 토탄 peat 화석 연료 fossil fuel 석탄기 carboniferous 크리스마스 christmas';
+  }catch(e){}
+  try{ RX_SMILES[N] = 'Cc1cc(O)c2ccccc2c1Cc1ccc2c(c1)sc1cc(Oc3ccc4ncccc4c3)ccc12'; }catch(e){}
+  try{ RX_MINERALS[N] = { habit: 'lump', mat: { c: [30, 30, 34], fleck: [96, 98, 110] } }; }catch(e){}
+  try{ RX_TAGSET.ring && RX_TAGSET.ring.add(N); RX_TAGSET.aro && RX_TAGSET.aro.add(N); }catch(e){}
 })();
 </script>
 </body>
