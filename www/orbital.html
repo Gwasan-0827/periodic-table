@@ -907,7 +907,7 @@ if(window.parent !== window) $('back').addEventListener('click', e => { e.preven
   // 웹에서 돌아갈 때: 다시 암전 후 이동
   if(window.parent === window) $('back').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const href = $('back').getAttribute('href');
     fi.style.display = ''; fi.style.transition = 'opacity .38s ease'; requestAnimationFrame(() => { fi.style.opacity = '1'; }); setTimeout(() => { location.href = href; }, 400); }); }
-// ── ORBDYN (b1084, 과산 「전부ㅋ」): 움직이는 전자 — ① 중첩 상태(두 오비탈을 반씩 섞으면 출렁임) ② 전자 전이 + 나오는 빛 색 ③ 복소 오비탈(m = ±k 도넛, 위상 무지개가 돔)
+// ── ORBDYN (b1084, 과산 「전부ㅋ」 / b1085 볼륨): 움직이는 전자 — ① 중첩 상태(두 오비탈을 반씩 섞으면 출렁임) ② 전자 전이 + 나오는 빛 색 ③ 복소 오비탈(m = ±k 도넛, 위상 무지개가 돔)
 // 점 고르기: 두 오비탈에서 반씩 뿌린 점(밀도 ½(ψ₁² + ψ₂²))을 고정해 두고, 매 프레임 점마다 정해진 난수 u로 u < |Ψ(t)|² / (ψ₁² + ψ₂²) 인 점만 보이게 (|Ψ|² ≤ ψ₁² + ψ₂² 이라 늘 0~1). 점 자리는 그대로라 깜빡이지 않음.
 // 색: 중첩·전이는 Re Ψ(t) 부호(+ 부껍질색 / − 분홍), 복소는 arg ψ − ωt 를 무지개로. 위치 버퍼는 한 번만, 프레임마다 RGBA 바이트 색만 올림.
 const DYN = { on: false, kind: '', key: '', t0: 0, pool: null, R: 1, lines: new Set() };
@@ -957,6 +957,19 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
   let dpr_ = null, DU = {}, bDP = null, bDC = null;
   try{ dpr_ = gl.createProgram(); gl.attachShader(dpr_, sh(gl.VERTEX_SHADER, DVS)); gl.attachShader(dpr_, sh(gl.FRAGMENT_SHADER, DFS)); gl.bindAttribLocation(dpr_, 0, 'p'); gl.bindAttribLocation(dpr_, 1, 'c'); gl.linkProgram(dpr_);
     ['R', 'sc', 'asp', 'ps', 'dpr', 'cut', 'al'].forEach(k => DU[k] = gl.getUniformLocation(dpr_, k)); bDP = gl.createBuffer(); bDC = gl.createBuffer(); }catch(e){ dpr_ = null; }
+  // 볼륨 (b1085, 과산 「아 볼륨이 없네」): 본 볼륨 셰이더 VFS를 고쳐서 두 오비탈을 섞은 |Ψ(t)|²를 픽셀마다 계산 (dy 1 = 중첩·전이, 2 = 복소)
+  let dvp = null, DV = {};
+  try{
+    let src = VFS.replace('uniform float sc,asp,', 'uniform float dy,n1,l1,m1,n2,l2,m2,ka,kb,ca,cb2,cph,sgm,wt0;uniform float sc,asp,')
+      .replace('float h3(vec3 p)', 'float psiG(vec3 o,float nn,float ll,float mm){vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/nn;float rad=exp(-rho*.5)*(ll>.5?pow(rho,ll):1.)*lag(nn-ll-1.,2.*ll+1.,rho);float am=abs(mm),Y=leg(ll,am,P.z/r);if(am>.5){float ph=atan(P.y,P.x);Y*=mm>0.?cos(am*ph):sin(am*ph);}return rad*Y;}\nvec3 hueC(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)*.78+.22;}\nfloat h3(vec3 p)')
+      .replace('if(mo>.5&&mt>6.5){', 'if(dy>.5){float p1=ka*psiG(o,n1,l1,m1),p2=kb*psiG(o,n2,l2,m2);if(dy<1.5){float d=ca*ca*p1*p1+cb2*cb2*p2*p2+2.*ca*cb2*p1*p2*cph;float re=ca*p1+cb2*p2*cph;add((re>=0.?1.:-1.)*sqrt(max(d,0.))*pw,cp,wt,acc,aa);}else{add(sqrt(p1*p1+p2*p2)*pw,hueC(fract((atan(sgm*p2,p1)-wt0)/6.2831853)),wt,acc,aa);}}\nelse if(mo>.5&&mt>6.5){');
+    if(innerWidth < 700) src = src.replace('const int N=110', 'const int N=72');
+    dvp = gl.createProgram(); gl.attachShader(dvp, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(dvp, sh(gl.FRAGMENT_SHADER, src)); gl.bindAttribLocation(dvp, 0, 'q'); gl.linkProgram(dvp);
+    if(!gl.getProgramParameter(dvp, gl.LINK_STATUS)) throw gl.getProgramInfoLog(dvp);
+    ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'cp', 'cm', 'neb', 'mo', 'hy', 'cbm', 'dy', 'n1', 'l1', 'm1', 'n2', 'l2', 'm2', 'ka', 'kb', 'ca', 'cb2', 'cph', 'sgm', 'wt0'].forEach(k => DV[k] = gl.getUniformLocation(dvp, k));
+  }catch(e){ dvp = null; try{ console.warn('dyn volume', e); }catch(_){} }
+  const NY = (l, m) => { const am = Math.abs(m); return Math.sqrt((2 * l + 1) / (4 * Math.PI) * fact(l - am) / fact(l + am)) * (am ? Math.SQRT2 : 1); };
+  const WRD = .6;
   const rgbOf = h => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
   const hue = (h, o, k) => { h = ((h % 1) + 1) % 1 * 6; const i = Math.floor(h), f = h - i, a = [1, 1 - f, 0, 0, f, 1][i], b = [f, 1, 1, 1 - f, 0, 0][i], c = [0, 0, f, 1, 1, 1 - f][i];
     o[k] = 60 + 195 * a; o[k + 1] = 60 + 195 * b; o[k + 2] = 60 + 195 * c; };
@@ -1021,6 +1034,9 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
       if(g === 'cx'){ const o = CPX[k], am = Math.abs(o.m); DYN.pool = pool([o.n, o.l, am], [o.n, o.l, -am]); }
       else DYN.pool = pool(o1, o2);
       DYN.R = DYN.pool.R; DYN.on = true;
+      DYN.o1 = g === 'cx' ? [CPX[k].n, CPX[k].l, Math.abs(CPX[k].m)] : o1; DYN.o2 = g === 'cx' ? [CPX[k].n, CPX[k].l, -Math.abs(CPX[k].m)] : o2;
+      { const Pl = DYN.pool, Rb = DYN.R * 1.7; let mx = 1e-30; for(let i = 0; i < Pl.N; i += 2){ const x = Pl.pos[i * 3], y = Pl.pos[i * 3 + 1], z = Pl.pos[i * 3 + 2], w = Math.pow(Math.hypot(x, y, z) / Rb, WRD), a = Math.abs(Pl.p1[i]), b = Math.abs(Pl.p2[i]);
+          const d = (g === 'cx' ? a * a + b * b : Math.max(a * a, b * b, .5 * (a + b) * (a + b))) * w * w; if(d > mx) mx = d; } DYN.inv = 1 / mx; }
       gl.bindBuffer(gl.ARRAY_BUFFER, bDP); gl.bufferData(gl.ARRAY_BUFFER, DYN.pool.pos, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, bDC); gl.bufferData(gl.ARRAY_BUFFER, DYN.pool.col, gl.DYNAMIC_DRAW);
       $('rgSec').style.display = 'none'; $('busy').classList.remove('on');
@@ -1044,7 +1060,8 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
       ph = 2 * Math.PI * T / .42; th2 = ph;
       if(tt > 2.2) phot = { p: (tt - 2.2) / 2.4, w: lam(o.hi[0], o.lo[0]) };
       if(tt > 2.6 && !DYN.lines.has(DYN.key)){ DYN.lines.add(DYN.key); spDraw(); } }
-    if(DYN.kind === 'cx'){ const o = CPX[DYN.key], sg = o.m > 0 ? 1 : -1, wt = 2 * Math.PI * T / 3;
+    const VOLD = st.vol && dvp;
+    if(VOLD){} else if(DYN.kind === 'cx'){ const o = CPX[DYN.key], sg = o.m > 0 ? 1 : -1, wt = 2 * Math.PI * T / 3;
       for(let i = 0; i < N; i++){ const re = Pl.p1[i], im = sg * Pl.p2[i], k = i * 4; hue((Math.atan2(im, re) - wt) / (2 * Math.PI), C, k); C[k + 3] = 255; }
     } else {
       const ca = Math.cos(ph), A2 = a * a, B2 = b * b, AB = 2 * a * b;
@@ -1052,6 +1069,18 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
         if(Pl.u[i] * Pl.q[i] < dens){ const re = a * p1 * Math.cos(th1) + b * p2 * Math.cos(th2), c = re >= 0 ? pc : mc; C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; C[k + 3] = 255; } else C[k + 3] = 0; }
     }
     const sc = .62 / (DYN.R * 1.05) * zoom * Math.min(1, asp);
+    if(st.vol && dvp){
+      gl.useProgram(dvp); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const o1 = DYN.o1, o2 = DYN.o2, cx = DYN.kind === 'cx';
+      gl.uniformMatrix3fv(DV.R, false, M); gl.uniform1f(DV.sc, sc); gl.uniform1f(DV.asp, asp); gl.uniform1f(DV.Rb, DYN.R * 1.7); gl.uniform1f(DV.inv, DYN.inv); gl.uniform1f(DV.wr, WRD);
+      gl.uniform1f(DV.lo, 3.4 * (1 + .12 * (Math.max(o1[0] - o1[1], o2[0] - o2[1]) - 1)) * st.bri * (cx ? .5 : 1)); gl.uniform1f(DV.cut, st.cut ? 1 : 0); gl.uniform1f(DV.neb, 0); gl.uniform1f(DV.mo, 0); gl.uniform1f(DV.hy, 0); gl.uniform1f(DV.cbm, st.cb ? 1 : 0);
+      gl.uniform3fv(DV.cp, pc.map(v => v / 255)); gl.uniform3fv(DV.cm, mc.map(v => v / 255));
+      gl.uniform1f(DV.dy, cx ? 2 : 1); gl.uniform1f(DV.n1, o1[0]); gl.uniform1f(DV.l1, o1[1]); gl.uniform1f(DV.m1, o1[2]); gl.uniform1f(DV.n2, o2[0]); gl.uniform1f(DV.l2, o2[1]); gl.uniform1f(DV.m2, o2[2]);
+      gl.uniform1f(DV.ka, nrm(o1[0], o1[1]) * NY(o1[1], o1[2])); gl.uniform1f(DV.kb, nrm(o2[0], o2[1]) * NY(o2[1], o2[2]));
+      gl.uniform1f(DV.ca, a); gl.uniform1f(DV.cb2, b); gl.uniform1f(DV.cph, Math.cos(ph)); gl.uniform1f(DV.sgm, cx && CPX[DYN.key].m < 0 ? -1 : 1); gl.uniform1f(DV.wt0, cx ? 2 * Math.PI * T / 3 : 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(aVQ); gl.vertexAttribPointer(aVQ, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aVQ);
+    } else {
     gl.useProgram(dpr_); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniformMatrix3fv(DU.R, false, M); gl.uniform1f(DU.sc, sc); gl.uniform1f(DU.asp, asp); gl.uniform1f(DU.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(DU.cut, st.cut ? 1 : 0);
     gl.uniform1f(DU.ps, 4.4 * st.size * Math.sqrt(zoom) * Math.max(.5, Math.min(1, Math.min(cv.clientWidth, cv.clientHeight) / 820)));
@@ -1059,6 +1088,7 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
     gl.bindBuffer(gl.ARRAY_BUFFER, bDP); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, bDC); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
     gl.drawArrays(gl.POINTS, 0, N); gl.disableVertexAttribArray(1);
+    }
     // 빛 알갱이
     const W = fx.clientWidth, H = fx.clientHeight, d = Math.min(2, devicePixelRatio || 1);
     if(fx.width !== Math.round(W * d) || fx.height !== Math.round(H * d)){ fx.width = Math.round(W * d); fx.height = Math.round(H * d); }
