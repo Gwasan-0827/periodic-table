@@ -167,10 +167,10 @@ function init(){
  const pose=()=>mul(X(elev-90),mul(Y(tilt),Z(spin)));R=pose();
  function ortho(m){const a=[m[0],m[1],m[2]],b=[m[3],m[4],m[5]];const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};const A=n(a);const d=A[0]*b[0]+A[1]*b[1]+A[2]*b[2];const B=n(b.map((x,i)=>x-d*A[i]));const C=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];return [...A,...B,...C]}
  function draw(fast){
-   const cw=can.clientWidth||1,ch=can.clientHeight||1,cap=fast?FC:1120,fk=Math.min(cap/Math.max(cw,ch),1.65*devicePixelRatio);
+   const cw=can.clientWidth||1,ch=can.clientHeight||1,ph=matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches,S=ph?Math.min(innerWidth*1.09,innerHeight*.74):Math.min(innerWidth,innerHeight*.85);
+   const cap=fast?FC:1120,fk=Math.min(cap/S,1.65*devicePixelRatio);
    const W=Math.max(1,Math.floor(cw*fk)),H=Math.max(1,Math.floor(ch*fk));
    if(W!==can.width||H!==can.height){can.width=W;can.height=H;g.viewport(0,0,W,H)}
-   const ph=matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches,S=ph?Math.min(innerWidth*1.09,innerHeight*.74):Math.min(innerWidth,innerHeight*.85);
    g.uniform2f(u('asp'),S/cw,S/ch);
    const model=R,room=mul(Z(angle),mul([1,0,0,0,0,1,0,1,0],R));
    let dist=7.64,ex=0,ey=0;
