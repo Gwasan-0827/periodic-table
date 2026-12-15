@@ -603,6 +603,7 @@ function frame(now){
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(1); }
+  if(window.__dynDraw && window.__dynDraw(M, asp, now)) return;   // ORBDYN b1084
   const one = hex(PLUS_());
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -906,6 +907,176 @@ if(window.parent !== window) $('back').addEventListener('click', e => { e.preven
   // 웹에서 돌아갈 때: 다시 암전 후 이동
   if(window.parent === window) $('back').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const href = $('back').getAttribute('href');
     fi.style.display = ''; fi.style.transition = 'opacity .38s ease'; requestAnimationFrame(() => { fi.style.opacity = '1'; }); setTimeout(() => { location.href = href; }, 400); }); }
+// ── ORBDYN (b1084, 과산 「전부ㅋ」): 움직이는 전자 — ① 중첩 상태(두 오비탈을 반씩 섞으면 출렁임) ② 전자 전이 + 나오는 빛 색 ③ 복소 오비탈(m = ±k 도넛, 위상 무지개가 돔)
+// 점 고르기: 두 오비탈에서 반씩 뿌린 점(밀도 ½(ψ₁² + ψ₂²))을 고정해 두고, 매 프레임 점마다 정해진 난수 u로 u < |Ψ(t)|² / (ψ₁² + ψ₂²) 인 점만 보이게 (|Ψ|² ≤ ψ₁² + ψ₂² 이라 늘 0~1). 점 자리는 그대로라 깜빡이지 않음.
+// 색: 중첩·전이는 Re Ψ(t) 부호(+ 부껍질색 / − 분홍), 복소는 arg ψ − ωt 를 무지개로. 위치 버퍼는 한 번만, 프레임마다 RGBA 바이트 색만 올림.
+const DYN = { on: false, kind: '', key: '', t0: 0, pool: null, R: 1, lines: new Set() };
+{
+  const P_ = (k, e) => LANG === 'en' ? e : k;
+  const E = n => -13.6 / (n * n);
+  const lam = (hi, lo) => 1e9 / (1.09678e7 * (1 / (lo * lo) - 1 / (hi * hi)));   // 수소 선 파장 nm
+  const SUPS = {
+    s12p: { a: [1, 0, 0], b: [2, 1, 0], ko: '1s + 2p', en: '1s + 2p',
+      hk: '전자가 1s와 2p에 반씩 걸쳐 있으면 구름이 위아래로 출렁여요. 출렁이는 전하는 작은 안테나처럼 빛을 내보내는데, 이게 원자가 빛을 내는 방식이에요. 실제로는 1초에 약 2.5 × 10¹⁵번 출렁이고, 나오는 빛은 122 nm 자외선이에요.',
+      he: 'With the electron half in 1s and half in 2p, the cloud sloshes up and down. A sloshing charge acts like a tiny antenna and gives off light — this is how atoms shine. In reality it sloshes about 2.5 × 10¹⁵ times a second, and the light is 122 nm ultraviolet.' },
+    p23d: { a: [2, 1, 0], b: [3, 2, 0], ko: '2p + 3d', en: '2p + 3d',
+      hk: '2p와 3d를 반씩 섞어도 출렁여요. 에너지 차이가 작아서 더 느리게(1초에 약 4.6 × 10¹⁴번) 출렁이고, 그만큼 나오는 빛도 덜 세서 656 nm 빨간빛이에요. 수소 방전관이 분홍빛으로 보이는 이유예요.',
+      he: 'Mixing 2p and 3d also sloshes, but the energy gap is smaller, so it is slower (about 4.6 × 10¹⁴ times a second) and the light is lower in energy: 656 nm red. That is why a hydrogen discharge tube glows pink.' },
+    s12s: { a: [1, 0, 0], b: [2, 0, 0], ko: '1s + 2s', en: '1s + 2s',
+      hk: '둘 다 공 모양이라 위아래로 쏠리지 않고, 가운데에서 부풀었다 줄었다 숨만 쉬어요. 한쪽으로 쏠리는 전하가 없으니 안테나 노릇을 못 해서 빛을 거의 안 내요. 그래서 2s 전자는 1s로 바로 못 내려가요(선택 규칙).',
+      he: 'Both are spheres, so instead of sloshing to one side the cloud just breathes in and out. With no lopsided charge it cannot act as an antenna and gives off almost no light — which is why a 2s electron cannot drop straight to 1s (a selection rule).' },
+    s2p2: { a: [2, 0, 0], b: [2, 1, 0], ko: '2s + 2p', en: '2s + 2p',
+      hk: '수소에서는 2s와 2p의 에너지가 같아서, 섞어도 시간이 지나도 모양이 안 변해요. 대신 한쪽으로 쏠린 짝짝이 구름이 돼요. 실제 원자에선 이런 쏠림이 전기장에 반응하는 슈타르크 효과의 뿌리예요.',
+      he: 'In hydrogen 2s and 2p have the same energy, so the mix never changes with time. Instead it is a lopsided cloud pushed to one side. In real atoms, this lopsidedness is the root of the Stark effect, the response to an electric field.' },
+  };
+  const TRS = {
+    t21: { hi: [2, 1, 0], lo: [1, 0, 0], ko: '2p → 1s', en: '2p → 1s', ser: P_('라이먼 α', 'Lyman α') },
+    t32: { hi: [3, 2, 0], lo: [2, 1, 0], ko: '3d → 2p', en: '3d → 2p', ser: 'Hα' },
+    t42: { hi: [4, 2, 0], lo: [2, 1, 0], ko: '4d → 2p', en: '4d → 2p', ser: 'Hβ' },
+    t52: { hi: [5, 2, 0], lo: [2, 1, 0], ko: '5d → 2p', en: '5d → 2p', ser: 'Hγ' },
+    t62: { hi: [6, 2, 0], lo: [2, 1, 0], ko: '6d → 2p', en: '6d → 2p', ser: 'Hδ' },
+  };
+  const CPX = {
+    p1: { n: 2, l: 1, m: 1 }, pm1: { n: 2, l: 1, m: -1 }, d2: { n: 3, l: 2, m: 2 }, f3: { n: 4, l: 3, m: 3 },
+  };
+  const psi = (n, l, m, x, y, z) => { const r = Math.hypot(x, y, z) + 1e-9; return nrm(n, l) * radial(n, l, r) * realY(l, m, z / r, Math.atan2(y, x)); };
+  // 점 모으기: 두 (n,l,m)에서 반씩
+  function pool(o1, o2){
+    const half = Math.min(45000, Math.max(8000, Math.round(st.N / 2)));
+    const A = sample(o1[0], o1[1], o1[2], half), B = sample(o2[0], o2[1], o2[2], half), N = A.count + B.count;
+    const pos = new Float32Array(N * 3); pos.set(A.pos.subarray(0, A.count * 3)); pos.set(B.pos.subarray(0, B.count * 3), A.count * 3);
+    const p1 = new Float32Array(N), p2 = new Float32Array(N), q = new Float32Array(N), u = new Float32Array(N);
+    for(let i = 0; i < N; i++){ const x = pos[i * 3], y = -pos[i * 3 + 2], z = pos[i * 3 + 1];
+      p1[i] = psi(o1[0], o1[1], o1[2], x, y, z); p2[i] = psi(o2[0], o2[1], o2[2], x, y, z); q[i] = p1[i] * p1[i] + p2[i] * p2[i] + 1e-30; u[i] = rng(); }
+    return { N, pos, p1, p2, q, u, R: Math.max(A.r90, B.r90), col: new Uint8Array(N * 4) };
+  }
+  // GL: 색을 점마다 주는 작은 프로그램 (본 점 셰이더와 같은 투영·모양)
+  const DVS = `attribute vec3 p;attribute vec4 c;uniform mat3 R;uniform float sc,asp,ps,dpr,cut;varying vec4 vc;varying float vd;
+void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.z*.25;if(w<.12||c.a<.01){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=0.;return;}gl_Position=vec4(q.x/asp/w,q.y/w,0.,1.);gl_PointSize=ps*dpr/w;}`;
+  const DFS = `precision mediump float;varying vec4 vc;varying float vd;uniform float al;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;float f=exp(-r*10.);vec3 o=vc.rgb*f*al*(1.+vd*.35);gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}`;
+  let dpr_ = null, DU = {}, bDP = null, bDC = null;
+  try{ dpr_ = gl.createProgram(); gl.attachShader(dpr_, sh(gl.VERTEX_SHADER, DVS)); gl.attachShader(dpr_, sh(gl.FRAGMENT_SHADER, DFS)); gl.bindAttribLocation(dpr_, 0, 'p'); gl.bindAttribLocation(dpr_, 1, 'c'); gl.linkProgram(dpr_);
+    ['R', 'sc', 'asp', 'ps', 'dpr', 'cut', 'al'].forEach(k => DU[k] = gl.getUniformLocation(dpr_, k)); bDP = gl.createBuffer(); bDC = gl.createBuffer(); }catch(e){ dpr_ = null; }
+  const rgbOf = h => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+  const hue = (h, o, k) => { h = ((h % 1) + 1) % 1 * 6; const i = Math.floor(h), f = h - i, a = [1, 1 - f, 0, 0, f, 1][i], b = [f, 1, 1, 1 - f, 0, 0][i], c = [0, 0, f, 1, 1, 1 - f][i];
+    o[k] = 60 + 195 * a; o[k + 1] = 60 + 195 * b; o[k + 2] = 60 + 195 * c; };
+  // 파장 → 색 (380~750 nm), 바깥은 회색
+  function wlRGB(w){ let r = 0, g = 0, b = 0;
+    if(w >= 380 && w < 440){ r = -(w - 440) / 60; b = 1; } else if(w < 490 && w >= 440){ g = (w - 440) / 50; b = 1; } else if(w < 510 && w >= 490){ g = 1; b = -(w - 510) / 20; }
+    else if(w < 580 && w >= 510){ r = (w - 510) / 70; g = 1; } else if(w < 645 && w >= 580){ r = 1; g = -(w - 645) / 65; } else if(w <= 750 && w >= 645){ r = 1; }
+    else return [190, 160, 255];   // 자외선: 눈엔 안 보이니 연보라 점선으로
+    const f = w < 420 ? .3 + .7 * (w - 380) / 40 : w > 700 ? .3 + .7 * (750 - w) / 50 : 1;
+    return [r, g, b].map(v => Math.round(255 * Math.pow(v * f, .8))); }
+  // 무대 위 빛 알갱이 (2D 캔버스)
+  const fx = document.createElement('canvas'); fx.id = 'dynFx'; fx.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
+  $('stage').insertBefore(fx, $('hud'));
+  // 사이드바 칸
+  const sec = document.createElement('div'); sec.className = 'sec'; sec.id = 'dynSec';
+  $('rowBZ').parentNode.after(sec);
+  const css = document.createElement('style'); css.textContent = `#dynSec .row+.lab2{margin-top:10px}#dynSec .lab2{font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--dim);margin:8px 0 6px}#dynSp{display:none;width:100%;height:54px;margin-top:8px;border-radius:8px;background:rgba(255,255,255,.03)}#dynSec .chip.off{opacity:.8}`;
+  document.head.appendChild(css);
+  function dynUI(){
+    const c = (grp, k, lab) => `<button class="chip${DYN.on && DYN.kind === grp && DYN.key === k ? ' on' : ''}" data-g="${grp}" data-k="${k}">${lab}</button>`;
+    sec.innerHTML = `<h3>${P_('움직이는 전자', 'Moving electrons')}</h3>
+      <div class="lab2">${P_('중첩 상태', 'Superposition')}</div><div class="row">${Object.entries(SUPS).map(([k, o]) => c('sup', k, LANG === 'en' ? o.en : o.ko)).join('')}</div>
+      <div class="lab2">${P_('전자 전이 · 나오는 빛', 'Transitions · emitted light')}</div><div class="row">${Object.entries(TRS).map(([k, o]) => c('tr', k, LANG === 'en' ? o.en : o.ko)).join('')}</div>
+      <div class="lab2">${P_('복소 오비탈 (도는 전자)', 'Complex orbitals (circulating)')}</div><div class="row">${Object.entries(CPX).map(([k, o]) => c('cx', k, o.n + LET[o.l] + ' m=' + (o.m > 0 ? '+' : '−') + Math.abs(o.m))).join('')}</div>
+      ${DYN.on ? `<div class="row" style="margin-top:8px"><button class="chip" data-g="off">${P_('멈추고 돌아가기', 'Stop')}</button></div>` : ''}
+      <canvas id="dynSp"></canvas><div class="hint" id="dynHint">${DYN.on ? '' : P_('전자는 오비탈 하나에 가만히 있을 때만 모양이 안 변해요. 두 오비탈에 걸쳐 있거나, 한 오비탈에서 다른 오비탈로 옮겨 갈 때 구름이 어떻게 움직이는지 봐요.', 'An electron only keeps a still shape when it sits in a single orbital. See how the cloud moves when it spans two orbitals, or jumps from one to another.')}</div>`;
+    sec.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g; if(g === 'off'){ dynOff(true); return; } dynStart(g, b.dataset.k); });
+    if(DYN.on) dynText();
+  }
+  function dynText(){
+    const h = $('dynHint'), sp = $('dynSp'); if(!h) return;
+    if(DYN.kind === 'sup'){ const o = SUPS[DYN.key]; h.innerHTML = (LANG === 'en' ? o.he : o.hk) + '<br>' + P_('색: Ψ 실수 부분의 부호. 출렁임은 아주 느리게 늦춰서 보여 줘요.', 'Colour: sign of the real part of Ψ. The motion is slowed down enormously.');
+      $('bigName').textContent = LANG === 'en' ? o.en : o.ko; $('bigSub').textContent = P_('중첩 상태 · 반씩', 'superposition · half and half'); sp.style.display = 'none'; }
+    if(DYN.kind === 'tr'){ const o = TRS[DYN.key], w = lam(o.hi[0], o.lo[0]);
+      h.innerHTML = P_(`위 오비탈(${o.ko.split(' → ')[0]})에 있던 전자가 아래(${o.ko.split(' → ')[1]})로 내려오는 동안 잠깐 두 오비탈에 걸쳐 출렁이고, 그 출렁임이 빛 알갱이(광자) 하나를 내보내요. 에너지 차이 ${(E(o.hi[0]) - E(o.lo[0])).toFixed(2)} eV = 파장 <b>${w.toFixed(1)} nm</b>${w < 380 ? ' (자외선이라 눈엔 안 보여요)' : ''}. 아래 띠가 수소 스펙트럼이고, 한 번 본 줄은 남아요.`,
+        `The electron in the upper orbital (${o.en.split(' → ')[0]}) spends a moment straddling both orbitals as it drops to ${o.en.split(' → ')[1]}, and that sloshing sends out one particle of light (a photon). Energy gap ${(E(o.hi[0]) - E(o.lo[0])).toFixed(2)} eV = wavelength <b>${w.toFixed(1)} nm</b>${w < 380 ? ' (ultraviolet, invisible to the eye)' : ''}. The strip below is the hydrogen spectrum; lines you have seen stay lit.`);
+      $('bigName').textContent = LANG === 'en' ? o.en : o.ko; $('bigSub').textContent = `${o.ser} · ${w.toFixed(1)} nm`; sp.style.display = 'block'; spDraw(); }
+    if(DYN.kind === 'cx'){ const o = CPX[DYN.key];
+      h.innerHTML = P_(`화학책의 p<sub>x</sub>·p<sub>y</sub> 같은 오비탈은 사실 m = +${Math.abs(o.m)}, −${Math.abs(o.m)}인 두 「복소 오비탈」을 더하고 뺀 거예요. 복소 오비탈 자체는 z축을 감싼 <b>도넛</b> 모양이고, 색(위상, 복소수의 각도)이 둘레를 따라 무지개처럼 ${Math.abs(o.m)}바퀴 돌아요. 시간이 가면 이 무지개가 ${o.m > 0 ? '반시계' : '시계'} 방향으로 돌아서, 전자가 z축을 따라 빙빙 도는 것처럼 보여요. m의 부호가 도는 방향이에요.`,
+        `Textbook orbitals like p<sub>x</sub> and p<sub>y</sub> are really sums and differences of two “complex orbitals” with m = +${Math.abs(o.m)} and −${Math.abs(o.m)}. A complex orbital itself is a <b>doughnut</b> around the z axis, and its colour (the phase, the angle of a complex number) runs round it like a rainbow ${Math.abs(o.m)} time(s). As time passes the rainbow turns ${o.m > 0 ? 'anticlockwise' : 'clockwise'} (seen from above), as if the electron were circling the z axis. The sign of m is the direction.`);
+      $('bigName').textContent = `${o.n}${LET[o.l]}`; $('bigSub').textContent = `m = ${o.m > 0 ? '+' : '−'}${Math.abs(o.m)} · ${P_('복소 오비탈', 'complex orbital')}`; sp.style.display = 'none'; }
+  }
+  function spDraw(){
+    const c = $('dynSp'); if(!c || c.style.display === 'none') return; const d = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if(!W) return;
+    c.width = Math.round(W * d); c.height = Math.round(H * d); const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    const uvW = W * .16, X = w => w < 380 ? 4 + (w - 100) / 280 * (uvW - 8) : uvW + (w - 380) / 370 * (W - uvW - 4), y0 = 8, h = 22;
+    g.fillStyle = 'rgba(190,160,255,.08)'; g.fillRect(2, y0, uvW - 4, h);
+    for(let w = 380; w <= 750; w += 2){ const [r, gg, b] = wlRGB(w); g.fillStyle = `rgba(${r},${gg},${b},.16)`; g.fillRect(X(w), y0, Math.ceil((W - uvW) / 185) + 1, h); }
+    g.font = '9px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(200,206,240,.55)'; g.textAlign = 'center';
+    g.fillText(P_('자외선', 'UV'), uvW / 2, y0 + h + 11); [400, 500, 600, 700].forEach(w => g.fillText(w, X(w), y0 + h + 11)); g.textAlign = 'right'; g.fillText('nm', W - 2, y0 + h + 22);
+    Object.entries(TRS).forEach(([k, o]) => { const w = lam(o.hi[0], o.lo[0]), seen = DYN.lines.has(k), cur = DYN.key === k, [r, gg, b] = wlRGB(w), x = X(w);
+      g.fillStyle = `rgba(${r},${gg},${b},${cur ? 1 : seen ? .75 : .14})`; g.fillRect(x - (cur ? 1.5 : 1), y0 - 3, cur ? 3 : 2, h + 6);
+      if(cur){ g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(w.toFixed(0), Math.max(14, Math.min(W - 14, x)), y0 - 4 < 4 ? 7 : 7); } });
+  }
+  function dynStart(g, k){
+    try{ EW.on = false; }catch(e){}
+    fillStop(); DYN.kind = g; DYN.key = k; DYN.t0 = performance.now(); DYN.photon = null;
+    DYN.lc = LCOL[g === 'sup' ? SUPS[k].b[1] : g === 'tr' ? TRS[k].hi[1] : CPX[k].l];
+    const o1 = g === 'sup' ? SUPS[k].a : g === 'tr' ? TRS[k].lo : null, o2 = g === 'sup' ? SUPS[k].b : g === 'tr' ? TRS[k].hi : null;
+    $('busy').classList.add('on');
+    setTimeout(() => {
+      if(g === 'cx'){ const o = CPX[k], am = Math.abs(o.m); DYN.pool = pool([o.n, o.l, am], [o.n, o.l, -am]); }
+      else DYN.pool = pool(o1, o2);
+      DYN.R = DYN.pool.R; DYN.on = true;
+      gl.bindBuffer(gl.ARRAY_BUFFER, bDP); gl.bufferData(gl.ARRAY_BUFFER, DYN.pool.pos, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bDC); gl.bufferData(gl.ARRAY_BUFFER, DYN.pool.col, gl.DYNAMIC_DRAW);
+      $('rgSec').style.display = 'none'; $('busy').classList.remove('on');
+      document.querySelectorAll('#rowN .chip,#rowL .chip,#rowM .chip,#rowH .chip,#rowMO .chip,#rowBZ .chip').forEach(b => b.classList.remove('on'));
+      dynUI(); dirty = true;
+    }, 30);
+  }
+  function dynOff(re){ if(!DYN.on) return; DYN.on = false; DYN.pool = null; const c = fx.getContext('2d'); c.clearRect(0, 0, fx.width, fx.height); $('rgSec').style.display = ''; dynUI(); if(re){ rows(); _up(); } }
+  // 다른 오비탈을 고르면(upload) 끔
+  const _up = upload; upload = function(){ if(DYN.on){ DYN.on = false; DYN.pool = null; const c = fx.getContext('2d'); c.clearRect(0, 0, fx.width, fx.height); $('rgSec').style.display = ''; dynUI(); } return _up.apply(this, arguments); };
+  $('lang').addEventListener('click', () => { dynUI(); });
+  // 그리기 (frame에서 부름)
+  window.__dynDraw = function(M, asp, now){
+    if(!DYN.on || !DYN.pool || !dpr_) return false;
+    const T = (now - DYN.t0) / 1000, Pl = DYN.pool, N = Pl.N, C = Pl.col;
+    const pc = rgbOf(st.cb ? CBP : DYN.lc || PLUS_()), mc = st.phase ? rgbOf(minusC()) : pc;
+    let a = Math.SQRT1_2, b = Math.SQRT1_2, ph = 0, th1 = 0, th2 = 0, phot = null;
+    if(DYN.kind === 'sup'){ const o = SUPS[DYN.key], dE = E(o.b[0]) - E(o.a[0]); const w = dE ? 2 * Math.PI / 2.4 : 0; ph = w * T; th1 = 0; th2 = ph; }
+    if(DYN.kind === 'tr'){ const o = TRS[DYN.key], cyc = 7.2, tt = T % cyc, s = Math.max(0, Math.min(1, (tt - 1.1) / 3.2)), e = s * s * (3 - 2 * s);
+      const thx = e * Math.PI / 2; a = Math.sin(thx); b = Math.cos(thx);   // a: 아래(lo), b: 위(hi)
+      ph = 2 * Math.PI * T / .42; th2 = ph;
+      if(tt > 2.2) phot = { p: (tt - 2.2) / 2.4, w: lam(o.hi[0], o.lo[0]) };
+      if(tt > 2.6 && !DYN.lines.has(DYN.key)){ DYN.lines.add(DYN.key); spDraw(); } }
+    if(DYN.kind === 'cx'){ const o = CPX[DYN.key], sg = o.m > 0 ? 1 : -1, wt = 2 * Math.PI * T / 3;
+      for(let i = 0; i < N; i++){ const re = Pl.p1[i], im = sg * Pl.p2[i], k = i * 4; hue((Math.atan2(im, re) - wt) / (2 * Math.PI), C, k); C[k + 3] = 255; }
+    } else {
+      const ca = Math.cos(ph), A2 = a * a, B2 = b * b, AB = 2 * a * b;
+      for(let i = 0; i < N; i++){ const p1 = Pl.p1[i], p2 = Pl.p2[i], k = i * 4, dens = A2 * p1 * p1 + B2 * p2 * p2 + AB * p1 * p2 * ca;
+        if(Pl.u[i] * Pl.q[i] < dens){ const re = a * p1 * Math.cos(th1) + b * p2 * Math.cos(th2), c = re >= 0 ? pc : mc; C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; C[k + 3] = 255; } else C[k + 3] = 0; }
+    }
+    const sc = .62 / (DYN.R * 1.05) * zoom * Math.min(1, asp);
+    gl.useProgram(dpr_); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniformMatrix3fv(DU.R, false, M); gl.uniform1f(DU.sc, sc); gl.uniform1f(DU.asp, asp); gl.uniform1f(DU.dpr, Math.min(2, devicePixelRatio || 1)); gl.uniform1f(DU.cut, st.cut ? 1 : 0);
+    gl.uniform1f(DU.ps, 4.4 * st.size * Math.sqrt(zoom) * Math.max(.5, Math.min(1, Math.min(cv.clientWidth, cv.clientHeight) / 820)));
+    gl.uniform1f(DU.al, Math.min(1, .24 * Math.sqrt(100000 / Math.max(2000, N * (DYN.kind === 'cx' ? 1 : .5))) / Math.max(.6, st.size)));
+    gl.bindBuffer(gl.ARRAY_BUFFER, bDP); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bDC); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, N); gl.disableVertexAttribArray(1);
+    // 빛 알갱이
+    const W = fx.clientWidth, H = fx.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+    if(fx.width !== Math.round(W * d) || fx.height !== Math.round(H * d)){ fx.width = Math.round(W * d); fx.height = Math.round(H * d); }
+    const g2 = fx.getContext('2d'); g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, W, H);
+    if(phot && phot.p < 1){ const [r, gg, bb] = wlRGB(phot.w), uv = phot.w < 380, cx = W / 2, cy = H / 2, ang = -.55, L = Math.min(W, H) * .42, s0 = Math.min(W, H) * .08 + phot.p * L;
+      const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, lw = 34, k = 2 * Math.PI / (10 + Math.min(40, phot.w / 18));
+      g2.save(); g2.lineWidth = 2.4; g2.strokeStyle = `rgba(${r},${gg},${bb},${1 - phot.p * .6})`; g2.shadowColor = `rgb(${r},${gg},${bb})`; g2.shadowBlur = 14; if(uv) g2.setLineDash([4, 4]);
+      g2.beginPath(); for(let j = -lw * 2; j <= lw * 2; j++){ const env = Math.exp(-(j * j) / (lw * lw)), x = cx + ux * (s0 + j) + nx * Math.sin(j * k) * 9 * env, y = cy + uy * (s0 + j) + ny * Math.sin(j * k) * 9 * env; j === -lw * 2 ? g2.moveTo(x, y) : g2.lineTo(x, y); } g2.stroke(); g2.setLineDash([]);
+      g2.shadowBlur = 0; g2.fillStyle = `rgba(${uv ? '220,210,255' : r + ',' + gg + ',' + bb},${1 - phot.p * .7})`; g2.font = '800 12px ui-monospace,Menlo,monospace'; g2.textAlign = 'left';
+      g2.fillText(`${phot.w.toFixed(0)} nm${uv ? P_(' · 자외선', ' · UV') : ''}`, cx + ux * (s0 + lw * 2.2) + 6, cy + uy * (s0 + lw * 2.2)); g2.restore(); }
+    if(DYN.kind === 'tr'){ const o = TRS[DYN.key], cyc = 7.2, tt = T % cyc, s = Math.max(0, Math.min(1, (tt - 1.1) / 3.2)), e = s * s * (3 - 2 * s), lab = LANG === 'en' ? o.en : o.ko, pa = lab.split(' → ');
+      g2.font = '800 12px ui-monospace,Menlo,monospace'; g2.textAlign = 'center'; g2.fillStyle = 'rgba(230,233,255,.85)';
+      g2.fillText(`${pa[0]} ${Math.round((1 - e) * 100)}%  ·  ${pa[1]} ${Math.round(e * 100)}%`, W / 2, H - 28); }
+    dirty = true; return true;
+  };
+  dynUI();
+}
+
 texts(); elUI(); rows(); upload(); requestAnimationFrame(frame);
 })();
 </script>
