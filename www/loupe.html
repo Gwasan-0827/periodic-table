@@ -651,30 +651,44 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
         x.restore(); });
       x.restore();
     }
-    // ── 오비탈 뷰어: 원소 칸 대신 전자 껍질 고리가 안쪽부터 생기고 전자가 쌓음 순서대로 채워진다 ──
-    const SHR = n => 46 + n * 50;
-    const EORD = (() => { const out = [], cnt = [0, 0, 0, 0, 0, 0, 0, 0]; const O = [[1,2],[2,2],[2,6],[3,2],[3,6],[4,2],[3,10],[4,6],[5,2],[4,10],[5,6],[6,2],[4,14],[5,10],[6,6],[7,2],[5,14],[6,10],[7,6]];
-      O.forEach(([n, c]) => { for(let k = 0; k < c && out.length < 118; k++){ out.push({ n, j: cnt[n]++ }); } }); return out.map((e, i) => ({ ...e, at: 60 + i * 15 })); })();
-    const SHN = [0, 2, 8, 18, 32, 32, 18, 8];
-    function drawShells(t){
-      const dim = 1 - .55 * ioCub(seg(t, LOGO_AT - 100, LOGO_AT + 500));
-      x.save();
-      for(let n = 1; n <= 7; n++){
-        const q = RX_REDUCED ? 1 : ioCub(seg(t, 40 + n * 90, 40 + n * 90 + 520)); if(q <= 0) continue;
-        x.beginPath(); x.ellipse(0, 0, SHR(n), SHR(n) * .62, -.18, -Math.PI / 2, -Math.PI / 2 + q * Math.PI * 2);
-        x.strokeStyle = pwl((.18 + .1 * (n % 2)) * dim); x.lineWidth = 1.4 / U; x.stroke();
-        x.fillStyle = pwl(.45 * dim * q); x.font = `700 13px Orbit, ui-monospace, monospace`; x.textAlign = 'center'; x.fillText('n=' + n, SHR(n) * Math.cos(-.18) + 18, -SHR(n) * .62 * .3 - 4);
+    // ── 오비탈 뷰어 (b1116): 보어 고리 대신, 랜덤으로 뽑힌 오비탈(s p d f g h i) 모양으로 전자 점이 |ψ|² 대로 피어난다 ──
+    //    l마다 Y_l^l 실수부 ∝ sin^l θ · cos(lφ): s 공, p 아령(2), d 네잎(4), f 6잎, g 8잎, h 10잎, i 12잎. 부호 따라 +/− 색
+    let OCLOUD = null;
+    const OL = () => Math.max(0, 'spdfghi'.indexOf(window.RX_ORB_TINT || 'p'));
+    const mkCloud = () => {
+      const l = OL(), out = [], N = l ? 640 : 520, R = 300;
+      let guard = 0;
+      while(out.length < N && guard++ < 400000){
+        const z = Math.random() * 2 - 1, ph = Math.random() * 6.2832, st = Math.sqrt(1 - z * z);
+        const y = l ? Math.pow(st, l) * Math.cos(l * ph) : 1;
+        if(Math.random() > y * y) continue;
+        const rr = l ? R * (.18 + .82 * Math.pow(Math.random(), .55)) : R * .62 * Math.pow(-Math.log(1 - Math.random() * .97) / 3.2, .6);
+        out.push({ x: st * Math.cos(ph) * rr, y: st * Math.sin(ph) * rr, z: z * rr, sg: y >= 0, f: rr / R });
       }
-      EORD.forEach(e => {
-        const q = RX_REDUCED ? 1 : seg(t, e.at, e.at + 380); if(q <= 0) return;
-        const p = oExpo(q), an = e.j / SHN[e.n] * Math.PI * 2 + t * .00035 * (e.n % 2 ? 1 : -1) * (8 - e.n) * .35;
-        const R0 = SHR(e.n), ex = Math.cos(an) * R0, ey = Math.sin(an) * R0 * .62, c = Math.cos(-.18), sn = Math.sin(-.18);
-        const px = (ex * c - ey * sn) * (1 + (1 - p) * 1.6), py = (ex * sn + ey * c) * (1 + (1 - p) * 1.6);
-        const land = seg(t, e.at + 200, e.at + 600), fl = land > 0 && land < 1 ? 1 - land : 0;
-        x.fillStyle = `rgba(255,255,255,${(.55 + .45 * p) * dim})`; x.beginPath(); x.arc(px, py, (3.2 + fl * 4) / U * .9, 0, 6.283); x.fill();
-        if(fl){ x.strokeStyle = pw(fl * .9); x.lineWidth = 1.5 / U; x.beginPath(); x.arc(px, py, (6 + fl * 14) / U, 0, 6.283); x.stroke(); }
+      out.sort((p, q) => p.f - q.f);
+      out.forEach((p, i) => { p.at = 60 + (i / out.length) * 1650 + Math.random() * 140; p.fl = i % 7 === 0; });
+      return out;
+    };
+    function drawShells(t){
+      if(!OCLOUD) OCLOUD = mkCloud();
+      const dim = 1 - .5 * ioCub(seg(t, LOGO_AT - 100, LOGO_AT + 500)), l = OL();
+      const ry = t * .00018, tl = 1.05, cy = Math.cos(ry), sy = Math.sin(ry), ct = Math.cos(tl), stl = Math.sin(tl);
+      x.save();
+      OCLOUD.forEach(e => {
+        const q = RX_REDUCED ? 1 : seg(t, e.at, e.at + 420); if(q <= 0) return;
+        const p = oExpo(q);
+        const X = e.x * cy - e.y * sy, Y0 = e.x * sy + e.y * cy;      // z축(오비탈 축)으로 천천히 돌고
+        const Y = Y0 * ct - e.z * stl, Z = Y0 * stl + e.z * ct;        // 비스듬히 내려다봄
+        const k = 1 + (1 - p) * 1.7, px = X * k, py = Y * k, dep = .62 + .38 * (Z / 300 + 1) / 2;
+        x.fillStyle = e.sg ? pw((.35 + .55 * p) * dim * dep) : pwl((.3 + .5 * p) * dim * dep);
+        x.beginPath(); x.arc(px, py, (2 + 1.3 * dep) / U * .9, 0, 6.283); x.fill();
+        if(e.fl){ const land = seg(t, e.at + 220, e.at + 620), fl = land > 0 && land < 1 ? 1 - land : 0;
+          if(fl){ x.strokeStyle = `rgba(255,255,255,${fl * .7 * dim})`; x.lineWidth = 1.3 / U; x.beginPath(); x.arc(px, py, (5 + fl * 11) / U, 0, 6.283); x.stroke(); } }
       });
-      x.fillStyle = `rgba(255,255,255,${.9 * dim})`; x.beginPath(); x.arc(0, 0, 9 / U, 0, 6.283); x.fill();
+      const lq = RX_REDUCED ? 1 : ioCub(seg(t, 900, 1500));
+      if(lq > 0){ x.fillStyle = pwl(.5 * lq * dim); x.font = `700 13px Orbit, ui-monospace, monospace`; x.textAlign = 'center';
+        x.fillText(`l = ${l} · ${'spdfghi'[l]}`, 0, 300 * .56 + 34); }
+      x.fillStyle = `rgba(255,255,255,${.9 * dim})`; x.beginPath(); x.arc(0, 0, 8 / U, 0, 6.283); x.fill();
       x.restore();
     }
     // ── 루페: 원소 칸 대신 삼각형 면 조각이 날아와 트릴리언 보석으로 맞춰진다 ──
