@@ -145,9 +145,10 @@ function init(){
   return c;
  }
  const poses=[[69,-2,11,121],[90,0,0,103],[25,-9,16,218]];
+ let FC=760,FN=0;
  let [elev,tilt,spin,angle]=poses[0],scale=1,auto=false,req=false,wait=0,previous=0,still=true;
  function draw(fast){
-   const size=Math.floor(Math.min(fast?425:1120,can.clientWidth*(fast?1:1.65)*devicePixelRatio));
+   const size=Math.floor(Math.min(fast?FC:1120,can.clientWidth*1.65*devicePixelRatio));
    if(size!==can.width){can.width=can.height=size;g.viewport(0,0,size,size)}
    const turn=mul(Y(tilt),Z(spin)),model=mul(X(elev-90),turn),room=mul(Z(angle),turn);
    let dist=7.64,ex=0,ey=0;
@@ -163,7 +164,8 @@ function init(){
    }
    g.uniform3f(u('eye'),ex,ey,dist);g.uniform1f(u('zoom'),5.82*scale);
    g.uniformMatrix3fv(u('model'),false,model);g.uniformMatrix3fv(u('room'),false,room);
-   g.clear(g.COLOR_BUFFER_BIT);g.drawElements(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0);
+   const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT);g.drawElements(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0);
+   if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
  }
  function frame(ts){
    req=false;if(auto && previous)spin=(spin+Math.min(85,ts-previous)*.022)%360;
