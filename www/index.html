@@ -6488,7 +6488,8 @@ const CHANGELOG = [
     "새 물질: 석탄 (호박의 형님, 나무가 통째로 굳은 화석). 도감 1001종",
     "겹치던 두 개 정리: 아이오딘화 수소는 아이오딘화수소로, 염화탄소 계열은 사염화탄소로 합쳤어요 (이미 찾았으면 그대로 남아요). 도감 999종",
     "새 물질: 삼산화 텅스텐 (전기를 걸면 파래지는 노란 가루, 스마트 유리창). 도감 다시 1000종",
-    "삼산화 텅스텐 결정을 진짜 구조로: 팔면체가 엇갈려 기울고 결합 길이가 들쭉날쭉한 상온 단사정 WO₃ (이 앱 디렉터가 결정학 데이터베이스에서 받아 줌)"],
+    "삼산화 텅스텐 결정을 진짜 구조로: 팔면체가 엇갈려 기울고 결합 길이가 들쭉날쭉한 상온 단사정 WO₃ (이 앱 디렉터가 결정학 데이터베이스에서 받아 줌)",
+    "학습 › 확대하기: 진공 요동 단계에서 심하게 버벅이던 것 고침 (화면 밖까지 뻗은 글루온 끈을 수백만 점으로 그리고 있었어요)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6693,7 +6694,8 @@ const CHANGELOG = [
     "New substance: coal (amber’s big brother, a whole tree turned to stone). 1001 in the index",
     "Merged two duplicates: hydrogen iodide into hydroiodic acid, and chlorocarbons into carbon tetrachloride (already-found entries carry over). 999 in the index",
     "New substance: tungsten trioxide (a yellow powder that turns blue with electricity, used in smart windows). Back to 1000 in the index",
-    "Tungsten trioxide now shows its real room-temperature monoclinic structure, with tilted, lopsided octahedra (file found by this app’s director in a crystallography database)"],
+    "Tungsten trioxide now shows its real room-temperature monoclinic structure, with tilted, lopsided octahedra (file found by this app’s director in a crystallography database)",
+    "Learn › Zoom: fixed heavy lag at the vacuum fluctuation stage (gluon strings reaching far off-screen were being drawn with millions of points)"],
     },
   },
   {
@@ -74279,13 +74281,17 @@ void main(){
   function tube(ctx, ax, ay, bx, by, col, t, tense, ph, sc){
     const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, k = sc || 1;
     const gr = ctx.createLinearGradient(ax, ay, bx, by); gr.addColorStop(0, rgba(col, .95)); gr.addColorStop(1, 'rgba(255,255,255,.9)');
-    const n = Math.max(24, Math.round(d / 3)), amp = 4.5 * k * (1 - Math.min(.85, tense));
-    const path = () => { ctx.beginPath(); for(let i = 0; i <= n; i++){ const u = i / n, w = Math.sin(u * d / (7 * k) - t * 7 + ph) * amp * Math.sin(u * 3.1416); const px = ax + dx * u + nx * w, py = ay + dy * u + ny * w; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } };
+    // ZMLAG (b1083): 깊이 확대하면 끈 길이 d가 수백만 칸이 돼서 n = d/3 개 점을 매 프레임 그리던 것(진공 요동 렉) → 화면(+40칸) 안에 들어오는 구간 [U0, U1]만, 점은 최대 400개
+    let U0 = 0, U1 = 1; const CW = ctx.canvas.width, CH = ctx.canvas.height, MG = 40;
+    const clip = (p, q) => { if(p === 0) return q >= 0; const r = q / p; if(p < 0){ if(r > U1) return false; if(r > U0) U0 = r; } else { if(r < U0) return false; if(r < U1) U1 = r; } return true; };
+    if(!(clip(-dx, ax + MG) && clip(dx, CW + MG - ax) && clip(-dy, ay + MG) && clip(dy, CH + MG - ay)) || U1 <= U0) return;
+    const n = Math.max(8, Math.min(400, Math.round((U1 - U0) * d / 3))), amp = 4.5 * k * (1 - Math.min(.85, tense));
+    const path = () => { ctx.beginPath(); for(let i = 0; i <= n; i++){ const u = U0 + (U1 - U0) * i / n, w = Math.sin(u * d / (7 * k) - t * 7 + ph) * amp * Math.sin(u * 3.1416); const px = ax + dx * u + nx * w, py = ay + dy * u + ny * w; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } };
     ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = gr; ctx.globalAlpha *= .22; ctx.lineWidth = 12 * k; path(); ctx.stroke();
     ctx.globalAlpha = ctx.globalAlpha / .22 * .55; ctx.lineWidth = 3.2 * k; path(); ctx.stroke();
     ctx.globalAlpha = ctx.globalAlpha / .55 * .9; ctx.lineWidth = 1.1 * Math.max(1, k * .7); ctx.strokeStyle = 'rgba(255,255,255,.9)'; path(); ctx.stroke();
-    for(let j = 0; j < 2; j++){ const u = ((t * .6 + j * .5 + ph * .1) % 1), px = ax + dx * u, py = ay + dy * u, rr = 7 * k;
+    for(let j = 0; j < 2; j++){ const u = ((t * .6 + j * .5 + ph * .1) % 1), px = ax + dx * u, py = ay + dy * u, rr = 7 * k; if(u < U0 || u > U1) continue;
       const sp = ctx.createRadialGradient(px, py, 0, px, py, rr); sp.addColorStop(0, 'rgba(255,255,255,.9)'); sp.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = sp; ctx.beginPath(); ctx.arc(px, py, rr, 0, 6.2832); ctx.fill(); }
     ctx.restore();
@@ -74419,7 +74425,8 @@ void main(){
         const ang = hs(i, cyc + 5) * 6.283, d = S * (.012 + .045 * life), dx = Math.cos(ang) * d, dy = Math.sin(ang) * d;
         const col = COL[Math.floor(hs(i, cyc + 7) * 3) % 3], r = Math.max(2.4, S * .009);
         g.strokeStyle = rgba(col, .35 * life); g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke();
-        const gl = g.createRadialGradient(x, y, 0, x, y, d + r * 3); gl.addColorStop(0, rgba(col, .18 * life)); gl.addColorStop(1, rgba(col, 0)); g.fillStyle = gl; g.beginPath(); g.arc(x, y, d + r * 3, 0, 6.283); g.fill();
+        { const sp = window.__zmGlow || (window.__zmGlow = {}); let im = sp[col]; if(!im){ im = sp[col] = document.createElement('canvas'); im.width = im.height = 64; const q = im.getContext('2d'), gq = q.createRadialGradient(32, 32, 0, 32, 32, 32); gq.addColorStop(0, rgba(col, .18)); gq.addColorStop(1, rgba(col, 0)); q.fillStyle = gq; q.fillRect(0, 0, 64, 64); }
+          const R2 = d + r * 3, ga = g.globalAlpha; g.globalAlpha = ga * life; g.drawImage(im, x - R2, y - R2, R2 * 2, R2 * 2); g.globalAlpha = ga; }   // ZMLAG: 쌍마다 그라데이션 새로 만들던 것 → 색별 빛 그림 한 장 재사용
         g.fillStyle = rgba(col, .95 * life); g.beginPath(); g.arc(x - dx, y - dy, r, 0, 6.283); g.fill();
         g.strokeStyle = rgba(col, .95 * life); g.lineWidth = Math.max(1.4, r * .55); g.beginPath(); g.arc(x + dx, y + dy, r * .9, 0, 6.283); g.stroke();
       }
@@ -75812,6 +75819,7 @@ rxKyawthuite = function(){
   }
 })();
 </script>
+
 
 </body>
 </html>
