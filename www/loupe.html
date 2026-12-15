@@ -271,210 +271,741 @@ elm('lpBack').addEventListener('click',e=>{if(window.parent!==window||e.defaultP
 addEventListener('pageshow',()=>{elm('fadeIn').style.opacity='0'});
 try{init()}catch(e){console.error(e);can.style.display='none';elm('err').hidden=false;elm('hint').hidden=true;document.querySelector('footer').hidden=true}
 </script>
+<!-- PTINTRO2 -->
+<style>
+@font-face{font-family:'Orbit';src:url(data:font/woff;base64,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) format('woff')}
+@font-face{font-family:'PtAW';src:url(data:font/woff;base64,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) format('woff')}
+body.rx-intro-on{overflow:hidden}
+#rxIntro{position:fixed;inset:0;z-index:2147483000;transition:opacity .45s ease}
+#rxIntro.gone{opacity:0;pointer-events:none}
+.in-foot{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(520px,80vw);text-align:center;z-index:3;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.in-msg{font-size:13.5px;margin-bottom:10px;min-height:1.3em;word-break:keep-all}
+</style>
+<style>
+  /* ═══ 시작 화면 (b778부터 과산 퍼스널 컬러 #FF5F86 → #5BFFA7, 막힘 상태 주황은 그대로): 페리윙클 모션 그래픽. 카메라가 확 빠지며 날카로운 조각들이 박자에 맞춰 모이고, "//"로 화면을 벤다 ═══ */
+  #rxIntro.pw{background:#120709;overflow:hidden}
+  #rxIntro.pw canvas.pw-main{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pw-half{position:absolute;inset:0;transition:transform .75s cubic-bezier(.7,0,.2,1),filter .75s;will-change:transform}
+  .pw-half canvas{position:absolute;inset:0;width:100%;height:100%}
+  #rxIntro.pw.split{background:transparent}
+  #rxIntro.pw.split .pw-main{display:none}
+  #rxIntro.pw.hit .pw-main{filter:invert(1) hue-rotate(180deg) contrast(1.3)}
+  .pw-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  .pw-slash line.rc{stroke:#ffd9df;opacity:.75;transform:translateX(-4px);filter:none;stroke-width:2}
+  .pw-slash line.rm{stroke:#ff5f86;opacity:.75;transform:translateX(4px);filter:none;stroke-width:2}
+  #rxIntro.pw.open .pw-slash line.core{stroke-width:16;transition:stroke-width .25s ease-out}
+  .pw-slash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
+  #rxIntro.pw.slice .pw-slash{opacity:1}
+  .pw-slash line{stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 20px #ff5f86);stroke-dasharray:1 1;stroke-dashoffset:1}
+  #rxIntro.pw.slice .pw-slash line{animation:pwDraw .2s cubic-bezier(.6,0,.2,1) forwards}
+  @keyframes pwDraw{to{stroke-dashoffset:0}}
+  #rxIntro.pw.open .pw-slash{opacity:0;transition:opacity .4s .2s}
+  .pw-flash{position:absolute;inset:0;background:#ffe6ec;opacity:0;pointer-events:none;z-index:4}
+  #rxIntro.pw.open .pw-flash{animation:pwFlash .5s ease-out}
+  @keyframes pwFlash{0%{opacity:.7}100%{opacity:0}}
+  #rxIntro.pw .in-foot{z-index:2}
+  /* ── 로딩바: 사선 세그먼트 + 퍼센트 + 바뀌는 문구 ── */
+  #rxIntro.pw .pw-load{width:min(460px,82vw)}
+  .pw-lmsg{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px;font:600 12.5px/1.3 ui-monospace,Menlo,'IBM Plex Sans KR',monospace;letter-spacing:.04em}
+  .pw-lmsg .in-msg{margin:0;color:#ffcdd7;min-height:1.3em;text-align:left;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .pw-lmsg .in-msg::after{content:'▍';margin-left:2px;color:#ff5f86;animation:pwBlink .7s steps(1) infinite}
+  @keyframes pwBlink{50%{opacity:0}}
+  .pw-lmsg .in-msg.sw{animation:pwMsg .22s ease-out}
+  @keyframes pwMsg{0%{opacity:0;transform:translateY(6px);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
+  .pw-lmsg b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(255,95,134,.8)}
+  .pw-lmsg b small{font-size:10px;color:#ff5f86;margin-left:1px}
+  .pw-lbar{position:relative;display:flex;align-items:center;gap:8px;font:700 15px/1 ui-monospace,monospace;color:#ff5f86}
+  .pw-segs{flex:1;display:grid;grid-template-columns:repeat(28,1fr);gap:3px;height:13px;transform:skewX(-24deg)}
+  .pw-segs i{background:rgba(255,95,134,.12);border-radius:1px;transition:background .12s,box-shadow .12s}
+  .pw-segs i.on{background:linear-gradient(180deg,#ffd9df,#ff5f86);box-shadow:0 0 8px rgba(255,95,134,.75)}
+  .pw-segs i.head{background:#fff;box-shadow:0 0 12px #fff,0 0 22px #ff5f86}
+  .pw-segs.full i.on{animation:pwFull .5s ease-out}
+  @keyframes pwFull{0%{background:#fff;box-shadow:0 0 16px #fff}100%{}}
+  .pw-lsub{display:flex;justify-content:space-between;margin-top:7px;font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.2em;color:rgba(255,205,215,.45)}
+  #rxIntro.pw.stuck .pw-segs i.on{background:linear-gradient(180deg,#ffd8a8,#ff922b);box-shadow:0 0 8px rgba(255,146,43,.7)}
+  #rxIntro.pw.stuck .pw-lmsg .in-msg{color:#ffb36b}
+  #rxIntro.pw .in-bar i{background:linear-gradient(90deg,#ff5f86,#ffd9df)}
+  #rxIntro.pw.open .in-foot{opacity:0;transition:opacity .2s}
+  #rxIntro.pw.open .pw-hud{animation:none;opacity:0;transition:opacity .2s}
+  #rxIntro.pw.stuck .pw-slash line{stroke:#ffb36b;filter:drop-shadow(0 0 6px #ff922b)}
+  .pw-zone{position:absolute;left:18%;right:18%;top:22%;bottom:32%;z-index:1}
+  #rxIntro.pw.boom{animation:inShake .5s ease-out}
+  #rxIntro.pw.boom .pw-flash{background:#fff1c9}
+  .pw-hud{position:absolute;z-index:2;font:600 11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:rgba(255,205,215,.55);text-transform:uppercase;pointer-events:none;opacity:0;animation:pwHud .5s .3s forwards}
+  .pw-hud.tl{left:22px;top:18px}.pw-hud.tr{right:22px;top:18px;text-align:right}
+  .pw-hud b{color:#ffe6ec}
+  @keyframes pwHud{to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .pw-half{transition:opacity .4s} #rxIntro.pw.open .pw-half{transform:none!important;opacity:0} }
+</style>
 <script>
-/* PTINTRO v2 (b1107, b1108 빛 번짐 + 큰 도형): 오비탈 뷰어·루페 등장 연출 — 과산 「정신없음 · 파편 · 빨려 들어가기 · 퀄리티」 → 요소를 줄이고 「그려지는」 모션으로 다시. (v1 = intro_v1.js)
-   원·마름모는 선이 따라 그려지고, 픽셀 계단은 한 칸씩 차오르고, 제목은 빛줄이 지나가며 드러나고, 끝은 가운데 원이 열리며(아이리스) 본 화면이 보임. 약 2.6초.
-   누르거나 키 = 건너뜀, 움직임 줄이기 설정이면 안 띄움. 시험용 window.__introT(0~1)로 시간 고정.
-   window.ptIntro({ kind:'orb'|'loupe', title, sub, font, italic, pal:[a,b,c], bg:[안,밖], tag, ver, load:[문구…] }) */
+/* PTINTRO2: 페테 시작 화면 엔진 (index.html 'pw' 블록 복사, 소리 끔·실패 미니게임 끔) */
 (function(){
-  window.ptIntro = function(o){
-    try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
-    const cv = document.createElement('canvas');
-    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;cursor:pointer';
-    document.body.appendChild(cv);
-    const g = cv.getContext('2d');
-    let W = 0, H = 0, D = 1;
-    const fit = () => { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; };
-    fit(); addEventListener('resize', fit);
-    const [A, B, C] = o.pal;
-    const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-    const rgba = (h, a) => { const c = hx(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
-    const T0 = performance.now(), DUR = 2600;
-    const cl = x => Math.min(1, Math.max(0, x));
-    const eo = x => 1 - Math.pow(1 - cl(x), 3);
-    const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-    const seg = (t, a, b, f) => (f || eo)((t - a) / (b - a));
-    let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const stars = Array.from({ length: 90 }, () => [rnd(), rnd() * .7, rnd() * 1.1 + .4, rnd() * 6]);
-    const pts = [];
-    if(o.kind === 'orb'){
-      for(let i = 0; i < 1600; i++){
-        let x, y, z, w;
-        do{ x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; const r = Math.hypot(x, y, z) + 1e-6, c = y / r; w = Math.abs(3 * c * c - 1) / 2 * Math.exp(-r * 2.2) * r * r * 6; }while(rnd() > w);
-        pts.push({ x, y, z, plus: Math.abs(y / Math.hypot(x, y, z)) > .577, d: rnd() * .3 });
-      }
+try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+const CFG = {"titleKo": "보석//루페", "titleEn": "Gem//Loupe", "subKo": "빛이 안에서 튕기는 그대로", "subEn": "Light, traced as it bounces inside", "hud": "GEM <b>//</b> LOUPE", "ver": "4.7.5", "loadKo": ["보석 닦는 중", "빛 굴절시키는 중", "면 세는 중", "루페 초점 맞추는 중", "파이어 나누는 중", "흡수 색 섞는 중", "테이블 반사 닦는 중", "거들 재는 중", "큘릿 찾는 중", "캐럿 다는 중"], "loadEn": ["Polishing the stone", "Bending the light", "Counting facets", "Focusing the loupe", "Splitting the fire", "Mixing absorption colours", "Wiping the table reflection", "Measuring the girdle", "Finding the culet", "Weighing the carats"]};
+const LANG = (() => { try{ const q = new URLSearchParams(location.search).get('lang'); if(q) return q === 'en' ? 'en' : 'ko'; const s = localStorage.getItem('pt_lang') || ''; return s.includes('en') ? 'en' : 'ko'; }catch(e){ return 'ko'; } })();
+const APP_VER = CFG.ver, EL = [{"n": 1, "s": "H", "g": 1, "p": 1}, {"n": 2, "s": "He", "g": 18, "p": 1}, {"n": 3, "s": "Li", "g": 1, "p": 2}, {"n": 4, "s": "Be", "g": 2, "p": 2}, {"n": 5, "s": "B", "g": 13, "p": 2}, {"n": 6, "s": "C", "g": 14, "p": 2}, {"n": 7, "s": "N", "g": 15, "p": 2}, {"n": 8, "s": "O", "g": 16, "p": 2}, {"n": 9, "s": "F", "g": 17, "p": 2}, {"n": 10, "s": "Ne", "g": 18, "p": 2}, {"n": 11, "s": "Na", "g": 1, "p": 3}, {"n": 12, "s": "Mg", "g": 2, "p": 3}, {"n": 13, "s": "Al", "g": 13, "p": 3}, {"n": 14, "s": "Si", "g": 14, "p": 3}, {"n": 15, "s": "P", "g": 15, "p": 3}, {"n": 16, "s": "S", "g": 16, "p": 3}, {"n": 17, "s": "Cl", "g": 17, "p": 3}, {"n": 18, "s": "Ar", "g": 18, "p": 3}, {"n": 19, "s": "K", "g": 1, "p": 4}, {"n": 20, "s": "Ca", "g": 2, "p": 4}, {"n": 21, "s": "Sc", "g": 3, "p": 4}, {"n": 22, "s": "Ti", "g": 4, "p": 4}, {"n": 23, "s": "V", "g": 5, "p": 4}, {"n": 24, "s": "Cr", "g": 6, "p": 4}, {"n": 25, "s": "Mn", "g": 7, "p": 4}, {"n": 26, "s": "Fe", "g": 8, "p": 4}, {"n": 27, "s": "Co", "g": 9, "p": 4}, {"n": 28, "s": "Ni", "g": 10, "p": 4}, {"n": 29, "s": "Cu", "g": 11, "p": 4}, {"n": 30, "s": "Zn", "g": 12, "p": 4}, {"n": 31, "s": "Ga", "g": 13, "p": 4}, {"n": 32, "s": "Ge", "g": 14, "p": 4}, {"n": 33, "s": "As", "g": 15, "p": 4}, {"n": 34, "s": "Se", "g": 16, "p": 4}, {"n": 35, "s": "Br", "g": 17, "p": 4}, {"n": 36, "s": "Kr", "g": 18, "p": 4}, {"n": 37, "s": "Rb", "g": 1, "p": 5}, {"n": 38, "s": "Sr", "g": 2, "p": 5}, {"n": 39, "s": "Y", "g": 3, "p": 5}, {"n": 40, "s": "Zr", "g": 4, "p": 5}, {"n": 41, "s": "Nb", "g": 5, "p": 5}, {"n": 42, "s": "Mo", "g": 6, "p": 5}, {"n": 43, "s": "Tc", "g": 7, "p": 5}, {"n": 44, "s": "Ru", "g": 8, "p": 5}, {"n": 45, "s": "Rh", "g": 9, "p": 5}, {"n": 46, "s": "Pd", "g": 10, "p": 5}, {"n": 47, "s": "Ag", "g": 11, "p": 5}, {"n": 48, "s": "Cd", "g": 12, "p": 5}, {"n": 49, "s": "In", "g": 13, "p": 5}, {"n": 50, "s": "Sn", "g": 14, "p": 5}, {"n": 51, "s": "Sb", "g": 15, "p": 5}, {"n": 52, "s": "Te", "g": 16, "p": 5}, {"n": 53, "s": "I", "g": 17, "p": 5}, {"n": 54, "s": "Xe", "g": 18, "p": 5}, {"n": 55, "s": "Cs", "g": 1, "p": 6}, {"n": 56, "s": "Ba", "g": 2, "p": 6}, {"n": 57, "s": "La", "g": null, "p": 6}, {"n": 58, "s": "Ce", "g": null, "p": 6}, {"n": 59, "s": "Pr", "g": null, "p": 6}, {"n": 60, "s": "Nd", "g": null, "p": 6}, {"n": 61, "s": "Pm", "g": null, "p": 6}, {"n": 62, "s": "Sm", "g": null, "p": 6}, {"n": 63, "s": "Eu", "g": null, "p": 6}, {"n": 64, "s": "Gd", "g": null, "p": 6}, {"n": 65, "s": "Tb", "g": null, "p": 6}, {"n": 66, "s": "Dy", "g": null, "p": 6}, {"n": 67, "s": "Ho", "g": null, "p": 6}, {"n": 68, "s": "Er", "g": null, "p": 6}, {"n": 69, "s": "Tm", "g": null, "p": 6}, {"n": 70, "s": "Yb", "g": null, "p": 6}, {"n": 71, "s": "Lu", "g": null, "p": 6}, {"n": 72, "s": "Hf", "g": 4, "p": 6}, {"n": 73, "s": "Ta", "g": 5, "p": 6}, {"n": 74, "s": "W", "g": 6, "p": 6}, {"n": 75, "s": "Re", "g": 7, "p": 6}, {"n": 76, "s": "Os", "g": 8, "p": 6}, {"n": 77, "s": "Ir", "g": 9, "p": 6}, {"n": 78, "s": "Pt", "g": 10, "p": 6}, {"n": 79, "s": "Au", "g": 11, "p": 6}, {"n": 80, "s": "Hg", "g": 12, "p": 6}, {"n": 81, "s": "Tl", "g": 13, "p": 6}, {"n": 82, "s": "Pb", "g": 14, "p": 6}, {"n": 83, "s": "Bi", "g": 15, "p": 6}, {"n": 84, "s": "Po", "g": 16, "p": 6}, {"n": 85, "s": "At", "g": 17, "p": 6}, {"n": 86, "s": "Rn", "g": 18, "p": 6}, {"n": 87, "s": "Fr", "g": 1, "p": 7}, {"n": 88, "s": "Ra", "g": 2, "p": 7}, {"n": 89, "s": "Ac", "g": null, "p": 7}, {"n": 90, "s": "Th", "g": null, "p": 7}, {"n": 91, "s": "Pa", "g": null, "p": 7}, {"n": 92, "s": "U", "g": null, "p": 7}, {"n": 93, "s": "Np", "g": null, "p": 7}, {"n": 94, "s": "Pu", "g": null, "p": 7}, {"n": 95, "s": "Am", "g": null, "p": 7}, {"n": 96, "s": "Cm", "g": null, "p": 7}, {"n": 97, "s": "Bk", "g": null, "p": 7}, {"n": 98, "s": "Cf", "g": null, "p": 7}, {"n": 99, "s": "Es", "g": null, "p": 7}, {"n": 100, "s": "Fm", "g": null, "p": 7}, {"n": 101, "s": "Md", "g": null, "p": 7}, {"n": 102, "s": "No", "g": null, "p": 7}, {"n": 103, "s": "Lr", "g": null, "p": 7}, {"n": 104, "s": "Rf", "g": 4, "p": 7}, {"n": 105, "s": "Db", "g": 5, "p": 7}, {"n": 106, "s": "Sg", "g": 6, "p": 7}, {"n": 107, "s": "Bh", "g": 7, "p": 7}, {"n": 108, "s": "Hs", "g": 8, "p": 7}, {"n": 109, "s": "Mt", "g": 9, "p": 7}, {"n": 110, "s": "Ds", "g": 10, "p": 7}, {"n": 111, "s": "Rg", "g": 11, "p": 7}, {"n": 112, "s": "Cn", "g": 12, "p": 7}, {"n": 113, "s": "Nh", "g": 13, "p": 7}, {"n": 114, "s": "Fl", "g": 14, "p": 7}, {"n": 115, "s": "Mc", "g": 15, "p": 7}, {"n": 116, "s": "Lv", "g": 16, "p": 7}, {"n": 117, "s": "Ts", "g": 17, "p": 7}, {"n": 118, "s": "Og", "g": 18, "p": 7}];
+const RX_REDUCED = false, RX_INTRO_FAIL = 0, sndOn = false, ac = () => null, rxTutMaybe = () => {}, rxIntroOn = () => true, rxNgSvg = () => '', rxIntroTnt = () => {}, rxEvt = () => {}, SFX = {};
+const t = k => k === 'sub' ? (LANG === 'en' ? CFG.subEn : CFG.subKo) : k;
+let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
+
+(function(){
+  if(typeof rxIntro !== 'function') return;
+  const T = { ko: { load: '원소 정렬 중', fail: '칼날이 튕겨 나감', hint: '나이트로글리세린을 로고에 살살 끌어다 놓으세요', boom: '물리적 해결 완료' },
+              en: { load: 'Aligning elements', fail: 'The blade bounced off', hint: 'Gently drag the nitroglycerin onto the logo', boom: 'Solved it physically' } };
+  const tt = k => T[LANG === 'en' ? 'en' : 'ko'][k];
+  const SYMS = EL.map(e => e.s);
+  const PW = '#ff5f86', PW_L = '#ffcdd7', PW_D = '#5c6bc0';
+  const pw = a => `rgba(255,95,134,${a})`, pwl = a => `rgba(255,205,215,${a})`;
+  // ── 가감속 ──
+  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const seg = (t, a, b) => cl((t - a) / (b - a));
+  const oExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const iCub = x => x * x * x;
+  const ioCub = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const oBack = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const BEAT = 300, BUILD = BEAT * 4, LOGO_AT = 1050, LOGO_DUR = 1150, READY = LOGO_AT + LOGO_DUR + 200;
+  // ── 소리 ──
+  // ── 사운드: 화면 타이밍에 맞춘 짧은 Y2K 신스 시퀀스 ──
+  // 버스: 소리 → 마스터(덕킹용) → 컴프 → 출력, 잔향은 센드로
+  function bus(a){
+    if(a._pwBus && a._pwBus.a === a) return a._pwBus;
+    const master = a.createGain(), comp = a.createDynamicsCompressor(), post = a.createGain();
+    comp.threshold.value = -16; comp.ratio.value = 8; comp.attack.value = .003; comp.release.value = .2; post.gain.value = .7;
+    master.connect(comp); comp.connect(post); post.connect(a.destination);
+    const rev = a.createConvolver(), len = Math.floor(a.sampleRate * 2.4), ir = a.createBuffer(2, len, a.sampleRate);
+    for(let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    rev.buffer = ir; const rg = a.createGain(); rg.gain.value = .55; rev.connect(rg); rg.connect(master);
+    return (a._pwBus = { a, master, rev });
+  }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  // 퓨처 베이스 진행: Fmaj9 → G6/9 → Am9 → Cmaj9/E → (드롭) Fmaj13
+  const CH = [[53, 57, 60, 64, 67], [55, 59, 62, 64, 69], [57, 60, 64, 67, 71], [52, 55, 59, 62, 64]];
+  const DROP = [53, 60, 64, 67, 69, 72, 76];
+  const PENTA = [72, 74, 76, 79, 81, 84, 86, 88];
+  let distCurve = null;
+  function snd(kind, o = {}){
+    if(typeof sndOn !== 'undefined' && !sndOn) return;
+    const a = ac(); if(!a) return; const t = a.currentTime + .005, B = bus(a);
+    const nb = (sec, f) => { const n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * f(i / n); const s = a.createBufferSource(); s.buffer = b; return s; };
+    const to = (node, v, wet = 0, pan = 0) => { const g = a.createGain(); g.gain.value = v; node.connect(g); let tail = g; if(pan && a.createStereoPanner){ const p = a.createStereoPanner(); p.pan.value = pan; g.connect(p); tail = p; } tail.connect(B.master); if(wet){ const w = a.createGain(); w.gain.value = wet; tail.connect(w); w.connect(B.rev); } return g; };
+    const env = (g, at, peak, dec) => { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + dec); };
+    if(!distCurve){ distCurve = new Float32Array(1024); for(let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; distCurve[i] = Math.tanh(x * 3); } }
+    // 슈퍼쏘: 톱니 7겹(±디튠, 좌우로 퍼짐) → 로우패스 → 게인(gainFn으로 모양 잡기)
+    const supersaw = (notes, at, dur, vol, cut0, cut1, wet, gainFn, bend = 0) => {
+      const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(cut0, at); f.frequency.exponentialRampToValueAtTime(cut1, at + dur);
+      notes.forEach(m => [-24, -14, -6, 0, 6, 14, 24].forEach((dt, k) => {
+        const os = a.createOscillator(); os.type = 'sawtooth'; os.frequency.value = mtof(m); os.detune.setValueAtTime(dt + bend * 100, at); if(bend) os.detune.exponentialRampToValueAtTime ? os.detune.linearRampToValueAtTime(dt, at + Math.min(.25, dur * .4)) : 0;
+        let n = os; if(a.createStereoPanner){ const p = a.createStereoPanner(); p.pan.value = (k - 3) / 3.2; os.connect(p); n = p; } n.connect(f); os.start(at); os.stop(at + dur + .1); }));
+      f.connect(g); gainFn(g.gain, at, vol / Math.sqrt(notes.length * 7) * .9); to(g, 1, wet); return g;
+    };
+    const pump = (p, at, v, dur) => { p.setValueAtTime(0, at); p.linearRampToValueAtTime(v * .25, at + .02); p.exponentialRampToValueAtTime(v, at + .16); p.setValueAtTime(v, at + dur - .06); p.exponentialRampToValueAtTime(.0001, at + dur); };
+    const kick = (at, v) => { const os = a.createOscillator(), g = a.createGain(), sh = a.createWaveShaper(); sh.curve = distCurve; os.frequency.setValueAtTime(220, at); os.frequency.exponentialRampToValueAtTime(48, at + .09); os.frequency.exponentialRampToValueAtTime(38, at + .35);
+      env(g, at, 1, .42); os.connect(g); g.connect(sh); to(sh, v * .55); os.start(at); os.stop(at + .45);
+      const c = nb(.01, x => 1 - x), hf = a.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 3000; c.connect(hf); to(hf, .4 * v); c.start(at); };
+    const clap = (at, v, wet = .35) => { [0, .011, .022].forEach(d => { const s = nb(.12, x => Math.pow(1 - x, d ? 6 : 3)), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = .9; s.connect(bp); to(bp, v, wet); s.start(at + d); }); };
+    const hat = (at, v, pan) => { const h = nb(.035, x => 1 - x), hf = a.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 8000; h.connect(hf); to(hf, v, 0, pan); h.start(at); };
+    const sub = (at, f0, f1, dur, v) => { const os = a.createOscillator(), g = a.createGain(); os.frequency.setValueAtTime(f0, at); os.frequency.exponentialRampToValueAtTime(f1, at + dur); env(g, at, v, dur); os.connect(g); to(g, 1); os.start(at); os.stop(at + dur + .05); };
+    const swish = (at, dur, f0, f1, v, p0, p1) => { const sN = nb(dur, x => Math.sin(Math.PI * x) ** 1.5), f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      const g = a.createGain(); g.gain.value = v; sN.connect(f); f.connect(g);
+      if(a.createStereoPanner){ const p = a.createStereoPanner(); p.pan.setValueAtTime(p0, at); p.pan.linearRampToValueAtTime(p1, at + dur); g.connect(p); p.connect(B.master); } else g.connect(B.master); sN.start(at); };
+    // 보컬 찹 느낌: 톱니에 포먼트 필터 두 개 + 위로 살짝 꺾이는 피치
+    const chop = (m, at, v, pan = 0, len = .11) => { const os = a.createOscillator(), f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter(), g = a.createGain(), mix = a.createGain();
+      os.type = 'sawtooth'; os.frequency.setValueAtTime(mtof(m) * .94, at); os.frequency.exponentialRampToValueAtTime(mtof(m), at + .03);
+      f1.type = 'bandpass'; f1.frequency.setValueAtTime(700, at); f1.frequency.linearRampToValueAtTime(400, at + len); f1.Q.value = 6; f2.type = 'bandpass'; f2.frequency.setValueAtTime(1200, at); f2.frequency.linearRampToValueAtTime(2300, at + len); f2.Q.value = 8;
+      mix.gain.value = 4; os.connect(f1); os.connect(f2); f1.connect(mix); f2.connect(mix); mix.connect(g); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .008); g.gain.setValueAtTime(v, at + len * .7); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+      to(g, 1, .3, pan); os.start(at); os.stop(at + len + .02); };
+    const bell = (m, at, v, wet = .5, pan = 0) => { const car = a.createOscillator(), mod = a.createOscillator(), mg = a.createGain(), g = a.createGain(); car.frequency.value = mtof(m); mod.frequency.value = mtof(m) * 2; mg.gain.setValueAtTime(mtof(m) * 1.5, at); mg.gain.exponentialRampToValueAtTime(1, at + .4);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(g); env(g, at, v, .7); to(g, 1, wet, pan); car.start(at); mod.start(at); car.stop(at + .75); mod.stop(at + .75); };
+
+    const thump = (at, v) => { const os = a.createOscillator(), g = a.createGain(); os.frequency.setValueAtTime(140, at); os.frequency.exponentialRampToValueAtTime(45, at + .12); env(g, at, v, .28); os.connect(g); to(g, 1); os.start(at); os.stop(at + .3);
+      const c = nb(.008, x => 1 - x), hf = a.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2500; c.connect(hf); to(hf, v * .5); c.start(at); };
+    const pop = (at, f0, v, pan = 0) => { const os = a.createOscillator(), g = a.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(f0, at); os.frequency.exponentialRampToValueAtTime(f0 * .5, at + .06); env(g, at, v, .08); os.connect(g); to(g, 1, .15, pan); os.start(at); os.stop(at + .1); };
+    const tick = (at, v, pan = 0) => { const c = nb(.006, x => 1 - x), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 4500 + Math.random() * 2500; bp.Q.value = 4; c.connect(bp); to(bp, v, 0, pan); c.start(at); };
+    switch(kind){
+      case 'intro': // 카메라가 빠지는 바람 + 낮게 떨어지는 쿵
+        swish(t, .9, 5500, 260, .45, .5, -.5);
+        { const sN = nb(1, x => Math.pow(1 - x, 2) * .6), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(200, t + 1); sN.connect(lp); to(lp, .25, .3); sN.start(t); }
+        sub(t, 110, 36, .9, .4); thump(t, .45);
+        break;
+      case 'beat': { // 도형이 박힐 때: 쿵 + 톡 + 틱
+        const n = o.n; thump(t, n === 4 ? .6 : .45); pop(t, 1400 + n * 180, .07, (n % 2 ? -.3 : .3)); tick(t + .15, .06, (n % 2 ? .4 : -.4));
+        if(n === 4) swish(t, .35, 2000, 8000, .22, -.6, .6);
+        break; }
+      case 'whip': swish(t, .26, 900, 5200, .5, -o.dir, o.dir); swish(t + .04, .2, 3500, 900, .18, -o.dir * .5, o.dir * .5); break;
+      case 'blip': tick(t, .035, Math.random() * 1.2 - .6); break;
+      case 'chime': [0, 7].forEach((d, k) => bell((o.hi ? 93 : 88) + d, t + k * .04, .03, .55, (k - .5) * .6)); break;
+      case 'lock': // 로고 완성: 묵직한 쿵 + 공기 터지는 소리 + 높은 반짝임
+        thump(t, .7); sub(t, 80, 38, .8, .45);
+        { const sN = nb(.3, x => Math.pow(1 - x, 3)), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(3000, t); bp.frequency.exponentialRampToValueAtTime(600, t + .3); bp.Q.value = .8; sN.connect(bp); to(bp, .3, .5); sN.start(t); }
+        [96, 103].forEach((m, k) => bell(m, t + .05 * k, .025, .8, (k - .5) * .7));
+        break;
+      case 'riser': { // 베기 전 차오르는 바람
+        const sN = nb(.45, x => x * x), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2; bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(8500, t + .45); sN.connect(bp); to(bp, .55, .15); sN.start(t);
+        const os = a.createOscillator(), g = a.createGain(); os.frequency.setValueAtTime(300, t); os.frequency.exponentialRampToValueAtTime(2400, t + .45); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.04, t + .44); g.gain.setValueAtTime(0, t + .45); os.connect(g); to(g, 1); os.start(t); os.stop(t + .46);
+        break; }
+      case 'cut':
+        B.master.gain.cancelScheduledValues(t); B.master.gain.setValueAtTime(B.master.gain.value, t); B.master.gain.linearRampToValueAtTime(0, t + .01); B.master.gain.setValueAtTime(0, t + (o.ms || 120) / 1000); B.master.gain.linearRampToValueAtTime(1, t + (o.ms || 120) / 1000 + .004);
+        break;
+      case 'slice': { // 임팩트: 킥·서브·클랩 + 칼날 쨍 + 긴 잔향 코드
+        thump(t, .8); sub(t, 120, 32, 1.1, .6); { const sN = nb(.5, x => Math.pow(1 - x, 4)), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; sN.connect(lp); to(lp, .35, .6); sN.start(t); }
+        const sN = nb(.14, x => Math.pow(1 - x, 2.5)), hf = a.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 3500; sN.connect(hf); to(hf, .5, .5); sN.start(t);
+        [2310, 3740, 5120, 7930].forEach((fr, k) => { const os = a.createOscillator(), g = a.createGain(); os.frequency.setValueAtTime(fr * 1.05, t); os.frequency.exponentialRampToValueAtTime(fr, t + .08); env(g, t, .04 / (k * .6 + 1), 1.1); os.connect(g); to(g, 1, .6, k % 2 ? .3 : -.3); os.start(t); os.stop(t + 1.15); });
+        break; }
+      case 'fly': swish(t, .7, 5000, 300, .4, -.8, -1); swish(t, .7, 4500, 280, .4, .8, 1); break;
+      case 'clang':
+        [880, 1320, 2093, 2790].forEach((fr, k) => { const os = a.createOscillator(), g = a.createGain(); os.type = 'triangle'; os.frequency.value = fr; env(g, t, .09 / (k + 1), .6); os.connect(g); to(g, 1, .3); os.start(t); os.stop(t + .65); });
+        { const os = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); os.type = 'sawtooth'; os.frequency.setValueAtTime(880, t + .1); os.frequency.exponentialRampToValueAtTime(55, t + .7); f.type = 'lowpass'; f.frequency.value = 2000; env(g, t + .1, .07, .6); os.connect(f); f.connect(g); to(g, 1); os.start(t + .1); os.stop(t + .75); }
+        break;
     }
-    const tri = k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 3; return [Math.cos(a), Math.sin(a)]; };
-    function curvedTri(r, bulge){
-      const P = [];
-      for(let k = 0; k < 3; k++){
-        const p0 = tri(k), p1 = tri(k + 1), m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], ml = Math.hypot(...m);
-        for(let s = 0; s < 30; s++){ const t = s / 30, b = Math.sin(Math.PI * t) * bulge; P.push([(p0[0] + (p1[0] - p0[0]) * t + m[0] / ml * b) * r, (p0[1] + (p1[1] - p0[1]) * t + m[1] / ml * b) * r]); }
-      }
-      P.push(P[0]); return P;
-    }
-    function partial(P, k){
-      const n = P.length - 1, upto = k * n, i = Math.floor(upto); if(k <= 0) return;
-      g.beginPath(); g.moveTo(P[0][0], P[0][1]);
-      for(let j = 1; j <= i && j <= n; j++) g.lineTo(P[j][0], P[j][1]);
-      if(i < n){ const f = upto - i, a = P[i], b = P[i + 1]; g.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); }
-      g.stroke();
-    }
-    function star4(x, y, r, col){
-      if(r <= .5) return;
-      g.save(); g.translate(x, y);
-      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, col); gr.addColorStop(1, rgba('#ffffff', 0));
-      g.fillStyle = gr; g.beginPath();
-      for(let i = 0; i < 4; i++){ const an = i * Math.PI / 2 - Math.PI / 2; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); const bn = an + Math.PI / 4; g.lineTo(Math.cos(bn) * r * .13, Math.sin(bn) * r * .13); }
-      g.closePath(); g.fill(); g.restore();
-    }
-    let done = false, raf = 0, BL = null, BX = null;
-    const kill = () => { cancelAnimationFrame(raf); cv.remove(); removeEventListener('resize', fit); };
-    const finish = () => { if(done) return; done = true; cv.style.transition = 'opacity .3s'; cv.style.opacity = '0'; setTimeout(kill, 320); };
-    cv.addEventListener('pointerdown', finish); addEventListener('keydown', finish, { once: true });
-    function frame(now){
-      const t = window.__introT != null ? window.__introT : (now - T0) / DUR;
-      if(t >= 1){ done = true; kill(); return; }
-      g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H * .46, R = Math.min(W * .3, H * .3);
-      const cam = 1.06 - .06 * seg(t, 0, .7, eio);
-      g.save(); g.translate(cx, cy); g.scale(cam, cam); g.translate(-cx, -cy);
-      const bg = g.createRadialGradient(cx, cy * .85, 0, cx, cy, Math.max(W, H) * .8);
-      bg.addColorStop(0, o.bg[0]); bg.addColorStop(1, o.bg[1]); g.fillStyle = bg; g.fillRect(-W, -H, W * 3, H * 3);
-      const sk = seg(t, 0, .25);
-      for(const s of stars){ g.fillStyle = `rgba(255,255,255,${(.25 + .55 * (.5 + .5 * Math.sin(now / 700 + s[3]))) * sk})`; g.fillRect(s[0] * W, s[1] * H, s[2], s[2]); }
-      // 지평선 + 원근 격자
-      const hy = H * .76, gk = seg(t, .06, .4);
-      const hl = g.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, rgba(A, 0)); hl.addColorStop(.5, rgba(A, .7 * gk)); hl.addColorStop(1, rgba(A, 0));
-      g.fillStyle = hl; g.fillRect(0, hy - .5, W, 1.5);
-      g.strokeStyle = rgba(A, .14 * gk); g.lineWidth = 1;
-      for(let i = -12; i <= 12; i++){ g.beginPath(); g.moveTo(cx + i * W * .02, hy); g.lineTo(cx + i * W * .24, H); g.stroke(); }
-      const fl = (now / 1100) % 1;
-      for(let j = 0; j < 8; j++){ const f = Math.pow((j + fl) / 8, 2.3), y = hy + (H - hy) * f; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      // 큰 도형 겹치기 (b1108): 반투명 굵은 삼각형 둘이 반대로 천천히 돎 + 비스듬한 빛 기둥 둘
-      const bk = seg(t, .12, .55, eio);
-      if(bk > 0){
-        g.save(); g.translate(cx, cy);
-        for(const [rr, sp, a0, al] of [[R * 1.75, 1, -.3, .16], [R * 1.4, -1.3, 2.9, .12]]){
-          g.save(); g.rotate(a0 + sp * (now / 7000) + (1 - bk) * sp * .8);
-          const tg = g.createLinearGradient(-rr, -rr, rr, rr); tg.addColorStop(0, rgba(A, al * bk)); tg.addColorStop(1, rgba(B, al * .5 * bk));
-          g.strokeStyle = tg; g.lineWidth = R * .045; g.lineJoin = 'miter';
-          g.beginPath(); for(let k = 0; k < 3; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / 3; g.lineTo(Math.cos(a) * rr * bk, Math.sin(a) * rr * bk); } g.closePath(); g.stroke();
-          g.restore();
-        }
-        g.restore();
-        g.save(); g.globalCompositeOperation = 'lighter';
-        for(const [ox, w, sp] of [[-.17, .07, 1], [.21, .045, -1.4]]){
-          const x = cx + ox * W + Math.sin(now / 2600 * sp) * W * .03;
-          const pg = g.createLinearGradient(x - w * W, 0, x + w * W, 0); pg.addColorStop(0, rgba(A, 0)); pg.addColorStop(.5, rgba(A, .14 * bk)); pg.addColorStop(1, rgba(A, 0));
-          g.save(); g.translate(x, cy); g.rotate(.38); g.fillStyle = pg; g.fillRect(-w * W, -H * 1.2, w * W * 2, H * 2.4); g.restore();
-        }
-        g.restore();
-      }
-      // 픽셀 계단: 한 칸씩 차오름
-      const cell = Math.max(8, R * .05);
-      for(let side = -1; side <= 1; side += 2){
-        for(let i = 0; i < 30; i++){
-          const k = seg(t, .08 + i * .009, .2 + i * .009); if(k <= 0) continue;
-          const step = Math.floor(i / 2), xx = cx + side * (R * 1.32 + step * cell * .55), yy = cy - R * 1.05 + i * cell * 1.02, s = cell * .86 * k;
-          g.fillStyle = rgba(i % 6 === 5 ? B : A, .75); g.fillRect(xx - s / 2, yy + (cell - s) / 2, s, s);
-        }
-      }
-      // 큰 원 (따라 그려짐) + 점선 고리 + 마름모
-      const ck = seg(t, .1, .48, eio);
-      g.save(); g.translate(cx, cy); g.lineCap = 'round';
-      g.strokeStyle = rgba(A, .25); g.lineWidth = 8; g.beginPath(); g.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + ck * Math.PI * 2); g.stroke();
-      g.strokeStyle = '#e9ecff'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + ck * Math.PI * 2); g.stroke();
-      if(ck > 0 && ck < 1){ const an = -Math.PI / 2 + ck * Math.PI * 2; star4(Math.cos(an) * R, Math.sin(an) * R, 14, A); }
-      const dk = seg(t, .3, .6);
-      g.setLineDash([2, 8]); g.strokeStyle = rgba(A, .5 * dk); g.lineWidth = 1.2; g.rotate(now / 9000);
-      g.beginPath(); g.arc(0, 0, R * 1.13, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.rotate(-now / 9000);
-      const mk = seg(t, .22, .62, eio);
-      g.rotate(-.12 + t * .18);
-      const dm = R * 1.02, M = [[0, -dm], [dm * .64, 0], [0, dm], [-dm * .64, 0], [0, -dm]];
-      g.strokeStyle = rgba('#ffffff', .55); g.lineWidth = 1.3; partial(M, mk);
-      g.restore();
-      // 가운데 그림
-      const ik = seg(t, .3, .72, eio);
-      if(o.kind === 'orb'){
-        const rot = now / 1600, cs = Math.cos(rot), sn = Math.sin(rot), S = R * .6;
-        for(const p of pts){
-          const k = eo((ik - p.d) / (1 - p.d)); if(k <= 0) continue;
-          const x3 = p.x * cs - p.z * sn, z3 = p.x * sn + p.z * cs;
-          const sw = (1 - k) * 2.2, ca = Math.cos(sw), sa = Math.sin(sw), rx = x3 * ca - p.y * sa, ry = x3 * sa + p.y * ca, sc = .4 + .6 * k;
-          g.fillStyle = p.plus ? B : C; g.globalAlpha = (.3 + .55 * (z3 + 1) / 2) * k;
-          g.fillRect(cx + rx * S * sc, cy - ry * S * sc, 1.6, 1.6);
-        }
-        g.globalAlpha = 1;
-      } else {
-        const r = R * .62, P = curvedTri(r, .2), T = curvedTri(r * .5, .1);
-        g.save(); g.translate(cx, cy); g.lineCap = 'round'; g.lineJoin = 'round';
-        g.strokeStyle = rgba(B, .3); g.lineWidth = 7; partial(P, ik);
-        g.strokeStyle = '#ffe3ea'; g.lineWidth = 1.6; partial(P, ik);
-        const fk = seg(t, .5, .8, eio);
-        g.strokeStyle = rgba(C, .45); g.lineWidth = 1;
-        for(let i = 0; i < P.length - 1; i += 10){ const a = P[i], b = T[i]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b[0] - a[0]) * fk, a[1] + (b[1] - a[1]) * fk); g.stroke(); }
-        g.strokeStyle = rgba('#ffffff', .6 * fk); partial(T, fk);
-        const sw = seg(t, .55, .85, eio);
-        if(sw > 0 && sw < 1){
-          g.save(); g.beginPath(); T.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip();
-          const x = -r + sw * r * 2, lg = g.createLinearGradient(x - r * .25, 0, x + r * .25, 0);
-          lg.addColorStop(0, rgba('#ffffff', 0)); lg.addColorStop(.5, rgba('#ffffff', .45)); lg.addColorStop(1, rgba('#ffffff', 0));
-          g.fillStyle = lg; g.fillRect(-r * 2, -r * 2, r * 4, r * 4); g.restore();
-        }
-        g.restore();
-      }
-      // 네 갈래 별
-      const s1 = seg(t, .35, .55) * (1 + .12 * Math.sin(now / 300)), s2 = seg(t, .45, .65) * (1 + .12 * Math.sin(now / 340 + 1));
-      star4(cx - R * 1.6, cy - R * .62, R * .2 * s1, A);
-      star4(cx + R * 1.62, cy + R * .78, R * .26 * s2, A);
-      // 금빛 선
-      const gl = seg(t, .4, .7, eio); g.fillStyle = '#e8c35a';
-      g.fillRect(W * .1, H * .88, W * .28 * gl, 2); g.fillRect(W * .9 - W * .14 * gl, H * .08, W * .14 * gl, 2);
-      // 제목: 빛줄이 지나가며 드러남
-      const tk = seg(t, .42, .7, eio), ty = cy + R * .05; let fs = Math.min(W * .085, H * .12);
-      g.font = `${o.italic ? 'italic ' : ''}400 ${fs}px ${o.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      { const w0 = g.measureText(o.title).width; if(w0 > R * 2.3){ fs *= R * 2.3 / w0; g.font = `${o.italic ? 'italic ' : ''}400 ${fs}px ${o.font}`; } }   // 원 안에 들어가게
-      const tw = g.measureText(o.title).width, x0 = cx - tw / 2 - 20, xr = x0 + (tw + 40) * tk;
-      g.save(); g.beginPath(); g.rect(x0, ty - fs, xr - x0, fs * 2); g.clip();
-      g.shadowColor = rgba(A, .9); g.shadowBlur = 24; g.fillStyle = '#ffffff'; g.fillText(o.title, cx, ty); g.restore();
-      if(tk > 0 && tk < 1){ const lg = g.createLinearGradient(0, ty - fs, 0, ty + fs); lg.addColorStop(0, rgba('#ffffff', 0)); lg.addColorStop(.5, '#ffffff'); lg.addColorStop(1, rgba('#ffffff', 0)); g.fillStyle = lg; g.fillRect(xr - 1, ty - fs * .8, 2, fs * 1.6); }
-      const sb = seg(t, .58, .8); g.font = `700 ${Math.max(10, fs * .15)}px ui-monospace,Menlo,monospace`;
-      g.fillStyle = rgba(A, sb); g.fillText(o.sub.split('').join(' '.repeat(1 + Math.round((1 - sb) * 3))), cx, ty + fs * .66);
-      g.restore();
-      // 빛 번짐 (b1108): 지금 그림을 1/4로 줄여 흐리게 → 더하기로 덮음
-      if(!window.__noBloom){
-        const bw4 = Math.max(1, cv.width >> 2), bh4 = Math.max(1, cv.height >> 2);
-        if(!BL || BL.width !== bw4 || BL.height !== bh4){ BL = document.createElement('canvas'); BL.width = bw4; BL.height = bh4; BX = BL.getContext('2d'); }
-        BX.clearRect(0, 0, bw4, bh4); BX.filter = 'contrast(3.2) blur(7px) brightness(1.6)';   // 어두운 배경은 검게 떨궈서 밝은 선·별만 번지게 BX.drawImage(cv, 0, 0, bw4, bh4); BX.filter = 'none';
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .95; g.imageSmoothingQuality = 'high';
-        g.drawImage(BL, 0, 0, cv.width, cv.height); g.restore();
-      }
-      // HUD
-      g.font = `800 11px ui-monospace,Menlo,monospace`; g.textBaseline = 'top'; g.fillStyle = rgba('#dce2ff', .7 * sk);
-      g.textAlign = 'left'; g.fillText(o.tag, 22, 22); g.textAlign = 'right'; g.fillText(o.ver, W - 22, 22);
-      const bw = Math.min(360, W * .55), bx = cx - bw / 2, by = H * .91, pr = seg(t, .04, .78, eio);
-      g.textBaseline = 'alphabetic'; g.font = '600 12px system-ui,sans-serif'; g.fillStyle = rgba('#ffffff', .9 * sk);
-      g.textAlign = 'left'; g.fillText(o.load[Math.min(o.load.length - 1, Math.floor(pr * o.load.length))], bx, by - 10);
-      g.textAlign = 'right'; g.fillText(Math.round(pr * 100) + '%', bx + bw, by - 10);
-      g.fillStyle = rgba('#ffffff', .12 * sk); g.fillRect(bx, by, bw, 2);
-      const pgr = g.createLinearGradient(bx, 0, bx + bw, 0); pgr.addColorStop(0, A); pgr.addColorStop(1, B); g.fillStyle = pgr; g.fillRect(bx, by, bw * pr, 2);
-      // 끝: 가운데 원이 열리며 본 화면 (아이리스)
-      const ir = seg(t, .8, 1, x => cl(x) * cl(x) * cl(x));
-      if(ir > 0){
-        const rr = ir * Math.hypot(W, H) * .6;
-        g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.fill();
-        g.globalCompositeOperation = 'source-over'; g.strokeStyle = rgba('#ffffff', .8 * (1 - ir)); g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
+  }
+
+  window.__pwSnd = snd;
+  const LOAD_KO = CFG.loadKo;
+  const LOAD_EN = CFG.loadEn;
+  // 언어마다 로고가 다르다. 영어는 Pᴇʀɪᴏᴅɪᴄ // Tᴀʙʟᴇ (작은 대문자: 첫 글자 말고는 대문자를 작게)
+  let TITLE = [], SMALL = new Set();
+  const setTitle = () => {
+    const en = LANG === 'en';
+    TITLE = (en ? CFG.titleEn : CFG.titleKo).split('');
+    SMALL = new Set();
   };
+  setTitle();
+  const SLANT = .3; // "/" 기울기 (가로/세로)
+
+  rxIntro = function(force, forceFail){
+    setTitle();
+    const prev = document.getElementById('rxIntro'); if(prev) prev.remove();
+    if(!force && !rxIntroOn()){ rxTutMaybe(); return; }
+    const box = document.createElement('div');
+    box.id = 'rxIntro'; box.className = 'pw';
+    box.innerHTML = `<canvas class="pw-main"></canvas><i class="pw-zone" id="inScene"></i>
+      <svg class="pw-slash" aria-hidden="true"><line class="rc" pathLength="1"/><line class="rm" pathLength="1"/><line class="core" pathLength="1"/></svg><canvas class="pw-fx"></canvas><i class="pw-flash"></i>
+      <div class="pw-hud tl">${CFG.hud}<br>${LANG === 'en' ? 'ALIGNING' : '정렬 중'} · <b id="pwZ">001</b> / 118</div>
+      <div class="pw-hud tr">β V.${typeof APP_VER !== 'undefined' ? APP_VER : '4.1'}<br>${new Date().getFullYear()}</div>
+      <div class="in-foot pw-load"><div class="pw-lmsg"><div class="in-msg" id="inMsg">${tt('load')}</div><b id="pwPct">0<small>%</small></b></div>
+        <div class="pw-lbar">[<div class="pw-segs" id="pwSegs">${'<i></i>'.repeat(28)}</div>]</div>
+        <div class="pw-lsub"><span id="pwEl">H · 001</span><span>${LANG === 'en' ? 'LOADING' : '로딩 중'} //</span></div><i id="inBar" hidden></i></div>
+      <div class="in-tnt" id="inTnt" hidden aria-label="나이트로글리세린"><svg></svg>
+        <b>나이트로글리세린</b><span>C₃H₅N₃O₉</span>
+        <i class="ng-note">${LANG === 'en' ? '← Dynamite shaped like nitroglycerin' : '← 나이트로글리세린 모양의 다이너마이트임'}<small>${LANG === 'en' ? '(It\'s Asriel\'s dynamite!)' : '(아스리엘 거임!)'}</small></i>
+      </div>`;
+    document.body.appendChild(box);
+    document.body.classList.add('rx-intro-on');
+    const cv = box.querySelector('.pw-main'), x = cv.getContext('2d');
+    const bar = document.getElementById('inBar'), zEl = document.getElementById('pwZ');
+    const segs = [...box.querySelectorAll('#pwSegs i')], pctEl = document.getElementById('pwPct'), elEl = document.getElementById('pwEl'), msgEl = document.getElementById('inMsg');
+    const MSGS = (LANG === 'en' ? LOAD_EN : LOAD_KO).slice().sort(() => Math.random() - .5);
+    let msgI = 0, msgAt = 0, lastSeg = -1;
+    let W = 0, H = 0, DPR = 1, U = 1;
+    const fit = () => { DPR = Math.min(window.RX_LOWPOW ? 1.25 : 1.75, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; U = Math.min(W * .001, H * .0009); };
+    fit(); addEventListener('resize', fit);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // 날카로운 조각들: 화면 밖에서 회전하며 날아와 로고 둘레에 박힌다
+    const shards = Array.from({length: 16}, (_, i) => {
+      const th = (i / 16) * Math.PI * 2 + rnd(-.12, .12), rx = rnd(470, 680), ry = rnd(230, 360);
+      const tx = Math.cos(th) * rx, ty = Math.sin(th) * ry, out = rnd(900, 1500);
+      const radial = Math.random() < .55, dir = radial ? th : Math.atan2(1, SLANT) * (Math.random() < .5 ? 1 : -1);
+      return { tx, ty, sx: tx + Math.cos(th) * out, sy: ty + Math.sin(th) * out, rot0: rnd(-2.4, 2.4), dir, L: rnd(50, 190), w: rnd(6, 30),
+        at: 120 + (i % 8) * 90 + rnd(0, 60), fill: Math.random() < .7, a: rnd(.35, .95), ph: rnd(0, 6.28), k: rnd(.15, .5), light: Math.random() < .35 };
+    });
+    const streaks = [];
+    const fontPx = () => Math.max(32, Math.min(W * .074, 100));
+    const order = TITLE.map((c, i) => i).filter(i => TITLE[i] !== '/');
+    const glyph = TITLE.slice();
+    let fired = 0, lockedSnd = false, locked = 0, lastTick = 0, kicked = 0, charge = 0, chargeAt = 0, state = 'run', slashPt = null;
+    const t0 = performance.now();
+    const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load(`400 40px Orbit`), document.fonts.load(`400 40px PtAW`)]).catch(() => {}) : Promise.resolve();
+
+    // 카메라: 처음엔 확 들어가 있다가 감속하며 빠지고, 박자마다 펀치
+    // 카메라 키프레임: 구간마다 다른 가감속 (빠지기 → 휩 팬 좌우 → 안착 → 펀치 아웃 → 천천히 밀기)
+    // 차분한 카메라: 타일이 왼쪽 열부터 채워지는 걸 따라 천천히 미끄러지고 → 로고에서 가운데로 → 아주 느리게 밀기
+    const LOCK_AT = LOGO_AT + LOGO_DUR / 1.12, SNAP_AT = LOGO_AT + 30;
+    let spX = 0;
+    const CAM = [
+      { t: 0,       z: 1.34, r: -.24,  x: -300, y: 30 },
+      { t: 760,     z: 1.16, r: .08,   x: 230,  y: 10,  e: ioCub },
+      // 쭉 빠졌다가 (주기율표 전체가 보이게) →
+      { t: SNAP_AT, z: .7,   r: -.06,  x: 0,    y: 10,  e: ioCub },
+      // → 로고가 뜨는 순간 확 들어간다
+      { t: SNAP_AT + 160, z: 1.2, r: .05, x: 0,   y: 0,   e: oExpo },
+      { t: SNAP_AT + 700, z: 1.0, r: 0,  x: 0,    y: 0,   e: oBack },
+      { t: 3800,    z: 1.06, r: -.018, x: 0,    y: -8,  e: ioCub }
+    ];
+    function camAt(t){
+      let k = 0; while(k < CAM.length - 2 && t >= CAM[k + 1].t) k++;
+      const A = CAM[k], B = CAM[k + 1], e = (B.e || ioCub)(seg(t, A.t, B.t));
+      let z = lerp(A.z, B.z, e), r = lerp(A.r, B.r, e), cx = lerp(A.x, B.x, e), cy = lerp(A.y, B.y, e);
+      // 손에 든 카메라처럼 살아 있는 흔들림
+      cx += Math.sin(t * .0017) * 7 + Math.sin(t * .0043) * 3; cy += Math.cos(t * .0013) * 5; r += Math.sin(t * .0011) * .006;
+      // 조립하는 동안 박자마다 톡톡
+      for(let b = 0; b < 3; b++){ const bt = t - b * BEAT; if(bt > 0 && bt < 300){ z += .03 * Math.exp(-bt / 80); } }
+      // 로고가 맞춰지는 순간 딱 한 번 펀치
+      { const bt = t - LOCK_AT; if(bt > 0 && bt < 700){ const kk = Math.exp(-bt / 110) * Math.min(1, bt / 40); z += .07 * kk; r += .03 * kk * Math.cos(bt * .012); } }
+      // 베기 직전: 살짝 뒤로 당겼다가 (베는 순간 놓인다)
+      // 베기 직전: "//" 날을 향해 카메라가 확 파고든다
+      if(charge){ const c = iCub(seg(performance.now(), chargeAt, chargeAt + 450)); z += .55 * c; r += .06 * c; cx = lerp(cx, spX, c); cy = lerp(cy, 0, c); }
+      if(RX_REDUCED){ z = 1; r = 0; cx = 0; cy = 0; }
+      return { z, r, cx, cy };
+    }
+    // 레이어별 카메라 (f < 1 이면 뒤쪽: 덜 움직인다 → 시차)
+    function applyCam(cam, ox, oy, f){ const Z = (1 + (cam.z - 1) * f) * U; x.translate(ox, oy); x.scale(Z, Z); x.rotate(cam.r * f); x.translate(-cam.cx * f, -cam.cy * f); }
+    const origin = () => [W / 2, H * .42];
+
+    // 떠다니는 먼지 파티클: 크기·흐림·깊이가 제각각, 카메라가 빠질 때 깊이감 있게 퍼진다
+    const DUST = Array.from({length: 230}, () => { const d = Math.random(); return { fx: Math.random(), fy: Math.random(), d, r: d < .08 ? rnd(3, 5.5) : d < .4 ? rnd(1.6, 2.6) : rnd(.8, 1.5), blur: d < .08, a: rnd(.55, 1), vx: rnd(-.004, .004), vy: rnd(-.012, -.003), tw: rnd(0, 6.28), tws: rnd(.001, .004) }; });
+    function drawDust(t, cam, ox, oy){
+      const zz = 1 + (cam.z - 1) * .6;
+      DUST.forEach(p => {
+        let px = ((p.fx + p.vx * t * .05) % 1 + 1) % 1 * W, py = ((p.fy + p.vy * t * .05 * (.4 + p.d)) % 1 + 1) % 1 * H;
+        const depth = .3 + p.d; px = ox + (px - ox) * (1 + (zz - 1) * depth) - cam.cx * U * depth * .3; py = oy + (py - oy) * (1 + (zz - 1) * depth);
+        const tw = .7 + .3 * Math.sin(t * p.tws + p.tw), a = p.a * tw * (p.blur ? .55 : 1);
+        if(p.blur){ const g = x.createRadialGradient(px, py, 0, px, py, p.r * 2.4); g.addColorStop(0, `rgba(255,226,232,${a})`); g.addColorStop(1, 'rgba(255,226,232,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, p.r * 2.4, 0, 6.283); x.fill(); }
+        else { x.fillStyle = `rgba(255,232,237,${a})`; x.beginPath(); x.arc(px, py, p.r, 0, 6.283); x.fill(); }
+      });
+    }
+    function drawWaves(t, cam){
+      const rise = RX_REDUCED ? 1 : oExpo(seg(t, 100, 1400));
+      const par = -cam.cx * .25;
+      for(let k = 0; k < 4; k++){
+        const base = H * (.66 + k * .075) + (1 - rise) * H * .5, amp = (14 + k * 9) * (H / 900), len = W / (1.1 + k * .35), sp = (t * (.00045 + k * .00018)) * (k % 2 ? -1 : 1);
+        x.beginPath(); x.moveTo(0, H);
+        for(let px = 0; px <= W + 8; px += 8){ const yy = base + Math.sin((px + par) / len * 6.283 + sp * 6.283 + k) * amp + Math.sin((px + par) / (len * .37) * 6.283 - sp * 9) * amp * .25; x.lineTo(px, yy); }
+        x.lineTo(W, H); x.closePath();
+        const g = x.createLinearGradient(0, base - amp, 0, H); g.addColorStop(0, pw(.1 + k * .045)); g.addColorStop(1, 'rgba(192,92,120,.02)');
+        x.fillStyle = g; x.fill();
+        x.beginPath();
+        for(let px = 0; px <= W + 8; px += 8){ const yy = base + Math.sin((px + par) / len * 6.283 + sp * 6.283 + k) * amp + Math.sin((px + par) / (len * .37) * 6.283 - sp * 9) * amp * .25; px ? x.lineTo(px, yy) : x.moveTo(px, yy); }
+        x.strokeStyle = pwl(.18 + k * .06); x.lineWidth = 1.2; x.stroke();
+      }
+    }
+    function tri(r, rot, prog, lw, col){
+      const pts = [0, 1, 2].map(i => { const a = rot + i * 2.0944 - Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
+      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+      const tot = prog * 3;
+      for(let i = 0; i < 3; i++){ const f = cl(tot - i); if(f <= 0) break; const p = pts[i], q = pts[(i + 1) % 3]; x.lineTo(lerp(p[0], q[0], f), lerp(p[1], q[1], f)); }
+      x.strokeStyle = col; x.lineWidth = lw; x.lineJoin = 'miter'; x.stroke();
+    }
+    // ── Y2K 배경 (메인 화면 배경과 같은 세계): 별하늘 · 지평선 · 원근 격자 바닥 ──
+    const STARS = Array.from({length: window.RX_LOWPOW ? 70 : 160}, () => ({ x: Math.random(), y: Math.random() * .62, r: Math.random() < .1 ? 1.6 : Math.random() * .9 + .3, ph: Math.random() * 6.28, sp: .001 + Math.random() * .003, d: .2 + Math.random() * .8 }));
+    function drawY2K(t, cam, ox, oy){
+      const rise = RX_REDUCED ? 1 : oExpo(seg(t, 0, 1300));
+      const hy = H * (.64 + (1 - rise) * .3);
+      const sky = x.createLinearGradient(0, 0, 0, hy);
+      sky.addColorStop(0, '#12070d'); sky.addColorStop(.55, '#2a0f1d'); sky.addColorStop(.88, '#5a1f3a'); sky.addColorStop(1, '#a0466a');
+      x.fillStyle = sky; x.fillRect(0, 0, W, hy + 1);
+      lastHy = hy;
+      const fl = x.createLinearGradient(0, hy, 0, H); fl.addColorStop(0, '#3a1426'); fl.addColorStop(1, '#0d0509');
+      x.fillStyle = fl; x.fillRect(0, hy, W, H - hy);
+      // 별: 카메라 따라 조금씩 흘러가고 반짝인다
+      const px = -cam.cx * .06 * U, py = -cam.cy * .04 * U;
+      STARS.forEach(s => { const sx = ((s.x * W + px * s.d) % W + W) % W, sy = s.y * hy + py * s.d; if(sy > hy - 4) return;
+        const blink = charge ? seg(performance.now(), chargeAt + 300, chargeAt + 700) : 0, a = Math.min(1, (.35 + .65 * Math.abs(Math.sin(t * s.sp + s.ph))) * rise + (blink > 0 && blink < 1 ? Math.sin(blink * Math.PI) * .9 : 0));
+        x.fillStyle = `rgba(255,228,234,${a})`; x.beginPath(); x.arc(sx, sy, s.r, 0, 6.283); x.fill();
+        if(s.r > 1.4){ x.strokeStyle = `rgba(255,228,234,${a * .5})`; x.lineWidth = .8; x.beginPath(); x.moveTo(sx - 6, sy); x.lineTo(sx + 6, sy); x.moveTo(sx, sy - 6); x.lineTo(sx, sy + 6); x.stroke(); } });
+      // 지평선 빛
+      const hg = x.createRadialGradient(ox, hy, 0, ox, hy, W * .6); hg.addColorStop(0, 'rgba(255,170,190,.38)'); hg.addColorStop(.4, 'rgba(255,95,134,.14)'); hg.addColorStop(1, 'rgba(255,95,134,0)');
+      x.fillStyle = hg; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,220,228,.9)'; x.fillRect(0, hy - 1, W, 1.5);
+      // 원근 격자 바닥: 소실점은 화면 가운데, 가로줄은 앞으로 흘러온다
+      x.save(); x.beginPath(); x.rect(0, hy, W, H - hy); x.clip();
+      const vx = ox - cam.cx * .15 * U, depth = H - hy;
+      x.lineWidth = 1;
+      for(let k = -14; k <= 14; k++){ const bx = vx + k * W * .16; x.strokeStyle = `rgba(255,95,134,${.34 - Math.abs(k) * .012})`; x.beginPath(); x.moveTo(vx + k * 6, hy); x.lineTo(vx + (bx - vx) * 4, H + depth * 3); x.stroke(); }
+      const ph = RX_REDUCED ? 0 : (t * .0006) % 1;
+      // 베기 직전 충격파: 바닥 격자가 가운데서부터 출렁인다
+      const rp = charge && !RX_REDUCED ? seg(performance.now(), chargeAt + 300, chargeAt + 1300) : 0, rA = rp > 0 && rp < 1 ? (1 - rp) * depth * .09 : 0;
+      for(let k = 0; k < 14; k++){ const z = k + 1 - ph, yy = hy + depth * (1.6 / z) - depth * .1; if(yy < hy || yy > H) continue;
+        x.strokeStyle = `rgba(255,170,190,${Math.min(.6, .7 / z + .05) * rise + (rA ? .25 : 0)})`; x.beginPath();
+        if(rA){ for(let q = 0; q <= W; q += 12){ const d = Math.abs(q - vx) / W, w = Math.sin(d * 18 - rp * 26) * Math.exp(-Math.abs(d - rp * 1.2) * 5); const y2 = yy + w * rA * (yy - hy) / depth * 2; q ? x.lineTo(q, y2) : x.moveTo(q, y2); } }
+        else { x.moveTo(0, yy); x.lineTo(W, yy); }
+        x.stroke(); }
+      x.restore();
+    }
+    // ── 원소 타일 118개가 날아와 주기율표를 조립한다 (로고 뒤) ──
+    let lastHy = 0;
+    const TCOL = n => { const e = EL[n - 1]; if(!e.g) return [197, 203, 255]; if(e.g <= 2) return [178, 160, 255]; if(e.g >= 13) return [140, 205, 255]; return [140, 158, 255]; };
+    const TILES = EL.map((e, i) => { let c, r;
+      if(e.g){ c = e.g; r = e.p; } else { const st = e.n >= 89 ? 89 : 57; c = 3 + (e.n - st); r = e.n >= 89 ? 9.3 : 8.3; }
+      // 박자에 맞춰 왼쪽 열부터 착착 (모션그래픽처럼 튀어 오르며 자리 잡기)
+      const at = e.g ? 60 + (c - 1) * 42 + (r - 1) * 14 : 60 + 18 * 42 + (c - 3) * 18 + (r > 9 ? 60 : 0);
+      return { s: e.s, tx: (c - 9.5) * 48, ty: (r - 5.2) * 48, at, col: TCOL(e.n) }; });
+    function drawTiles(t){
+      const dim = 1 - .55 * ioCub(seg(t, LOGO_AT - 100, LOGO_AT + 500));
+      x.save(); x.font = `800 15px Orbit, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      TILES.forEach(T => { const q = RX_REDUCED ? 1 : seg(t, T.at, T.at + 420); if(q <= 0) return;
+        const p = oExpo(q), sc = RX_REDUCED ? 1 : oBack(q), px = T.tx, py = T.ty - (1 - p) * 70, land = seg(t, T.at + 200, T.at + 560), flash = land > 0 && land < 1 ? 1 - land : 0;
+        const [r, g, b] = T.col, a = (.25 + .5 * p) * dim;
+        x.save(); x.translate(px, py); x.scale(sc, sc);
+        x.fillStyle = `rgba(${r},${g},${b},${a * .22})`; x.strokeStyle = `rgba(${r},${g},${b},${Math.min(1, a + flash * .6)})`; x.lineWidth = 1.4 / U;
+        x.beginPath(); x.roundRect ? x.roundRect(-21, -21, 42, 42, 7) : x.rect(-21, -21, 42, 42); x.fill(); x.stroke();
+        x.fillStyle = `rgba(${r},${g},${b},${a * .9})`; x.fillRect(-14, 15, 28, 2.4);
+        x.fillStyle = flash ? `rgba(255,255,255,${.6 + flash * .4})` : `rgba(235,238,255,${a})`; x.fillText(T.s, 0, -1);
+        if(flash){ x.strokeStyle = `rgba(255,255,255,${flash * .7})`; x.lineWidth = 2 / U; x.strokeRect(-21 - flash * 8, -21 - flash * 8, 42 + flash * 16, 42 + flash * 16); }
+        x.restore(); });
+      x.restore();
+    }
+    // ── 추가 도형 ──
+    const YEL = a => `rgba(255,224,102,${a})`;
+    function glowCircle(r, prog, t){
+      if(prog <= 0) return;
+      x.save(); x.rotate(-Math.PI / 2 + t * .00008);
+      x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2 * prog);
+      x.shadowColor = PW; x.shadowBlur = 26 * DPR; x.strokeStyle = 'rgba(225,230,255,.95)'; x.lineWidth = 4 / U; x.stroke();
+      x.shadowBlur = 60 * DPR; x.strokeStyle = pw(.5); x.lineWidth = 9 / U; x.globalAlpha = .45; x.stroke();
+      x.restore();
+    }
+    function dotCircle(r, prog, t, gap, alpha){
+      if(prog <= 0) return;
+      x.save(); x.rotate(-t * .00025); x.globalAlpha = prog;
+      x.setLineDash([2 / U, gap / U]); x.lineCap = 'round';
+      x.beginPath(); x.arc(0, 0, r * lerp(1.25, 1, prog), 0, Math.PI * 2); x.strokeStyle = pwl(alpha); x.lineWidth = 3 / U; x.stroke();
+      x.setLineDash([]); x.restore();
+    }
+    // 사각 프레임: X·Y·Z 세 축으로 천천히 굴러가는 3D 회전 (원근 투영)
+    function frameRect(prog, t){
+      if(prog <= 0) return;
+      const sc = oBack(prog);
+      const ax = Math.sin(t * .00031) * .75, ay = Math.sin(t * .00023 + 1.3) * .8, az = .2 + t * .00011;
+      const cx_ = Math.cos(ax), sx_ = Math.sin(ax), cy_ = Math.cos(ay), sy_ = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az), F = 1500;
+      const P = (px, py) => { // Y → X → Z 회전 후 원근
+        let x1 = px * cy_, z1 = -px * sy_; let y2 = py * cx_ - z1 * sx_, z2 = py * sx_ + z1 * cx_;
+        const x3 = x1 * cz - y2 * sz, y3 = x1 * sz + y2 * cz, k = F / (F + z2) * sc; return [x3 * k, y3 * k, k]; };
+      const poly = (w, h) => { const c = [P(-w, -h), P(w, -h), P(w, h), P(-w, h)]; x.beginPath(); x.moveTo(c[0][0], c[0][1]); for(let q = 1; q < 4; q++) x.lineTo(c[q][0], c[q][1]); x.closePath(); };
+      x.save(); x.globalAlpha = cl(prog * 2); x.lineJoin = 'miter';
+      poly(300, 300); x.strokeStyle = 'rgba(235,238,255,.7)'; x.lineWidth = 4.5 / U; x.shadowColor = PW; x.shadowBlur = 16 * DPR; x.stroke();
+      x.shadowBlur = 0; poly(332, 332); x.strokeStyle = pwl(.6); x.lineWidth = 1.6 / U; x.stroke();
+      // 모서리 계단 (프레임과 같이 돈다)
+      x.fillStyle = 'rgba(235,238,255,.9)';
+      for(let q = 0; q < 6; q++){ [P(-326 + q * 16, -342), P(326 - q * 16, 342)].forEach(([px, py, k]) => x.fillRect(px - 6 * k, py - 6 * k, 12 * k, 12 * k)); }
+      x.restore();
+    }
+    function pixelArc(r, a0, a1, prog, cell, col){
+      if(prog <= 0) return;
+      const seen = new Set(), steps = 260, end = a0 + (a1 - a0) * prog; x.fillStyle = col;
+      for(let i = 0; i <= steps; i++){ const a = a0 + (end - a0) * i / steps, gx = Math.round(Math.cos(a) * r / cell), gy = Math.round(Math.sin(a) * r / cell), key = gx + ',' + gy; if(seen.has(key)) continue; seen.add(key); x.fillRect(gx * cell - cell * .4, gy * cell - cell * .4, cell * .8, cell * .8); }
+    }
+    function glyphGrid(x0, y0, cols, rows, step, prog, t){
+      if(prog <= 0) return;
+      x.save(); x.font = `700 ${step * .6}px ui-monospace, Menlo, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){
+        const d = (c + r) / (cols + rows), v = cl((prog - d * .6) * 3); if(v <= 0) continue;
+        const fl = (Math.floor(t / 90) + r * 7 + c * 13) % 23 === 0;
+        x.globalAlpha = v * (fl ? 1 : .55); x.fillStyle = fl ? '#fff' : pwl(1);
+        x.fillText('//', x0 + c * step, y0 + r * step);
+        if(c < cols - 1){ x.fillRect(x0 + c * step + step * .5, y0 + r * step - 1, 3, 3); }
+      }
+      x.restore();
+    }
+    function wireStar(cx, cy, R, prog, rot){
+      if(prog <= 0) return;
+      x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(oBack(prog), oBack(prog)); x.globalAlpha = cl(prog * 2);
+      x.strokeStyle = pwl(.85); x.lineWidth = 1.1 / U;
+      for(let layer = 0; layer < 5; layer++){
+        const n = 6, rr = R * (1 - layer * .09), ri = R * (.08 + layer * .04), off = layer * .07;
+        x.beginPath();
+        for(let i = 0; i <= n; i++){ const a = off + i * Math.PI * 2 / n, am = a - Math.PI / n;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr, mx = Math.cos(am) * ri, my = Math.sin(am) * ri;
+          i ? x.quadraticCurveTo(mx, my, px, py) : x.moveTo(px, py); }
+        x.stroke();
+      }
+      x.restore();
+    }
+    function ruler(xx, y0, y1, prog){
+      if(prog <= 0) return;
+      const ye = lerp(y0, y1, prog); x.strokeStyle = pwl(.55); x.lineWidth = 1.2 / U;
+      x.beginPath(); x.moveTo(xx, y0); x.lineTo(xx, ye); x.stroke();
+      for(let y = y0, i = 0; y <= ye; y += 28, i++){ const L = i % 5 ? 10 : 24; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx + L, y); x.stroke(); }
+    }
+    // 입체 네 꼭지 별 (왼쪽 위에서 빛을 받은 면)
+    function sparkle(cx, cy, Rr, sx, alpha){
+      if(Rr <= 0 || alpha <= 0) return;
+      x.save(); x.translate(cx, cy); x.rotate(sx); x.globalAlpha = alpha;
+      const k = Rr * .07, T = [0, -Rr], Rt = [Rr, 0], B = [0, Rr], L = [-Rr, 0];
+      if(x.createConicGradient){
+        // 원뿔 그라데이션: 꼭대기에서만 흰↔검이 딱 갈리고, 한 바퀴 돌며 부드럽게 이어진다
+        const g = x.createConicGradient(-Math.PI / 2, 0, 0);
+        g.addColorStop(0, '#2a0b16'); g.addColorStop(.06, '#55203a'); g.addColorStop(.25, '#b84f72'); g.addColorStop(.5, '#ff5f86'); g.addColorStop(.75, '#ffb3c6'); g.addColorStop(.94, '#ffe6ec'); g.addColorStop(1, '#f4f5ff');
+        x.beginPath(); x.moveTo(T[0], T[1]); x.quadraticCurveTo(k, -k, Rt[0], Rt[1]); x.quadraticCurveTo(k, k, B[0], B[1]); x.quadraticCurveTo(-k, k, L[0], L[1]); x.quadraticCurveTo(-k, -k, T[0], T[1]); x.closePath();
+        x.fillStyle = g; x.fill(); x.restore(); return;
+      }
+      const facet = (p, q, c, g) => { x.beginPath(); x.moveTo(0, 0); x.lineTo(p[0], p[1]); x.quadraticCurveTo(c[0], c[1], q[0], q[1]); x.closePath(); x.fillStyle = g; x.fill(); };
+      let g = x.createLinearGradient(0, 0, -Rr * .5, -Rr * .5); g.addColorStop(0, '#f4f5ff'); g.addColorStop(1, '#ffffff');
+      facet(L, T, [-k, -k], g);
+      g = x.createLinearGradient(0, 0, Rr * .55, 0); g.addColorStop(0, '#000'); g.addColorStop(.25, '#14151f'); g.addColorStop(1, '#4b4f68');
+      facet(T, Rt, [k, -k], g);
+      g = x.createLinearGradient(-Rr * .6, 0, Rr * .6, Rr * .3); g.addColorStop(0, '#d9dbea'); g.addColorStop(1, '#8a8ea8');
+      facet(L, B, [-k, k], g);
+      g = x.createLinearGradient(0, 0, Rr * .6, Rr * .3); g.addColorStop(0, '#9fa3bd'); g.addColorStop(1, '#5e627e');
+      facet(B, Rt, [k, k], g);
+      x.restore();
+    }
+    function band(off, from, prog, w){
+      // "//"를 크게 키운 사선 띠
+      const len = 1500, dx = SLANT, n = Math.hypot(dx, 1), ux = dx / n, uy = -1 / n, shift = (1 - prog) * 1700 * from;
+      const cx = off + ux * shift, cy = uy * shift, hx = ux * len / 2, hy = uy * len / 2, wx = w / 2;
+      x.beginPath(); x.moveTo(cx - hx - wx, cy - hy); x.lineTo(cx + hx - wx, cy + hy); x.lineTo(cx + hx + wx, cy + hy); x.lineTo(cx - hx + wx, cy - hy); x.closePath();
+      x.fillStyle = pw(.13); x.fill(); x.strokeStyle = pw(.5); x.lineWidth = 1.5 / U; x.stroke();
+    }
+    function drawLogo(t, cam){
+      const vis = seg(t, LOGO_AT, LOGO_AT + 380); if(vis <= 0) return null;
+      const F = fontPx() / U * (LANG === 'en' ? .66 : (SMALL.size ? .82 : 1)), sc = RX_REDUCED ? 1 : lerp(1.35, 1, oExpo(vis));
+      x.save(); x.scale(sc, sc); x.globalAlpha = cl(vis * 1.6);
+      x.font = `400 ${F}px ${LANG === 'en' ? 'PtAW' : 'Orbit'}, 'IBM Plex Sans KR', system-ui, sans-serif`; x.textBaseline = 'middle';
+      const FN = x.font, FS = `400 ${F * .74}px ${LANG === 'en' ? 'PtAW' : 'Orbit'}, 'IBM Plex Sans KR', system-ui, sans-serif`;
+      const ws = TITLE.map((c, i) => { if(SMALL.has(i)){ x.font = FS; const w = x.measureText(c).width * 1.04; x.font = FN; return w; } return x.measureText(c).width * (c === '/' ? .62 : 1.02); }), total = ws.reduce((a, b) => a + b, 0);
+      // 영어 로고는 글자가 많아서 폰에선 화면 폭에 맞춰 줄인다
+      const lfit = Math.min(1, (W * .84 / U) / total); if(lfit < 1) x.scale(lfit, lfit);
+      let px = -total / 2, sl = [];
+      // 크롬 글자: 위는 하얗게, 가운데 어두운 반사선, 아래는 은빛
+      const chrome = x.createLinearGradient(0, -F * .46, 0, F * .46);
+      chrome.addColorStop(0, '#ffffff'); chrome.addColorStop(.42, '#d6daf2'); chrome.addColorStop(.5, '#6a6f98'); chrome.addColorStop(.56, '#f4f0ff'); chrome.addColorStop(.8, '#b7bde8'); chrome.addColorStop(1, '#ffcdd7');
+      TITLE.forEach((c, i) => {
+        const w = ws[i], mid = px + w / 2;
+        if(c === '/'){
+          sl.push(mid);
+          x.save(); x.shadowColor = charge ? '#fff' : PW; x.shadowBlur = (charge ? 40 : 22) * (DPR); x.fillStyle = charge ? '#fff' : PW_L; x.textAlign = 'center'; x.fillText('/', mid, 0); x.restore();
+        } else if(glyph[i] === c){
+          x.fillStyle = chrome; x.textAlign = 'center'; x.shadowColor = 'rgba(255,95,134,.75)'; x.shadowBlur = 16 * DPR;
+          if(SMALL.has(i)){ x.save(); x.font = FS; x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else if(SMALL.size){ x.save(); x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else x.fillText(c, mid, 0);
+        } else {
+          x.save(); x.font = `600 ${F * (W < 700 ? .34 : .5)}px ui-monospace, Menlo, monospace`; x.fillStyle = PW; x.shadowColor = PW; x.shadowBlur = 12 * DPR; x.textAlign = 'center'; x.fillText(glyph[i], mid, 0); x.restore();
+        }
+        px += w;
+      });
+      // 로고 양옆으로 뻗는 기준선 + 눈금
+      const ext = oExpo(seg(t, LOGO_AT + 150, LOGO_AT + 900)) * 520, gx = total / 2 + 40;
+      x.strokeStyle = pwl(.6); x.lineWidth = 1.3 / U;
+      [-1, 1].forEach(sg => { x.beginPath(); x.moveTo(sg * gx, 0); x.lineTo(sg * (gx + ext), 0); x.stroke();
+        for(let k = 1; k <= 6; k++){ const p = gx + k * 80; if(p > gx + ext) break; x.beginPath(); x.moveTo(sg * p, -(k % 3 ? 6 : 14)); x.lineTo(sg * p, k % 3 ? 6 : 14); x.stroke(); } });
+      // 슬로건
+      const sv = seg(t, LOGO_AT + LOGO_DUR - 200, LOGO_AT + LOGO_DUR + 300);
+      if(sv > 0){ x.globalAlpha = sv; x.font = `600 ${Math.max(11, Math.min(W * .013, 14)) / U}px system-ui, sans-serif`; try{ x.letterSpacing = `${.3 * 14 / U}px`; }catch(e){} x.fillStyle = pwl(.75); x.textAlign = 'center'; { const sw = x.measureText(t_sub).width, room = W * .86 / (U * Math.max(1, cam && cam.z || 1)) / (sc * lfit); x.save(); if(sw > room) x.scale(room / sw, room / sw); x.fillText(t_sub, 0, F * .85 * (sw > room ? sw / room : 1)); x.restore(); } try{ x.letterSpacing = '0px'; }catch(e){} }
+      x.restore();
+      return sl.length === 2 ? [(sl[0] + sl[1]) / 2 * sc * lfit, 0] : null;
+    }
+    const t_sub = t('sub');
+
+    function frame(now){
+      if(!document.body.contains(box)) return;
+      if(state === 'split'){ return; }
+      if(state === 'freeze'){ requestAnimationFrame(frame); return; }
+      const t = now - t0;
+      // 박자
+      const k = Math.floor((t + 1) / BEAT);
+      if(!RX_REDUCED) while(kicked <= Math.min(k, 4)){ if(kicked === 0) snd('intro'); else { snd('beat', { n: kicked }); for(let s = 0; s < (kicked === 4 ? 9 : 5); s++) streaks.push({ at: now, off: rnd(-900, 900), y: rnd(-500, 500), len: rnd(200, 600), sp: rnd(.9, 1.6) * (Math.random() < .5 ? 1 : -1) }); } kicked++; }
+      // 휩 팬 · 별 등장 소리
+      if(!RX_REDUCED) [[BEAT * 3, 'chime', {}], [BEAT * 4 + 150, 'chime', { hi: 1 }]].forEach(([at, kd, op], q) => { if(t >= at && !(fired & (1 << q))){ fired |= 1 << q; snd(kd, op); } });
+      // 로고 해독
+      const lp = seg(t, LOGO_AT, LOGO_AT + LOGO_DUR);
+      const want = Math.floor(lp * 1.12 * order.length);
+      while(locked < Math.min(order.length, want)){ const i = order[locked++]; glyph[i] = TITLE[i]; }
+      if(t > LOGO_AT && now - lastTick > 55 && locked < order.length){ lastTick = now; order.slice(locked).forEach(i => glyph[i] = SYMS[(Math.random() * 118) | 0]); if(Math.random() < .6) snd('blip'); }
+      if(locked >= order.length && !lockedSnd){ lockedSnd = true; snd('lock'); }
+      // 로딩바: 계단식으로 들쑥날쑥 차오르다 마지막에 꽉
+      { const raw = cl(t / READY), pr = raw < 1 ? Math.min(.99, Math.floor((raw + Math.sin(raw * 23) * .025) * 40) / 40) : 1;
+        const on = Math.round(pr * segs.length);
+        if(on !== lastSeg){ segs.forEach((sg, q) => { sg.className = q < on ? (q === on - 1 && pr < 1 ? 'on head' : 'on') : ''; }); if(pr >= 1) segs[0].parentNode.classList.add('full'); lastSeg = on; }
+        pctEl.firstChild.nodeValue = String(Math.round(pr * 100));
+        const zz = Math.max(1, Math.round(raw * 118)); elEl.textContent = `${SYMS[zz - 1]} · ${String(zz).padStart(3, '0')}`;
+        if(state === 'run' && now - msgAt > 390){ msgAt = now; msgEl.textContent = MSGS[msgI++ % MSGS.length]; msgEl.classList.remove('sw'); void msgEl.offsetWidth; msgEl.classList.add('sw'); } }
+      zEl.textContent = String(Math.max(1, Math.round(cl(t / READY) * 118))).padStart(3, '0');
+
+      const cam = camAt(t), [ox, oy] = origin();
+      x.setTransform(DPR, 0, 0, DPR, 0, 0);
+      drawY2K(t, cam, ox, oy);
+      drawDust(t, cam, ox, oy);
+      // 시작: 페리윙클 띠 두 줄이 사선으로 화면을 훑고 지나간다
+      if(!RX_REDUCED){ [[0, 1, 90], [140, -1, 40]].forEach(([dl, sg, bw]) => { const q = seg(t, dl, dl + 620); if(q <= 0 || q >= 1) return;
+        const e = ioCub(q), cx0 = lerp(-W * .3, W * 1.3, sg > 0 ? e : 1 - e);
+        x.save(); x.translate(cx0, H / 2); x.transform(1, 0, -SLANT, 1, 0, 0); x.fillStyle = sg > 0 ? pw(.85) : pwl(.9); x.fillRect(-bw / 2, -H, bw, H * 2); x.restore(); }); }
+      // 월드
+      x.save(); applyCam(cam, ox, oy, .6);
+      // 박자마다 퍼지는 고리 (모션그래픽 리듬)
+      if(!RX_REDUCED) for(let k = 0; k < 7; k++){ const q = seg(t, k * BEAT, k * BEAT + 700); if(q <= 0 || q >= 1) continue; const e = oExpo(q);
+        x.beginPath(); x.arc(0, 0, 120 + e * 620, 0, 6.283); x.strokeStyle = pw((1 - q) * (k % 2 ? .35 : .6)); x.lineWidth = (k % 2 ? 2 : 6) * (1 - q) / U + .6 / U; x.stroke(); }
+      // 원소 타일이 박자에 맞춰 주기율표로
+      drawTiles(t);
+      // 글로우 서클 · 점선 동그라미 · 사각 프레임 · 계단 아크 · 글리프 격자 · 눈금자
+      dotCircle(455, oExpo(seg(t, BEAT, BEAT + 600)), t, 14, .7);
+      dotCircle(505, oExpo(seg(t, BEAT + 150, BEAT + 750)), -t * .6, 7, .4);
+      glowCircle(420, ioCub(seg(t, 80, 780)), t);
+      pixelArc(560, Math.PI * .72, Math.PI * 1.32, ioCub(seg(t, BEAT * 3, BEAT * 3 + 650)), 22, pwl(.85));
+      pixelArc(600, -Math.PI * .28, Math.PI * .3, ioCub(seg(t, BEAT * 3 + 120, BEAT * 3 + 770)), 22, pw(.6));
+
+      // 노란 포인트 선
+      { const yp = oExpo(seg(t, BEAT * 3 + 200, BEAT * 3 + 900)); if(yp > 0){ x.fillStyle = YEL(.85); x.fillRect(-900, 395, 640 * yp, 5); x.fillRect(900 - 300 * yp, -420, 300 * yp, 3); x.strokeStyle = YEL(.55); x.lineWidth = 1.2 / U; x.beginPath(); x.moveTo(-760, -430); x.lineTo(-760, -430 + 300 * yp); x.stroke(); } }
+      x.restore(); x.save(); applyCam(cam, ox, oy, 1);
+      frameRect(seg(t, BEAT * 2, BEAT * 2 + 520), t);
+      // 사선 띠 "//"
+      band(-70, 1, oExpo(seg(t, BEAT * 2 + 200, BEAT * 2 + 900)), 46);
+      band(70, -1, oExpo(seg(t, BEAT * 2 + 330, BEAT * 2 + 1030)), 46);
+      // 스트릭
+      for(let s = streaks.length - 1; s >= 0; s--){ const st = streaks[s], age = (now - st.at) / 380; if(age > 1){ streaks.splice(s, 1); continue; }
+        const n = Math.hypot(SLANT, 1), ux = SLANT / n, uy = -1 / n, d = (age - .5) * 2400 * st.sp, cx0 = st.off + ux * d, cy0 = st.y + uy * d;
+        x.beginPath(); x.moveTo(cx0 - ux * st.len / 2, cy0 - uy * st.len / 2); x.lineTo(cx0 + ux * st.len / 2, cy0 + uy * st.len / 2); x.strokeStyle = pwl(.7 * (1 - age)); x.lineWidth = 2 / U; x.stroke(); }
+      // 조각
+      const pullIn = charge ? iCub(seg(now, chargeAt, chargeAt + 450)) : 0;
+      shards.forEach(s => {
+        const p = RX_REDUCED ? 1 : oExpo(seg(t, s.at, s.at + 750)); if(p <= 0) return;
+        const fl = Math.sin(t * .0015 + s.ph) * 6;
+        let px = lerp(s.sx, s.tx, p), py = lerp(s.sy, s.ty, p) + fl * p;
+        px = lerp(px, px * .55, pullIn); py = lerp(py, py * .55, pullIn);
+        const rot = s.dir + s.rot0 * (1 - p) + Math.sin(t * .001 + s.ph) * .04;
+        x.save(); x.translate(px, py); x.rotate(rot);
+        x.beginPath(); x.moveTo(s.L / 2, 0); x.lineTo(-s.L / 2, -s.w / 2); x.lineTo(-s.L / 2 + s.L * s.k, s.w * .18); x.closePath();
+        if(s.fill){ const g = x.createLinearGradient(-s.L / 2, 0, s.L / 2, 0); g.addColorStop(0, s.light ? pwl(s.a * .3) : pw(s.a * .25)); g.addColorStop(1, s.light ? `rgba(240,242,255,${s.a})` : pw(s.a)); x.fillStyle = g; x.fill(); }
+        else { x.strokeStyle = pwl(s.a); x.lineWidth = 1.4 / U; x.stroke(); }
+        x.restore();
+      });
+      const sp = drawLogo(t, cam);
+      if(sp) spX = sp[0];
+      x.restore();
+      // 확대되는 순간 번쩍
+      { const q = seg(t, SNAP_AT, SNAP_AT + 380); if(q > 0 && q < 1 && !RX_REDUCED){ x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = `rgba(255,220,228,${(1 - q) * (1 - q) * .45})`; x.fillRect(0, 0, W, H); x.restore(); } }
+      // 별은 화면에 고정 (카메라가 돌아도 구석에 붙어 있게)
+      { const pop = oBack(seg(t, BEAT * 3, BEAT * 3 + 450)), mv = ioCub(seg(t, LOGO_AT - 80, LOGO_AT + 520)), ROT = 75 * Math.PI / 180, S = U * cam.z;
+        const P1 = [W * (W < 700 ? .8 : .85), H * (W < 700 ? .66 : .82)], P2 = [W * (W < 700 ? .18 : .15), H * (W < 700 ? .14 : .2)];
+        x.save(); x.translate(lerp(ox, P1[0], mv), lerp(oy, P1[1], mv)); x.scale(S, S); sparkle(0, 0, lerp(250, 95, mv) * pop, ROT, cl(pop * 1.5)); x.restore();
+        const p2 = oBack(seg(t, BEAT * 4 + 150, BEAT * 4 + 600));
+        x.save(); x.translate(P2[0], P2[1]); x.scale(S, S); sparkle(0, 0, 60 * p2, ROT, cl(p2 * 1.5)); x.restore(); }
+      if(sp){ // "//" 화면 좌표
+        const c = Math.cos(cam.r), s = Math.sin(cam.r), wx = (sp[0] - cam.cx) * cam.z * U, wy = (sp[1] - cam.cy) * cam.z * U;
+        slashPt = [ox + wx * c - wy * s, oy + wx * s + wy * c];
+      }
+      if(state === 'run' && t >= READY){
+        state = 'wait';
+        const fail = forceFail || (Math.random() < RX_INTRO_FAIL && !RX_REDUCED);
+        setTimeout(() => fail ? pwStuck() : pwOpen(), 250);
+      }
+      requestAnimationFrame(frame);
+    }
+    fontsReady.then(() => requestAnimationFrame(frame));
+
+    box._pw = {
+      charge(){ charge = 1; chargeAt = performance.now(); },
+      freeze(){ if(state !== 'split') state = 'freeze'; },
+      split(){
+        // 지금 화면을 두 장으로 떠서 "//" 사선으로 자른다
+        const pt = slashPt || [W / 2, H * .42], xt = pt[0] + pt[1] * SLANT, xb = pt[0] - (H - pt[1]) * SLANT;
+        box.querySelector('.pw-slash').setAttribute('viewBox', `0 0 ${W} ${H}`);
+        box.querySelectorAll('.pw-slash line').forEach(ln => { ln.setAttribute('x1', xt + 20 * SLANT); ln.setAttribute('y1', -20); ln.setAttribute('x2', xb - 20 * SLANT); ln.setAttribute('y2', H + 20); });
+        const L = Math.hypot(xb - xt, H), u = [(xb - xt) / L, H / L], n = [u[1], -u[0]];
+        box._geo = { xt, xb, pt, u, n, W, H, DPR, hy: lastHy || H * .64 };
+        return () => {
+          ['a', 'b'].forEach(k => {
+            const h = document.createElement('div'); h.className = 'pw-half ' + k;
+            h.style.clipPath = k === 'a' ? `polygon(-60px -60px,${xt}px -60px,${xb}px ${H + 60}px,-60px ${H + 60}px)` : `polygon(${xt}px -60px,${W + 60}px -60px,${W + 60}px ${H + 60}px,${xb}px ${H + 60}px)`;
+            const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const g2 = c2.getContext('2d'); g2.drawImage(cv, 0, 0);
+            // 잘린 단면이 빛나게
+            g2.setTransform(DPR, 0, 0, DPR, 0, 0); g2.lineCap = 'round';
+            g2.beginPath(); g2.moveTo(xt, -20); g2.lineTo(xb, H + 20);
+            g2.shadowColor = PW; g2.shadowBlur = 24 * DPR; g2.strokeStyle = pw(.9); g2.lineWidth = 6; g2.stroke();
+            g2.shadowBlur = 0; g2.strokeStyle = '#fff'; g2.lineWidth = 2; g2.stroke();
+            h.appendChild(c2); box.insertBefore(h, cv.nextSibling);
+          });
+          state = 'split'; box.classList.add('split');
+        };
+      }
+    };
+  };
+
+  // 베기 이펙트: 불꽃 + 충격파 (별도 캔버스)
+  function slashFx(box){
+    const G = box._geo, c = box.querySelector('.pw-fx'); if(!G || !c || RX_REDUCED) return;
+    c.width = G.W * G.DPR; c.height = G.H * G.DPR; const g = c.getContext('2d'), t0 = performance.now();
+    const sparks = Array.from({length: 90}, () => { const s = Math.random(), px = G.xt + (G.xb - G.xt) * s, py = -20 + (G.H + 40) * s, side = Math.random() < .5 ? 1 : -1, sp = 4 + Math.random() * 14, al = (Math.random() - .5) * 8;
+      return { x: px, y: py, vx: G.n[0] * sp * side + G.u[0] * al, vy: G.n[1] * sp * side + G.u[1] * al, life: 380 + Math.random() * 600, d: Math.random() * 120, w: Math.random() < .3 }; });
+    const SY = EL.map(e => e.s);
+    const tiles = Array.from({length: window.RX_LOWPOW ? 22 : 44}, () => { const s = Math.random(), side = Math.random() < .5 ? 1 : -1, sp = 3 + Math.random() * 9, al = (Math.random() - .5) * 6;
+      return { x: G.xt + (G.xb - G.xt) * s, y: -20 + (G.H + 40) * s, vx: G.n[0] * sp * side + G.u[0] * al, vy: G.n[1] * sp * side + G.u[1] * al - 2, r: (Math.random() - .5) * .6, vr: (Math.random() - .5) * .12,
+        s: 26 + Math.random() * 18, sym: SY[(Math.random() * SY.length) | 0], life: 700 + Math.random() * 500, d: Math.random() * 140 }; });
+    const step = now => {
+      if(!document.body.contains(c)) return;
+      const t = now - t0; g.setTransform(G.DPR, 0, 0, G.DPR, 0, 0); g.clearRect(0, 0, G.W, G.H);
+      // 충격파 고리 두 겹
+      [[0, 1], [90, .6]].forEach(([dl, a]) => { const p = Math.min(1, Math.max(0, (t - dl) / 650)); if(p <= 0 || p >= 1) return; const e = 1 - Math.pow(1 - p, 3);
+        g.beginPath(); g.ellipse(G.pt[0], G.pt[1], e * Math.max(G.W, G.H) * .75, e * Math.max(G.W, G.H) * .75 * .55, Math.atan2(G.u[1], G.u[0]) + Math.PI / 2, 0, 6.283);
+        g.strokeStyle = `rgba(255,205,215,${(1 - p) * a})`; g.lineWidth = 2 + (1 - p) * 6; g.stroke(); });
+      let alive = 0;
+      sparks.forEach(p => { const tt = t - p.d; if(tt < 0){ alive++; return; } if(tt > p.life) return; alive++;
+        const k = tt / 16, x = p.x + p.vx * k * (1 - tt / p.life * .5), y = p.y + p.vy * k * (1 - tt / p.life * .5) + .002 * tt * tt * .3, a = 1 - tt / p.life;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - p.vx * 2.2, y - p.vy * 2.2); g.strokeStyle = p.w ? `rgba(255,255,255,${a})` : `rgba(160,175,255,${a})`; g.lineWidth = p.w ? 2 : 1.4; g.stroke(); });
+      // 원소 타일 조각이 칼자국 양쪽으로 흩날린다
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      tiles.forEach(p => { const tt = t - p.d; if(tt < 0){ alive++; return; } if(tt > p.life) return; alive++;
+        const k = tt / 16, a = 1 - Math.pow(tt / p.life, 2), px = p.x + p.vx * k * (1 - tt / p.life * .4), py = p.y + p.vy * k * (1 - tt / p.life * .4) + .0009 * tt * tt;
+        g.save(); g.translate(px, py); g.rotate(p.r + p.vr * k); g.globalAlpha = a; const s = p.s;
+        g.fillStyle = 'rgba(255,95,134,.22)'; g.strokeStyle = 'rgba(255,205,215,.95)'; g.lineWidth = 1.4;
+        g.beginPath(); g.roundRect ? g.roundRect(-s / 2, -s / 2, s, s, s * .18) : g.rect(-s / 2, -s / 2, s, s); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255,95,134,.9)'; g.fillRect(-s * .32, s * .34, s * .64, 2);
+        g.fillStyle = '#eef0ff'; g.font = `800 ${s * .38}px Orbit, system-ui, sans-serif`; g.fillText(p.sym, 0, -1); g.restore(); });
+      // 바닥 충격파: 지평선 위로 납작한 고리가 퍼진다
+      [[40, 1], [200, .55]].forEach(([dl, a0]) => { const p = Math.min(1, Math.max(0, (t - dl) / 900)); if(p <= 0 || p >= 1) return; const e = 1 - Math.pow(1 - p, 3), R = e * G.W * .9;
+        g.beginPath(); g.ellipse(G.pt[0], G.hy + R * .06, R, R * .12, 0, 0, 6.283); g.strokeStyle = `rgba(255,170,190,${(1 - p) * a0})`; g.lineWidth = 3 * (1 - p) + 1; g.stroke(); });
+      if(alive || t < 1000) requestAnimationFrame(step); else g.clearRect(0, 0, G.W, G.H);
+    };
+    requestAnimationFrame(step);
+  }
+  // 두 조각: 칼자국을 따라 미끄러졌다가(감속) → 바깥으로 날아간다(가속)
+  function flyHalves(box, quick){
+    const G = box._geo; if(!G) return;
+    const [ux, uy] = G.u, [nx, ny] = G.n, far = Math.max(G.W, G.H) * 1.1;
+    box.querySelectorAll('.pw-half').forEach(h => {
+      const sg = h.classList.contains('a') ? 1 : -1, tf = (a, b, r) => `translate(${a.toFixed(1)}px,${b.toFixed(1)}px) rotate(${r}deg)`;
+      if(RX_REDUCED){ h.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: 'forwards'}); return; }
+      const slide = quick ? 0 : 46;
+      h.animate([
+        { transform: tf(0, 0, 0), filter: 'brightness(1)', offset: 0, easing: 'cubic-bezier(.16,1,.3,1)' },
+        { transform: tf(ux * slide * sg - nx * 8 * sg, uy * slide * sg - ny * 8 * sg, 0), filter: 'brightness(1.15)', offset: quick ? .01 : .32, easing: 'cubic-bezier(.7,0,.84,0)' },
+        { transform: tf(-nx * far * sg + ux * far * .35 * sg, -ny * far * sg + uy * far * .35 * sg, -7 * sg), filter: 'brightness(.6)', offset: 1 }
+      ], { duration: quick ? 800 : 1150, fill: 'forwards' });
+    });
+  }
+  function pwOpen(broke){
+    const box = document.getElementById('rxIntro'); if(!box || !box._pw || box.classList.contains('open')) return;
+    if(broke){ const go = box._pw.split(); go(); box.classList.add('slice', 'open'); slashFx(box); flyHalves(box, true); snd('fly'); fin(box, 850); return; }
+    box._pw.charge(); snd('riser');
+    setTimeout(() => {
+      // 히트스톱: 한순간 멈추고 반전 번쩍
+      box._pw.freeze(); box.classList.add('hit'); snd('cut', { ms: RX_REDUCED ? 10 : 120 });
+      setTimeout(() => box.classList.remove('hit'), 70);
+      setTimeout(() => {
+        const go = box._pw.split(); box.classList.add('slice'); snd('slice'); slashFx(box);
+        setTimeout(() => { go(); box.classList.add('open'); flyHalves(box); snd('fly'); fin(box, 1150); }, 210);
+      }, RX_REDUCED ? 0 : 120);
+    }, RX_REDUCED ? 100 : 450);
+  }
+  function fin(box, ms){
+    setTimeout(() => { box.classList.add('gone'); setTimeout(() => { box.remove(); document.body.classList.remove('rx-intro-on'); rxTutMaybe(); }, 450); }, ms);
+  }
+  function pwStuck(){
+    const box = document.getElementById('rxIntro'), msg = document.getElementById('inMsg'); if(!box || !box._pw) return;
+    box._pw.charge(); snd('riser');
+    setTimeout(() => {
+      box._pw.split(); box.classList.add('slice', 'stuck'); snd('clang'); msg.textContent = tt('fail');
+      setTimeout(() => {
+        const tnt = document.getElementById('inTnt'); const ng = rxNgSvg(); if(ng) tnt.querySelector('svg').outerHTML = ng;
+        tnt.hidden = false; msg.textContent = tt('hint'); rxIntroTnt(tnt);
+      }, 600);
+    }, 450);
+  }
+  rxIntroOpen = function(broke){ if(broke) return pwOpen(true); };
+  rxIntroStuck = function(){};
+  rxIntroBoom = function(tnt){
+    const box = document.getElementById('rxIntro'); if(!box || box.classList.contains('boom')) return;
+    box.classList.add('boom'); tnt.remove();
+    document.getElementById('inMsg').textContent = tt('boom');
+    try{ SFX.boom(1.6); }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([140, 50, 220]); }catch(e){}
+    document.getElementById('inScene').classList.remove('aim');
+    try{ rxEvt('door'); }catch(e){}
+    pwOpen(true);
+  };
+
 })();
-(function(){ const EN = /en/.test(new URLSearchParams(location.search).get('lang') || '') || (localStorage.getItem('pt_lang') || '').includes('en');
-  const go = () => ptIntro({ kind:'loupe', title:'Loupe', font:"'LpDip',Georgia,serif", italic:true, pal:['#ff8fa6','#ff3d6e','#ffd9df'], bg:['#3b1c2b','#0b0a10'],
-    sub:'// LOUPE', tag:'PERIODIC // TABLE', ver:'// LOUPE',
-    load: EN ? ['Polishing the stone','Bending the light','Counting facets','Focusing the loupe'] : ['보석 닦는 중','빛 굴절시키는 중','면 세는 중','루페 초점 맞추는 중'] });
-  try{ document.fonts.load("italic 40px LpDip").then(go, go); }catch(e){ go(); } })();
+try{ rxIntro(true); }catch(e){ console.error(e); const b = document.getElementById('rxIntro'); if(b) b.remove(); }
+{ const b = document.getElementById('rxIntro'); if(b) b.addEventListener('pointerdown', () => { b.classList.add('gone'); setTimeout(() => { b.remove(); document.body.classList.remove('rx-intro-on'); }, 450); }); }
+})();
 </script>
 </body></html>
