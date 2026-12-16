@@ -216,10 +216,10 @@ function init(){
    else if(rough>.5){float vein=smoothstep(.66,.94,gCloud),thread=smoothstep(.24,.48,gStria)*.31;vec3 glow=exp(-gA*.82);
     r=mix(r,glow*(.82+gCloud*.57),clamp(.061+vein*.5+thread+gStria*.074,0.,.64));r=mix(r,glow*.32+vec3(.79,.8,.82)*(gCloud+.15),gFrost*.79);}
    if(zMode>1.5&&abs(N.y)>.5){vec3 q=point*vec3(26.,4.,26.);float fr=noise3(q),fg=noise3(q*3.7+fr),pit=smoothstep(.74,.95,noise3(q*9.1));float t0=0.;for(int j=0;j<205;j++){if(j>=planeCount)break;vec4 h=cuts[j];if(abs(h.y)<.05)t0=max(t0,(h.x*point.x+h.z*point.z)/h.w);}t0=clamp(t0+.025*(fr-.5),0.,1.);
-    float lit=.7+.45*clamp(dot(normalize(model*N),normalize(vec3(-.45,.62,.64))),0.,1.),band=1.+.09*sin(t0*88.+fr*2.5)+.05*sin(t0*31.);
-    vec3 core=exp(-absorb*zK*(.62-.3*smoothstep(0.,zB,t0))),rind=exp(-absorb2*zK*(.42+.55*smoothstep(zB,1.,t0))),ring=vec3(.93,.95,.9);
-    float wr=1.-smoothstep(.012,.05,abs(t0-zB));vec3 sc=mix(mix(core,rind,smoothstep(zB-.02,zB+.02,t0)),ring,wr*.85)*band*lit*(1.-.25*pit)*(.9+.2*fg);
-    r=mix(r,sc,.66)+vec3(.05)*smoothstep(.8,.97,fg);}vec3 o=displayRGB(r);if(chromaFix>2.5){o=clamp(mix(vec3(dot(o,vec3(.2126,.7152,.0722))),o,1.08),0.,1.);}else if(chromaFix>1.5){o=clamp(o+vec3(.012,-.073,-.174)*max(o.r-o.g,0.),0.,1.);}else if(chromaFix>.5){float ch=max(o.b-o.r,0.)*smoothstep(-1.6,.6,absorb.r-absorb.g);o=clamp(o+vec3(-.284,.106,0.)*ch,0.,1.);}
+    float lit=.7+.45*clamp(dot(normalize(model*N),normalize(vec3(-.45,.62,.64))),0.,1.),band=1.+.05*sin(t0*70.+fr*9.+fg*4.)+.04*sin(t0*23.+fr*5.);
+    vec3 core=exp(-absorb*zK*(.85-.35*smoothstep(0.,zB,t0))),rind=exp(-absorb2*zK*(.75+.8*smoothstep(zB,1.,t0)))*vec3(.9,.95,.85),ring=vec3(.82,.86,.8);
+    float wr=(1.-smoothstep(.01,.045,abs(t0-zB)))*(.55+.45*fg);vec3 sc=mix(mix(core,rind,smoothstep(zB-.025,zB+.025,t0+.02*(fg-.5))),ring,wr*.7)*band*lit*(1.-.25*pit)*(.9+.2*fg);
+    r=mix(r,sc,.5)+vec3(.04)*smoothstep(.82,.97,fg);}vec3 o=displayRGB(r);if(chromaFix>2.5){o=clamp(mix(vec3(dot(o,vec3(.2126,.7152,.0722))),o,1.08),0.,1.);}else if(chromaFix>1.5){o=clamp(o+vec3(.012,-.073,-.174)*max(o.r-o.g,0.),0.,1.);}else if(chromaFix>.5){float ch=max(o.b-o.r,0.)*smoothstep(-1.6,.6,absorb.r-absorb.g);o=clamp(o+vec3(-.284,.106,0.)*ch,0.,1.);}
    color=vec4(o,1.);
  }`;
  const pr=g.createProgram();
