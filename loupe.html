@@ -395,7 +395,7 @@ function init(){
    const rawOn=st==='tourmaline'||['beryl','quartz','topaz','peridot','alexandrite','zircon','tanzanite','spinel'].includes(st)&&LP_SHAPE==='raw';loadGeo(rawOn?st+'Raw':(G.cut||(st==='sapphire'?'cushion':st==='ruby'?'oval':st)));g.uniform1f(u('chromaFix'),st==='sapphire'?1:st==='ruby'?2:(st==='quartz'||st==='topaz'||st==='peridot')&&!rawOn?3:0);g.uniform1f(u('rough'),rawOn&&st!=='spinel'?(st==='quartz'?2:st==='topaz'?3:st==='peridot'?4:st==='tourmaline'||st==='tanzanite'?3:1):0);
    elm('shp').hidden=!['beryl','quartz','topaz','peridot','alexandrite','zircon','tanzanite','spinel'].includes(st);elm('shp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===LP_SHAPE));g.uniform1f(u('disp'),G.disp?1:0);if(G.disp)g.uniform3fv(u('etaC'),G.disp);
    elm('cutName').textContent=rawOn?(EN?(S.rwe||'Hexagonal crystal'):(S.rwk||'육각기둥 원석')):(G.cutName||S.cut);elm('gFac').textContent=rawOn?'—':(G.fac||S.fac);{const bk=G.bk||S.bk,be=G.be||S.be,sh=bk?'':'none';elm('gB').textContent=EN?be:bk;[elm('gB'),elm('gB').previousElementSibling,elm('gBn')].forEach(e=>e.style.display=sh);}elm('gB').textContent=EN?(G.be||S.be):(G.bk||S.bk);elm('gBn').textContent=EN?(G.bne||S.bne||'per the 1912 US jewelers’ list'):(G.bnk||S.bnk||'1912년 미국 보석상 협회 목록');
-   elm('stones').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st));{const n=STONES.findIndex(x=>x.k===st)+1;elm('lpIdx').textContent=String(n).padStart(2,'0')+' / '+String(STONES.length).padStart(2,'0');const c=elm('stones'),bb=c.querySelector('button[aria-pressed=true]');if(bb&&c.scrollHeight>c.clientHeight+2){const r=bb.getBoundingClientRect(),q=c.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)c.scrollTo({top:c.scrollTop+r.top-q.top-c.clientHeight/2+r.height/2,behavior:'smooth'})}}
+   elm('stones').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st));{const n=STONES.findIndex(x=>x.k===st)+1;elm('lpIdx').textContent=String(n).padStart(2,'0')+' / '+String(STONES.length).padStart(2,'0');{const sb=elm('stones').querySelector('button[aria-pressed=true]'),gb=elm('lpGemBtn');if(sb&&gb){gb.setAttribute('style',sb.getAttribute('style'));gb.innerHTML=sb.querySelector('.lpI').outerHTML+'<span>'+sb.querySelector('.lpN').textContent+'</span><svg class="ch" viewBox="0 0 12 12"><path d="M3 4.5L6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'}}const c=elm('stones'),bb=c.querySelector('button[aria-pressed=true]');if(bb&&c.scrollHeight>c.clientHeight+2){const r=bb.getBoundingClientRect(),q=c.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)c.scrollTo({top:c.scrollTop+r.top-q.top-c.clientHeight/2+r.height/2,behavior:'smooth'})}}
    const same=GEMS.filter(x=>(x.st||'garnet')===st).length>1;elm('chips').querySelectorAll('button').forEach(b=>b.hidden=!same||b.dataset.st!==st);
    g.uniform1f(u('eta'),G.n);
    if(LP_LASTG!==i){LP_SHADE=0;LP_LASTG=i}const SH=G.shades&&!(G.st==='beryl'&&LP_SHAPE==='raw')?G.shades[LP_SHADE]:null;
@@ -427,7 +427,10 @@ function init(){
  if(EN){elm('shp').children[0].textContent='Cut';elm('shp').children[1].textContent='Rough';}
  {LP_ICON.spinel='<path d="M4 4H20V20H4Z"/><path d="M8.5 8.5H15.5V15.5H8.5Z M4 4L8.5 8.5M20 4L15.5 8.5M20 20L15.5 15.5M4 20L8.5 15.5M12 4L8.5 8.5 12 12 15.5 8.5ZM12 20L8.5 15.5 12 12 15.5 15.5Z"/>';const IA={peridot:'ruby',alexandrite:'sapphire',zircon:'diamond',tanzanite:'topaz',tourmaline:'raw'},IC=k=>LP_ICON[k]||LP_ICON[IA[k]]||'';
  elm('stones').innerHTML=STONES.map(S=>{const gs=GEMS.filter(G=>(G.st||'garnet')===S.k),mo=[...new Set([S.bk,...gs.map(G=>G.bk)].filter(Boolean).map(x=>String(parseInt(x)).padStart(2,'0')))].sort().join('·');
-  return `<button data-k="${S.k}" style="--ic:${(gs[0]||{}).c||'#fff'}"><svg class="lpI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">${IC(S.k)}</svg><span class="lpN">${EN?S.en:S.ko}</span><span class="lpM">${mo||'—'}</span></button>`}).join('');{const mq=matchMedia('(min-width:721px) and (min-aspect-ratio:4/5)'),st=elm('stones'),bar=st.parentElement,ch=elm('chips'),pl=()=>{if(mq.matches)document.querySelector('main').appendChild(st);else bar.insertBefore(st,ch)};pl();mq.addEventListener('change',pl);}}
+  return `<button data-k="${S.k}" style="--ic:${(gs[0]||{}).c||'#fff'}"><svg class="lpI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">${IC(S.k)}</svg><span class="lpN">${EN?S.en:S.ko}</span><span class="lpM">${mo||'—'}</span></button>`}).join('');{const mq=matchMedia('(min-width:721px) and (min-aspect-ratio:4/5)'),st=elm('stones'),bar=st.parentElement,ch=elm('chips'),pl=()=>{if(mq.matches)document.querySelector('main').appendChild(st);else bar.insertBefore(st,ch)};pl();mq.addEventListener('change',pl);}
+ {const gb=document.createElement('button');gb.id='lpGemBtn';gb.type='button';elm('chips').parentElement.insertBefore(gb,elm('chips'));const sh=document.createElement('div');sh.id='lpSheet';sh.innerHTML=`<div class="bd"></div><div class="pn" role="dialog" aria-label="${EN?'Choose a gem':'보석 고르기'}"><div class="hd"><b>${EN?'Gems':'보석'}</b><span>${STONES.length}</span></div><div class="gr">${[...elm('stones').children].map(x=>`<button data-k="${x.dataset.k}" style="${x.getAttribute('style')}">${x.querySelector('.lpI').outerHTML}<span class="n">${x.querySelector('.lpN').textContent}</span><span class="m">${x.querySelector('.lpM').textContent}</span></button>`).join('')}</div></div>`;document.body.appendChild(sh);
+  const close=()=>sh.classList.remove('on');gb.onclick=()=>{active();sh.querySelectorAll('.gr button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===(GEMS[gi].st||'garnet')));sh.classList.add('on')};sh.querySelector('.bd').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  sh.querySelectorAll('.gr button').forEach(x=>x.onclick=()=>{close();setGem(GEMS.findIndex(G=>(G.st||'garnet')===x.dataset.k))});}}
  elm('stones').querySelectorAll('button').forEach(b=>b.onclick=()=>{active();setGem(GEMS.findIndex(G=>(G.st||'garnet')===b.dataset.k))});
  document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||e.code!=='KeyL'||elm('lt').hidden)return;e.preventDefault();active();elm('lt').querySelector('button[aria-pressed=false]').click()});
  elm('lt').querySelectorAll('button').forEach(b=>b.onclick=()=>{lt=b.dataset.l;elm('lt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setGem(gi)});
@@ -477,6 +480,30 @@ main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--l
  #stones,.lp-bar,footer .controls,footer .range{zoom:1.25}
  #stones{top:30vh;bottom:auto;max-height:none}
 }
+</style><style>
+#lpGemBtn{display:none}
+#lpSheet{position:fixed;inset:0;z-index:60;pointer-events:none}
+#lpSheet .bd{position:absolute;inset:0;background:#05040a99;opacity:0;transition:opacity .25s}
+#lpSheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:78dvh;overflow-y:auto;box-sizing:border-box;padding:12px 14px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;border-top:1px solid #ffffff26;background:linear-gradient(180deg,color-mix(in srgb,var(--lpA) 55%,#15121a) ,#120f17 60%);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+#lpSheet .pn::before{content:'';display:block;width:38px;height:4px;border-radius:4px;background:#ffffff40;margin:0 auto 12px}
+#lpSheet .hd{display:flex;align-items:baseline;gap:8px;margin:0 4px 12px;font:600 11px system-ui,sans-serif;letter-spacing:.3em;color:var(--pink)}
+#lpSheet .hd span{font:500 11px ui-monospace,monospace;letter-spacing:.1em;color:#8f8a99}
+#lpSheet .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#lpSheet .gr button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 4px 10px;border-radius:14px;border:1px solid #ffffff17;background:#ffffff08;color:#e9e3ec;font-size:12.5px}
+#lpSheet .gr .lpI{display:block;width:26px;height:26px;color:var(--ic);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ic) 60%,transparent))}
+#lpSheet .gr .m{font:500 10px ui-monospace,monospace;color:#8f8a99}
+#lpSheet .gr button[aria-pressed=true]{background:color-mix(in srgb,var(--lpP) 18%,transparent);border-color:var(--pink);color:#fff}
+#lpSheet.on{pointer-events:auto}#lpSheet.on .bd{opacity:1}#lpSheet.on .pn{transform:none}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ main #stones{display:none!important}
+ #lpGemBtn{order:-1;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pink) 55%,#fff2);background:#15121ad9;color:#fff;font-weight:600;font-size:13px;backdrop-filter:blur(12px)}
+ #lpGemBtn .lpI{display:block;width:17px;height:17px;color:var(--ic)}#lpGemBtn .ch{width:12px;height:12px;opacity:.7}
+ .lp-bar{flex-direction:row!important;flex-wrap:wrap;justify-content:center;column-gap:6px;row-gap:8px}
+ .lp-bar>#chips,.lp-bar>#shd{flex-basis:100%}
+ .lp-lt button{padding:6px 11px}
+ footer{width:calc(100% - 24px)!important;gap:4px!important}footer .controls{gap:4px!important}main .run{width:36px!important;height:36px!important}.fbtn,.uvbtn,.lbtn{width:34px!important;height:34px!important}.view button{padding:7px 7px!important}
+}
+@media(min-width:721px) and (min-aspect-ratio:4/5){#lpSheet{display:none}}
 </style>
 <!-- PTINTRO2 -->
 <style>
