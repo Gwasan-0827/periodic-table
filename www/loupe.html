@@ -93,8 +93,8 @@ h1{font-family:'LpDip',Georgia,serif;letter-spacing:-.01em;font-style:italic}.kr
 <label class="range"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="12" cy="12" r="5"/><path d="M12 1V5M12 19V23M1 12H5M19 12H23M4 4L7 7M17 17L20 20M20 4L17 7M7 17L4 20"/></svg>조명 각도<input type="range" id="light" min="0" max="360" value="121" aria-label="조명 각도"><output id="value">121°</output><button type="button" class="lpPick" id="lpPick">이 앱 디렉터의 각도 추천!: 135°</button></label>
 </footer></main>
 <script>let LPIC_N=0;window.lpIc=function(sv,c1,c2,rad){let d=sv.querySelector('defs');if(!c2){sv.setAttribute('stroke','currentColor');return}
- if(!d||(d.dataset.r==='1')!==rad){if(d)d.remove();const id='lpig'+(++LPIC_N);sv.insertAdjacentHTML('afterbegin',rad?`<defs data-r="1"><radialGradient id="${id}" cx=".5" cy=".55" r=".55"><stop offset=".45"/><stop offset=".62"/></radialGradient></defs>`:`<defs data-r="0"><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".48"/><stop offset=".52"/></linearGradient></defs>`);d=sv.querySelector('defs');d.dataset.id=id}
- const st=d.querySelectorAll('stop');st[0].style.stopColor=c1;st[1].style.stopColor=c2;sv.setAttribute('stroke','url(#'+d.dataset.id+')')};</script><script>
+ if(!d||(d.dataset.r==='1')!==rad){if(d)d.remove();const id='lpig'+(++LPIC_N);sv.insertAdjacentHTML('afterbegin',rad?`<defs data-r="1"><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="12" cy="13" r="12"><stop offset=".45"/><stop offset=".62"/></radialGradient></defs>`:`<defs data-r="0"><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22"><stop offset=".48"/><stop offset=".52"/></linearGradient></defs>`);d=sv.querySelector('defs');d.dataset.id=id}
+ const st=d.querySelectorAll('stop');st[0].setAttribute('stop-color',c1);st[1].setAttribute('stop-color',c2);sv.setAttribute('stroke','url(#'+d.dataset.id+')')};</script><script>
 'use strict';
 const elm=id=>document.getElementById(id),can=elm('stone'),buttons=[...document.querySelectorAll('.view button')],run=elm('run'),light=elm('light');
 function init(){
@@ -535,7 +535,6 @@ try{init()}catch(e){console.error(e);can.style.display='none';elm('err').hidden=
 main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--lpT .7s ease}
 #gName{display:inline-block;background:linear-gradient(100deg,#fff 0%,var(--lpP) 26%,var(--pink) 58%,var(--lpT) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:.04em .14em .22em 0;margin:-.04em -.14em -.22em 0;filter:drop-shadow(0 2px 18px color-mix(in srgb,var(--pink) 22%,transparent))}
 #stones .lpI,#lpSheet .lpI,#lpGemBtn .lpI{transition:color .45s ease,filter .45s ease}
-#stones .lpI stop,#lpSheet .lpI stop,#lpGemBtn .lpI stop{transition:stop-color .45s ease}
 :where(main) :where(button,.lp-chips button,#lpGemBtn,#lpInfoBtn){transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
 .lp-chips button i{transition:background .45s ease,box-shadow .45s ease}
 #lpIdx{margin-left:14px;font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8f8a99}
