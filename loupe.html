@@ -1037,7 +1037,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  i.addEventListener('change',()=>{try{LP_GET().update(false)}catch(e){}});})();
 </script><script>
 /* 조명 각도 슬라이더 채움 (b1239): 지나온 만큼 --lp */
-(function(){const L=document.getElementById('light');if(!L)return;const f=()=>L.style.setProperty('--lp',(L.value-L.min)/(L.max-L.min)*100+'%');L.addEventListener('input',f);f();setTimeout(f,500)})();
+(function(){const L=document.getElementById('light');if(!L)return;const f=()=>L.style.setProperty('--lp',(L.value-L.min)/(L.max-L.min)*100+'%');L.addEventListener('input',f);L.addEventListener('change',f);
+ /* b1262: 코드가 값을 직접 바꿔도(보석 바꿀 때 · 추천 각도 · 초기화) 채움이 따라오게 value 설정을 가로챔 */
+ const pd=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');try{Object.defineProperty(L,'value',{configurable:true,get(){return pd.get.call(this)},set(v){pd.set.call(this,v);f()}})}catch(e){}
+ new MutationObserver(f).observe(L,{attributes:true,attributeFilter:['value','min','max']});f();setTimeout(f,500);addEventListener('lpgem',()=>setTimeout(f,0))})();
 </script><script>
 /* 로딩바 (b1244): 다른 보석으로 가면 숨기고, 받는 중인 광물로 돌아오면 다시 보임 */
 addEventListener('lpgem',()=>{const t=document.getElementById('pyLd');if(!t)return;const st=document.querySelector('main').dataset.st;if(window.LP_LDK&&st===window.LP_LDK)t.hidden=false;else if(!window.LP_LDK||st!==window.LP_LDK){t.hidden=true;t.classList.remove('ind')}});
