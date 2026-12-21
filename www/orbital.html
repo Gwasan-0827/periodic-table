@@ -127,6 +127,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
     <div class="sec"><h3 data-t="hl">부 양자수 l</h3><div class="row" id="rowL"></div></div>
     <div class="sec"><h3 data-t="hm">자기 양자수 m</h3><div class="row" id="rowM"></div></div>
     <div class="sec"><h3 data-t="hh">혼성 오비탈</h3><div class="row" id="rowH"></div><div class="hint" id="hyHint"></div></div>
+    <div class="sec"><h3 data-t="hcf">결정장 갈라짐</h3><div class="row" id="rowCF"></div><canvas id="cfG" style="width:100%;height:136px;display:none;margin-top:8px;cursor:pointer"></canvas><div class="hint" id="cfHint"></div></div>
     <div class="sec"><h3 data-t="hmo">분자 오비탈</h3><div class="row" id="rowMO"></div><div class="hint" id="moHint"></div></div>
     <div class="sec"><h3 data-t="hbz">벤젠 π 분자 오비탈</h3><div class="row" id="rowBZ"></div><div class="hint" id="bzHint"></div></div>
     <div class="sec"><h3 data-t="hz">원자</h3><select id="elSel"></select>
@@ -189,6 +190,11 @@ const TX = {
     hmo: '분자 오비탈', hbz: '벤젠 π 분자 오비탈', bzHint: '벤젠 고리 탄소 6개의 2p 오비탈(고리 위아래로 선 것) 6개가 섞여서 π 분자 오비탈 6개가 돼요. 위로 갈수록(ψ₁ → ψ₆) 고리를 가로지르는 마디 면이 0 · 1 · 1 · 2 · 2 · 3개로 늘고 에너지도 높아져요. 전자 6개가 ψ₁ · ψ₂ · ψ₃를 꽉 채워서 벤젠이 특별히 안정해요(방향족, 4n + 2 규칙). ψ₂·ψ₃가 HOMO, ψ₄·ψ₅가 LUMO예요. 휘켈 근사(겹침은 무시)로 계산한 모양이에요.', fill: '전자 채우기', stop: '그만', snap: '사진 저장', bond: '결합 오비탈', anti: '반결합 오비탈', filling: '채우는 중', electrons: '전자',
     moHint: '두 원자 오비탈이 겹치는 곳(핵 사이)의 부호가 같으면 전자가 모여 결합 오비탈, 반대면 가운데에 마디 면이 생겨 반결합 오비탈이 돼요. 그래서 p 오비탈은 방향에 따라 빼야 결합이 되기도 해요(σ2p). 1s는 H₂(핵 사이 0.74 Å), 2p는 O₂(1.21 Å, 유효 핵전하로 줄인 2p), 3d는 Cr₂(1.68 Å)로 계산했어요. δ(델타)는 d끼리만 만들 수 있는 결합이에요. 잎 네 장이 얼굴을 마주 보듯 겹치고, 두 핵을 잇는 축을 품은 마디 면이 두 개라 가장 약해요. σ·π·δ를 다 합치면 Cr₂는 6중 결합인데(페테 도감 「육중결합」 Mo₂와 같은 구조), 실제 Cr₂ 결합은 의외로 약해요. φ(파이)는 f끼리만 만들 수 있는, 마디 면이 세 개인 결합이에요. U₂(2.43 Å)는 2005년 계산에서 φ 결합 후보였지만, 스핀–궤도 효과까지 넣은 뒤의 계산에선 결합이 그보다 약하다고 나와서 아직 논란이에요. 실험으로 확인된 적은 없어요(계산상).', calc: '계산상',
     fillHint: '쌓음 원리 순서로 오비탈을 하나씩 채워요. 색은 부껍질(s 하늘·p 연두·d 노랑·f 연보라), 크기는 슬레이터 규칙 어림이에요. 아래 그래프에 껍질 구조가 봉우리로 보여요.',
+    hcf: '결정장 갈라짐', cfOct: '팔면체', cfTet: '사면체',
+    cfOff: 'd 오비탈 주위에 음이온(리간드)을 놓으면 다섯 d 오비탈의 에너지가 두 층으로 갈라져요. 팔면체나 사면체를 골라 보세요.',
+    cfOct2: '리간드 6개가 ±x·±y·±z 축 위에 있어요. 축을 똑바로 향한 d<sub>z²</sub>·d<sub>x²−y²</sub>(e<sub>g</sub>)는 리간드 전자와 부딪혀 에너지가 올라가고, 축 사이로 뻗은 d<sub>xy</sub>·d<sub>yz</sub>·d<sub>xz</sub>(t<sub>2g</sub>)는 내려가요. 두 층의 간격 Δ<sub>o</sub>만큼의 빛을 흡수해서 보석에 색이 생겨요. 루비와 에메랄드는 둘 다 Cr³⁺가 이런 팔면체 자리에 있는데, 루비 쪽 결정장이 더 세서 루비는 노랑·초록을 흡수해 빨갛고, 에메랄드는 노랑·빨강을 흡수해 초록이에요.',
+    cfTet2: '리간드 4개가 정육면체 꼭짓점에 하나 걸러 하나씩 있어요. 이번엔 축 사이로 뻗은 t<sub>2</sub>가 리간드에 더 가까워서 올라가고 e가 내려가요. 팔면체와 순서가 거꾸로예요. 리간드가 적고 정면으로 마주치지 않아서 간격 Δ<sub>t</sub>는 Δ<sub>o</sub>의 약 4/9로 작아요.',
+    cfTap: '도표의 선을 누르면 그 오비탈로 바뀌어요.', cfRuby: '루비 보기', cfEme: '에메랄드 보기', cfFree: '자유 이온',
     hh: '혼성 오비탈', hz: '원자', real: '실제 크기 비율', zf: '유효 핵전하 Zeff', oc: '이 원자의 전자', none: '없음', all: '전부', empty: '비어 있음',
     hyHint: '같은 껍질의 s와 p를 섞은 오비탈이에요. 결합하는 쪽으로 큰 덩이가, 반대쪽에 작은 덩이가 생겨요. 파동 함수를 직접 섞어서 계산했어요.',
     elHint: '전자가 여러 개인 원자는 슬레이터 규칙으로 유효 핵전하를 어림해서 크기·에너지를 정해요. 모양(마디)은 수소와 같아요.',
@@ -211,6 +217,11 @@ const TX = {
     hmo: 'Molecular orbitals', hbz: 'Benzene π molecular orbitals', bzHint: 'The six 2p orbitals standing above and below the ring of carbons mix into six π molecular orbitals. Going up (ψ₁ → ψ₆), the number of node planes cutting across the ring grows 0, 1, 1, 2, 2, 3, and so does the energy. Benzene’s six π electrons fill ψ₁, ψ₂ and ψ₃ completely, which makes it unusually stable (aromatic, the 4n + 2 rule). ψ₂ and ψ₃ are the HOMO, ψ₄ and ψ₅ the LUMO. Shapes come from the Hückel approximation (overlap ignored).', fill: 'Fill electrons', stop: 'Stop', snap: 'Save image', bond: 'bonding orbital', anti: 'antibonding orbital', filling: 'filling', electrons: 'electrons',
     moHint: 'Where the two atomic orbitals overlap (between the nuclei), matching signs pile electrons up: bonding. Opposite signs leave a node plane in the middle: antibonding. So for p orbitals, subtracting can be the bonding combination (σ2p). 1s uses H₂ (0.74 Å apart), 2p uses O₂ (1.21 Å, 2p shrunk by effective charge), 3d uses Cr₂ (1.68 Å). δ (delta) bonds only form between d orbitals: four lobes overlap face to face, with two node planes containing the bond axis, so they are the weakest. Add σ, π and δ together and Cr₂ has a sextuple bond (the same pattern as Mo₂, the sextuple bond in the Periodic//Table codex), yet the real Cr₂ bond is surprisingly weak. φ (phi) bonds only form between f orbitals and have three node planes. U₂ (2.43 Å) was a φ-bond candidate in 2005 calculations, but later ones that include spin–orbit effects found weaker bonding, so it is still debated. It has never been confirmed by experiment (computed only).', calc: 'computed only',
     fillHint: 'Orbitals fill one by one in Aufbau order. Colours are subshells (s sky, p green, d yellow, f lilac); sizes are Slater-rule estimates. The graph below shows the shells as peaks.',
+    hcf: 'Crystal field splitting', cfOct: 'Octahedral', cfTet: 'Tetrahedral',
+    cfOff: 'Put negative ions (ligands) around a d orbital and the five d orbitals split into two energy levels. Pick octahedral or tetrahedral.',
+    cfOct2: 'Six ligands sit on the ±x, ±y and ±z axes. d<sub>z²</sub> and d<sub>x²−y²</sub> (e<sub>g</sub>) point straight at them, clash with their electrons and go up in energy; d<sub>xy</sub>, d<sub>yz</sub> and d<sub>xz</sub> (t<sub>2g</sub>) point between the axes and go down. Light with the energy of the gap Δ<sub>o</sub> is absorbed, and that gives gems their colour. Ruby and emerald both have Cr³⁺ in a site like this; ruby’s field is stronger, so it absorbs yellow-green and looks red, while emerald absorbs yellow-red and looks green.',
+    cfTet2: 'Four ligands sit on alternate corners of a cube. Now t<sub>2</sub>, pointing between the axes, is closer to them and goes up, and e goes down: the order is flipped from octahedral. With fewer ligands and no head-on approach, the gap Δ<sub>t</sub> is only about 4/9 of Δ<sub>o</sub>.',
+    cfTap: 'Tap a line in the diagram to switch to that orbital.', cfRuby: 'See ruby', cfEme: 'See emerald', cfFree: 'Free ion',
     hh: 'Hybrid orbitals', hz: 'Atom', real: 'True size ratio', zf: 'Effective charge Zeff', oc: 'Electrons here', none: 'None', all: 'All', empty: 'empty',
     hyHint: 'An s and p from the same shell mixed together: a big lobe points where the bond goes, a small one points back. The wavefunctions are mixed directly.',
     elHint: 'For many-electron atoms the size and energy use Slater-rule effective nuclear charge (an estimate). The shape and nodes stay hydrogen-like.',
@@ -225,7 +236,7 @@ const $ = id => document.getElementById(id);
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
 const MINUS0 = '#ff78a0', CBP = '#56b4e9', CBM = '#e69f00'; const minusC = () => st.cb ? CBM : MINUS0; const PLUS_ = () => st.cb ? CBP : st.mode === 'mo' ? LCOL[MOS[st.mo].t === 7 ? 1 : MOS[st.mo].t >= 6 ? 3 : MOS[st.mo].t >= 3 ? 2 : MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
-const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, cb: false, mode: 'orb', mo: 's1', fillStep: 0, fvis: null, boost: false };
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, cb: false, mode: 'orb', cf: '', mo: 's1', fillStep: 0, fvis: null, boost: false };
 // ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
 const R2 = Math.SQRT1_2, R3 = 1 / Math.sqrt(3), R6 = 1 / Math.sqrt(6), R23 = Math.sqrt(2 / 3);
 const HYB = {
@@ -599,7 +610,7 @@ function frame(now){
   } else volMoving = false;
   resize(); if(!dirty) return; dirty = false; nucUI(); vt0 = performance.now();
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  const asp = cv.width / cv.height, sc = .62 / frameR() * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp);
+  const asp = cv.width / cv.height, sc = .62 / frameR() * zoom * Math.min(1, asp), M = mat(); axLabels(M, sc, asp); cfDraw(M, sc, asp);
   if(st.axes && axReady){ gl.useProgram(apr); gl.disable(gl.BLEND);
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
@@ -661,6 +672,69 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.3, Math.min(6, zoom * Math.exp(-e.deltaY * .0012))); dirty = true; }, { passive: false });
 // ── UI ──
 const chip = (lab, on, dis) => `<button class="chip${on ? ' on' : ''}"${dis ? ' disabled' : ''}>${lab}</button>`;
+// ── 결정장 갈라짐 (b1182, 과산 「오비탈 뷰어에 결정 오비탈 → 1(결정장)」): d 오비탈 + 리간드 점 + 에너지 도표 ──
+const cfOn = () => !!st.cf && st.mode === 'orb' && st.l === 2 && !st.hy;
+const CFL = { oct: [[[-2, -1, 1], -.4, 't<sub>2g</sub>', 't₂g'], [[0, 2], .6, 'e<sub>g</sub>', 'e_g']], tet: [[[0, 2], -.6 * 4 / 9, 'e', 'e'], [[-2, -1, 1], .4 * 4 / 9, 't<sub>2</sub>', 't₂']] };
+const CFN = { '-2': 'xy', '-1': 'yz', 0: 'z²', 1: 'xz', 2: 'x²−y²' };
+function cfDraw(M, sc, asp){
+  let c = $('cfFx');
+  if(!c){ c = document.createElement('canvas'); c.id = 'cfFx'; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2'; const h = $('hud'); if(h) h.before(c); else $('stage').appendChild(c); }
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+  if(c.width !== Math.round(W * d) || c.height !== Math.round(H * d)){ c.width = Math.round(W * d); c.height = Math.round(H * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  if(!cfOn()) return;
+  const D = frameR() * 1.08, pv = st.vol && vpr ? 0 : .25, k3 = 1 / Math.sqrt(3);
+  const P = st.cf === 'oct' ? [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] : [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => v.map(x => x * k3));
+  const pr = P.map(([x, y, z]) => { const p = [x * D, z * D, -y * D];   // 물리 (x, y, z) → 화면 좌표 p (x, z, −y)
+    const qx = (M[0] * p[0] + M[3] * p[1] + M[6] * p[2]) * sc, qy = (M[1] * p[0] + M[4] * p[1] + M[7] * p[2]) * sc, qz = (M[2] * p[0] + M[5] * p[1] + M[8] * p[2]) * sc, w = 1 - qz * pv;
+    return { X: W / 2 * (1 + qx / asp / w), Y: H / 2 * (1 - qy / w), z: qz, w }; }).filter(o => o.w > .12).sort((a, b) => a.z - b.z);
+  const base = Math.min(W, H) * .028 * Math.sqrt(zoom);
+  for(const o of pr){
+    g.globalAlpha = o.z < 0 ? .5 : 1;
+    g.strokeStyle = 'rgba(255,207,138,.3)'; g.setLineDash([3, 5]); g.lineWidth = 1; g.beginPath(); g.moveTo(W / 2, H / 2); g.lineTo(o.X, o.Y); g.stroke(); g.setLineDash([]);
+    const r = base / o.w, gr = g.createRadialGradient(o.X - r * .35, o.Y - r * .35, r * .1, o.X, o.Y, r);
+    gr.addColorStop(0, 'rgba(255,246,226,.95)'); gr.addColorStop(.55, 'rgba(255,186,104,.8)'); gr.addColorStop(1, 'rgba(170,80,30,.12)');
+    g.fillStyle = gr; g.beginPath(); g.arc(o.X, o.Y, r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(60,24,0,.85)'; g.font = `800 ${Math.max(9, r * .8).toFixed(0)}px ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('−', o.X, o.Y + 1);
+  }
+  g.globalAlpha = 1;
+}
+function cfDiag(){
+  const c = $('cfG'); if(!c) return; const on = cfOn(); c.style.display = on ? 'block' : 'none'; c.hits = []; if(!on) return;
+  const W = c.clientWidth || 260, H = 136, d = Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * d); c.height = Math.round(H * d);
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const L = CFL[st.cf], k = 84, mid = (L[0][1] + L[1][1]) / 2, Y = e => H / 2 + 4 - (e - mid) * k, col = LCOL[2];
+  g.font = '600 9.5px ui-monospace,Menlo,monospace'; g.textBaseline = 'alphabetic';
+  // 자유 이온: 다섯 개가 같은 높이
+  const y0 = Y(0); g.fillStyle = 'rgba(190,196,255,.75)';
+  for(let i = 0; i < 5; i++){ g.fillRect(8 + i * 14, y0 - 1, 11, 2); }
+  g.textAlign = 'left'; g.fillStyle = 'rgba(190,196,255,.6)'; g.fillText(t('cfFree'), 8, y0 + 14);
+  const x0 = 108, lw = 30, gap = 7;
+  L.forEach(([ms, e, , lab]) => { const y = Y(e);
+    g.strokeStyle = 'rgba(190,196,255,.25)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(80, y0); g.lineTo(x0 - 4, y); g.stroke(); g.setLineDash([]);
+    ms.forEach((m, i) => { const x = x0 + i * (lw + gap), cur = m === st.m;
+      if(cur){ g.shadowColor = col; g.shadowBlur = 10; }
+      g.fillStyle = cur ? col : 'rgba(210,214,255,.8)'; g.fillRect(x, y - 1.5, lw, 3); g.shadowBlur = 0;
+      g.textAlign = 'center'; g.fillStyle = cur ? col : 'rgba(190,196,255,.7)'; g.fillText(CFN[m], x + lw / 2, y + 13);
+      c.hits.push({ x0: x - 4, x1: x + lw + 4, y, m }); });
+    g.textAlign = 'left'; g.fillStyle = 'rgba(230,233,255,.9)'; g.font = '800 10px ui-monospace,Menlo,monospace'; g.fillText(lab.replace('_g', 'g'), x0, y - 7); g.font = '600 9.5px ui-monospace,Menlo,monospace'; });
+  // 간격 화살표
+  const ya = Y(L[1][1]), yb = Y(L[0][1]), xa = W - 12; g.strokeStyle = 'rgba(255,207,138,.85)'; g.fillStyle = 'rgba(255,207,138,.95)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(xa, ya + 3); g.lineTo(xa, yb - 3); g.stroke();
+  g.beginPath(); g.moveTo(xa, ya + 2); g.lineTo(xa - 3, ya + 7); g.lineTo(xa + 3, ya + 7); g.fill(); g.beginPath(); g.moveTo(xa, yb - 2); g.lineTo(xa - 3, yb - 7); g.lineTo(xa + 3, yb - 7); g.fill();
+  g.textAlign = 'right'; g.font = '800 11px ui-monospace,Menlo,monospace'; g.fillText(st.cf === 'oct' ? 'Δo' : 'Δt', xa - 6, (ya + yb) / 2 + 4);
+}
+function cfUI(){
+  const cs = ['', 'oct', 'tet'];
+  $('rowCF').innerHTML = cs.map(c => chip(c ? t(c === 'oct' ? 'cfOct' : 'cfTet') : t('none'), cfOn() ? st.cf === c : !c)).join('');
+  [...$('rowCF').children].forEach((b, i) => b.onclick = () => { st.cf = cs[i]; if(cs[i] && !cfOn()){ set(Math.max(3, st.n), 2, st.l === 2 ? st.m : 0); return; } rows(); dirty = true; });
+  const W = 'https://gwasan-0827.github.io/periodic-table/loupe.html' + (LANG === 'en' ? '?lang=en' : '');
+  $('cfHint').innerHTML = !cfOn() ? t('cfOff') : t(st.cf === 'oct' ? 'cfOct2' : 'cfTet2') + ' ' + t('cfTap') + (st.cf === 'oct' ? ` <a href="${W}#ruby-rrd" target="_blank" rel="noopener" style="color:#ffcf8a">${t('cfRuby')} ↗</a> · <a href="${W}#beryl-eme" target="_blank" rel="noopener" style="color:#82e6aa">${t('cfEme')} ↗</a>` : '');
+  cfDiag();
+}
+$('cfG').addEventListener('click', e => { const c = $('cfG'), r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const h = (c.hits || []).filter(o => x >= o.x0 && x <= o.x1).sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y))[0]; if(h && Math.abs(h.y - y) < 18) set(st.n, 2, h.m); });
+addEventListener('resize', () => cfDiag());
 function rows(){
   $('rowN').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => chip(n, n === st.n)).join('');
   $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], l === st.l, l >= st.n)).join('');
@@ -681,6 +755,7 @@ function rows(){
   $('rowH').innerHTML = hs.map(h => chip(h ? HYL[h] : t('none'), st.mode === 'orb' && h === st.hy, h && st.n < 2)).join('');
   [...$('rowH').children].forEach((b, i) => b.onclick = () => { if(hs[i] && st.n < 2) return; fillStop(); st.mode = 'orb'; st.hy = hs[i]; st.hk = 1; rows(); upload(); });
   $('hyHint').textContent = st.mode === 'orb' && st.hy ? t('hyHint') + (st.hk === 0 ? ' ' + t('hyAll') : '') : '';
+  try{ cfUI(); }catch(e){ console.error(e); }
   if(st.mode === 'orb' && st.hy){
     $('rowL').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(l => chip(LET[l], false, true)).join('');
     const k = HYB[st.hy].length;
@@ -1219,7 +1294,7 @@ aside .sec.ov-hide{display:none}
     const aside = document.querySelector('aside'); if(!aside || $('ovTabs')) return;
     const dyn = $('dynSec');
     const T = [
-      { k: 'orb', ko: '원자', en: 'Atom', secs: ['rowN', 'rowL', 'rowM', 'elSel'] },
+      { k: 'orb', ko: '원자', en: 'Atom', secs: ['rowN', 'rowL', 'rowM', 'rowCF', 'elSel'] },
       { k: 'hy', ko: '혼성', en: 'Hybrid', secs: ['rowN', 'rowH'] },
       { k: 'mo', ko: '분자', en: 'Molecule', secs: ['rowMO'] },
       { k: 'bz', ko: '벤젠', en: 'Benzene', secs: ['rowBZ'] },
