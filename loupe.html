@@ -706,48 +706,81 @@ main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--l
   pn.querySelectorAll('dd a').forEach(a=>a.onclick=e=>{e.preventDefault();close();const o=[...$('gF').querySelectorAll('a')].find(x=>x.textContent===a.textContent);o&&o.click()});
   sh.classList.add('on')};
 })();</script><div id="pyLd" hidden style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;color:#fff9;font:500 13px system-ui,sans-serif;letter-spacing:.06em;pointer-events:none">불러오는 중…</div><script>
-/* LPMO (b1196): 루페 모션 그래픽 배경 */
+/* LPMO (b1196 → b1198 과산+GPT 「공간 연출」): 대형 반투명 영문 이름 · 결정계 와이어프레임(보석과 같이 돎) · 3층 조각 시차 · 보석 뒤 빛 번짐 + 일렁이는 무늬 · 조준 고리 · 사선 빛. 광물별 조각(금 반짝임 · 비스무트 네모 · 황철석 불티 · 자철석 자기력선 · 형석 마름모) */
 (function(){
 const cv=document.getElementById('lpMo');if(!cv)return;const x=cv.getContext('2d'),M=document.querySelector('main');
 let RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-let W=1,H=1,D=1,col=[255,178,188],key='',st='',sym=[],sh=[],tl=[],sp=[],fr=0,last=0;
-const R=Math.random,TAU=Math.PI*2;
+const IsEN=(typeof EN!=='undefined')&&EN;
+let W=1,H=1,D=1,col=[255,178,188],key='',st='',nm='',sh=[],sp=[],fr=0,last=0,px0=0,py0=0;
+const RN=Math.random,TAU=Math.PI*2;
+const SYS={garnet:'cub',diamond:'cub',spinel:'cub',fluorite:'cub',pyrite:'cub',magnetite:'cub',gold:'cub',beryl:'hex',quartz:'tri',sapphire:'tri',ruby:'tri',tourmaline:'tri',bismuth:'tri',topaz:'ort',peridot:'ort',alexandrite:'ort',tanzanite:'ort',dumortierite:'ort',zircon:'tet',kyawthuite:'mon',opal:'amo'};
+const LBL={cub:['CUBIC','입방정계'],hex:['HEXAGONAL','육방정계'],tri:['TRIGONAL','삼방정계'],ort:['ORTHORHOMBIC','사방정계'],tet:['TETRAGONAL','정방정계'],mon:['MONOCLINIC','단사정계'],amo:['AMORPHOUS','비정질']};
+function box(a,b,c,dx){const v=[],e=[];for(const y of [-b,b])for(const [px,pz] of [[-a,-c],[a,-c],[a,c],[-a,c]])v.push([px+(y>0?dx||0:0),y,pz]);for(let i=0;i<4;i++){e.push([i,(i+1)%4],[4+i,4+(i+1)%4],[i,4+i])}return {v,e}}
+function prism(n,r,h,cap,alt){const v=[],e=[];for(const y of [-h,h])for(let i=0;i<n;i++){const a=i*TAU/n+Math.PI/n;v.push([Math.cos(a)*r,y,Math.sin(a)*r])}for(let i=0;i<n;i++)e.push([i,(i+1)%n],[n+i,n+(i+1)%n],[i,n+i]);
+ if(cap){v.push([0,h+cap,0],[0,-h-cap,0]);const T=2*n,B=2*n+1;for(let i=0;i<n;i++){if(!alt||i%2===0)e.push([n+i,T]);if(!alt||i%2===1)e.push([i,B])}}return {v,e}}
+function geo(s){if(s==='cub'){const g=box(1,1,1);const o=[[1.5,0,0],[-1.5,0,0],[0,1.5,0],[0,-1.5,0],[0,0,1.5],[0,0,-1.5]],b=g.v.length;g.v.push(...o);g.d=[];for(const [i,j] of [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[2,5],[3,4],[3,5]])g.d.push([b+i,b+j]);return g}
+ if(s==='hex')return prism(6,1.05,1.25,0);if(s==='tri')return prism(6,1,.85,.8,1);if(s==='tet')return prism(4,.95,1.1,.9,0);if(s==='ort')return box(.75,1.3,1.05);if(s==='mon')return box(.85,1.1,.7,.55);return null}
+let G0=null,SY='';
 function rs(){D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||1;H=cv.clientHeight||1;cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
-function c(a){return 'rgba('+col[0]+','+col[1]+','+col[2]+','+Math.max(0,a).toFixed(3)+')'}
+function c(a,k){const q=k||col;return 'rgba('+q[0]+','+q[1]+','+q[2]+','+Math.max(0,a).toFixed(3)+')'}
 function read(){const v=(getComputedStyle(M).getPropertyValue('--pink').match(/[\d.]+/g)||[]).slice(0,3).map(n=>Math.round(+n));if(v.length===3)col=v;
- const s0=M.dataset.st||'',f=((document.getElementById('gF')||{}).textContent||'').trim(),k=s0+'|'+f+'|'+W+'x'+H;if(k!==key){key=k;st=s0;sym=[...new Set(f.match(/[A-Z][a-z]?/g)||[])].slice(0,4);seed()}}
-function seed(){const n=st==='gold'?34:st==='magnetite'?10:22;sh=[];for(let i=0;i<n;i++){let px=R(),py=R();if(Math.abs(px-.5)<.2&&Math.abs(py-.47)<.24)px=px<.5?px-.22:px+.22;sh.push({x:px,y:py,z:.45+.55*R(),r:7+17*R(),a:R()*TAU,va:(R()-.5)*.25,vx:(R()-.5)*.006,vy:(R()-.5)*.006,p:R()*TAU,k:[.8+.4*R(),.8+.4*R(),.8+.4*R()]})}
- tl=sym.map((s,i)=>({s,x:i%2?.86-.05*R():.1+.05*R(),y:.2+.55*(i/Math.max(1,sym.length-1||1))+.05*R(),p:R()*TAU}));sp=[]}
-function shard(o,t,S){const r=o.r*S,a=o.a+o.va*t;x.save();x.translate(o.x*W,o.y*H);x.rotate(a);x.beginPath();
- if(st==='bismuth'){for(let j=0;j<3;j++){const q=r*(1-j*.3);x.rect(-q,-q,2*q,2*q)}x.strokeStyle=c(.16*o.z);x.lineWidth=1;x.stroke()}
- else if(st==='pyrite'){x.rect(-r*.7,-r*.7,r*1.4,r*1.4);x.fillStyle=c(.035*o.z);x.fill();x.strokeStyle=c(.17*o.z);x.lineWidth=1;x.stroke()}
- else if(st==='fluorite'){const b=.6+.4*Math.sin(t*.9+o.p);x.moveTo(0,-r);x.lineTo(r*.62,0);x.lineTo(0,r);x.lineTo(-r*.62,0);x.closePath();x.moveTo(-r*.62,0);x.lineTo(r*.62,0);x.fillStyle=c(.05*b*o.z);x.fill();x.strokeStyle=c(.2*b*o.z);x.lineWidth=1;x.stroke()}
- else if(st==='gold'){const b=Math.pow(.5+.5*Math.sin(t*1.7+o.p),3),q=r*(.35+.45*b);x.moveTo(0,-q);x.quadraticCurveTo(0,0,q,0);x.quadraticCurveTo(0,0,0,q);x.quadraticCurveTo(0,0,-q,0);x.quadraticCurveTo(0,0,0,-q);x.fillStyle=c((.08+.42*b)*o.z);x.fill()}
- else{x.moveTo(0,-r*o.k[0]);x.lineTo(r*.87*o.k[1],r*.5);x.lineTo(-r*.87*o.k[2],r*.5*o.k[0]);x.closePath();x.fillStyle=c(.04*o.z);x.fill();x.strokeStyle=c(.15*o.z);x.lineWidth=1;x.stroke()}
+ const s0=M.dataset.st||'',n0=((document.getElementById('gName')||{}).textContent||'').trim(),k=s0+'|'+W+'x'+H;nm=n0.toUpperCase();if(k!==key){key=k;st=s0;SY=SYS[st]||'cub';G0=geo(SY);seed()}}
+function seed(){const area=W*H/(1366*768),n=Math.round((st==='gold'?30:st==='magnetite'?9:20)*Math.min(1.6,Math.max(.7,area)));sh=[];
+ for(let i=0;i<n;i++){const L=i%3,px=RN(),py=RN();sh.push({L,x:px,y:py,z:[.35,.65,1][L],r:[5,10,22][L]+[5,9,16][L]*RN(),a:RN()*TAU,va:(RN()-.5)*.25,vx:(RN()-.5)*.006,vy:(RN()-.5)*.006,p:RN()*TAU,k:[.8+.4*RN(),.8+.4*RN(),.8+.4*RN()]})}
+ sh.sort((a,b)=>a.L-b.L);sp=[]}
+function shard(o,t,S,ox,oy){const r=o.r*S,a=o.a+o.va*t,al=[.5,.85,.55][o.L];x.save();x.translate(o.x*W+ox,o.y*H+oy);x.rotate(a);x.beginPath();
+ if(st==='bismuth'){for(let j=0;j<3;j++){const q=r*(1-j*.3);x.rect(-q,-q,2*q,2*q)}x.strokeStyle=c(.18*al);x.lineWidth=1;x.stroke()}
+ else if(st==='pyrite'){x.rect(-r*.7,-r*.7,r*1.4,r*1.4);x.fillStyle=c(.04*al);x.fill();x.strokeStyle=c(.19*al);x.lineWidth=1;x.stroke()}
+ else if(st==='fluorite'){const b=.6+.4*Math.sin(t*.9+o.p);x.moveTo(0,-r);x.lineTo(r*.62,0);x.lineTo(0,r);x.lineTo(-r*.62,0);x.closePath();x.moveTo(-r*.62,0);x.lineTo(r*.62,0);x.fillStyle=c(.06*b*al);x.fill();x.strokeStyle=c(.22*b*al);x.lineWidth=1;x.stroke()}
+ else if(st==='gold'){const b=Math.pow(.5+.5*Math.sin(t*1.7+o.p),3),q=r*(.3+.4*b);x.moveTo(0,-q);x.quadraticCurveTo(0,0,q,0);x.quadraticCurveTo(0,0,0,q);x.quadraticCurveTo(0,0,-q,0);x.quadraticCurveTo(0,0,0,-q);x.fillStyle=c((.08+.45*b)*al);x.fill()}
+ else{x.moveTo(0,-r*o.k[0]);x.lineTo(r*.87*o.k[1],r*.5);x.lineTo(-r*.87*o.k[2],r*.5*o.k[0]);x.closePath();x.fillStyle=c(.045*al);x.fill();x.strokeStyle=c(.17*al);x.lineWidth=o.L===2?1.3:1;x.stroke()}
  x.restore()}
+// 일렁이는 빛 무늬: 작은 캔버스에 그려서 키움
+const CS=72,cc=document.createElement('canvas');cc.width=cc.height=CS;const cx2=cc.getContext('2d'),ci=cx2.createImageData(CS,CS);
+function caustic(t){const d=ci.data;for(let j=0;j<CS;j++)for(let i=0;i<CS;i++){const u=i/CS*2-1,v=j/CS*2-1,r=u*u+v*v;let q=0;if(r<1){
+  const a=Math.sin(u*6.3+t*.7+Math.sin(v*4.1+t*.5)*1.5)+Math.sin(v*7.1-t*.6+Math.sin(u*5.2-t*.4)*1.3)+Math.sin((u+v)*5.3+t*.45);
+  q=Math.pow(Math.max(0,1-Math.abs(a)*.85),6)*(1-r)*(1-r)}
+  const o=4*(j*CS+i);d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=Math.min(255,q*255)}cx2.putImageData(ci,0,0)}
 function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx=W/2,cy=H*(ph?.44:.47),Rr=Math.min(W,H)*(ph?.4:.34);
  x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
- const beat=0;
+ const Rm=(typeof R!=='undefined'&&R&&R.length===9)?R:[1,0,0,0,1,0,0,0,1];
+ // 시차: 보석이 보는 방향에 따라 층마다 다르게 밀림
+ const tx=Rm[6]*W*.03,ty=-Rm[7]*H*.03;px0+=(tx-px0)*.08;py0+=(ty-py0)*.08;
+ // 대형 반투명 이름
+ if(nm){x.save();x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*.3,W*.25);x.font='400 '+fs+'px OvAW,system-ui,sans-serif';const w=x.measureText(nm).width;if(w>W*.86){fs*=W*.86/w;x.font='400 '+fs+'px OvAW,system-ui,sans-serif'}
+  x.fillStyle=c(.045);x.fillText(nm,cx-px0*.3,cy-py0*.3);x.restore()}
  // 사선 빛 훑기
- {const u=((t%8)/8)*(W+H*.6)-H*.3,g=x.createLinearGradient(u-140,0,u+140,0);g.addColorStop(0,c(0));g.addColorStop(.5,c(.05));g.addColorStop(1,c(0));x.save();x.transform(1,0,-.45,1,H*.45*.5,0);x.fillStyle=g;x.fillRect(u-140,0,280,H);x.restore()}
- // 자철석: 쌍극자 자기력선(r = L sin²θ)이 흐름
- if(st==='magnetite'){x.save();x.translate(cx,cy);x.lineWidth=1;x.setLineDash([3,9]);x.lineDashOffset=-t*14;for(let k=1;k<=6;k++){const L=Rr*(.55+k*.28);for(const sg of [1,-1]){x.beginPath();for(let i=0;i<=80;i++){const th=.12+(Math.PI-.24)*i/80,r=L*Math.sin(th)**2,px=sg*r*Math.sin(th),py=-r*Math.cos(th);i?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=c(.13-.012*k+.05*beat);x.stroke()}}x.restore();x.setLineDash([])}
+ {const u=((t%9)/9)*(W+H*.6)-H*.3,g=x.createLinearGradient(u-160,0,u+160,0);g.addColorStop(0,c(0));g.addColorStop(.5,c(.045));g.addColorStop(1,c(0));x.save();x.transform(1,0,-.45,1,H*.225,0);x.fillStyle=g;x.fillRect(u-160,0,320,H);x.restore()}
+ // 뒤층 조각
+ for(const o of sh){if(o.L>0)break;mv(o);shard(o,t,S,px0*o.z,py0*o.z)}
+ // 보석 뒤 빛 번짐 + 무늬
+ {const g=x.createRadialGradient(cx,cy,0,cx,cy,Rr*1.25);g.addColorStop(0,c(.14));g.addColorStop(.6,c(.04));g.addColorStop(1,c(0));x.fillStyle=g;x.fillRect(cx-Rr*1.3,cy-Rr*1.3,Rr*2.6,Rr*2.6);
+  if(!RM&&fr%2===0)caustic(t);else if(RM&&fr<2)caustic(3);x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.28;x.imageSmoothingEnabled=true;const q=Rr*1.25;x.drawImage(cc,cx-q,cy-q,2*q,2*q);x.restore()}
+ // 결정계 와이어프레임 (보석과 같이 돎)
+ if(G0||SY==='amo'){x.save();x.translate(cx,cy);const s=Rr*.62,P=p=>{const X=Rm[0]*p[0]+Rm[3]*p[1]+Rm[6]*p[2],Y=Rm[1]*p[0]+Rm[4]*p[1]+Rm[7]*p[2],Z=Rm[2]*p[0]+Rm[5]*p[1]+Rm[8]*p[2],f=1/(1-Z*.12);return [X*s*f,-Y*s*f,Z]};
+  x.lineWidth=1;
+  if(SY==='amo'){for(let k=0;k<3;k++){x.beginPath();for(let i=0;i<=64;i++){const a=i*TAU/64,p=k===0?[Math.cos(a)*1.4,0,Math.sin(a)*1.4]:k===1?[Math.cos(a)*1.4,Math.sin(a)*1.4,0]:[0,Math.cos(a)*1.4,Math.sin(a)*1.4],q=P(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.strokeStyle=c(.16);x.stroke()}}
+  else{const V=G0.v.map(P);for(const [i,j] of G0.e){x.beginPath();x.moveTo(V[i][0],V[i][1]);x.lineTo(V[j][0],V[j][1]);x.strokeStyle=c(.12+.1*Math.max(0,(V[i][2]+V[j][2])*.5));x.stroke()}
+   if(G0.d){x.setLineDash([3,6]);for(const [i,j] of G0.d){x.beginPath();x.moveTo(V[i][0],V[i][1]);x.lineTo(V[j][0],V[j][1]);x.strokeStyle=c(.09);x.stroke()}x.setLineDash([])}
+   for(const q of V){x.fillStyle=c(.3);x.fillRect(q[0]-1.5,q[1]-1.5,3,3)}}
+  x.restore();
+  const L=LBL[SY];if(L){x.save();x.font='600 '+Math.round(10+3*S)+'px ui-monospace,Menlo,monospace';x.textAlign='right';x.fillStyle=c(.5);const lx=cx+Rr*(ph?.98:1.2),ly=cy-Rr*(ph?1.08:.98);try{x.letterSpacing='3px'}catch(e){}x.fillText(L[0],lx,ly);x.fillStyle=c(.35);x.font='500 '+Math.round(10+2*S)+'px system-ui,sans-serif';try{x.letterSpacing='1px'}catch(e){}x.fillText(IsEN?'crystal system':L[1],lx,ly+16+3*S);x.restore()}}
+ // 자철석 자기력선
+ if(st==='magnetite'){x.save();x.translate(cx,cy);x.lineWidth=1;x.setLineDash([3,9]);x.lineDashOffset=-t*14;for(let k=1;k<=6;k++){const L=Rr*(.55+k*.28);for(const sg of [1,-1]){x.beginPath();for(let i=0;i<=80;i++){const th=.12+(Math.PI-.24)*i/80,r=L*Math.sin(th)**2,qx=sg*r*Math.sin(th),qy=-r*Math.cos(th);i?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.strokeStyle=c(.12-.012*k);x.stroke()}}x.restore();x.setLineDash([])}
  // 조준 고리
- x.save();x.translate(cx,cy);const P=1+.012*beat;x.scale(P,P);x.lineWidth=1;
- x.setLineDash([2,10]);x.rotate(t*.06);x.beginPath();x.arc(0,0,Rr,0,TAU);x.strokeStyle=c(.2+.12*beat);x.stroke();x.rotate(-t*.06);x.setLineDash([]);
- x.rotate(-t*.035);for(let i=0;i<4;i++){x.beginPath();x.arc(0,0,Rr*1.16,i*TAU/4+.2,i*TAU/4+.95);x.strokeStyle=c(.16+.1*beat);x.lineWidth=1.4;x.stroke()}
- for(let i=0;i<3;i++){const a=i*TAU/3+t*.12;x.save();x.rotate(a);x.translate(Rr*1.16,0);x.rotate(Math.PI/4);x.fillStyle=c(.35+.3*beat);x.fillRect(-3,-3,6,6);x.restore()}
- x.rotate(t*.035);x.lineWidth=1;for(let i=0;i<72;i++){const a=i*TAU/72+t*.015,L=i%6?4:9;x.beginPath();x.moveTo(Math.cos(a)*Rr*1.3,Math.sin(a)*Rr*1.3);x.lineTo(Math.cos(a)*(Rr*1.3+L),Math.sin(a)*(Rr*1.3+L));x.strokeStyle=c(i%6?.07:.16);x.stroke()}
- x.restore();
- // 조각
- for(const o of sh){if(!RM){o.x+=o.vx*.016*o.z;o.y+=(st==='gold'?.0009+o.vy*.03:o.vy)*.016*o.z;if(o.x<-.06)o.x=1.06;if(o.x>1.06)o.x=-.06;if(o.y<-.06)o.y=1.06;if(o.y>1.06)o.y=-.06}shard(o,t,S)}
+ x.save();x.translate(cx,cy);x.lineWidth=1;x.setLineDash([2,10]);x.rotate(t*.06);x.beginPath();x.arc(0,0,Rr*1.22,0,TAU);x.strokeStyle=c(.14);x.stroke();x.rotate(-t*.06);x.setLineDash([]);
+ x.rotate(-t*.035);for(let i=0;i<4;i++){x.beginPath();x.arc(0,0,Rr*1.34,i*TAU/4+.2,i*TAU/4+.95);x.strokeStyle=c(.12);x.lineWidth=1.2;x.stroke()}
+ for(let i=0;i<3;i++){const a=i*TAU/3+t*.12;x.save();x.rotate(a);x.translate(Rr*1.34,0);x.rotate(Math.PI/4);x.fillStyle=c(.3);x.fillRect(-2.5,-2.5,5,5);x.restore()}x.restore();
+ // 중간·앞층 조각
+ for(const o of sh){if(o.L===0)continue;mv(o);shard(o,t,S,px0*o.z*(o.L===2?2.2:1),py0*o.z*(o.L===2?2.2:1))}
  // 황철석 불티
- if(st==='pyrite'&&!RM){if(R()<.03){const o=sh[(R()*sh.length)|0];for(let i=0;i<7;i++)sp.push({x:o.x*W,y:o.y*H,vx:(R()-.5)*3.2,vy:(R()-.8)*2.6,l:1})}
+ if(st==='pyrite'&&!RM){if(RN()<.03&&sh.length){const o=sh[(RN()*sh.length)|0];for(let i=0;i<7;i++)sp.push({x:o.x*W,y:o.y*H,vx:(RN()-.5)*3.2,vy:(RN()-.8)*2.6,l:1})}
   for(const p of sp){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l-=.035;x.strokeStyle='rgba(255,190,110,'+(.55*p.l).toFixed(3)+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3,p.y-p.vy*3);x.stroke()}sp=sp.filter(p=>p.l>0)}
 }
-function loop(now){requestAnimationFrame(loop);if(document.hidden)return;if(now-last<33)return;last=now;if(fr++%20===0)read();draw(now)}
+function mv(o){if(RM)return;const k=[.5,.8,1.4][o.L];o.x+=o.vx*.016*k;o.y+=(st==='gold'?.0009+o.vy*.03:o.vy)*.016*k;if(o.x<-.08)o.x=1.08;if(o.x>1.08)o.x=-.08;if(o.y<-.08)o.y=1.08;if(o.y>1.08)o.y=-.08}
+function loop(now){requestAnimationFrame(loop);if(document.hidden)return;if(now-last<33)return;last=now;if(fr%15===0)read();fr++;draw(now)}
 rs();addEventListener('resize',()=>{rs();key=''});read();
-if(RM){setInterval(()=>{read();draw(0)},1500);draw(0)}else requestAnimationFrame(loop);
+if(RM){setInterval(()=>{read();fr=0;draw(0)},1200);draw(0)}else requestAnimationFrame(loop);
 })();
 </script>
 <!-- PTINTRO2 -->
