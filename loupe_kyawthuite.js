@@ -4,9 +4,14 @@ function decode(s){if(typeof Uint8Array.fromBase64==='function')return Uint8Arra
 const cs=a=>Math.cos(a*Math.PI/180),sn=a=>Math.sin(a*Math.PI/180);
 const X=a=>[1,0,0,0,cs(a),sn(a),0,-sn(a),cs(a)],Z=a=>[cs(a),sn(a),0,-sn(a),cs(a),0,0,0,1];
 function mul(a,b){const m=[];for(let c=0;c<9;c+=3)for(let j=0;j<3;j++)m.push(a[j]*b[c]+a[3+j]*b[c+1]+a[6+j]*b[c+2]);return m}
-function fit(m,p){let ex=0,ey=0,ext=1;for(let pass=0;pass<4;pass++){let l=9,b=9,h=-9,u=-9;
- for(let k=0;k<p.length;k+=3){const x=p[k],y=p[k+1],z=p[k+2],d=7-m[2]*x-m[5]*y-m[8]*z,a=(x*m[0]+y*m[3]+z*m[6]-ex)/d,v=(x*m[1]+y*m[4]+z*m[7]-ey)/d;l=Math.min(l,a);h=Math.max(h,a);b=Math.min(b,v);u=Math.max(u,v)}
- ex+=(h+l)*3.5;ey+=(u+b)*3.5;ext=Math.max(-l,h,-b,u)}return [ex,ey,ext]}
+function fit(m,p,D){D=D||7;let ex=0,ey=0,ext=1;for(let pass=0;pass<4;pass++){let l=9,b=9,h=-9,u=-9;
+ for(let k=0;k<p.length;k+=3){const x=p[k],y=p[k+1],z=p[k+2],d=D-m[2]*x-m[5]*y-m[8]*z,a=(x*m[0]+y*m[3]+z*m[6]-ex)/d,v=(x*m[1]+y*m[4]+z*m[7]-ey)/d;l=Math.min(l,a);h=Math.max(h,a);b=Math.min(b,v);u=Math.max(u,v)}
+ ex+=(h+l)*D/2;ey+=(u+b)*D/2;ext=Math.max(-l,h,-b,u)}return [ex,ey,ext]}
+// b1183: 돌릴 때 크기가 바뀌지 않게 — 크기(ext)는 모양의 처음 포즈(R0)에서 한 번만 재고, 중심은 바운딩 박스 가운데를 돌려서 씀
+const FC=new Map();
+function fit2(m,p,R0,D){let f=FC.get(p);if(!f){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let k=0;k<p.length;k+=3)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[k+j]);hi[j]=Math.max(hi[j],p[k+j])}
+ const c=lo.map((v,j)=>(v+hi[j])/2);f={c,e:fit(R0||m,p,D)[2]};FC.set(p,f)}
+ const c=f.c;return [m[0]*c[0]+m[3]*c[1]+m[6]*c[2],m[1]*c[0]+m[4]*c[1]+m[7]*c[2],f.e]}
 function prog(g,vs,fs){const P=g.createProgram();for(const [k,sc] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const sh=g.createShader(k);g.shaderSource(sh,sc);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(P,sh)}
  g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));return P}
 function vaos(g,geom){const ab=g.getParameter(g.ARRAY_BUFFER_BINDING);const r=geom.map(m=>{const v=g.createVertexArray();g.bindVertexArray(v);for(const [t,b] of [[g.ARRAY_BUFFER,m.v],[g.ELEMENT_ARRAY_BUFFER,m.i]]){g.bindBuffer(t,g.createBuffer());g.bufferData(t,b,g.STATIC_DRAW)}for(let k=0;k<3;k++){g.enableVertexAttribArray(k);g.vertexAttribPointer(k,k===2?4:3,g.FLOAT,false,40,12*k)}return v});g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,ab);return r}
@@ -232,8 +237,7 @@ window.LP_KYA=function(g){
  const V=vaos2(g,meshes);tex(g,4,256,128,g.RGB,g.RGB8,g.UNSIGNED_BYTE,lighting,0,1);g.activeTexture(g.TEXTURE4);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.activeTexture(g.TEXTURE0);
  g.uniform1i(u('lighting'),4);g.useProgram(prev);
  return {draw(o){
-  const raw=o.id,m=meshes[raw],M=o.R,R=mul(Z(o.angle),mul(X(raw?90:0),M)),dist=raw?7.3:10.8,v=m.v;let ex=0,ey=0,extent=1;
-  for(let r=0;r<4;r++){let l=1,h=-1,b=1,t=-1;for(let j=0;j<v.length;j+=6){const x=v[j],y=v[j+1],z=v[j+2],d=dist-M[2]*x-M[5]*y-M[8]*z,uu=(M[0]*x+M[3]*y+M[6]*z-ex)/d,w=(M[1]*x+M[4]*y+M[7]*z-ey)/d;l=Math.min(l,uu);h=Math.max(h,uu);b=Math.min(b,w);t=Math.max(t,w)}ex+=(h+l)*dist*.5;ey+=(b+t)*dist*.5;extent=Math.max(-l,h,-b,t)}
+  const raw=o.id,m=meshes[raw],M=o.R,R=mul(Z(o.angle),mul(X(raw?90:0),M)),dist=raw?7.3:10.8;if(!m.lim){m.lim=new Float32Array(m.v.length/2);for(let j=0,q=0;j<m.v.length;j+=6,q+=3){m.lim[q]=m.v[j];m.lim[q+1]=m.v[j+1];m.lim[q+2]=m.v[j+2]}}const [ex,ey,extent]=fit2(M,m.lim,o.R0,dist);
   const zoom=Math.min(.88/extent,raw?8.15:10.85)*o.zoom;
   const s=begin(g,P,V[raw]);
   g.uniform4fv(u('cuts[0]'),m.c);g.uniform1i(u('planeCount'),m.n);g.uniform1i(u('raw'),raw);
