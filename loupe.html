@@ -1039,28 +1039,49 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script><script>
 /* 로딩바 (b1244): 다른 보석으로 가면 숨기고, 받는 중인 광물로 돌아오면 다시 보임 */
 addEventListener('lpgem',()=>{const t=document.getElementById('pyLd');if(!t)return;const st=document.querySelector('main').dataset.st;if(window.LP_LDK&&st===window.LP_LDK)t.hidden=false;else if(!window.LP_LDK||st!==window.LP_LDK){t.hidden=true;t.classList.remove('ind')}});
-</script><div id="lpCurR" aria-hidden="true"></div><div id="lpCurD" aria-hidden="true"></div><style>
-#lpCurR,#lpCurD{position:fixed;left:0;top:0;pointer-events:none;z-index:99999;opacity:0;transition:opacity .2s}
-#lpCurD{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--lpC,#fff);box-shadow:0 0 8px var(--lpC,#fff)}
-#lpCurR{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--lpC,#fff) 75%,transparent);background:radial-gradient(circle,rgba(255,255,255,.05),transparent 70%);transition:opacity .2s,width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}
-html.lpCur.lpCurOn #lpCurR,html.lpCur.lpCurOn #lpCurD{opacity:1}
-html.lpCur.lpCurOff #lpCurR,html.lpCur.lpCurOff #lpCurD{opacity:0!important}
-html.lpCur #lpCurR.hov{width:52px;height:52px;margin:-26px 0 0 -26px;background:color-mix(in srgb,var(--lpC,#fff) 14%,transparent)}
-html.lpCur #lpCurR.drag{width:20px;height:20px;margin:-10px 0 0 -10px;border-width:2px;background:color-mix(in srgb,var(--lpC,#fff) 22%,transparent)}
+</script><div id="lpCur" aria-hidden="true"><div id="lpCurR"><div class="w"><svg viewBox="-30 -30 60 60"><circle class="c" r="15"/><circle class="a" r="21"/><path class="t" d="M0-27V-23M0 23V27M-27 0H-23M23 0H27"/></svg></div></div><div id="lpCurB"><i></i><i></i><i></i><i></i></div><b class="g"></b><b class="g"></b><b class="g"></b><b class="g"></b><div id="lpCurD"></div></div><style>
+#lpCur>*{position:fixed;left:0;top:0;pointer-events:none;z-index:99999}
+#lpCur{opacity:0;transition:opacity .25s}html.lpCur.lpCurOn #lpCur{opacity:1}html.lpCur.lpCurOff #lpCur{opacity:0!important}
+#lpCurD{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--lpC,#fff);box-shadow:0 0 10px var(--lpC,#fff)}
+#lpCur .g{width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--lpC,#fff)}
+#lpCurR{width:60px;height:60px;margin:-30px 0 0 -30px}
+#lpCurR .w{width:100%;height:100%;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#lpCurR svg{width:100%;height:100%;overflow:visible;fill:none;stroke:var(--lpC,#fff)}
+#lpCurR .c{stroke-width:1.2;opacity:.85}
+#lpCurR .a{stroke-width:1;stroke-dasharray:9 13;opacity:.55;transform-origin:0 0;animation:lpCurSpin 5s linear infinite}
+#lpCurR .t{stroke-width:1.3;opacity:.7;transform-origin:0 0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes lpCurSpin{to{transform:rotate(360deg)}}
+#lpCurR.hov .w{transform:scale(.45)!important;opacity:.0}
+#lpCurR.drag .c{stroke-width:2}#lpCurR.drag .t{transform:scale(.62)}#lpCurR.drag .a{animation-duration:1.2s;opacity:.9}
+#lpCurB{width:0;height:0;opacity:0;transition:opacity .18s,width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1)}
+#lpCurB.on{opacity:1}
+#lpCurB i{position:absolute;width:9px;height:9px;border:0 solid var(--lpC,#fff);filter:drop-shadow(0 0 4px var(--lpC,#fff))}
+#lpCurB i:nth-child(1){left:0;top:0;border-width:1.6px 0 0 1.6px}#lpCurB i:nth-child(2){right:0;top:0;border-width:1.6px 1.6px 0 0}
+#lpCurB i:nth-child(3){left:0;bottom:0;border-width:0 0 1.6px 1.6px}#lpCurB i:nth-child(4){right:0;bottom:0;border-width:0 1.6px 1.6px 0}
+.lpCurRp{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:1.5px solid var(--lpC,#fff);pointer-events:none;z-index:99998;animation:lpCurRp .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes lpCurRp{from{transform:var(--p) scale(.3);opacity:.9}to{transform:var(--p) scale(2.1);opacity:0}}
 html.lpCur,html.lpCur *{cursor:none!important}
 html.lpCur input,html.lpCur select,html.lpCur textarea,html.lpCur input *,html.lpCur select *{cursor:auto!important}
 html.lpCur input[type=range]{cursor:grab!important}
 </style><script>
-/* 커스텀 커서 (b1246) */
-(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const H=document.documentElement,R=document.getElementById('lpCurR'),D=document.getElementById('lpCurD');if(!R||!D)return;
- let x=-100,y=-100,rx=-100,ry=-100,on=false;
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){H.classList.remove('lpCur','lpCurOn');on=false;return}if(!on){H.classList.add('lpCur','lpCurOn');on=true;rx=e.clientX;ry=e.clientY}x=e.clientX;y=e.clientY;
+/* 커스텀 커서 (b1247) */
+(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const H=document.documentElement,R=document.getElementById('lpCurR'),W=R&&R.querySelector('.w'),D=document.getElementById('lpCurD'),B=document.getElementById('lpCurB'),G=[...document.querySelectorAll('#lpCur .g')];if(!R||!D)return;
+ let x=-100,y=-100,rx=-100,ry=-100,on=false,hov=null,vx=0,vy=0,lx=0,ly=0;const gp=G.map(()=>[-100,-100]);
+ const HOV='button,a,[role=button],summary,.lpPick';
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){H.classList.remove('lpCur','lpCurOn');on=false;return}if(!on){H.classList.add('lpCur','lpCurOn');on=true;rx=lx=e.clientX;ry=ly=e.clientY;gp.forEach(p=>{p[0]=rx;p[1]=ry})}x=e.clientX;y=e.clientY;
   const t=e.target,nat=t&&t.closest&&t.closest('input,select,textarea');H.classList.toggle('lpCurOff',!!nat);
-  R.classList.toggle('hov',!!(t&&t.closest&&t.closest('button,a,[role=button],summary,label.lpPick,.lp-chips button')))},{passive:true});
+  const h=t&&t.closest&&!R.classList.contains('drag')?t.closest(HOV):null;hov=h;R.classList.toggle('hov',!!h);B.classList.toggle('on',!!h)},{passive:true});
  document.addEventListener('mouseleave',()=>H.classList.remove('lpCurOn'));document.addEventListener('mouseenter',()=>{if(on)H.classList.add('lpCurOn')});
- addEventListener('pointerdown',e=>{const T=e.target;if(e.pointerType==='mouse'&&T&&T.closest&&!T.closest('button,a,input,select,textarea,label,footer,nav,#stones,.lp-chips,#lpCuAge,#pyLd,#err'))R.classList.add('drag')},true);addEventListener('pointerup',()=>R.classList.remove('drag'),true);addEventListener('blur',()=>R.classList.remove('drag'));
- const col=()=>{try{const G=LP_GET(),g=G.GEMS[G.gi];const c0=(g&&(g.c||'#ffffff'));H.style.setProperty('--lpC','color-mix(in srgb,'+c0+' 70%,#fff)')}catch(e){}};addEventListener('lpgem',()=>setTimeout(col,0));setTimeout(col,300);
- (function f(){rx+=(x-rx)*.2;ry+=(y-ry)*.2;D.style.transform='translate('+x+'px,'+y+'px)';R.style.transform='translate('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px)';requestAnimationFrame(f)})();
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const r=document.createElement('div');r.className='lpCurRp';r.style.setProperty('--p','translate('+e.clientX+'px,'+e.clientY+'px)');document.body.appendChild(r);setTimeout(()=>r.remove(),600);
+  const T=e.target;if(T&&T.closest&&!T.closest('button,a,input,select,textarea,label,footer,nav,#stones,.lp-chips,#lpCuAge,#pyLd,#err'))R.classList.add('drag')},true);
+ addEventListener('pointerup',()=>R.classList.remove('drag'),true);addEventListener('blur',()=>R.classList.remove('drag'));
+ const col=()=>{try{const Q=LP_GET(),g=Q.GEMS[Q.gi];H.style.setProperty('--lpC','color-mix(in srgb,'+((g&&g.c)||'#ffffff')+' 70%,#fff)')}catch(e){}};addEventListener('lpgem',()=>setTimeout(col,0));setTimeout(col,300);
+ (function f(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;vx=vx*.8+(x-lx)*.2;vy=vy*.8+(y-ly)*.2;lx=x;ly=y;
+  D.style.transform='translate('+x+'px,'+y+'px)';R.style.transform='translate('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px)';
+  const sp=Math.hypot(vx,vy),k=Math.min(sp*.025,.55);if(W&&!R.classList.contains('hov'))W.style.transform='rotate('+Math.atan2(vy,vx)+'rad) scale('+(1+k)+','+(1/(1+k*.8))+')';
+  let px=x,py=y;G.forEach((g,i)=>{const p=gp[i];p[0]+=(px-p[0])*(.35-i*.06);p[1]+=(py-p[1])*(.35-i*.06);g.style.transform='translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px)';g.style.opacity=Math.min(1,sp*.06)*(.5-i*.1);px=p[0];py=p[1]});
+  if(hov&&hov.isConnected){const r=hov.getBoundingClientRect(),pd=5;B.style.width=(r.width+pd*2)+'px';B.style.height=(r.height+pd*2)+'px';B.style.transform='translate('+(r.left-pd)+'px,'+(r.top-pd)+'px)'}else if(!hov){B.style.transform='translate('+(rx-14)+'px,'+(ry-14)+'px)';B.style.width='28px';B.style.height='28px'}
+  requestAnimationFrame(f)})();
 })();
 </script>
 <!-- PTINTRO2 -->
