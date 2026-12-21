@@ -1101,6 +1101,21 @@ html.lpCur input[type=range]{cursor:grab!important}
  addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const t=e.target;if(t&&t.closest&&t.closest(UI))return;spawn(e.clientX,e.clientY,18,true)},true);
  document.addEventListener('mouseleave',()=>{lx=null});
 })();
+</script><style>
+footer .view.lpSl{position:relative;isolation:isolate}
+footer .view.lpSl .lpInd{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:color-mix(in srgb,var(--lpP) 86%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 16px color-mix(in srgb,var(--lpP) 30%,transparent);pointer-events:none;z-index:0;transition:transform .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1),height .5s cubic-bezier(.16,1,.3,1),opacity .25s}
+footer .view.lpSl .lpInd.off{opacity:0}
+footer .view.lpSl .lpInd.now{transition:none}
+footer .view.lpSl button{position:relative;z-index:1;transition:color .3s}
+footer .view.lpSl button[aria-pressed=true]:not(#lpN1):not(#lpN2):not(#lpN3){background:transparent!important;box-shadow:none!important}
+</style><script>
+/* 시점 버튼 슬라이드 (b1249) */
+(function(){const V=document.querySelector('footer .view');if(!V)return;V.classList.add('lpSl');const I=document.createElement('i');I.className='lpInd now';V.prepend(I);
+ const mv=()=>{const b=V.querySelector('button[aria-pressed=true]');if(!b){I.classList.add('off');return}I.classList.remove('off');I.style.width=b.offsetWidth+'px';I.style.height=b.offsetHeight+'px';I.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)'};
+ new MutationObserver(mv).observe(V,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+ addEventListener('resize',()=>{I.classList.add('now');mv();requestAnimationFrame(()=>I.classList.remove('now'))});
+ mv();setTimeout(()=>{mv();I.classList.remove('now')},60);if(document.fonts)document.fonts.ready.then(()=>{I.classList.add('now');mv();requestAnimationFrame(()=>I.classList.remove('now'))});
+})();
 </script>
 <!-- PTINTRO2 -->
 <style>
