@@ -1039,6 +1039,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script><script>
 /* 로딩바 (b1244): 다른 보석으로 가면 숨기고, 받는 중인 광물로 돌아오면 다시 보임 */
 addEventListener('lpgem',()=>{const t=document.getElementById('pyLd');if(!t)return;const st=document.querySelector('main').dataset.st;if(window.LP_LDK&&st===window.LP_LDK)t.hidden=false;else if(!window.LP_LDK||st!==window.LP_LDK){t.hidden=true;t.classList.remove('ind')}});
+</script><div id="lpCurR" aria-hidden="true"></div><div id="lpCurD" aria-hidden="true"></div><style>
+#lpCurR,#lpCurD{position:fixed;left:0;top:0;pointer-events:none;z-index:99999;opacity:0;transition:opacity .2s}
+#lpCurD{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--lpC,#fff);box-shadow:0 0 8px var(--lpC,#fff)}
+#lpCurR{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--lpC,#fff) 75%,transparent);background:radial-gradient(circle,rgba(255,255,255,.05),transparent 70%);transition:opacity .2s,width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}
+html.lpCur.lpCurOn #lpCurR,html.lpCur.lpCurOn #lpCurD{opacity:1}
+html.lpCur.lpCurOff #lpCurR,html.lpCur.lpCurOff #lpCurD{opacity:0!important}
+html.lpCur #lpCurR.hov{width:52px;height:52px;margin:-26px 0 0 -26px;background:color-mix(in srgb,var(--lpC,#fff) 14%,transparent)}
+html.lpCur #lpCurR.drag{width:20px;height:20px;margin:-10px 0 0 -10px;border-width:2px;background:color-mix(in srgb,var(--lpC,#fff) 22%,transparent)}
+html.lpCur,html.lpCur *{cursor:none!important}
+html.lpCur input,html.lpCur select,html.lpCur textarea,html.lpCur input *,html.lpCur select *{cursor:auto!important}
+html.lpCur input[type=range]{cursor:grab!important}
+</style><script>
+/* 커스텀 커서 (b1246) */
+(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const H=document.documentElement,R=document.getElementById('lpCurR'),D=document.getElementById('lpCurD');if(!R||!D)return;
+ let x=-100,y=-100,rx=-100,ry=-100,on=false;
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){H.classList.remove('lpCur','lpCurOn');on=false;return}if(!on){H.classList.add('lpCur','lpCurOn');on=true;rx=e.clientX;ry=e.clientY}x=e.clientX;y=e.clientY;
+  const t=e.target,nat=t&&t.closest&&t.closest('input,select,textarea');H.classList.toggle('lpCurOff',!!nat);
+  R.classList.toggle('hov',!!(t&&t.closest&&t.closest('button,a,[role=button],summary,label.lpPick,.lp-chips button')))},{passive:true});
+ document.addEventListener('mouseleave',()=>H.classList.remove('lpCurOn'));document.addEventListener('mouseenter',()=>{if(on)H.classList.add('lpCurOn')});
+ addEventListener('pointerdown',e=>{const T=e.target;if(e.pointerType==='mouse'&&T&&T.closest&&!T.closest('button,a,input,select,textarea,label,footer,nav,#stones,.lp-chips,#lpCuAge,#pyLd,#err'))R.classList.add('drag')},true);addEventListener('pointerup',()=>R.classList.remove('drag'),true);addEventListener('blur',()=>R.classList.remove('drag'));
+ const col=()=>{try{const G=LP_GET(),g=G.GEMS[G.gi];const c0=(g&&(g.c||'#ffffff'));H.style.setProperty('--lpC','color-mix(in srgb,'+c0+' 70%,#fff)')}catch(e){}};addEventListener('lpgem',()=>setTimeout(col,0));setTimeout(col,300);
+ (function f(){rx+=(x-rx)*.2;ry+=(y-ry)*.2;D.style.transform='translate('+x+'px,'+y+'px)';R.style.transform='translate('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px)';requestAnimationFrame(f)})();
+})();
 </script>
 <!-- PTINTRO2 -->
 <style>
