@@ -292,7 +292,7 @@ function init(){
  const poses=[[69,-2,11,121],[90,0,0,103],[25,-9,16,218],[-90,0,0,163]];
  let FC=760,FN=0,R;
  let [elev,tilt,spin,angle]=poses[0],scale=1,auto=false,req=false,wait=0,previous=0,still=true;
- const pose=()=>mul(X(elev-90),mul(Y(tilt),Z(spin)));R=pose();
+ const pose=()=>mul(X(elev-90),mul(Y(tilt),Z(spin)));R=pose();window.LP_GET=()=>({R,angle,gi,GEMS,STONES,update,active,EN});
  function ortho(m){const a=[m[0],m[1],m[2]],b=[m[3],m[4],m[5]];const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};const A=n(a);const d=A[0]*b[0]+A[1]*b[1]+A[2]*b[2];const B=n(b.map((x,i)=>x-d*A[i]));const C=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];return [...A,...B,...C]}
  function draw(fast){
    const cw=can.clientWidth||1,ch=can.clientHeight||1,ph=matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches,S=ph?Math.min(innerWidth*1.09,innerHeight*.74):Math.min(innerWidth,innerHeight*.85);
@@ -731,7 +731,7 @@ main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--l
 })();</script><div id="pyLd" hidden style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;color:#fff9;font:500 13px system-ui,sans-serif;letter-spacing:.06em;pointer-events:none">불러오는 중…</div><script>
 /* LPMO (b1196 → b1198 → b1201 결정축·축 조건 (전환 연출은 b1202에 뺌) 과산+GPT 「공간 연출」): 대형 반투명 영문 이름 · 결정계 와이어프레임(보석과 같이 돎) · 3층 조각 시차 · 보석 뒤 빛 번짐 + 일렁이는 무늬 · 조준 고리 · 사선 빛. 광물별 조각(금 반짝임 · 비스무트 네모 · 황철석 불티 · 자철석 자기력선 · 형석 마름모) */
 (function(){
-const cv=document.getElementById('lpMo');if(!cv)return;const x=cv.getContext('2d'),M=document.querySelector('main');
+const cv=document.getElementById('lpMo');if(!cv)return;let x=cv.getContext('2d');const M=document.querySelector('main');
 let RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 const IsEN=(typeof EN!=='undefined')&&EN;
 let W=1,H=1,D=1,col=[255,178,188],key='',st='',nm='',sh=[],sp=[],fr=0,last=0,px0=0,py0=0;
@@ -763,11 +763,12 @@ function shard(o,t,S,ox,oy){const r=o.r*S,a=o.a+o.va*t,al=[.5,.85,.55][o.L];x.sa
  x.restore()}
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');
 function nameDraw(s0,F,fs,X0,Y0,al){if(F===FM.diamond)X0+=fs*.25;else if(F===FM.kyawthuite)X0+=fs*.21;if(F!==FM.opal&&F!==FM.kyawthuite){x.fillStyle=c(al);x.fillText(s0,X0,Y0);return}
- if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}ox.setTransform(D,0,0,D,0,0);ox.clearRect(0,0,W,H);ox.font=x.font;try{ox.letterSpacing=x.letterSpacing}catch(e){}ox.textAlign='center';ox.textBaseline='middle';ox.fillStyle=ox.strokeStyle=c(1);ox.lineWidth=fs*(F===FM.kyawthuite?.04:.03);ox.lineJoin='round';ox.fillText(s0,X0,Y0);ox.strokeText(s0,X0,Y0);
+ {const tw=Math.round(W*D),th=Math.round(H*D);if(oc.width!==tw||oc.height!==th){oc.width=tw;oc.height=th}}ox.setTransform(D,0,0,D,0,0);ox.clearRect(0,0,W,H);ox.font=x.font;try{ox.letterSpacing=x.letterSpacing}catch(e){}ox.textAlign='center';ox.textBaseline='middle';ox.fillStyle=ox.strokeStyle=c(1);ox.lineWidth=fs*(F===FM.kyawthuite?.04:.03);ox.lineJoin='round';ox.fillText(s0,X0,Y0);ox.strokeText(s0,X0,Y0);
  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=al;x.drawImage(oc,0,0);x.restore()}
-function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx=W/2,cy=H*(ph?.44:.47),Rr=Math.min(W,H)*(ph?.4:.34);
- x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
- const Rm=(typeof R!=='undefined'&&R&&R.length===9)?R:[1,0,0,0,1,0,0,0,1];
+let OV=null;
+function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=OV?false:(W<=720||W/H<.8),cx=OV?OV.cx:W/2,cy=OV?OV.cy:H*(ph?.44:.47),Rr=OV?OV.Rr:Math.min(W,H)*(ph?.4:.34);
+ x.setTransform(D,0,0,D,0,0);if(!OV)x.clearRect(0,0,W,H);
+ let Rm=[1,0,0,0,1,0,0,0,1];try{const q=window.LP_GET&&LP_GET().R;if(q&&q.length===9)Rm=q}catch(e){}
  // 시차: 보석이 보는 방향에 따라 층마다 다르게 밀림
  const tx=Rm[6]*W*.03,ty=-Rm[7]*H*.03;px0+=(tx-px0)*.08;py0+=(ty-py0)*.08;
  // 대형 반투명 이름 (b1207: 광물마다 다른 글꼴 FM — lpfonts.css, A–Z만 남긴 woff2 · b1205: 마우스를 느리게 따라감 · b1204: 보석 바꾸면 이전 이름은 흐려지며 살짝 위로, 새 이름은 아래에서 떠오름)
@@ -804,8 +805,57 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx
 }
 function mv(o){if(RM)return;const k=[.5,.8,1.4][o.L];o.x+=o.vx*.016*k;o.y+=(st==='gold'?.0009+o.vy*.03:o.vy)*.016*k;if(o.x<-.08)o.x=1.08;if(o.x>1.08)o.x=-.08;if(o.y<-.08)o.y=1.08;if(o.y>1.08)o.y=-.08}
 function loop(now){requestAnimationFrame(loop);if(document.hidden)return;if(now-last<33)return;last=now;if(fr%3===0)read();fr++;draw(now)}
+window.LPMO_render=(ctx,w,h,o)=>{const s0=[x,W,H,D,OV,px0,py0];x=ctx;W=w;H=h;D=1;OV=o;px0=py0=0;read0();try{draw(performance.now())}finally{[x,W,H,D,OV,px0,py0]=s0}};
+function read0(){const v=(getComputedStyle(M).getPropertyValue('--pink').match(/[\d.]+/g)||[]).slice(0,3).map(n=>Math.round(+n));if(v.length===3)col=v;if(oldNm)nmT=-9}
 rs();addEventListener('resize',()=>{rs();key=''});addEventListener('lpgem',()=>{read();if(RM)draw(0)});read();
 if(RM){setInterval(()=>{read();fr=0;draw(0)},1200);draw(0)}else requestAnimationFrame(loop);
+})();
+</script><script>
+/* LPSAVE (b1225, 과산 「사진(저장) 리워크」): 어떤 화면에서 저장해도 1600×2000 세로 포스터.
+   배경(보석 색 빛 + LPMO 큰 이름·결정계 선·조각) → 보석(투명 영역 잘라서 가운데) → 아래 글자 블록(// LOUPE · 이름 · 한국어 이름 · 컷 · 성질 5칸 · PERIODIC//TABLE) */
+(function(){
+const $=id=>document.getElementById(id);
+function T(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);z-index:99;padding:9px 16px;border-radius:30px;background:#15121ae6;border:1px solid #fff3;color:#fff;font:500 13px system-ui,sans-serif;transition:opacity .4s';document.body.appendChild(t);setTimeout(()=>t.style.opacity='0',1900);setTimeout(()=>t.remove(),2400)}
+function bbox(c){const s=Math.max(1,Math.round(Math.max(c.width,c.height)/480)),w=Math.ceil(c.width/s),h=Math.ceil(c.height/s),k=document.createElement('canvas');k.width=w;k.height=h;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(c,0,0,w,h);const d=q.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return [0,0,c.width,c.height];const p=2;return [Math.max(0,(x0-p)*s),Math.max(0,(y0-p)*s),Math.min(c.width,(x1+p+1)*s)-Math.max(0,(x0-p)*s),Math.min(c.height,(y1+p+1)*s)-Math.max(0,(y0-p)*s)]}
+function fitText(x,s,max,font){x.font=font;let w=x.measureText(s).width;return w>max?max/w:1}
+async function save(){
+ const G=window.LP_GET?LP_GET():null,EN=G?G.EN:false;try{G&&G.active()}catch(e){}try{G&&G.update(false)}catch(e){}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const c=$('stone'),W=1600,H=2000,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const M=getComputedStyle(document.querySelector('main')),v=n=>M.getPropertyValue(n).trim(),A=v('--lpA')||'#3b1c2b',B=v('--lpB')||'#1e141f',PK=v('--pink')||'#ffb2bc',LP=v('--lpP')||'#fff',LT=v('--lpT')||'#fff';
+ const cx=W/2,cy=820;
+ // 배경
+ x.fillStyle='#0b0a10';x.fillRect(0,0,W,H);{const g=x.createRadialGradient(cx,cy,0,cx,cy,1250);g.addColorStop(0,A);g.addColorStop(.36,B);g.addColorStop(.75,'#0f0e16');g.addColorStop(1,'#0b0a10');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ if(document.querySelector('main').classList.contains('lp-rb')&&x.createConicGradient){x.save();x.globalAlpha=.38;x.filter='blur(110px)';const cg=x.createConicGradient(20*Math.PI/180-Math.PI/2,cx,cy);['#ff7ab6','#ffb86b','#ffe27a','#7af0b0','#6bc8ff','#9a7bff','#ff7ab6'].forEach((q,k)=>cg.addColorStop(k/6,q));x.fillStyle=cg;x.beginPath();x.arc(cx,cy,620,0,7);x.fill();x.restore()}
+ try{window.LPMO_render&&LPMO_render(x,W,H,{cx,cy,Rr:470})}catch(e){console.warn(e)}
+ // 보석: 투명 영역 잘라서 가운데에
+ {const [sx,sy,sw,sh]=bbox(c),k=Math.min(1180/sw,1100/sh),dw=sw*k,dh=sh*k;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=60;x.shadowOffsetY=24;x.drawImage(c,sx,sy,sw,sh,cx-dw/2,cy-dh/2,dw,dh);x.restore()}
+ // 아래 글자 블록 (뒤를 어둡게 깔아서 읽히게)
+ {const g=x.createLinearGradient(0,1380,0,H);g.addColorStop(0,'rgba(11,10,16,0)');g.addColorStop(.35,'rgba(11,10,16,.78)');g.addColorStop(1,'rgba(11,10,16,.95)');x.fillStyle=g;x.fillRect(0,1380,W,H-1380)}
+ const L=110,R0=W-110;x.textBaseline='alphabetic';
+ x.fillStyle=PK;x.font="400 26px OvAW,ui-monospace,monospace";try{x.letterSpacing='6px'}catch(e){}x.fillText('// LOUPE',L,1530);
+ {const cut=($('cutName')||{}).textContent||'';x.textAlign='right';x.fillStyle='rgba(255,255,255,.55)';x.font='600 22px ui-monospace,Menlo,monospace';try{x.letterSpacing='4px'}catch(e){}x.fillText(cut.toUpperCase(),R0,1530);x.textAlign='left'}
+ try{x.letterSpacing='0px'}catch(e){}
+ {const nm=($('gName')||{}).textContent||'',nf=getComputedStyle($('gName'));let font=`${nf.fontStyle} 400 130px ${nf.fontFamily}`;const k=fitText(x,nm,W-2*L,font);font=`${nf.fontStyle} 400 ${Math.round(130*k)}px ${nf.fontFamily}`;x.font=font;
+  const tw=x.measureText(nm).width,tg=x.createLinearGradient(L,0,L+tw,0);tg.addColorStop(0,'#fff');tg.addColorStop(.45,LP);tg.addColorStop(.7,PK);tg.addColorStop(1,LT);
+  if(document.querySelector('main').classList.contains('lp-rb')){tg.addColorStop(0,'#fff')}x.fillStyle=tg;x.fillText(nm,L-4,1660)}
+ {const kr=($('gKr')||{}).textContent||'';x.fillStyle=PK;x.font='500 34px system-ui,sans-serif';x.fillText(kr,L,1718)}
+ // 성질 5칸
+ {const rows=[['FORMULA','gF'],['n','gN'],['MOHS','gHd'],['DENSITY','gDn'],['SYSTEM','gSy']].map(([a,id])=>[a,(($(id)||{}).textContent||'').trim()]).filter(r=>r[1]&&r[1]!=='—');
+  x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1.5;x.beginPath();x.moveTo(L,1768);x.lineTo(R0,1768);x.stroke();
+  const n=rows.length||1,cw=(R0-L)/n;rows.forEach((r,i)=>{const X=L+i*cw;x.fillStyle=LP;x.globalAlpha=.75;x.font='600 18px ui-monospace,Menlo,monospace';try{x.letterSpacing='3px'}catch(e){}x.fillText(r[0],X,1812);x.globalAlpha=1;try{x.letterSpacing='0px'}catch(e){}
+   x.fillStyle='#fff';const f0='500 30px system-ui,sans-serif',k=fitText(x,r[1],cw-24,f0);x.font=`500 ${Math.round(30*k)}px system-ui,sans-serif`;x.fillText(r[1],X,1856)})}
+ // 맨 아래
+ x.fillStyle='rgba(255,255,255,.4)';x.font='600 18px ui-monospace,Menlo,monospace';try{x.letterSpacing='4px'}catch(e){}x.fillText('PERIODIC//TABLE',L,1930);
+ {const b=(($('gB')||{}).textContent||'').trim();if(b){x.textAlign='right';x.fillText((EN?'BIRTHSTONE  ':'BIRTHSTONE  ')+b.toUpperCase(),R0,1930);x.textAlign='left'}}
+ try{x.letterSpacing='0px'}catch(e){}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;const f='loupe_'+((location.hash.slice(1)||'gem').replace(/[^\w-]/g,''))+'.png';
+ try{const P=window.parent;if(P!==window&&P.rxNative&&P.rxNative()&&P.rxNativeGallery&&await P.rxNativeGallery(blob,f)){T(EN?'Saved to your gallery (Pictures › PeriodicTable)':'갤러리에 저장했어요 (사진 › PeriodicTable)');return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);T(EN?'Saved as an image':'사진으로 저장했어요')}
+function hook(){const b=$('lpSave');if(b)b.onclick=save}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hook,0));else setTimeout(hook,0);
 })();
 </script>
 <!-- PTINTRO2 -->
