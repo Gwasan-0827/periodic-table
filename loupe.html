@@ -1719,7 +1719,7 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
         for(let k = 1; k <= 6; k++){ const p = gx + k * 80; if(p > gx + ext) break; x.beginPath(); x.moveTo(sg * p, -(k % 3 ? 6 : 14)); x.lineTo(sg * p, k % 3 ? 6 : 14); x.stroke(); } });
       // 슬로건
       const sv = seg(t, LOGO_AT + LOGO_DUR - 200, LOGO_AT + LOGO_DUR + 300);
-      if(sv > 0){ x.globalAlpha = sv; x.font = `600 ${Math.max(11, Math.min(W * .013, 14)) / U}px system-ui, sans-serif`; try{ x.letterSpacing = `${.3 * 14 / U}px`; }catch(e){} x.fillStyle = pwl(.75); x.textAlign = 'center'; { const sw = x.measureText(t_sub).width, room = W * .86 / (U * Math.max(1, cam && cam.z || 1)) / (sc * lfit); x.save(); if(sw > room) x.scale(room / sw, room / sw); x.fillText(t_sub, 0, F * .85 * (sw > room ? sw / room : 1)); x.restore(); } try{ x.letterSpacing = '0px'; }catch(e){} }
+      if(sv > 0){ x.globalAlpha = sv; x.font = `600 ${Math.max(11, Math.min(W * .013, 14)) / U}px system-ui, sans-serif`; try{ x.letterSpacing = `${.3 * 14 / U}px`; }catch(e){} x.fillStyle = pwl(.75); x.textAlign = 'center'; { const sw = x.measureText(t_sub).width, room = W * .86 / (U * Math.max(1, cam && cam.z || 1)) / (sc * lfit); x.save(); if(sw > room) x.scale(room / sw, room / sw); x.fillText(t_sub, 0, F * .85 * (sw > room ? sw / room : 1)); x.restore(); } try{ x.letterSpacing = '0px'; }catch(e){} } { const s2v = seg(t, LOGO_AT + LOGO_DUR - 50, LOGO_AT + LOGO_DUR + 350); if(s2v > 0){ const s2 = LANG === 'en' ? '* No minerals were harmed. Your GPU, however…' : '* 광물은 죄가 없습니다. GPU가 고생할 뿐.'; x.globalAlpha = s2v * .9; x.font = `500 ${Math.max(9.5, Math.min(W * .0105, 12)) / U}px system-ui, sans-serif`; try{ x.letterSpacing = `${.12 * 14 / U}px`; }catch(e){} x.fillStyle = pwl(.7); x.textAlign = 'center'; const sw2 = x.measureText(s2).width, room2 = W * .86 / (U * Math.max(1, cam && cam.z || 1)) / (sc * lfit); x.save(); const k2 = sw2 > room2 ? room2 / sw2 : 1; x.scale(k2, k2); x.fillText(s2, 0, F * 1.32 / k2); x.restore(); try{ x.letterSpacing = '0px'; }catch(e){} x.globalAlpha = 1; } }
       x.restore();
       return sl.length === 2 ? [(sl[0] + sl[1]) / 2 * sc * lfit, 0] : null;
     }
@@ -1992,39 +1992,6 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
 
 })();
 try{ rxIntro(true); }catch(e){ console.error(e); const b = document.getElementById('rxIntro'); if(b) b.remove(); }
-})();
-</script>
-<script>window.PT_TRAIL_KIND='spark';window.PT_TRAIL_COL=()=>{const m=(getComputedStyle(document.querySelector('main')).getPropertyValue('--pink').match(/[\d.]+/g)||[255,178,188]).slice(0,3).map(Number);return m};</script>
-<script>
-/* PTTRAIL (b1133): 페테 커서 꼬리를 오비탈 뷰어 · 루페에도 (지나간 자리에 빛이 잠깐 남음). 색은 window.PT_TRAIL_COL(), 알갱이는 PT_TRAIL_KIND ('dot' 전자 / 'spark' 반짝임) */
-(() => {
-  if(!matchMedia('(pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const LS = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
-  if(LS('pt_cursor', true) === false) return;
-  const OK = ({ off: 0, lo: .45, mid: 1, hi: 1.5 })[LS('pt_trailop', 'mid')] ?? 1; if(!OK) return;
-  let cv = null, g = null, pts = [], raf = 0; const LIFE = ({ short: 220, mid: 460, long: 950 })[LS('pt_traillen', 'mid')] || 460;
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; g.setTransform(d, 0, 0, d, 0, 0); };
-  const ensure = () => { if(cv) return; cv = document.createElement('canvas'); cv.id = 'ptTrail'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:9000;pointer-events:none'; document.body.appendChild(cv); g = cv.getContext('2d'); size(); addEventListener('resize', size); };
-  const star = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x + r * .18, y - r * .18, x + r, y); g.quadraticCurveTo(x + r * .18, y + r * .18, x, y + r); g.quadraticCurveTo(x - r * .18, y + r * .18, x - r, y); g.quadraticCurveTo(x - r * .18, y - r * .18, x, y - r); g.fill(); };
-  const frame = () => {
-    const now = performance.now(), c = (window.PT_TRAIL_COL && window.PT_TRAIL_COL()) || [127, 220, 255], kind = window.PT_TRAIL_KIND || 'dot';
-    pts = pts.filter(p => now - p.t < LIFE);
-    g.clearRect(0, 0, innerWidth, innerHeight);
-    if(pts.length > 1){
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      for(let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], k = 1 - (now - b.t) / LIFE;
-        g.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .7 * OK).toFixed(3)})`; g.lineWidth = 1 + k * 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
-      pts.forEach((p, i) => { if(i % 4) return; const k = 1 - (now - p.t) / LIFE, x = p.x + p.jx * (1 - k) * 10, y = p.y + p.jy * (1 - k) * 10;
-        if(kind === 'spark'){ g.fillStyle = `rgba(255,255,255,${Math.min(1, k * .95 * OK).toFixed(3)})`; star(x, y, 1.5 + k * 3.2); }
-        else { g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, k * .8 * OK).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1 + k * 1.6, 0, 6.2832); g.fill(); } });
-    }
-    raf = pts.length ? requestAnimationFrame(frame) : 0;
-  };
-  addEventListener('pointermove', e => {
-    if(e.pointerType !== 'mouse') return; ensure();
-    pts.push({ x: e.clientX, y: e.clientY, t: performance.now(), jx: Math.random() - .5, jy: Math.random() - .5 });
-    if(pts.length > (LIFE > 600 ? 90 : 40)) pts.shift(); if(!raf) raf = requestAnimationFrame(frame);
-  }, { passive: true });
 })();
 </script>
 <script>/* FAVI 루페: 오비탈 뷰어 파비콘이랑 같은 결 (버건디 하늘 + 지평선 격자 + 원 + 가운데 트릴리언 보석, 반짝임이 돎) */
