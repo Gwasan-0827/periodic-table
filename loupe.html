@@ -974,35 +974,37 @@ window.lpReal=async function(R){ui();
 })();
 </script><script>
 /* LPSND (b1233, 과산 「루페에 효과음」, 처음부터 켜짐): 파일 없이 WebAudio로 만든 소리.
-   보석 바꿈 = 유리 「팅」(굴절률 높을수록 높고 맑게, 금속은 경도로) · 버튼 = 작은 틱 · 드래그 = 사르르 반짝 · UV = 형광등 「웅」 · 저장 = 셔터 · 시네마틱 = 슉.
+   보석 바꿈 = 부드러운 유리 벨(b1237: 5음계에 맞춰 낮추고 고음 배음 줄이고 잔향) · 버튼 = 작은 틱 · UV = 켤 때 「틱틱」 깜빡 + 보랏빛 「위잉」 한 번(계속 울리는 웅 소리 없음), 끌 때 내려가는 소리 · 저장 = 셔터 · 시네마틱 = 슉. 드래그 반짝은 b1237에서 뺌(과산).
    조작 바 끝 스피커 버튼으로 끄고 켜기, localStorage lp_mute */
 (function(){
-const $=id=>document.getElementById(id);let A=null,MG=null,muted=localStorage.getItem('lp_mute')==='1',hum=null,t0=performance.now(),lastNm='',lastSh=0;
+const $=id=>document.getElementById(id);let A=null,MG=null,muted=localStorage.getItem('lp_mute')==='1',t0=performance.now(),lastNm='';
 function ac(){if(muted)return null;if(!A){try{A=new (window.AudioContext||window.webkitAudioContext)();MG=A.createGain();MG.gain.value=.55;MG.connect(A.destination)}catch(e){return null}}if(A.state==='suspended')A.resume();return A}
 function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
 function noise(dur){const b=A.createBuffer(1,Math.ceil(A.sampleRate*dur),A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=b;return s}
 function tick(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1500,t+.03);env(g,t,.002,.05,.035);o.connect(g).connect(MG);o.start(t);o.stop(t+.06)}
-function chime(f){const a=ac();if(!a)return;const t=a.currentTime;[[1,.11,1.4],[2.76,.045,.8],[5.4,.022,.45],[8.93,.01,.25]].forEach(([m,p,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;env(g,t,.004,p,d);o.connect(g).connect(MG);o.start(t);o.stop(t+d+.05)})}
-function spark(){const a=ac();if(!a)return;const t=a.currentTime,P=[0,2,4,7,9,12,14],f=1760*Math.pow(2,P[(Math.random()*P.length)|0]/12),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;env(g,t,.003,.018,.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.3)}
+let VB=null;function verb(){if(VB)return VB;const d=A.createDelay(1),fb=A.createGain(),lp=A.createBiquadFilter(),w=A.createGain();d.delayTime.value=.19;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2400;w.gain.value=.35;d.connect(lp).connect(fb).connect(d);lp.connect(w).connect(MG);VB=d;return d}
+function chime(f){const a=ac();if(!a)return;const t=a.currentTime,lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.connect(MG);lp.connect(verb());
+ [[1,.085,1.6],[2,.022,1.0],[3.01,.012,.6],[4.2,.005,.35]].forEach(([m,p,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;env(g,t,.012,p,d);o.connect(g).connect(lp);o.start(t);o.stop(t+d+.05)})}
 function shutter(){const a=ac();if(!a)return;const t=a.currentTime;[0,.085].forEach((dt,i)=>{const s=noise(.06),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.frequency.value=i?1800:2600;bp.Q.value=1.2;env(g,t+dt,.001,i?.09:.13,.05);s.connect(bp).connect(g).connect(MG);s.start(t+dt);s.stop(t+dt+.07)})}
 function whoosh(){const a=ac();if(!a)return;const t=a.currentTime,s=noise(.7),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.Q.value=2.5;bp.frequency.setValueAtTime(260,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.55);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+.65);s.connect(bp).connect(g).connect(MG);s.start(t);s.stop(t+.7)}
-function uv(on){const a=ac();if(!a)return;const t=a.currentTime;tick();if(on){if(hum)return;const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=100;o2.type='sine';o2.frequency.value=200;lp.type='lowpass';lp.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.35);o.connect(lp);o2.connect(lp);lp.connect(g).connect(MG);o.start(t);o2.start(t);hum={o,o2,g}}
- else if(hum){const h=hum;hum=null;h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(h.g.gain.value,t);h.g.gain.exponentialRampToValueAtTime(.0001,t+.5);h.o.stop(t+.55);h.o2.stop(t+.55)}}
+function uv(on){const a=ac();if(!a)return;const t=a.currentTime;
+ if(on){[0,.07].forEach(dt=>{const n=noise(.03),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=3000;env(g,t+dt,.001,.06,.02);n.connect(hp).connect(g).connect(MG);n.start(t+dt);n.stop(t+dt+.04)});
+  [[523.25,.035],[659.25,.025],[783.99,.02]].forEach(([f,p],i)=>{const o=a.createOscillator(),g=a.createGain(),st=t+.16+i*.05;o.type='sine';o.frequency.setValueAtTime(f*.94,st);o.frequency.exponentialRampToValueAtTime(f,st+.18);env(g,st,.06,p,.9);o.connect(g);g.connect(MG);g.connect(verb());o.start(st);o.stop(st+1)})}
+ else{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(330,t+.22);env(g,t,.004,.045,.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.3)}}
 // 보석마다 음높이: 굴절률(보석) · 경도(금속 광물)
-function pitch(){let n=parseFloat((($('gN')||{}).textContent||'').replace(/[^\d.]/g,''))||0;const st=document.querySelector('main').dataset.st||'',hd=parseFloat((($('gHd')||{}).textContent||'').replace(/[^\d.]/g,''))||5;
- if(n>1.2)return 330*n;return 220+hd*55}
+const PENTA=[392,440,523.25,587.33,659.25,783.99,880];
+function pitch(){const n=parseFloat((($('gN')||{}).textContent||'').replace(/[^\d.]/g,''))||0,hd=parseFloat((($('gHd')||{}).textContent||'').replace(/[^\d.]/g,''))||5;
+ const x=n>1.2?(n-1.4)/1.1:(hd-2)/6;return PENTA[Math.max(0,Math.min(6,Math.round(x*6)))]}
 addEventListener('lpgem',()=>{setTimeout(()=>{const nm=(($('gName')||{}).textContent||'').trim();if(performance.now()-t0<1500){lastNm=nm;return}if(nm&&nm!==lastNm){lastNm=nm;chime(pitch())}},30)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main button,#lpReal button');if(!b||b.id==='lpSnd')return;
  if(b.id==='lpSave')return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
  if(b.closest('#chips,#stones,.lp-chips'))return; /* 보석 바뀌면 lpgem이 「팅」 */ tick()},true);
 document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))whoosh()});
-{let down=false,lx=0,ly=0;const c=$('stone');if(c){c.addEventListener('pointerdown',e=>{down=true;lx=e.clientX;ly=e.clientY});addEventListener('pointerup',()=>down=false);addEventListener('pointercancel',()=>down=false);
- c.addEventListener('pointermove',e=>{if(!down)return;const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;const now=performance.now();if(d>4&&now-lastSh>Math.max(45,140-d*3)){lastSh=now;spark()}})}}
 // 음소거 버튼 (조작 바 끝)
 const IC={on:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z"/><path d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/></svg>',off:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z"/><path d="M16 9.5L21 14.5M21 9.5L16 14.5"/></svg>'};
 function setBtn(b){const EN=(()=>{try{return LP_GET().EN}catch(e){return false}})(),l=muted?(EN?'Sound off':'소리 꺼짐'):(EN?'Sound on':'소리 켜짐');b.innerHTML=muted?IC.off:IC.on;b.setAttribute('aria-label',l);b.dataset.tip=l}
 function mount(){const c=document.querySelector('footer .controls');if(!c||$('lpSnd'))return;const sep=document.createElement('i');sep.className='lpSep';sep.setAttribute('aria-hidden','true');const b=document.createElement('button');b.id='lpSnd';b.type='button';setBtn(b);
- b.onclick=()=>{muted=!muted;try{localStorage.setItem('lp_mute',muted?'1':'0')}catch(e){}if(muted){if(hum)uv(false);if(A)A.suspend()}else{ac();tick()}setBtn(b)};c.append(sep,b)}
+ b.onclick=()=>{muted=!muted;try{localStorage.setItem('lp_mute',muted?'1':'0')}catch(e){}if(muted){if(A)A.suspend()}else{ac();tick()}setBtn(b)};c.append(sep,b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0));else setTimeout(mount,0);
 })();
 </script><script>
