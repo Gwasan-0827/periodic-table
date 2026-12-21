@@ -515,7 +515,7 @@ function init(){
    nm:EN?['Rectangular cushion · 1.61 ct','Rough (reconstructed) · 3.66 ct']:['직사각형 쿠션 컷 · 1.61 ct','원석 (추정 복원) · 3.66 ct'],fac:['145','—'],
    tx:EN?['The cut stone measures 5.80 × 4.58 × 3.00 mm. Near the top edge, a row of tiny hollow tubes steps along like a staircase.','The only record of the rough is that it weighed 3.66 ct and was a water-worn rectangular prism. There is no photo and no measurement, so this shape is a reconstruction from that description.']:['가공석 크기는 5.80 × 4.58 × 3.00 mm예요. 윗변 가까이에 속이 빈 가는 관들이 계단처럼 늘어서 있어요.','깎기 전 원석은 3.66 ct, 물에 닳은 직사각 기둥이었다는 기록만 남아 있어요. 사진도 치수도 없어서 그 기록으로 추정해 복원한 모양이에요.'],
    P:[[[-19,-29,15,35],[0,0,0,202],[0,-90,0,24],[0,180,0,14]],[[28,-19,8,55],[-24,14,-12,23],[90,0,0,216],[0,180,0,205]]],
-   pose:(q,s)=>s?mul(Z(q[2]),mul(X(q[1]),Y(q[0]))):mul(X(q[1]),mul(Y(q[0]),Z(q[2]))),z:(k,ph)=>ph?.84:.76},
+   pose:(q,s)=>s?mul(Z(q[2]),mul(X(q[1]),Y(q[0]))):mul(X(q[1]),mul(Y(q[0]),Z(q[2]))),z:(k,ph)=>ph?.84:.76,real:{mm:[5.80,4.58]}},
   dumortierite:{f:'loupe_dumortierite.js',fn:'LP_DUM',hk:['','pins','host'],sh:EN?['Specimen','Needles','Quartz']:['표본','바늘만','수정만'],
    nm:EN?['Needles in quartz','Dumortierite needles','Clear quartz']:['수정 속 바늘 결정','바늘 결정','투명 수정'],fac:['—','—','—'],
    tx:EN?['','The needles on their own, before the quartz bends their light. Switch back to the specimen and some needles appear twice on the side faces, from refraction and internal reflection.','Only the host quartz, with no needles. Turn on facet view to see the crystal’s faces.']:['','수정을 통과하기 전의 바늘 다발 그대로예요. 다시 표본으로 돌아가면 굴절과 안쪽 반사 때문에 옆면에 바늘이 한 번 더 비쳐 보여요.','바늘을 뺀 바깥 수정만이에요. 면 보기를 켜면 결정 면이 드러나요.'],
@@ -573,8 +573,8 @@ function init(){
    elm('chips').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));setTimeout(()=>{window.lpChipScroll&&lpChipScroll();const c=elm('stones'),bb=c.querySelector('button[aria-pressed=true]');if(bb&&c.scrollWidth>c.clientWidth){const r=bb.getBoundingClientRect(),q=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+r.left-q.left-c.clientWidth/2+r.width/2,behavior:'smooth'})}},30);
    elm('lt').hidden=G.k!=='chg'&&!G.aw;elm('pax').hidden=!G.ax;if(G.ax)elm('pax').querySelectorAll('button').forEach((b,k)=>b.style.setProperty('--sw','rgb('+G.ax[k].map(v=>Math.round(255*Math.exp(-v*.9))).join(',')+')'));elm('chips').querySelectorAll('button').forEach((b,k)=>{if(GEMS[k].aw)b.style.setProperty('--gc',lt==='bulb'?GEMS[k].cw:GEMS[k].c)});
    {const X0=LP_X[st];elm('pys').hidden=!X0;if(window.LP_ERRK&&window.LP_ERRK!==st){window.LP_ERRK=false;elm('err').hidden=true;can.style.visibility=''}
-    if(X0){if(LP_XC!==st){LP_XC=st;if(!(LP_XS<X0.sh.length))LP_XS=0;elm('pys').innerHTML=X0.sh.map(x=>`<button>${x}</button>`).join('')+(X0.photo?`<button class="lpPh" aria-pressed="false">${EN?X0.photo.en:X0.photo.ko}</button>`:'');elm('pys').querySelectorAll('button').forEach((b,k)=>b.onclick=b.classList.contains('lpPh')?()=>lpPhoto(X0.photo):()=>{active();play(false);LP_XS=k;lpXPose(0);setview(0);setGem(gi)});lpXPose(0);setview(0)}
-     elm('pys').querySelectorAll('button:not(.lpPh)').forEach((b,k)=>b.setAttribute('aria-pressed',k===LP_XS));elm('cutName').textContent=X0.nm[LP_XS];elm('gFac').textContent=X0.fac[LP_XS];elm('gDesc').textContent=LP_XS&&X0.tx[LP_XS]?X0.tx[LP_XS]:((EN?G.de:G.d)+(X0.tx[0]?' '+X0.tx[0]:''));lpXLoad(st)}else{LP_XC='';LP_XS=0}}
+    if(X0){if(LP_XC!==st){LP_XC=st;if(!(LP_XS<X0.sh.length))LP_XS=0;elm('pys').innerHTML=X0.sh.map(x=>`<button>${x}</button>`).join('')+(X0.photo?`<button class="lpPh" aria-pressed="false">${EN?X0.photo.en:X0.photo.ko}</button>`:'')+(X0.real?`<button class="lpPh lpRl" aria-pressed="false">${EN?'Actual size':'실제 크기'}</button>`:'');elm('pys').querySelectorAll('button').forEach((b,k)=>b.onclick=b.classList.contains('lpRl')?()=>{active();play(false);window.lpReal&&lpReal(X0.real)}:b.classList.contains('lpPh')?()=>lpPhoto(X0.photo):()=>{active();play(false);LP_XS=k;lpXPose(0);setview(0);setGem(gi)});lpXPose(0);setview(0)}
+     elm('pys').querySelectorAll('button:not(.lpPh)').forEach((b,k)=>b.setAttribute('aria-pressed',k===LP_XS));{const rb=elm('pys').querySelector('.lpRl');if(rb)rb.hidden=LP_XS!==0}elm('cutName').textContent=X0.nm[LP_XS];elm('gFac').textContent=X0.fac[LP_XS];elm('gDesc').textContent=LP_XS&&X0.tx[LP_XS]?X0.tx[LP_XS]:((EN?G.de:G.d)+(X0.tx[0]?' '+X0.tx[0]:''));lpXLoad(st)}else{LP_XC='';LP_XS=0}}
    try{history.replaceState(null,'','#'+st+'-'+G.k+(rawOn?'-raw':'')+(LP_X[st]&&LP_XS?'-'+LP_X[st].hk[LP_XS]:''))}catch(e){}
    update(false);
  }
@@ -856,6 +856,53 @@ async function save(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);T(EN?'Saved as an image':'사진으로 저장했어요')}
 function hook(){const b=$('lpSave');if(b)b.onclick=save}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hook,0));else setTimeout(hook,0);
+})();
+</script><script>
+/* LPREAL (b1226, 과산 「크야수이트에 실제 크기 버튼」): 보석을 윗면으로 돌려 찍고 → 투명 영역 잘라서 긴 변이 실제 mm가 되게 띄움.
+   1 mm = 화면 몇 px인지는 기기마다 달라서 「크기 맞추기」(신용카드 8.56 cm에 맞추기)로 보정, localStorage lp_mmpx에 저장 */
+(function(){
+const $=id=>document.getElementById(id),EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();
+const DEF=96/25.4;let mmpx=+(localStorage.getItem('lp_mmpx')||0)||DEF;
+const css=`#lpReal{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 45%,#1a1622f2,#07060bf7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:500 14px system-ui,sans-serif;text-align:center;padding:20px}
+#lpReal[hidden]{display:none}#lpReal .st{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:120px}
+#lpReal .tg{display:flex;flex-direction:column;align-items:center;gap:8px}#lpReal .tg small{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff9}
+#lpReal .ru{position:relative;height:26px;border-bottom:1px solid #fff8}#lpReal .ru i{position:absolute;bottom:0;width:1px;background:#fff8}#lpReal .ru b{position:absolute;top:-2px;transform:translateX(-50%);font:600 10px ui-monospace,monospace;color:#fffa}
+#lpReal h4{margin:0;font:500 17px system-ui,sans-serif;color:#fff;max-width:520px;word-break:keep-all;line-height:1.5}#lpReal p{margin:0;color:#fffa;font-size:13px;max-width:460px;word-break:keep-all;line-height:1.6}
+#lpReal .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#lpReal button{font:600 13px system-ui,sans-serif;color:#fff;background:#ffffff14;border:1px solid #fff3;border-radius:999px;padding:9px 16px;cursor:pointer}
+#lpReal .cal{display:flex;flex-direction:column;align-items:center;gap:12px}#lpReal .card{border:1.5px dashed #ffd9a8;border-radius:3.18mm;border-radius:calc(var(--k)*3.18px);background:#ffd9a80f;display:flex;align-items:center;justify-content:center;color:#ffd9a8;font:600 12px system-ui,sans-serif}
+#lpReal input[type=range]{width:min(320px,70vw);accent-color:#ffd9a8}`;
+let box=null,shot=null;
+function ui(){if(box)return box;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);box=document.createElement('div');box.id='lpReal';box.hidden=true;document.body.appendChild(box);
+ box.addEventListener('click',e=>{if(e.target===box)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});return box}
+function close(){box.hidden=true}
+function bbox(c){const s=Math.max(1,Math.round(Math.max(c.width,c.height)/480)),w=Math.ceil(c.width/s),h=Math.ceil(c.height/s),k=document.createElement('canvas');k.width=w;k.height=h;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(c,0,0,w,h);const d=q.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;return [x0*s,y0*s,(x1-x0+1)*s,(y1-y0+1)*s]}
+function ruler(mm){const r=document.createElement('div');r.className='ru';r.style.width=(mm*mmpx)+'px';for(let i=0;i<=mm;i++){const t=document.createElement('i');t.style.left=(i*mmpx)+'px';t.style.height=(i%5?6:12)+'px';r.appendChild(t);if(i%5===0){const b=document.createElement('b');b.style.left=(i*mmpx)+'px';b.textContent=i;r.appendChild(b)}}const u=document.createElement('b');u.style.left=(mm*mmpx+14)+'px';u.textContent='mm';r.appendChild(u);return r}
+function show(R){const b=ui();b.innerHTML='';const [L,Wd]=R.mm;
+ const st=document.createElement('div');st.className='st';
+ // 보석
+ const g=document.createElement('div');g.className='tg';if(shot){const [sx,sy,sw,sh]=shot.bb,k=L*mmpx/Math.max(sw,sh),cv=document.createElement('canvas');const dw=Math.max(2,Math.round(sw*k*devicePixelRatio)),dh=Math.max(2,Math.round(sh*k*devicePixelRatio));cv.width=dw;cv.height=dh;cv.style.width=(sw*k)+'px';cv.style.height=(sh*k)+'px';cv.getContext('2d').drawImage(shot.c,sx,sy,sw,sh,0,0,dw,dh);g.appendChild(cv)}
+ const s1=document.createElement('small');s1.textContent=(EN?'KYAWTHUITE · ':'크야수이트 · ')+L.toFixed(2)+' × '+Wd.toFixed(2)+' mm';g.appendChild(s1);st.appendChild(g);
+ // 쌀알 (약 6 × 2.5 mm)
+ const r=document.createElement('div');r.className='tg';const rc=document.createElement('div');rc.style.cssText=`width:${2.6*mmpx}px;height:${6.2*mmpx}px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fffdf6,#e9e2cf 60%,#cfc6ae);transform:rotate(18deg)`;r.appendChild(rc);const s2=document.createElement('small');s2.textContent=EN?'GRAIN OF RICE':'쌀알';r.appendChild(s2);st.appendChild(r);
+ b.appendChild(st);b.appendChild(ruler(10));
+ const h=document.createElement('h4');h.textContent=EN?'The only kyawthuite known to exist is really about this big.':'세상에 하나뿐인 크야수이트, 실제로는 이만해요.';b.appendChild(h);
+ const p=document.createElement('p');p.textContent=(localStorage.getItem('lp_mmpx')?'':(EN?'Size is approximate until you calibrate this screen once. ':'화면마다 1 mm 크기가 달라서, 한 번 「크기 맞추기」를 하면 정확해져요. '))+(EN?'Seen from the top: 5.80 × 4.58 × 3.00 mm, 1.61 ct.':'윗면에서 본 모습이에요. 5.80 × 4.58 × 3.00 mm, 1.61 ct.');b.appendChild(p);
+ const bt=document.createElement('div');bt.className='bt';const c1=document.createElement('button');c1.textContent=EN?'Calibrate size':'크기 맞추기';c1.onclick=()=>calib(R);const c2=document.createElement('button');c2.textContent=EN?'Close':'닫기';c2.onclick=close;bt.append(c1,c2);b.appendChild(bt);b.hidden=false}
+function calib(R){const b=ui();b.innerHTML='';const w=document.createElement('div');w.className='cal';
+ const h=document.createElement('h4');h.textContent=EN?'Hold a bank card against the screen and drag until the outline matches it.':'신용카드나 체크카드를 화면에 대고, 점선이 카드 크기와 똑같아지게 슬라이더를 움직여 주세요.';
+ const card=document.createElement('div');card.className='card';card.textContent='85.6 × 54.0 mm';
+ const sl=document.createElement('input');sl.type='range';sl.min=String(DEF*.55);sl.max=String(DEF*1.8);sl.step='0.005';sl.value=String(mmpx);
+ const set=()=>{const k=+sl.value;card.style.width=(85.6*k)+'px';card.style.height=(53.98*k)+'px';card.style.setProperty('--k',k)};set();sl.oninput=set;
+ const bt=document.createElement('div');bt.className='bt';const ok=document.createElement('button');ok.textContent=EN?'Done':'다 맞췄어요';ok.onclick=()=>{mmpx=+sl.value;try{localStorage.setItem('lp_mmpx',String(mmpx))}catch(e){}show(R)};
+ const rs=document.createElement('button');rs.textContent=EN?'Reset':'처음값';rs.onclick=()=>{sl.value=String(DEF);set()};const cn=document.createElement('button');cn.textContent=EN?'Back':'돌아가기';cn.onclick=()=>show(R);bt.append(ok,rs,cn);
+ w.append(h,card,sl,bt);b.appendChild(w);b.hidden=false}
+window.lpReal=async function(R){ui();
+ // 윗면으로 돌려서 찍기
+ const vb=document.querySelectorAll('footer .view button');if(vb[1])vb[1].click();
+ for(let i=0;i<6;i++)await new Promise(r=>requestAnimationFrame(r));await new Promise(r=>setTimeout(r,250));
+ const c=$('stone'),bb=bbox(c);if(bb){const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);shot={c:k,bb}}else shot=null;
+ show(R)};
 })();
 </script>
 <!-- PTINTRO2 -->
