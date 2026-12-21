@@ -727,7 +727,7 @@ function shard(o,t,S){const r=o.r*S,a=o.a+o.va*t;x.save();x.translate(o.x*W,o.y*
  x.restore()}
 function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx=W/2,cy=H*(ph?.44:.47),Rr=Math.min(W,H)*(ph?.4:.34);
  x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
- const bt=(t%1.8)/1.8,beat=Math.exp(-bt*7);
+ const beat=0;
  // 사선 빛 훑기
  {const u=((t%8)/8)*(W+H*.6)-H*.3,g=x.createLinearGradient(u-140,0,u+140,0);g.addColorStop(0,c(0));g.addColorStop(.5,c(.05));g.addColorStop(1,c(0));x.save();x.transform(1,0,-.45,1,H*.45*.5,0);x.fillStyle=g;x.fillRect(u-140,0,280,H);x.restore()}
  // 자철석: 쌍극자 자기력선(r = L sin²θ)이 흐름
@@ -744,9 +744,6 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx
  // 황철석 불티
  if(st==='pyrite'&&!RM){if(R()<.03){const o=sh[(R()*sh.length)|0];for(let i=0;i<7;i++)sp.push({x:o.x*W,y:o.y*H,vx:(R()-.5)*3.2,vy:(R()-.8)*2.6,l:1})}
   for(const p of sp){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l-=.035;x.strokeStyle='rgba(255,190,110,'+(.55*p.l).toFixed(3)+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3,p.y-p.vy*3);x.stroke()}sp=sp.filter(p=>p.l>0)}
- // 원소 기호 타일
- x.font='600 '+Math.round(15*S+4)+'px ui-monospace,Menlo,monospace';x.textAlign='center';x.textBaseline='middle';
- for(let i=0;i<tl.length;i++){const o=tl[i],q=(16*S+8),an=-Math.PI/2+i*TAU/tl.length+.5+t*.02,rr=Rr*(ph?1.06:1.42),px=cx+Math.cos(an)*rr,py=cy+Math.sin(an)*rr*(ph?.9:1)+Math.sin(t*.5+o.p)*5;x.strokeStyle=c(.16);x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(px-q,py-q,2*q,2*q,6):x.rect(px-q,py-q,2*q,2*q);x.stroke();x.fillStyle=c(.05);x.fill();x.fillStyle=c(.38);x.fillText(o.s,px,py+1)}
 }
 function loop(now){requestAnimationFrame(loop);if(document.hidden)return;if(now-last<33)return;last=now;if(fr++%20===0)read();draw(now)}
 rs();addEventListener('resize',()=>{rs();key=''});read();
