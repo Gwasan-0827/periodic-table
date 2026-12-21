@@ -2005,32 +2005,60 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
     }, 450);
   }
   function endShatter(){
+    // b1268 (과산 「로딩화면 끝연출 리워크」 → 깨짐 업그레이드): 한가운데 금이 쩍 → 그 금 그대로 조각나 터짐. 조각은 굴절 · 반짝 · 무지개 테두리, 유리 가루, 유리 깨지는 소리(합성)
     const box = document.getElementById('rxIntro'); if(!box || !box._pw || box.classList.contains('open')) return;
     box._pw.charge(); snd('riser');
+    const glass = (n, when) => { const A = ac(); if(!A || !sndOn) return; try{ const t0 = A.currentTime + (when || 0), out = A.createGain(); out.gain.value = .5; out.connect(A.destination);
+        if(n === 'crack'){ const b = A.createBuffer(1, A.sampleRate * .09, A.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); const s = A.createBufferSource(); s.buffer = b; const f = A.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2600; s.connect(f); f.connect(out); out.gain.value = .55; s.start(t0); return; }
+        const b = A.createBuffer(1, A.sampleRate * .5, A.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+        const s = A.createBufferSource(); s.buffer = b; const f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 4200; f.Q.value = .7; s.connect(f); f.connect(out); s.start(t0);
+        for(let i = 0; i < 16; i++){ const o = A.createOscillator(), gg = A.createGain(), tt = t0 + .02 + Math.pow(Math.random(), 1.6) * .9; o.type = 'sine'; o.frequency.value = 2400 + Math.random() * 5200; gg.gain.setValueAtTime(0, tt); gg.gain.linearRampToValueAtTime(.05 + Math.random() * .07, tt + .003); gg.gain.exponentialRampToValueAtTime(.0005, tt + .08 + Math.random() * .25); o.connect(gg); gg.connect(out); o.start(tt); o.stop(tt + .4); }
+      }catch(e){} };
     setTimeout(() => {
       box._pw.freeze(); box.classList.add('hit'); snd('cut', { ms: 120 }); setTimeout(() => box.classList.remove('hit'), 70);
-      setTimeout(() => {
-        const main = box.querySelector('.pw-main'), c = box.querySelector('.pw-fx'), W = innerWidth, H = innerHeight, D = main.width / W;
-        const snap = document.createElement('canvas'); snap.width = main.width; snap.height = main.height; snap.getContext('2d').drawImage(main, 0, 0);
-        c.width = main.width; c.height = main.height; const g = c.getContext('2d'); main.style.display = 'none'; box.style.background = 'transparent'; box.classList.add('open'); snd('slice'); snd('fly');
-        // 화면을 삼각형 조각으로: 흔들린 격자 → 칸마다 삼각형 둘
-        const cols = 11, rows = 7, P = []; for(let r = 0; r <= rows; r++){ P.push([]); for(let k = 0; k <= cols; k++){ const ed = r === 0 || r === rows || k === 0 || k === cols; P[r].push([k / cols * W + (ed ? 0 : (Math.random() - .5) * W / cols * .7), r / rows * H + (ed ? 0 : (Math.random() - .5) * H / rows * .7)]); } }
-        const cx = W / 2, cy = H * .42, T = [];
-        for(let r = 0; r < rows; r++) for(let k = 0; k < cols; k++){ const a = P[r][k], b = P[r][k + 1], d = P[r + 1][k], e = P[r + 1][k + 1]; [[a, b, e], [a, e, d]].forEach(tr => { const mx = (tr[0][0] + tr[1][0] + tr[2][0]) / 3, my = (tr[0][1] + tr[1][1] + tr[2][1]) / 3, an = Math.atan2(my - cy, mx - cx), dd = Math.hypot(mx - cx, my - cy);
-          T.push({ tr, mx, my, vx: Math.cos(an) * (6 + Math.random() * 10), vy: Math.sin(an) * (4 + Math.random() * 8) - 3, vr: (Math.random() - .5) * .12, dl: dd / Math.hypot(W, H) * 260 }); }); }
-        const t0 = performance.now();
-        const step = now => { if(!document.body.contains(c)) return; const t = now - t0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); if(t > 1300) return;
-          T.forEach(p => { const tt = Math.max(0, t - p.dl), k = tt / 16, a = Math.max(0, 1 - tt / 900);
-            if(a <= 0) return;
-            g.save(); g.setTransform(D, 0, 0, D, 0, 0); g.translate(p.mx + p.vx * k, p.my + p.vy * k + .0009 * tt * tt); g.rotate(p.vr * k); g.translate(-p.mx, -p.my);
-            g.beginPath(); g.moveTo(p.tr[0][0], p.tr[0][1]); g.lineTo(p.tr[1][0], p.tr[1][1]); g.lineTo(p.tr[2][0], p.tr[2][1]); g.closePath();
-            g.globalAlpha = a; g.save(); g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(snap, 0, 0); g.restore();
-            if(tt > 0){ g.strokeStyle = `rgba(255,236,242,${a * .9})`; g.lineWidth = 1.2; g.stroke(); }
-            g.restore(); });
-          requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-        fin(box, 900);
-      }, 120);
+      const main = box.querySelector('.pw-main'), c = box.querySelector('.pw-fx'), W = innerWidth, H = innerHeight, D = main.width / W;
+      const snap = document.createElement('canvas'); snap.width = main.width; snap.height = main.height; snap.getContext('2d').drawImage(main, 0, 0);
+      c.width = main.width; c.height = main.height; const g = c.getContext('2d');
+      // 금 모양: 가운데서 뻗는 들쭉날쭉한 줄기 NR개 × 동심 고리 — 이 금이 그대로 조각 경계가 됨
+      const cx = W / 2 + (Math.random() - .5) * W * .06, cy = H * .42 + (Math.random() - .5) * H * .05, NR = W < 600 ? 11 : 15, RG = Math.hypot(W, H) * .62;
+      const RAD = [0, .05, .12, .23, .4, .66, 1.6].map(x => x * RG), NRG = RAD.length;
+      const base = []; for(let i = 0; i < NR; i++) base.push((i + (Math.random() - .5) * .55) / NR * Math.PI * 2);
+      const V = RAD.map((r, j) => base.map(a => { const aa = a + (j ? (Math.random() - .5) * .16 : 0), rr = r * (j ? .9 + Math.random() * .2 : 0); return [cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr]; }));
+      const crackT = 340, t0 = performance.now();
+      glass('crack'); glass('crack', .09); glass('crack', .2);
+      const drawCrack = p => { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const reach = (1 - Math.pow(1 - p, 3)) * RG * .75;
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        for(const pass of [0, 1]){ g.strokeStyle = pass ? 'rgba(255,250,252,.95)' : 'rgba(255,170,200,.5)'; g.lineWidth = pass ? 1.1 : 3.2; g.shadowColor = 'rgba(255,200,220,.9)'; g.shadowBlur = pass ? 4 : 12; g.beginPath();
+          for(let i = 0; i < NR; i++){ g.moveTo(cx, cy); for(let j = 1; j < NRG; j++){ const [x, y] = V[j][i], d = RAD[j]; if(d > reach){ const [px, py] = V[j - 1][i], f = (reach - RAD[j - 1]) / (d - RAD[j - 1]); if(f > 0) g.lineTo(px + (x - px) * f, py + (y - py) * f); break; } g.lineTo(x, y); } }
+          for(let j = 1; j < NRG - 1; j++){ if(RAD[j] > reach * .92) break; const q = Math.min(1, (reach * .92 - RAD[j]) / (RAD[j] * .6 + 20)); for(let i = 0; i < NR; i++){ if(Math.random() < .18) continue; const a = V[j][i], b = V[j][(i + 1) % NR]; g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); } }
+          g.stroke(); }
+        g.shadowBlur = 0; const fl = Math.max(0, 1 - p * 1.4); if(fl > 0){ const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 90); rg.addColorStop(0, `rgba(255,255,255,${fl})`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(cx - 90, cy - 90, 180, 180); } };
+      // 조각: 줄기 i~i+1, 고리 j~j+1 사이 칸. 바깥 칸은 둘로 쪼갬
+      const S = [];
+      for(let j = 0; j < NRG - 1; j++) for(let i = 0; i < NR; i++){ const i2 = (i + 1) % NR, a = V[j][i], b = V[j][i2], cc = V[j + 1][i2], d = V[j + 1][i];
+        const polys = j === 0 ? [[a, cc, d]] : (j > 1 && Math.random() < .7 ? (Math.random() < .5 ? [[a, b, cc], [a, cc, d]] : [[a, b, d], [b, cc, d]]) : [[a, b, cc, d]]);
+        polys.forEach(pl => { const mx = pl.reduce((s, q) => s + q[0], 0) / pl.length, my = pl.reduce((s, q) => s + q[1], 0) / pl.length, an = Math.atan2(my - cy, mx - cx), dd = Math.hypot(mx - cx, my - cy), near = 1 - Math.min(1, dd / RG);
+          S.push({ pl, mx, my, vx: Math.cos(an) * (5 + near * 9 + Math.random() * 6), vy: Math.sin(an) * (4 + near * 7 + Math.random() * 5) - 2.5, vz: .004 + near * .018 + Math.random() * .006, vr: (Math.random() - .5) * .1, vf: (Math.random() - .5) * .22, ph: Math.random() * 6.28, dl: j * 34 + Math.random() * 30, hue: Math.random() < .5 ? 0 : 1 }); }); }
+      S.sort((p, q) => p.vz - q.vz);
+      const DU = []; for(let i = 0; i < 70; i++){ const an = Math.random() * 6.28, sp = 2 + Math.random() * 11; DU.push({ x: cx, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 2, r: .6 + Math.random() * 1.6, l: 500 + Math.random() * 700 }); }
+      let opened = 0;
+      const step = now => { if(!document.body.contains(c)) return; const t = now - t0;
+        if(t < crackT){ drawCrack(t / crackT); requestAnimationFrame(step); return; }
+        if(!opened){ opened = 1; main.style.display = 'none'; box.style.background = 'transparent'; box.classList.add('open'); glass('break'); snd('fly'); fin(box, 1050); box.animate && box.animate([{ transform: 'translate(6px,-4px)' }, { transform: 'translate(-5px,4px)' }, { transform: 'translate(3px,2px)' }, { transform: 'none' }], { duration: 160 }); }
+        const u = t - crackT; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); if(u > 1500) return;
+        S.forEach(p => { const tt = Math.max(0, u - p.dl), k = tt / 16, a = tt ? Math.max(0, 1 - Math.pow(tt / 1100, 1.6)) : 1; if(a <= 0) return;
+          const sc = 1 + p.vz * k, fl = p.vf * k + p.ph, sx = tt ? Math.max(.12, Math.abs(Math.cos(fl))) : 1, gl = tt ? Math.pow(Math.max(0, Math.cos(fl * 2)), 18) : 0;
+          g.save(); g.setTransform(D, 0, 0, D, 0, 0); g.translate(p.mx + p.vx * k, p.my + p.vy * k + .0008 * tt * tt); g.rotate(p.vr * k); g.scale(sc * sx, sc); g.translate(-p.mx, -p.my);
+          g.beginPath(); p.pl.forEach((q, n) => n ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
+          g.globalAlpha = a; g.save(); g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); const rf = tt ? Math.min(6, tt / 40) * D : 0; g.drawImage(snap, rf * Math.cos(p.ph), rf * Math.sin(p.ph));
+          if(gl > .02){ g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,236,244,${gl * .85})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; } g.restore();
+          if(tt > 0){ g.lineWidth = 1.3 / sc; g.strokeStyle = p.hue ? `rgba(160,235,255,${a * .8})` : `rgba(255,170,205,${a * .85})`; g.stroke(); g.lineWidth = .6 / sc; g.strokeStyle = `rgba(255,255,255,${a})`; g.stroke(); }
+          g.restore(); });
+        g.setTransform(D, 0, 0, D, 0, 0); g.globalCompositeOperation = 'lighter';
+        DU.forEach(d => { if(u > d.l) return; const k = u / 16, a = 1 - u / d.l, tw = .5 + .5 * Math.sin(u * .05 + d.r * 9); g.fillStyle = `rgba(255,${220 + (d.r * 20 | 0)},235,${a * tw})`; g.beginPath(); g.arc(d.x + d.vx * k, d.y + d.vy * k + .0006 * u * u, d.r, 0, 6.28); g.fill(); });
+        g.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(step); };
+      requestAnimationFrame(step);
     }, 450);
   }
   function fin(box, ms){
