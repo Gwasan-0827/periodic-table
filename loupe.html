@@ -974,7 +974,7 @@ window.lpReal=async function(R){ui();
 })();
 </script><script>
 /* LPSND (b1233, 과산 「루페에 효과음」, 처음부터 켜짐): 파일 없이 WebAudio로 만든 소리.
-   보석 바꿈 = 부드러운 유리 벨(b1237: 5음계에 맞춰 낮추고 고음 배음 줄이고 잔향) · 버튼 = 작은 틱 · UV = 켤 때 「틱틱」 깜빡 + 보랏빛 「위잉」 한 번(계속 울리는 웅 소리 없음), 끌 때 내려가는 소리 · 저장 = 셔터 · 시네마틱 = 슉. 드래그 반짝은 b1237에서 뺌(과산).
+   보석 바꿈 = 페테 원소 담는 소리와 같은 비커 「팅」(b1238) · 버튼 = 작은 틱 · UV = 켤 때 「틱틱」 깜빡 + 보랏빛 「위잉」 한 번(계속 울리는 웅 소리 없음), 끌 때 내려가는 소리 · 저장 = 셔터 · 시네마틱 = 슉. 드래그 반짝은 b1237에서 뺌(과산).
    조작 바 끝 스피커 버튼으로 끄고 켜기, localStorage lp_mute */
 (function(){
 const $=id=>document.getElementById(id);let A=null,MG=null,muted=localStorage.getItem('lp_mute')==='1',t0=performance.now(),lastNm='';
@@ -983,8 +983,11 @@ function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAt
 function noise(dur){const b=A.createBuffer(1,Math.ceil(A.sampleRate*dur),A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=b;return s}
 function tick(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(2300,t);o.frequency.exponentialRampToValueAtTime(1500,t+.03);env(g,t,.002,.05,.035);o.connect(g).connect(MG);o.start(t);o.stop(t+.06)}
 let VB=null;function verb(){if(VB)return VB;const d=A.createDelay(1),fb=A.createGain(),lp=A.createBiquadFilter(),w=A.createGain();d.delayTime.value=.19;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2400;w.gain.value=.35;d.connect(lp).connect(fb).connect(d);lp.connect(w).connect(MG);VB=d;return d}
-function chime(f){const a=ac();if(!a)return;const t=a.currentTime,lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.connect(MG);lp.connect(verb());
- [[1,.085,1.6],[2,.022,1.0],[3.01,.012,.6],[4.2,.005,.35]].forEach(([m,p,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;env(g,t,.012,p,d);o.connect(g).connect(lp);o.start(t);o.stop(t+d+.05)})}
+/* b1238 (과산 「페테 원소 담는 소리로」): 페테 SFX.pick과 똑같은 비커 「팅」 + 톡 떨어지는 밑소리, 누를 때마다 음이 살짝 달라짐. 잔향도 페테 rxVerb와 같은 컨볼버 */
+let CV=null;function conv(){if(CV)return CV;const len=Math.floor(A.sampleRate*1.1),ir=A.createBuffer(2,len,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}const cv=A.createConvolver();cv.buffer=ir;const g=A.createGain();g.gain.value=.22;cv.connect(g).connect(A.destination);CV=cv;return cv}
+function chime(){const a=ac();if(!a)return;const t=a.currentTime,f=1250*(.94+Math.random()*.14),dur=.32,vol=.055,cv=conv();
+ [[1,1,1],[2.76,.4,.5],[5.4,.15,.3]].forEach(([m,p,l])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*m,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*p,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur*l);o.connect(g);g.connect(a.destination);g.connect(cv);o.start(t);o.stop(t+dur*l+.05)});
+ const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(120,t+.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.12)}
 function shutter(){const a=ac();if(!a)return;const t=a.currentTime;[0,.085].forEach((dt,i)=>{const s=noise(.06),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.frequency.value=i?1800:2600;bp.Q.value=1.2;env(g,t+dt,.001,i?.09:.13,.05);s.connect(bp).connect(g).connect(MG);s.start(t+dt);s.stop(t+dt+.07)})}
 function whoosh(){const a=ac();if(!a)return;const t=a.currentTime,s=noise(.7),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.Q.value=2.5;bp.frequency.setValueAtTime(260,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.55);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+.65);s.connect(bp).connect(g).connect(MG);s.start(t);s.stop(t+.7)}
 function uv(on){const a=ac();if(!a)return;const t=a.currentTime;
@@ -992,10 +995,7 @@ function uv(on){const a=ac();if(!a)return;const t=a.currentTime;
   [[523.25,.035],[659.25,.025],[783.99,.02]].forEach(([f,p],i)=>{const o=a.createOscillator(),g=a.createGain(),st=t+.16+i*.05;o.type='sine';o.frequency.setValueAtTime(f*.94,st);o.frequency.exponentialRampToValueAtTime(f,st+.18);env(g,st,.06,p,.9);o.connect(g);g.connect(MG);g.connect(verb());o.start(st);o.stop(st+1)})}
  else{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(330,t+.22);env(g,t,.004,.045,.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.3)}}
 // 보석마다 음높이: 굴절률(보석) · 경도(금속 광물)
-const PENTA=[392,440,523.25,587.33,659.25,783.99,880];
-function pitch(){const n=parseFloat((($('gN')||{}).textContent||'').replace(/[^\d.]/g,''))||0,hd=parseFloat((($('gHd')||{}).textContent||'').replace(/[^\d.]/g,''))||5;
- const x=n>1.2?(n-1.4)/1.1:(hd-2)/6;return PENTA[Math.max(0,Math.min(6,Math.round(x*6)))]}
-addEventListener('lpgem',()=>{setTimeout(()=>{const nm=(($('gName')||{}).textContent||'').trim();if(performance.now()-t0<1500){lastNm=nm;return}if(nm&&nm!==lastNm){lastNm=nm;chime(pitch())}},30)});
+addEventListener('lpgem',()=>{setTimeout(()=>{const nm=(($('gName')||{}).textContent||'').trim();if(performance.now()-t0<1500){lastNm=nm;return}if(nm&&nm!==lastNm){lastNm=nm;chime()}},30)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main button,#lpReal button');if(!b||b.id==='lpSnd')return;
  if(b.id==='lpSave')return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
  if(b.closest('#chips,#stones,.lp-chips'))return; /* 보석 바뀌면 lpgem이 「팅」 */ tick()},true);
