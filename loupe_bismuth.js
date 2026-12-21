@@ -240,10 +240,10 @@ window.LP_BIS=function(g){
  const V=vaos(g,geom);tex(g,4,256,128,g.RGB,g.RGB8,g.UNSIGNED_BYTE,lightTex,1,1);
  g.uniform1i(loc.lighting,4);g.useProgram(prev);
  return {draw(o){
-  const id=o.id,m=o.R,r=mul(mul(Z(o.angle),X(22)),m),[ex,ey,ext]=fit2(m,limits[id],o.R0),metal=(o.preset||0)===1,q=presets[metal?4:0].fx;
+  const id=o.id,m=o.R,r=mul(mul(Z(o.angle),X(22)),m),[ex,ey,ext]=fit2(m,limits[id],o.R0),pz=o.preset||0,metal=pz===1,q=pz===2?[0.75,0.45,0.96]:presets[metal?4:0].fx;
   const s=begin(g,P,V[id]);
   g.uniformMatrix3fv(loc.model,false,m);g.uniformMatrix3fv(loc.room,false,r);g.uniform3fv(loc.eye,[ex,ey,7]);
-  g.uniform3fv(loc.settings,[q[0],q[1],metal?0:.75]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1i(loc.mode,o.wire?2:metal?1:0);
+  g.uniform3fv(loc.settings,[q[0],q[1],metal?0:pz===2?q[2]:.75]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1i(loc.mode,o.wire?2:metal?1:0);
   g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);end(g,s)}};
 };
 })();
