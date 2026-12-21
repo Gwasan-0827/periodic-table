@@ -750,7 +750,7 @@ let G0=null,SY='';let oldNm='',nmT=-9,FN='OvAW',oldF='OvAW';const FM={"garnet":"
 function rs(){D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||1;H=cv.clientHeight||1;cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
 function c(a,k){const q=k||col;return 'rgba('+q[0]+','+q[1]+','+q[2]+','+Math.max(0,a).toFixed(3)+')'}
 function read(){const v=(getComputedStyle(M).getPropertyValue('--pink').match(/[\d.]+/g)||[]).slice(0,3).map(n=>Math.round(+n));if(v.length===3)col=v;
- const s0=M.dataset.st||'',n0=((document.getElementById('gName')||{}).textContent||'').trim(),k=s0+'|'+W+'x'+H;{const u=(s0==='opal'||s0==='diamond'?n0:n0.toUpperCase()),f=FM[s0]||'OvAW';if(u&&nm&&u!==nm){oldNm=nm;oldF=FN;nmT=performance.now()/1000}nm=u;if(f!==FN){FN=f;try{document.fonts.load('40px '+f,'A')}catch(e){}}}if(k!==key){key=k;st=s0;SY=SYS[st]||'cub';G0=geo(SY);seed()}}
+ const s0=M.dataset.st||'',n0=((document.getElementById('gName')||{}).textContent||'').trim(),k=s0+'|'+W+'x'+H;{const u=(s0==='opal'?n0:n0.toUpperCase()),f=FM[s0]||'OvAW';if(u&&nm&&u!==nm){oldNm=nm;oldF=FN;nmT=performance.now()/1000}nm=u;if(f!==FN){FN=f;try{document.fonts.load('40px '+f,'A')}catch(e){}}}if(k!==key){key=k;st=s0;SY=SYS[st]||'cub';G0=geo(SY);seed()}}
 function seed(){const area=W*H/(1366*768),n=Math.round((st==='gold'?30:st==='magnetite'?9:20)*Math.min(1.6,Math.max(.7,area)));sh=[];
  for(let i=0;i<n;i++){const L=i%3,px=RN(),py=RN();sh.push({L,x:px,y:py,z:[.35,.65,1][L],r:[5,10,22][L]+[5,9,16][L]*RN(),a:RN()*TAU,va:(RN()-.5)*.25,vx:(RN()-.5)*.006,vy:(RN()-.5)*.006,p:RN()*TAU,k:[.8+.4*RN(),.8+.4*RN(),.8+.4*RN()]})}
  sh.sort((a,b)=>a.L-b.L);sp=[]}
@@ -762,7 +762,7 @@ function shard(o,t,S,ox,oy){const r=o.r*S,a=o.a+o.va*t,al=[.5,.85,.55][o.L];x.sa
  else{x.moveTo(0,-r*o.k[0]);x.lineTo(r*.87*o.k[1],r*.5);x.lineTo(-r*.87*o.k[2],r*.5*o.k[0]);x.closePath();x.fillStyle=c(.045*al);x.fill();x.strokeStyle=c(.17*al);x.lineWidth=o.L===2?1.3:1;x.stroke()}
  x.restore()}
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');
-function nameDraw(s0,F,fs,X0,Y0,al){if(F!==FM.opal){x.fillStyle=c(al);x.fillText(s0,X0,Y0);return}
+function nameDraw(s0,F,fs,X0,Y0,al){if(F===FM.diamond)X0+=fs*.25;if(F!==FM.opal){x.fillStyle=c(al);x.fillText(s0,X0,Y0);return}
  if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}ox.setTransform(D,0,0,D,0,0);ox.clearRect(0,0,W,H);ox.font=x.font;ox.textAlign='center';ox.textBaseline='middle';ox.fillStyle=ox.strokeStyle=c(1);ox.lineWidth=fs*.03;ox.lineJoin='round';ox.fillText(s0,X0,Y0);ox.strokeText(s0,X0,Y0);
  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=al;x.drawImage(oc,0,0);x.restore()}
 function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx=W/2,cy=H*(ph?.44:.47),Rr=Math.min(W,H)*(ph?.4:.34);
@@ -771,7 +771,7 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx
  // 시차: 보석이 보는 방향에 따라 층마다 다르게 밀림
  const tx=Rm[6]*W*.03,ty=-Rm[7]*H*.03;px0+=(tx-px0)*.08;py0+=(ty-py0)*.08;
  // 대형 반투명 이름 (b1207: 광물마다 다른 글꼴 FM — lpfonts.css, A–Z만 남긴 woff2 · b1205: 마우스를 느리게 따라감 · b1204: 보석 바꾸면 이전 이름은 흐려지며 살짝 위로, 새 이름은 아래에서 떠오름)
- if(nm){x.save();x.textAlign='center';x.textBaseline='middle';const fit=(s0,F)=>{const ff="'"+F+"',OvAW,system-ui,sans-serif";let fs=Math.min(H*.3,W*.25);x.font='400 '+fs+'px '+ff;const w=x.measureText(s0).width;if(w>W*.86){fs*=W*.86/w;x.font='400 '+fs+'px '+ff}return fs};
+ if(nm){x.save();x.textAlign='center';x.textBaseline='middle';const fit=(s0,F)=>{const ff="'"+F+"',OvAW,system-ui,sans-serif",sp=F===FM.diamond?.5:0,ls=v=>{try{x.letterSpacing=(sp*v)+'px'}catch(e){}};let fs=Math.min(H*.3,W*.25);x.font='400 '+fs+'px '+ff;ls(fs);const w=x.measureText(s0).width;if(w>W*.86){fs*=W*.86/w;x.font='400 '+fs+'px '+ff;ls(fs)}return fs};
   if(!RM){mxC+=(mxT-mxC)*.025;myC+=(myT-myC)*.025}const e=RM?9:t-nmT,k=Math.min(1,Math.max(0,e/.9)),ez=k*k*(3-2*k),bx=cx-px0*.3+mxC*W*.07,by=cy-py0*.3+myC*H*.07;
   if(oldNm&&k<1){const fs=fit(oldNm,oldF);nameDraw(oldNm,oldF,fs,bx,by-fs*.12*ez,.045*(1-ez))}
   {const fs=fit(nm,FN);nameDraw(nm,FN,fs,bx,by+fs*.12*(1-ez),.045*ez)}x.restore()}
