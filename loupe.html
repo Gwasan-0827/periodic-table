@@ -736,10 +736,10 @@ function shard(o,t,S,ox,oy){const r=o.r*S,a=o.a+o.va*t,al=[.5,.85,.55][o.L];x.sa
  else{x.moveTo(0,-r*o.k[0]);x.lineTo(r*.87*o.k[1],r*.5);x.lineTo(-r*.87*o.k[2],r*.5*o.k[0]);x.closePath();x.fillStyle=c(.045*al);x.fill();x.strokeStyle=c(.17*al);x.lineWidth=o.L===2?1.3:1;x.stroke()}
  x.restore()}
 // 일렁이는 빛 무늬: 작은 캔버스에 그려서 키움
-const CS=72,cc=document.createElement('canvas');cc.width=cc.height=CS;const cx2=cc.getContext('2d'),ci=cx2.createImageData(CS,CS);
+const CS=168,cc=document.createElement('canvas');cc.width=cc.height=CS;const cx2=cc.getContext('2d'),ci=cx2.createImageData(CS,CS);
 function caustic(t){const d=ci.data;for(let j=0;j<CS;j++)for(let i=0;i<CS;i++){const u=i/CS*2-1,v=j/CS*2-1,r=u*u+v*v;let q=0;if(r<1){
   const a=Math.sin(u*6.3+t*.7+Math.sin(v*4.1+t*.5)*1.5)+Math.sin(v*7.1-t*.6+Math.sin(u*5.2-t*.4)*1.3)+Math.sin((u+v)*5.3+t*.45);
-  q=Math.pow(Math.max(0,1-Math.abs(a)*.85),6)*(1-r)*(1-r)}
+  q=Math.pow(Math.max(0,1-Math.abs(a)*1.1),9)*1.25*(1-r)*(1-r)}
   const o=4*(j*CS+i);d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=Math.min(255,q*255)}cx2.putImageData(ci,0,0)}
 function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx=W/2,cy=H*(ph?.44:.47),Rr=Math.min(W,H)*(ph?.4:.34);
  x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
@@ -755,7 +755,7 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=W<=720||W/H<.8,cx
  for(const o of sh){if(o.L>0)break;mv(o);shard(o,t,S,px0*o.z,py0*o.z)}
  // 보석 뒤 빛 번짐 + 무늬
  {const g=x.createRadialGradient(cx,cy,0,cx,cy,Rr*1.25);g.addColorStop(0,c(.14));g.addColorStop(.6,c(.04));g.addColorStop(1,c(0));x.fillStyle=g;x.fillRect(cx-Rr*1.3,cy-Rr*1.3,Rr*2.6,Rr*2.6);
-  if(!RM&&fr%2===0)caustic(t);else if(RM&&fr<2)caustic(3);x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.28;x.imageSmoothingEnabled=true;const q=Rr*1.25;x.drawImage(cc,cx-q,cy-q,2*q,2*q);x.restore()}
+  if(!RM&&fr%2===0)caustic(t);else if(RM&&fr<2)caustic(3);x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.36;x.imageSmoothingEnabled=true;const q=Rr*1.6;x.drawImage(cc,cx-q,cy-q,2*q,2*q);x.restore()}
  // 결정계 와이어프레임 (보석과 같이 돎)
  if(G0||SY==='amo'){x.save();x.translate(cx,cy);const s=Rr*.62,P=p=>{const X=Rm[0]*p[0]+Rm[3]*p[1]+Rm[6]*p[2],Y=Rm[1]*p[0]+Rm[4]*p[1]+Rm[7]*p[2],Z=Rm[2]*p[0]+Rm[5]*p[1]+Rm[8]*p[2],f=1/(1-Z*.12);return [X*s*f,-Y*s*f,Z]};
   x.lineWidth=1;
