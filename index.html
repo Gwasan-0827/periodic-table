@@ -9497,9 +9497,11 @@ function buildLegend(){
   });
 }
 
+/* 탭 이름 (b1309): 검색엔진이 보는 제목은 그대로, 사람이 처음 움직이면 형제들처럼 이름만 */
+{ const ev = ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel'], f = () => { ev.forEach(e => removeEventListener(e, f, true)); window.PT_TAB = 1; try{ if(document.title === t('docTitle')) document.title = t('title'); }catch(e){} }; ev.forEach(e => addEventListener(e, f, {capture: true, passive: true})); }
 function applyStaticText(){
   document.documentElement.lang = LANG;
-  document.title = t('docTitle') || t('title');   // 탭 이름엔 '주기율표'도 같이 (검색용)
+  document.title = (window.PT_TAB ? '' : t('docTitle')) || t('title');   // 처음엔 '주기율표'도 같이 (검색용), 사람이 움직이면 이름만 (b1309)
   const h1 = document.querySelector('header h1');
   if(LANG === 'en') h1.innerHTML = t('title').replace(/\b([A-Z])([a-z]+)/g, '$1<span class="sc">$2</span>');
   else h1.textContent = t('title');
