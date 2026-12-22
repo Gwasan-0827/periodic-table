@@ -1458,7 +1458,7 @@ html.lpCurDg #lpCurD path{transform:scale(.7) rotate(45deg)}
  let k0='',sig='',an=null;
  /* b1283 모션그래픽: 결정의 회전 대칭 각도만큼 탁 돌고 멈춤 → 멈추면 늘 보석과 같은 방향. [축, 도] */
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],ST={cub:[[Z,90],[X,90],[Y,90]],hex:[[Z,60],[X,180],[Z,120]],tri:[[Z,120],[Y,180]],tet:[[Z,90],[X,180],[Z,90],[Y,180]],ort:[[Z,180],[X,180],[Y,180]],mon:[[Y,180]],amo:[[X,120],[Y,120],[Z,120]]};
- const DUR=880,HOLD=620;let si=0,t0=0,kick=false;const gh=document.createElementNS('http://www.w3.org/2000/svg','path');gh.setAttribute('class','h');W.prepend(gh);
+ const DUR=880,HOLD=620;let si=0,t0=0,kick=false,xs='';const X1=document.getElementById('lpCurX'),X3=document.getElementById('lpCurX2');const gh=document.createElementNS('http://www.w3.org/2000/svg','path');gh.setAttribute('class','h');W.prepend(gh);
  const mm=(a,b)=>{const m=[];for(let c=0;c<9;c+=3)for(let j=0;j<3;j++)m.push(a[j]*b[c]+a[3+j]*b[c+1]+a[6+j]*b[c+2]);return m},
   ax=([x,y,z],d)=>{const t=d*Math.PI/180,c=Math.cos(t),s=Math.sin(t),k=1-c;return [c+x*x*k,y*x*k+z*s,z*x*k-y*s,x*y*k-z*s,c+y*y*k,z*y*k+x*s,x*z*k+y*s,y*z*k-x*s,c+z*z*k]},
   /* 천천히 → 확 → 살짝 넘쳤다가 제자리 */ease=t=>{if(t<=0)return 0;if(t>=1)return 1;const a=t<.5?Math.pow(2*t,4)/2:1-Math.pow(2-2*t,4)/2;return a+Math.sin(Math.max(0,(t-.55)/.45)*Math.PI)*.045};
@@ -1469,6 +1469,8 @@ html.lpCurDg #lpCurD path{transform:scale(.7) rotate(45deg)}
   const now=performance.now(),L=ST[k],rm=H.classList.contains('lpRM'),dg=R0.classList.contains('drag');if(!t0)t0=now;let u=(now-t0)/DUR,T=Q.R,G2=null;
   if(rm||(dg&&u>=1)||(dg&&u<=0)){t0=now;kick=false}else if(u>=1){if(now-t0>DUR+HOLD||kick){t0=now;si++;kick=false}}
   u=(now-t0)/DUR;if(!rm&&u>0&&u<1){const [A,d]=L[si%L.length];T=mm(Q.R,ax(A,ease(u)*d));G2=mm(Q.R,ax(A,ease(u-.09)*d))}
+  /* b1284 조준선: 뼈대와 같은 박자, 반대 방향으로 90도. 바깥 가는 선은 한 박자 늦게, 도는 동안 살짝 오므라듦 */
+  {const on=!!G2,a=on?-90*ease(u):0,c=on?-90*ease((u-.12)/.88):0,z=on?1-.16*Math.sin(u*Math.PI):1,q=a.toFixed(1)+c.toFixed(1);if(q!==xs){xs=q;X1.setAttribute('transform','rotate('+a.toFixed(1)+') scale('+z.toFixed(3)+')');X3.setAttribute('transform','rotate('+c.toFixed(1)+')')}}
   const s=k+T.map(q=>q.toFixed(3)).join();if(s!==sig){sig=s;if(G2){draw(k,G2);gh.setAttribute('d',pe.getAttribute('d'))}else gh.setAttribute('d','');draw(k,T);
    const p=G2?Math.sin(Math.min(1,Math.max(0,u))*Math.PI):0;W.style.scale=(1+.13*p).toFixed(3)}
   if(Q.angle!==an){an=Q.angle;Lt.setAttribute('transform','rotate('+(-(an+100)).toFixed(1)+')')}})();
