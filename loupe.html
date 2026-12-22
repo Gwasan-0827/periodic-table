@@ -2009,7 +2009,15 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
     const box = document.getElementById('rxIntro'); if(!box || !box._pw || box.classList.contains('open')) return;
     box._pw.charge(); snd('riser');
     const glass = (n, when) => { const A = ac(); if(!A || !sndOn) return; try{ const t0 = A.currentTime + (when || 0), out = A.createGain(); out.gain.value = .5; out.connect(A.destination);
-        if(n === 'crack'){ const b = A.createBuffer(1, A.sampleRate * .09, A.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); const s = A.createBufferSource(); s.buffer = b; const f = A.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2600; s.connect(f); f.connect(out); out.gain.value = .55; s.start(t0); return; }
+        if(n === 'crack'){ // b1270 쩌저적: 처음 「쩍」(낮은 퉁 + 날카로운 딱) → 점점 빨라지는 잔금 딱딱이 18개 → 유리 삐걱
+          const tick = (tt, f, v, ms) => { const L = Math.max(8, A.sampleRate * ms / 1000 | 0), b = A.createBuffer(1, L, A.sampleRate), d = b.getChannelData(0); for(let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3);
+            const s = A.createBufferSource(); s.buffer = b; const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 2.2; const gg = A.createGain(); gg.gain.value = v; s.connect(bp); bp.connect(gg); gg.connect(out); s.start(tt); };
+          out.gain.value = .7;
+          const o = A.createOscillator(), og = A.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + .12); og.gain.setValueAtTime(.55, t0); og.gain.exponentialRampToValueAtTime(.001, t0 + .16); o.connect(og); og.connect(out); o.start(t0); o.stop(t0 + .2);
+          tick(t0, 3200, 1.2, 14); tick(t0 + .004, 6500, .7, 8);
+          let tt = t0 + .03, gap = .045; for(let i = 0; i < 18; i++){ tick(tt, 1800 + Math.random() * 5200, (.25 + Math.random() * .45) * (1 - i / 26), 3 + Math.random() * 6); if(Math.random() < .35) tick(tt + .003, 7000 + Math.random() * 3000, .18, 3); tt += gap * (.6 + Math.random() * .7); gap *= .86; }
+          const cr = A.createOscillator(), cf = A.createBiquadFilter(), cg = A.createGain(); cr.type = 'sawtooth'; cr.frequency.setValueAtTime(95, t0 + .02); cr.frequency.linearRampToValueAtTime(140, t0 + .32); cf.type = 'bandpass'; cf.frequency.setValueAtTime(1800, t0); cf.frequency.linearRampToValueAtTime(3400, t0 + .32); cf.Q.value = 9;
+          cg.gain.setValueAtTime(0, t0); cg.gain.linearRampToValueAtTime(.06, t0 + .08); cg.gain.linearRampToValueAtTime(0, t0 + .34); cr.connect(cf); cf.connect(cg); cg.connect(out); cr.start(t0); cr.stop(t0 + .36); return; }
         const b = A.createBuffer(1, A.sampleRate * .5, A.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
         const s = A.createBufferSource(); s.buffer = b; const f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 4200; f.Q.value = .7; s.connect(f); f.connect(out); s.start(t0);
         for(let i = 0; i < 16; i++){ const o = A.createOscillator(), gg = A.createGain(), tt = t0 + .02 + Math.pow(Math.random(), 1.6) * .9; o.type = 'sine'; o.frequency.value = 2400 + Math.random() * 5200; gg.gain.setValueAtTime(0, tt); gg.gain.linearRampToValueAtTime(.05 + Math.random() * .07, tt + .003); gg.gain.exponentialRampToValueAtTime(.0005, tt + .08 + Math.random() * .25); o.connect(gg); gg.connect(out); o.start(tt); o.stop(tt + .4); }
@@ -2025,7 +2033,7 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
       const base = []; for(let i = 0; i < NR; i++) base.push((i + (Math.random() - .5) * .55) / NR * Math.PI * 2);
       const V = RAD.map((r, j) => base.map(a => { const aa = a + (j ? (Math.random() - .5) * .16 : 0), rr = r * (j ? .9 + Math.random() * .2 : 0); return [cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr]; }));
       const crackT = 340, t0 = performance.now();
-      glass('crack'); glass('crack', .09); glass('crack', .2);
+      glass('crack');
       const drawCrack = p => { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const reach = (1 - Math.pow(1 - p, 3)) * RG * .75;
         g.lineCap = 'round'; g.lineJoin = 'round';
         for(const pass of [0, 1]){ g.strokeStyle = pass ? 'rgba(255,250,252,.95)' : 'rgba(255,170,200,.5)'; g.lineWidth = pass ? 1.1 : 3.2; g.shadowColor = 'rgba(255,200,220,.9)'; g.shadowBlur = pass ? 4 : 12; g.beginPath();
