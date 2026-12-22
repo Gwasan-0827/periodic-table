@@ -2542,7 +2542,8 @@ html.lpNoHud #lpCurH,html.lpNoHud #lpCurL{display:none!important}
 (function(){
 const QS=new URLSearchParams(location.search),q=QS.get('snow')??(QS.has('frost')?'0':null),d0=new Date();if(q===null&&!(d0.getMonth()===11&&d0.getDate()>=20))return;window.LP_SNOWY=true;
 const A=document.getElementById('lpSnB'),C=document.getElementById('lpSnF'),HT=document.documentElement;if(!A||!C)return;const a=A.getContext('2d'),c=C.getContext('2d'),TAU=Math.PI*2,EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();
-A.hidden=C.hidden=false;const FULL=3*3600,frac=t=>Math.min(1.04,Math.pow(Math.max(0,t)/FULL,1.12)*1.04);
+/* b1310: main 안으로 옮겨서 폰 목록 창 · 정보 창(z 60)이 눈과 성에보다 앞에 오게 */{const M0=document.querySelector('main');for(const k of ['lpSnP','lpSnF','lpSnI']){const e=document.getElementById(k);if(e)M0.appendChild(e)}}
+A.hidden=C.hidden=false;let K=1;const FULL=3*3600,frac=t=>Math.min(1.04,Math.pow(Math.max(0,t)/FULL,1.12)*1.04);
 let W=0,H=0,h=new Float32Array(8),tx=new Float32Array(8);const CW=5;let F=[],B=[],P=[],mx=-999,my=-999,mvx=0,mvy=0,lastM=0,T=Math.max(0,parseFloat(q)||0),lt=0,told=false,caps=[],capT=0,seed=Math.random()*99;
 /* 눈송이: 가지 하나를 그려 여섯 번 돌림 */
 function flake(S,r,blur){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),R=S*.44;x.translate(S/2,S/2);x.lineCap='round';x.lineJoin='round';
@@ -2558,7 +2559,7 @@ const SP=[];for(let i=0;i<9;i++){let s=i*97.13+seed;const mk=()=>{let u=s;return
 const DOT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=24;const x=cv.getContext('2d'),g=x.createRadialGradient(12,12,0,12,12,12);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,24,24);return cv})();
 const mkF=(back,y)=>({x:Math.random()*W,y:y===undefined?-20-Math.random()*60:y,s:back?2+Math.random()*5:11+Math.pow(Math.random(),1.6)*19,v:back?.32+Math.random()*.4:.55+Math.random()*.7,p:Math.random()*TAU,w:.006+Math.random()*.012,r:Math.random()*TAU,vr:(Math.random()-.5)*.02,f:Math.random()*TAU,k:Math.floor(Math.random()*SP.length),a:back?.25+Math.random()*.4:.62+Math.random()*.38,vx:0,vy:0});
 const big=f=>{f.big=1;f.s=70+Math.random()*90;f.v=1.5+Math.random()*.9;f.a=.06+Math.random()*.07;f.k%=4;f.vr*=.5;return f};
-function fit(){const ow=h.length,oh=h,oH=H;W=innerWidth;H=innerHeight;A.width=Math.ceil(W/2);A.height=Math.ceil(H/2);C.width=W;C.height=H;const n=Math.ceil(W/CW)+2;h=new Float32Array(n);tx=new Float32Array(n);
+function fit(){const ow=h.length,oh=h,oH=H;W=innerWidth;H=innerHeight;A.width=Math.ceil(W/2);A.height=Math.ceil(H/2);/* 폰은 선명하게 */K=Math.max(1,Math.min(2.5,devicePixelRatio||1,Math.sqrt(2.6e6/(W*H))));C.width=Math.round(W*K);C.height=Math.round(H*K);const n=Math.ceil(W/CW)+2;h=new Float32Array(n);tx=new Float32Array(n);
  const base=frac(T)*H;for(let i=0;i<n;i++){tx[i]=.5+.3*Math.sin(i*.021+seed)+.22*Math.sin(i*.057+seed*2)+.1*Math.sin(i*.19+seed*3);h[i]=oH?oh[Math.min(ow-1,Math.round(i*ow/n))]*(H/oH):base+Math.min(base*.44,130)*(tx[i]-.5)}
  const q=(window.LP_QK||1)<.8?.55:1,ar=Math.min(1.5,W*H/1.6e6+.35);F=[];B=[];for(let i=0;i<Math.round(24*ar*q);i++)F.push(mkF(false,Math.random()*H));for(let i=0;i<Math.round(3*ar*q);i++){const f=mkF(false,Math.random()*H);f.big=1;F.push(f)}for(const f of F)if(f.big)big(f);for(let i=0;i<Math.round(70*ar*q);i++)B.push(mkF(true,Math.random()*H));caps=[];capT=0}
 fit();addEventListener('resize',fit);
@@ -2615,7 +2616,7 @@ void main(){vec2 p=gl_FragCoord.xy/sc;float h=hs(p.x),m=min(1.,h/26.);
 let gm=[.1,.02,.03],gmT=0,pf=0,wasH=0;
 function pack(now){if(!PK)return;const {V,g,u}=PK;V.hidden=false;/* 큰 화면은 30장이면 충분 */if(++pf%2&&W*H>1.4e6&&now-lastM>160)return;
  if(now-gmT>300){gmT=now;try{const Q=LP_GET(),k=Q.GEMS[Q.gi].c;const q=[1,3,5].map(i=>Math.pow(parseInt(k.substr(i,2),16)/255,2.2));gm=gm.map((v,i)=>v+(q[i]-v)*.5)}catch(e){}}
- const sc=Math.min(1,Math.sqrt(2.2e6/(W*H)))*(window.LP_QK&&LP_QK<.8?.7:1),w=Math.round(W*sc),hh=Math.round(H*sc);if(V.width!==w||V.height!==hh){V.width=w;V.height=hh;wasH=hh}g.viewport(0,0,w,hh);
+ const sc=Math.max(Math.min(1,Math.sqrt(2.2e6/(W*H))),Math.min(2,devicePixelRatio||1,Math.sqrt(1.1e6/(W*H))))*(window.LP_QK&&LP_QK<.8?.7:1),w=Math.round(W*sc),hh=Math.round(H*sc);if(V.width!==w||V.height!==hh){V.width=w;V.height=hh;wasH=hh}g.viewport(0,0,w,hh);
  let mxh=0;for(let i=0;i<h.length;i++)if(h[i]>mxh)mxh=h[i];const top=Math.min(hh,Math.ceil((mxh+40)*sc));g.scissor(0,0,w,Math.max(top,wasH));g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);wasH=top;g.scissor(0,0,w,top);
  g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.R32F,h.length,1,0,g.RED,g.FLOAT,h);g.uniform2f(u.res,W,H);g.uniform1f(u.cw,CW);g.uniform1f(u.n,h.length);g.uniform1f(u.t,now/1000%3600);g.uniform1f(u.sc,sc);g.uniform3f(u.gem,...gm);g.drawArrays(g.TRIANGLES,0,3)}
 function step(now){requestAnimationFrame(step);if(off()){if(!C._o){C._o=1;a.clearRect(0,0,A.width,A.height);c.clearRect(0,0,W,H);if(PK)PK.V.hidden=true}lt=0;return}C._o=0;if(document.hidden)return;
@@ -2627,10 +2628,10 @@ function step(now){requestAnimationFrame(step);if(off()){if(!C._o){C._o=1;a.clea
  const wind=Math.sin(now*.00013)*.35+Math.sin(now*.00041+2)*.18;mvx*=.9;mvy*=.9;
  const mv=(f,bk)=>{f.p+=f.w*dt;const dx=f.x-mx,dy=f.y-my,r2=dx*dx+dy*dy,R=bk?90:140;if(r2<R*R&&mx>-900){const k=1-Math.sqrt(r2)/R;f.vx+=mvx*.022*k*dt;f.vy+=mvy*.016*k*dt}f.vx*=Math.pow(.965,dt);f.vy*=Math.pow(.955,dt);f.x+=(Math.sin(f.p)*.42+wind*(bk?.7:1)+f.vx)*dt;f.y+=(f.v+f.vy)*dt;f.r+=(f.vr+f.vx*.006)*dt;f.f+=.017*dt;if(f.x<-24)f.x=W+20;else if(f.x>W+24)f.x=-20};
  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,A.width,A.height);for(const f of B){mv(f,true);if(f.y>H+8)Object.assign(f,mkF(true));a.globalAlpha=f.a;a.drawImage(DOT,(f.x-f.s)/2,(f.y-f.s)/2,f.s,f.s)}
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);
+ c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);
  for(const f of F){mv(f,false);const i=Math.max(0,Math.min(N-1,Math.round(f.x/CW))),g=H-h[i];if(f.big){if(f.y>H+f.s)big(Object.assign(f,mkF(false,-90)))}else if(f.y>g+2){if(h[i]>1&&f.y-g<14)for(let j=-2;j<=2;j++)if(h[i+j]!==undefined)h[i+j]+=.35*(3-Math.abs(j))/3;Object.assign(f,mkF(false))}
-  const cf=Math.abs(Math.cos(f.f)),co=Math.cos(f.r),si=Math.sin(f.r),tl=.3+.7*cf;if(f.big){c.globalAlpha=f.a;const z=f.s/120;c.setTransform(co*z,si*z,-si*z*tl,co*z*tl,f.x,f.y);c.drawImage(SP[f.k][2],-60,-60)}else{c.globalAlpha=Math.min(1,f.a*(.72+.45*Math.pow(cf,6)));const z=f.s/84;c.setTransform(co*z,si*z,-si*z*tl,co*z*tl,f.x,f.y);c.drawImage(SP[f.k][0],-42,-42)}}
- c.setTransform(1,0,0,1,0,0);
+  const cf=Math.abs(Math.cos(f.f)),co=Math.cos(f.r),si=Math.sin(f.r),tl=.3+.7*cf;if(f.big){c.globalAlpha=f.a;const z=f.s/120*K;c.setTransform(co*z,si*z,-si*z*tl,co*z*tl,f.x*K,f.y*K);c.drawImage(SP[f.k][2],-60,-60)}else{c.globalAlpha=Math.min(1,f.a*(.72+.45*Math.pow(cf,6)));const z=f.s/84*K;c.setTransform(co*z,si*z,-si*z*tl,co*z*tl,f.x*K,f.y*K);c.drawImage(SP[f.k][0],-42,-42)}}
+ c.setTransform(K,0,0,K,0,0);
  pack(now);c.globalAlpha=1;
  for(const q2 of caps)if(q2.y<H-h[Math.max(0,Math.min(N-1,Math.round((q2.x+q2.w/2)/CW)))])pathCap(c,q2);
  for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;if(p.l>p.m){P.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.07*dt;p.vx*=.97;c.globalAlpha=(1-p.l/p.m)*.9;c.drawImage(DOT,p.x-p.s,p.y-p.s,p.s*2,p.s*2)}c.globalAlpha=1;
