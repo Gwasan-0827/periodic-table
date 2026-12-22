@@ -288,7 +288,28 @@ a{display:inline-block;color:#c8bcff;font-size:.875rem;text-underline-offset:4px
 @media(pointer:coarse){#drawing kbd{display:none}#drawing{min-height:40px}}
 @media(max-height:560px) and (orientation:landscape){#drawing{min-height:28px;font-size:.76rem;padding:3px 10px}}
 @media(max-width:650px) and (orientation:landscape){.cyan .target{bottom:calc(var(--btm) + 62px)}.cyan #object{margin-bottom:4px}}
+#shots{display:inline-flex;gap:3px;padding:3px;border-radius:32px;background:#19151394;border-color:#ffe3c03d}
+#shots button{gap:9px;color:#f9e9db;border-radius:24px;font-size:.86rem;font-weight:550;min-height:33px;padding:5px 13px}
+#shots kbd{border-radius:5px;border:1px solid #f9e8c74d;font:500 .735rem Space,Arial,sans-serif;min-width:17px;padding:1px 3px;color:#fae5ce}
+#shots button:hover{background:#fff2}
+#shots button[aria-pressed=true]{background:#ffdfb2;color:#271304}
+#shots button[aria-pressed=true] kbd{border-color:#3f270747;color:#402306}
+.cinema .scrim{background:linear-gradient(to bottom,#02030630,transparent 16%,transparent 75%,#0a070848 100%),radial-gradient(ellipse 29% 26% at 7% 101%,#06060bca,transparent)}
+.cinema nav .glass,.cinema .zoom .glass,.cinema #controls{background:#140f0f9c;border-color:#ffefde59;color:#fff5eb}
+.cinema nav .glass:hover,.cinema .zoom .glass:hover,.cinema #controls:hover{background:#43312ac7}
+.cinema #zoom{text-shadow:0 1px 5px #060303,0 0 15px #080708}
+.cinema .dock{background:#130f0dad}
+@media(pointer:coarse){#shots kbd{display:none}#shots button{min-height:38px}}
+@media(max-width:850px){#shots button{font-size:.81rem;padding-inline:10px}}
+@media(max-height:560px) and (orientation:landscape){#shots kbd{display:none}#shots button{min-height:27px;font-size:.75rem;padding:3px 8px}}
+@media(max-width:645px) and (orientation:landscape){.gold .target{bottom:calc(var(--btm) + 51px)}}
 
+
+#miller{position:absolute;left:0;top:0;z-index:1;pointer-events:none;display:grid;gap:2px;white-space:nowrap;font-size:.75rem;color:#ffeadbb0;text-shadow:0 1px 6px #000;padding-right:12px;border-right:1px solid #ffdcc05c;text-align:right}
+#miller[hidden]{display:none}#miller b{font:500 .75rem Space,Arial,sans-serif;font-variant-numeric:tabular-nums}#miller span{font-size:1rem;color:#fff1e6;font-variant-numeric:tabular-nums}#miller small{font-size:.6875rem;opacity:.72}
+#says{position:absolute;left:0;top:0;z-index:3;pointer-events:none;max-width:min(260px,72vw);padding:9px 15px;border-radius:18px 18px 18px 4px;background:#fff3e8f2;color:#2b1710;font-size:.875rem;font-weight:600;line-height:1.45;word-break:keep-all;opacity:0;transition:opacity .2s}
+#says.show{opacity:1}
+@media(max-width:600px){#miller{padding:0;border:0;text-align:center}#miller span{font-size:.875rem}#miller small{display:none}}
 </style>
 <!--
 Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -410,9 +431,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </nav>
  </header>
  <div class="target chrome">
-  <div class="kicker"><span class="pulse"></span><span id="type">창작 블랙홀</span></div>
-  <button id="object" aria-label="관측 대상 선택" aria-controls="objects"><span id="name">Girtias X-1</span><i data-icon="chevron"></i></button>
-  <button id="drawing" class="glass" data-icon="sketch" aria-haspopup="dialog" aria-keyshortcuts="O">원화 보기<kbd>O</kbd></button>
+  <div class="kicker"><span class="pulse"></span><span id="type">가르강튀김 · 가상 블랙홀</span></div>
+  <button id="object" aria-label="관측 대상 선택" aria-controls="objects"><span id="name">Gargantua</span><i data-icon="chevron"></i></button>
+  <div class="glass" id="shots" role="group" aria-label="가르강튀아 구도 선택">
+   <button aria-keyshortcuts="G" id="classic">기본 구도<kbd>G</kbd></button>
+   <button aria-keyshortcuts="V" id="movie" aria-pressed="true">그 구도<kbd>V</kbd></button>
+  </div>
+  <button id="drawing" class="glass" data-icon="sketch" aria-haspopup="dialog" aria-keyshortcuts="O" hidden>원화 보기<kbd>O</kbd></button>
   <div class="facts" id="facts" hidden>
    <span><i data-icon="sun"></i><span id="mass"></span></span>
    <span><i data-icon="distance"></i><span id="dist"></span></span>
@@ -474,6 +499,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      <a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars/" target="_blank" rel="noopener noreferrer">NASA · 퀘이사의 원반과 제트</a>
      <a href="https://iopscience.iop.org/article/10.1086/423607" target="_blank" rel="noopener noreferrer">Shemmer 외 · 적색편이 관측</a>
     </div>
+    <p hidden id="filmNote" class="small">V 키를 누르면 가르강튀아가 오른쪽 위에 걸리는 구도로 이동해. 행성을 누르면 한마디 해. 옆의 시계는 1시간이 지구의 7년이라는 영화 설정을 따른 거야. 이렇게 느려지려면 블랙홀이 한계에 가깝게 빨리 돌아야 하는데, 이 모형은 회전하지 않는 블랙홀로 계산했어. 행성과 시계는 제어판에서 켜고 끌 수 있어.</p>
     <p hidden id="fry">“튀김옷은 강착원반입니다. 포장해 드릴까요?”</p>
     <a id="source" target="_blank" rel="noopener noreferrer"></a>
    </div>
@@ -493,6 +519,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
  </section>
  <div id="toast" role="status"></div>
+ <div id="miller" class="chrome" hidden><b></b><span></span><small>1시간 = 지구 7년 · 영화 설정</small></div>
+ <div id="says" role="status"></div>
  <dialog id="artDialog" aria-label="기르티아스 X-1 원화">
   <img draggable="false" src="abyss_1.webp" alt="과산이 그린 기르티아스 X-1. 오른쪽 아래로 기울어진 청록색 원반이 흰색 고리 앞을 가로지른다.">
   <button class="glass" data-icon="x" autofocus>3D로 돌아가기</button>
@@ -598,14 +626,14 @@ function createGL(canvas,source,sky,flow,table){
   resize(w,h);
   let U=use(render,targets[0],{sky:starsTex,flow:diskTex,geodesic:rayTex});
   gl.uniform2f(U.resolution,w,h);
-  for(const prop of ['scale','tilt','yaw','roll','clock','exposure','outer','stars','shift','gravity','ring','jet','art'])gl.uniform1f(U[prop],state[prop]);
+  for(const prop of ['scale','tilt','yaw','roll','clock','exposure','outer','stars','shift','gravity','ring','jet','art','cinema','originX','originY','moonX','moonY','moonR'])gl.uniform1f(U[prop],state[prop]);
   gl.uniform1i(U.palette,state.palette);draw();
   const k=state.scale<21?0:state.scale>49?2:1;
   for(let i=1;i<=5+k;i++){
    use(reduce,targets[i],{mainTex:targets[i-1].tex});draw();
   }
   U=use(compose,null,{mainTex:targets[0].tex,glow1:targets[1+k].tex,glow2:targets[2+k].tex,glow3:targets[3+k].tex,glow4:targets[5+k].tex});
-  gl.uniform1f(U.bloom,state.bloom);gl.uniform1i(U.palette,state.palette);draw();
+  gl.uniform1f(U.bloom,state.bloom);gl.uniform1f(U.cinema,state.cinema);gl.uniform1i(U.palette,state.palette);draw();
  }};
 }
 
@@ -630,7 +658,8 @@ function createCPU(canvas,sky,flow,table){
  [[54,54,54],[151,151,151],[224,224,224]],
  [[99,49,19],[229,152,84],[255,231,185]],
  [[79,24,115],[100,91,247],[136,229,255]],
- [[0,54,74],[0,186,213],[27,240,251]]
+ [[0,54,74],[0,186,213],[27,240,251]],
+ [[109,49,21],[232,140,112],[255,222,201]]
  ].map((r,style)=>{
    let ar=new Uint8ClampedArray(32768);
    for(let i=0;i<8192;i++){
@@ -678,6 +707,22 @@ function createCPU(canvas,sky,flow,table){
     pixels[j+2]+=(peak-pixels[j+2])*(1-Math.exp(-b*(1.5+.48*tn)*1.62));
    }
  }
+ function planet(w,h,s){
+  const radius=s.scale*s.moonR,cx=w*s.originX+s.scale*s.moonX,cy=h*(1-s.originY)-s.scale*s.moonY;
+  if(radius<.001)return;
+  for(let y=Math.max(0,Math.floor(cy-radius-1));y<Math.min(cy+radius+1,h);y++)
+  for(let x=Math.max(0,Math.floor(cx-radius-1));x<Math.min(cx+radius+1,w);x++){
+   const a=(x+.5-cx)/radius,b=(cy-y-.5)/radius,r2=a*a+b*b;
+   const cover=smooth(sat(.5+(1-Math.sqrt(r2))*radius/1.2));
+   if(!cover)continue;
+   const z=Math.sqrt(Math.max(0,1-r2)),day=sat((a+.18*b-.47*z)/1.1195);
+   const rim=(1-z)**4*(.036+.24*day),sun=day*.68+day*day*.23;
+   const p=(y*w+x)*4;
+   pixels[p]+=(7+204*sun+148*rim-pixels[p])*cover;
+   pixels[p+1]+=(9+181*sun+209*rim-pixels[p+1])*cover;
+   pixels[p+2]+=(11+153*sun+255*rim-pixels[p+2])*cover;
+  }
+ }
  function setup(w,h,s){
   if(canvas.width!==w||canvas.height!==h||!frame){
    canvas.width=w;canvas.height=h;frame=ctx.createImageData(w,h);pixels=frame.data;
@@ -699,14 +744,14 @@ function createCPU(canvas,sky,flow,table){
   }
   count=0;jetN=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const p=4*(x+y*w),X=(x+.5-w/2)/s.scale,Y=(h/2-y-.5)/s.scale;
+   const p=4*(x+y*w),X=(x+.5-w*s.originX)/s.scale,Y=(h*(1-s.originY)-y-.5)/s.scale;
    const rad=Math.max(.00001,Math.sqrt(X*X+Y*Y));
    const dx=(cs*X+sn*Y)/rad,dy=(cs*Y-sn*X)/rad;
    const b=rad/Math.sqrt(1+(rad/R)**2)/K,d=Math.abs(b-CRIT);
    const idx=(Math.sign(b-CRIT)*Math.sqrt(d)+H)/L*4095,i=idx|0,f=idx-i;
    const skyI=770*4096+i;
    const alpha=s.gravity?(table[skyI]+(table[skyI+1]-table[skyI])*f)*24/65535:PI-Math.atan(rad/R);
-   const vign=1-.593*((x/w-.5)**2+(y/h-.5)**2);
+   const vign=s.cinema?1-.21*((x/w-.71)**2+(y/h-.42)**2):1-.593*((x/w-.5)**2+(y/h-.5)**2);
    base[p]=base[p+1]=base[p+2]=0;base[p+3]=255;
    if(s.stars&&alpha>0&&(s.gravity?b>CRIT:rad>2)){
     const ca=Math.cos(alpha),sa=Math.sin(alpha);
@@ -719,6 +764,10 @@ function createCPU(canvas,sky,flow,table){
     for(let q=0;q<3;q++)base[p+q]=fac*(dust[a+q]*(1-.65*fill)+dust[m+q]*fill*(q===2?1.2:1));
    }
    if(s.jet>0)jetPoint(p,dx*rad,dy*rad,si,co,vign);
+   if(s.cinema&&s.outer){
+    const haze=(.029+.24*Math.exp(-((rad/9.4)**2))+.075*Math.exp(-((rad/6.1)**2)))*sat(s.exposure)*vign*165;
+    base[p]+=.74*haze;base[p+1]+=.89*haze;base[p+2]+=1.03*haze;
+   }
    if(!s.outer&&(!s.ring||d>.6))continue;
    let phi=Math.atan2(Math.max(Math.abs(si),.0001),-dy*co*sig);
    let j=phi*256/PI;
@@ -735,6 +784,10 @@ function createCPU(canvas,sky,flow,table){
    let secondary=0;
    // Include the far-side image even where it overlaps a transparent outer disk.
    const second=s.gravity&&b>CRIT-.005&&b<16?at(i,j+256,f):100;
+   if(s.cinema){
+    nearFade*=(1-.94*smooth(sat((r-8.4)/5.5))*smooth(sat((dy*sig+.06)/.23)))*(1-.81*smooth(sat((r-9)/17)));
+    secFade*=(1-.95*smooth(sat((second-8)/4.3)))*(1-.81*smooth(sat((second-9)/17)));
+   }
    let extra=0;
    if(second>=5.84&&second<=s.outer&&secFade>0){
     if(r<5.84||r>s.outer||!nearFade){r=second;secondary=1}
@@ -750,13 +803,14 @@ function createCPU(canvas,sky,flow,table){
     if(art){
      const stroke=smooth(sat((width+.62*px-d)/(1.24*px)))*sat(s.exposure*2);
      if(stroke>0)for(let q=p;q<p+3;q++)base[q]+=(255*vign-base[q])*stroke;
-    }else rim=(.72*Math.exp(-d*2.3/Math.max(.026,1/s.scale))+.094*Math.exp(-d*14))*(1-s.shift*dx*.29*co);
+    }else if(s.cinema)rim=2.9*Math.exp(-d/Math.max(.031,px*.60))+.083*Math.exp(-d*14);
+    else rim=(.72*Math.exp(-d*2.3/Math.max(.026,1/s.scale))+.094*Math.exp(-d*14))*(1-s.shift*dx*.29*co);
    }
    if(gold&&s.outer){
     rim*=.49;
     if(fall>0){
      const ax=Math.abs(dx*rad),z=Math.abs(dy*rad+si*(8-Math.min(8,ax*.6)));
-     const strip=.82*Math.exp(-z*9)+.19*Math.exp(-z*3.4)+.036*Math.exp(-z*1.12);
+     const strip=s.cinema?(.99*Math.exp(-z*z*10)+.16*Math.exp(-z*2.9))*(1-smooth(sat((ax-3)/9))):.82*Math.exp(-z*9)+.19*Math.exp(-z*3.4)+.036*Math.exp(-z*1.12);
      rim+=fall*strip*(1-smooth(sat((ax-5)/(s.outer-2))))*(1-.38*s.shift*dx);
     }
    }
@@ -782,17 +836,21 @@ function createCPU(canvas,sky,flow,table){
       rim+=flux;flux=extra;
     }else rim+=extra;
    }
+   if(s.cinema){
+    const falloff=1-.84*smooth(sat((rad-8)/14));
+    flux*=falloff;rim*=falloff;
+   }
    if(flux+rim<.001)continue;
    coords[count++]=p;coords[count++]=az;coords[count++]=a;coords[count++]=v;
    coords[count++]=flux;coords[count++]=rim;coords[count++]=vign;
   }
  }
  return {gpu:false,draw(w,h,s){
-  let key=[w,h,s.tilt,s.yaw,s.roll,s.scale,s.stars,s.outer,s.gravity,s.shift,s.ring,s.palette===5,s.jet>0,s.art,s.art?sat(s.exposure*2):0].join();
+  let key=[w,h,s.tilt,s.yaw,s.roll,s.scale,s.stars,s.outer,s.gravity,s.shift,s.ring,s.palette===5,s.jet>0,s.art,s.art?sat(s.exposure*2):0,s.cinema,s.cinema?sat(s.exposure):0,s.originX,s.originY].join();
   if(key!==last){setup(w,h,s);last=key;}
   const p=s.clock/18,z=Math.floor(p),z1=Math.floor(p+.5),u=p-z-.5,u1=p-z1;
   const off=z*-.374*2048+4194304,off1=(.4-z1*.374)*2048+4194304;
-  const t=smooth(2*Math.abs(u)),map=ramps[s.palette];
+  const t=smooth(2*Math.abs(u)),map=ramps[s.cinema&&s.palette===5?8:s.palette];
   pixels.set(base);
   for(let i=0;i<count;i+=7){
    let j=coords[i],az=coords[i+1],a=coords[i+2],v=coords[i+3];
@@ -805,6 +863,7 @@ function createCPU(canvas,sky,flow,table){
    pixels[j+2]=base[j+2]*trans+map[k+2]*vign;
   }
   if(s.jet>0)paintJets(s);
+  if(s.moonR>0)planet(w,h,s);
   ctx.putImageData(frame,0,0);
   if(s.bloom>0&&(s.outer||s.ring)){
    ctx.globalCompositeOperation='screen';
@@ -815,7 +874,7 @@ function createCPU(canvas,sky,flow,table){
     ctx.globalAlpha=Math.min(1,[.12,.16,.21,.19][i]*s.bloom);
     ctx.drawImage(l,0,0,w,h);prev=l;
    }
-   if(s.palette===5&&s.outer){
+   if(s.palette===5&&s.outer&&!s.cinema){
     const fl=layers[1].canvas;
     for(let i=1;i<=5;i++){
      ctx.globalAlpha=.034*(1-i*.14)*s.bloom;
@@ -873,6 +932,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ton=presets.findIndex(p=>p.name==='TON 618');
 const girtias=presets.findIndex(p=>p.name==='Girtias X-1');
 const gargantua=presets.findIndex(p=>p.name==='Gargantua');
+const movieView={tilt:2.1,roll:20.5,yaw:110,zoom:2.09};
 const defaults={jet:0,exposure:100,stars:100,bloom:100,gravity:1,shift:1,disk:1,ring:1,quality:1,speed:1,orbit:false,playing:!reduced};
 let s={...defaults,clock:4.8},target=0,engine,canvas=$('space'),current=null,originButton=null;
 let dirty=true,focused=false,volume=1,lastTime=0,slow=0,fast=0,autoTimer=0,toastTimer=0,startMove=0,held=false;
@@ -915,7 +975,7 @@ document.addEventListener('pointerdown',e=>{
 function formatTable(id,arr){
  $(id).innerHTML=arr.map(pair=>'<div><dt>'+pair[0]+'</dt><dd>'+pair[1]+'</dd></div>').join('');
 }
-formatTable('shortcuts',[['시점 회전','방향키'],['확대 · 축소','+ / −'],['일시 정지 · 재생','Space'],['기르티아스 X-1 불러오기','X'],['기르티아스 원화 보기 · 닫기','O'],['TON 618 불러오기','T'],['퀘이사 제트 켜기 · 끄기','J'],['가르강튀김 불러오기','G'],['자동 공전','A'],['시점 초기화','R'],['조작부 숨기기','H'],['사진 저장','P'],['전체 화면','F'],['관측 가이드','I'],['제어판','C'],['창 닫기','Esc']]);
+formatTable('shortcuts',[['시점 회전','방향키'],['확대 · 축소','+ / −'],['일시 정지 · 재생','Space'],['기르티아스 X-1 불러오기','X'],['기르티아스 원화 보기 · 닫기','O'],['TON 618 불러오기','T'],['퀘이사 제트 켜기 · 끄기','J'],['가르강튀김 기본 구도','G'],['가르강튀김 · 그 구도','V'],['자동 공전','A'],['시점 초기화','R'],['조작부 숨기기','H'],['사진 저장','P'],['전체 화면','F'],['관측 가이드','I'],['제어판','C'],['창 닫기','Esc']]);
 const colors=['앰버','빙하','바이올렛','페리윙클 · 민트','모노크롬','화이트 골드','퀘이사','네온 터키석'];
 const chips=['#ffedb6,#ff9e43,#b92f12','#e3fbff,#68c8ff,#223aff','#f3cbff,#c87aff,#5243e4','#5bffa7,#72cbff,#6b70ff','#fff,#c1c3ca,#626674','#fffdf3,#ffdfaa,#a06b3c','#ccfcff,#69ccff,#594efc,#9617b6','#d8ffff,#00e9f3,#007389'];
 chips.forEach((c,i)=>{
@@ -940,13 +1000,13 @@ slider('cameraRange','yaw','방위각',0,360,.1,x=>x.toFixed(1)+'°');
 slider('cameraRange','roll','화면 기울기',-90,90,.5,x=>x.toFixed(1)+'°');
 slider('cameraRange','zoom','배율',.45,3,.01,x=>x.toFixed(2)+'×');
 const switches={};
-for(let [key,name] of [['disk','강착원반'],['gravity','중력렌즈'],['shift','도플러 효과'],['ring','광자 고리 강조'],['jet','퀘이사 제트']]){
+for(let [key,name] of [['disk','강착원반'],['gravity','중력렌즈'],['shift','도플러 효과'],['ring','광자 고리 강조'],['jet','퀘이사 제트'],['planet','작은 행성']]){
  let b=document.createElement('button');
  b.className='row';b.setAttribute('role','switch');b.innerHTML=name+'<i></i>';b.onclick=()=>{s[key]=1-s[key];sync();changed()};
  switches[key]=b;$('switches').appendChild(b);
 }
 $('compare').onclick=()=>switches.gravity.click();
-const speeds=[.1,.25,.5,1,2,5];
+const speeds=[.1,.25,.5,1,2,5,10];
 for(let v of speeds){
  let b=document.createElement('button');b.onclick=()=>{s.speed=v;s.playing=true;sync();closePanel(true)};$('speeds').appendChild(b);
 }
@@ -960,6 +1020,7 @@ function sync(){
  txt('palname',colors[s.palette]);
  for(let k in switches)switches[k].setAttribute('aria-checked',!!s[k]);
  switches.jet.hidden=target!==ton;
+ switches.planet.hidden=!s.cinema;
  switches.jet.disabled=!s.disk;
  switches.shift.disabled=!s.disk;switches.ring.disabled=!s.gravity||!s.disk;
  txt('compare',s.gravity?'중력렌즈 끄기':'중력렌즈 켜기');
@@ -973,24 +1034,32 @@ function sync(){
  $('orbit').dataset.tip=s.orbit?'공전 중지  A':'자동 공전  A';
 }
 function resetView(){
- const p=presets[target];
+ const p=s.cinema?movieView:presets[target];
  for(let k of ['tilt','yaw','roll','zoom'])s[k]=p[k];
  s.orbit=false;
  sync();changed();
 }
-function selectObject(i,all=false){
+function selectObject(i,all=false,film=false){
  const special=[ton,gargantua,girtias].includes(target)||[ton,gargantua,girtias].includes(i);
  target=i;let p=presets[i];
  if(all)Object.assign(s,defaults);
+ if(!(i===gargantua&&film&&s.cinema))millerTime=0;$('says').classList.remove('show');
+ s.cinema=Number(i===gargantua&&film);
+ s.planet=s.cinema;
  s.jet=Number(i===ton);
- if(special)Object.assign(s,i===girtias?
+ if(special)Object.assign(s,s.cinema?
+  {stars:3,exposure:94,bloom:160,shift:1,ring:1}:i===girtias?
   {stars:0,exposure:67,bloom:43,shift:1,ring:1}:i===ton?
   {stars:72,exposure:122,bloom:91,shift:1,ring:1}:i===gargantua?
   {stars:51,exposure:93,bloom:108,shift:1,ring:1}:
   {stars:defaults.stars,exposure:defaults.exposure,bloom:defaults.bloom,shift:1,ring:1});
  $('viewer').classList.toggle('quasar',i===ton);
  $('viewer').classList.toggle('cyan',i===girtias);
- $('facts').hidden=i===girtias;
+ $('facts').hidden=i===girtias||i===gargantua;
+ $('shots').hidden=$('filmNote').hidden=i!==gargantua;
+ $('classic').setAttribute('aria-pressed',!s.cinema);
+ $('movie').setAttribute('aria-pressed',!!s.cinema);
+ $('viewer').classList.toggle('cinema',!!s.cinema);
  $('drawing').hidden=i!==girtias;
  $('source').hidden=i===girtias;
  $('tonInfo').hidden=i!==ton;
@@ -1000,6 +1069,7 @@ function selectObject(i,all=false){
  Object.assign(s,{palette:p.palette,outer:p.outer,clock:4.8,disk:1,gravity:1});
  resetView();
  for(let k of ['name','type','kor'])txt(k,p[k]);
+ if(i===gargantua)txt('type','가르강튀김 · 가상 블랙홀');
  txt('story',p.desc);
  if(i===girtias){
   txt('mass','');txt('dist','');txt('source','');$('source').removeAttribute('href');
@@ -1024,7 +1094,9 @@ presets.forEach((p,i)=>{
  b.onclick=()=>selectObject(i);$('choices').appendChild(b);
 });
 
-$('defaults').onclick=()=>{selectObject(target,true);volume=1;showMessage('초기 설정으로 돌아왔어')};
+$('classic').onclick=()=>selectObject(gargantua);
+$('movie').onclick=()=>selectObject(gargantua,false,true);
+$('defaults').onclick=()=>{selectObject(target,true,!!s.cinema);volume=1;showMessage('초기 설정으로 돌아왔어')};
 const artDialog=$('artDialog');
 function toggleDrawing(){
  if(artDialog.open){artDialog.close();return}
@@ -1077,11 +1149,13 @@ function separation(){let [p,q]=[...gestures.values()];return Math.max(1,Math.hy
 function bindGestures(){
  canvas.onpointerdown=e=>{
   if(e.button!==0)return;
+  downAt=gestures.size?null:{x:e.clientX,y:e.clientY,t:performance.now()};
   held=true;canvas.setPointerCapture(e.pointerId);gestures.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(focused)reveal();
  };
  canvas.onpointermove=e=>{
   if(focused&&e.pointerType==='mouse'&&e.clientY<110&&e.clientX>innerWidth-130)reveal();
+  if(!gestures.size&&e.pointerType==='mouse')canvas.style.cursor=hit(e.clientX,e.clientY)==='planet'?'pointer':'';
   let old=gestures.get(e.pointerId);if(!old)return;
   let before=gestures.size===2?separation():0;
   gestures.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1093,6 +1167,8 @@ function bindGestures(){
   startMove=performance.now();
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+  if(e.type==='pointerup'&&downAt&&performance.now()-downAt.t<450&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<7){const who=hit(e.clientX,e.clientY);if(who)speak(who,e.clientX,e.clientY)}
+  if(e.type==='pointerup')downAt=null;
   gestures.delete(e.pointerId);held=gestures.size>0;changed();
  };
  canvas.onwheel=e=>{
@@ -1116,6 +1192,7 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(key==='g'){e.preventDefault();if(!e.repeat)selectObject(gargantua);return}
+ if(key==='v'){e.preventDefault();if(!e.repeat)selectObject(gargantua,false,true);return}
  if(key==='escape'){if(current)closePanel(true);else if(focused)toggleUI();return}
  if(e.target.matches('input')&&['arrowup','arrowdown','arrowleft','arrowright','home','end'].includes(key))return;
  if(key===' '&&e.target.matches('button')&&e.target.matches(':focus-visible')&&e.target!==$('play')&&current)return;
@@ -1125,15 +1202,22 @@ document.addEventListener('keydown',e=>{
  let act={' ':'play','p':'photo','h':'hide','i':'about','c':'controls','f':'full','r':'reset','a':'orbit','+':'plus','=':'plus','-':'minus','0':'zoom'}[key];
  if(act){e.preventDefault();if(e.repeat&&act!=='plus'&&act!=='minus')return;if(focused&&['about','controls'].includes(act))toggleUI();$(act).click()}
 });
-selectObject(girtias,true);
+selectObject(gargantua,true,true);
 function renderState(w,h){
  const ratio=w/h;
- const horizontal=target===girtias?38:clamp(26+Math.max(0,ratio-.94)*21,26,43);
+ const horizontal=s.cinema?48:target===girtias?38:clamp(26+Math.max(0,ratio-.94)*21,26,43);
+ // Relative projection of the foreground planet under camera rotation.
+ const a=(s.yaw-movieView.yaw)*DEG,t=(s.tilt-movieView.tilt)*DEG,r=(s.roll-movieView.roll)*DEG;
+ const u=-10.72*Math.cos(a)+3.8*Math.sin(a);
+ const v=-1.32*Math.cos(t)+(3.8*Math.cos(a)+10.72*Math.sin(a))*Math.sin(t);
+ const wide=clamp((ratio-.55)/1.13,0,1);
  return {scale:Math.min(h/27.9,w/horizontal)*s.zoom,
+ cinema:s.cinema,originX:s.cinema?.735+.129*wide:.5,originY:s.cinema?.55+.105*wide:.5,
+ moonX:u*Math.cos(r)-v*Math.sin(r),moonY:v*Math.cos(r)+u*Math.sin(r),moonR:s.cinema&&s.planet?Math.max(.105,4*w/innerWidth/(Math.min(h/27.9,w/horizontal)*s.zoom)):0,
  tilt:s.tilt*DEG,roll:s.roll*DEG,yaw:s.yaw*DEG,stars:s.stars*.00645,exposure:s.exposure*.0119,
  bloom:s.bloom/100,palette:s.palette,outer:s.disk?s.outer:0,ring:s.disk?s.ring:0,clock:s.clock,
  jet:s.disk&&target===ton?s.jet*Math.sqrt(s.exposure/122):0,
- art:Number(target===girtias),gravity:s.gravity,shift:s.shift*(target===girtias?.22:target===gargantua?.32:target===ton?.64:.86)};
+ art:Number(target===girtias),gravity:s.gravity,shift:s.shift*(s.cinema?.16:target===girtias?.22:target===gargantua?.32:target===ton?.64:.86)};
 }
 function draw(limit){
  const A=innerWidth,B=innerHeight;
@@ -1141,7 +1225,44 @@ function draw(limit){
  const max=limit;
  let k=Math.min(Math.sqrt(max/(A*B)),busy?3.5:s.quality===2?Math.max(1.38,devicePixelRatio):Math.max(1,devicePixelRatio),4096/A,4096/B);
  const w=Math.max(128,Math.round(A*k)),h=Math.max(128,Math.round(B*k));
- engine.draw(w,h,renderState(w,h));
+ engine.draw(w,h,renderState(w,h));placeMiller();
+}
+/* 밀러 행성 시계 · 한마디 (b1287). 1시간 = 7년 → 61,362배 */
+var millerTime=0,sayTimer=0,sayAt=null,downAt=null;const said={};
+const DILATION=7*365.25*24;
+const LINES={planet:['살려주세요.','저기요, 1시간만 있다 간다면서요. 7년 지났어요.','파도가 좀 높아요. 산인 줄 알았어요.','떨어지는 중 아니에요. 도는 중이에요. 아직은요.','옆집이 너무 커요.'],
+ hole:['화면에 다 안 들어가는데요.','저는 태양 질량의 약 1억 배를 가진 블랙홀입니다.','튀김 아닙니다.']};
+function spot(){
+ const q=renderState(innerWidth,innerHeight),cx=innerWidth*q.originX,cy=innerHeight*(1-q.originY);
+ return {cx,cy,hole:q.scale*5.196,x:cx+q.scale*q.moonX,y:cy-q.scale*q.moonY,r:q.scale*q.moonR};
+}
+function earthTime(sec){
+ const h=sec*DILATION/3600,d=Math.floor(h/24),y=Math.floor(d/365.25);
+ return y>0?y+'년 '+Math.floor(d-y*365.25)+'일':d>0?d+'일 '+Math.floor(h%24)+'시간':Math.floor(h)+'시간';
+}
+function placeMiller(){
+ const el=$('miller'),on=!!(s.cinema&&s.planet);if(!on){el.hidden=true;return}
+ const p=spot(),W=innerWidth,H=innerHeight,t=Math.floor(millerTime),two=v=>String(v).padStart(2,'0');
+ el.hidden=p.x<0||p.x>W||p.y<0||p.y>H;if(el.hidden)return;
+ el.children[0].textContent='밀러 행성 '+two(Math.floor(t/3600))+':'+two(Math.floor(t/60)%60)+':'+two(t%60);
+ el.children[1].textContent='지구 +'+earthTime(millerTime);
+ const w=el.offsetWidth||150,h=el.offsetHeight||50;let x=p.x-p.r-w-20,y=p.y-h/2;if(x<12){x=clamp(p.x-w/2,12,W-w-12);y=p.y-p.r-h-14}
+ el.style.transform='translate('+Math.round(x)+'px,'+Math.round(clamp(y,8,H-h-8))+'px)';
+ if(sayAt)moveSay(p);
+}
+function moveSay(p){
+ const el=$('says'),w=el.offsetWidth,h=el.offsetHeight,x=sayAt.who==='planet'?p.x:sayAt.x,y=sayAt.who==='planet'?p.y-p.r:sayAt.y;
+ el.style.transform='translate('+Math.round(clamp(x+4,10,innerWidth-w-10))+'px,'+Math.round(Math.max(10,y-h-10))+'px)';
+}
+function speak(who,x,y){
+ const list=LINES[who],n=said[who]||0;said[who]=n+1;sayAt={who,x,y};
+ $('says').textContent=list[n%list.length];moveSay(spot());$('says').classList.add('show');
+ clearTimeout(sayTimer);sayTimer=setTimeout(()=>{$('says').classList.remove('show')},2600);
+}
+function hit(x,y){
+ if(target!==gargantua)return '';const p=spot();
+ if(s.cinema&&s.planet&&Math.hypot(x-p.x,y-p.y)<Math.max(24,p.r+10))return 'planet';
+ return Math.hypot(x-p.cx,y-p.cy)<p.hole?'hole':'';
 }
 let busy=false;
 $('photo').onclick=async()=>{
@@ -1149,7 +1270,7 @@ $('photo').onclick=async()=>{
  busy=true;$('photo').disabled=true;
  try{
   draw(engine.gpu?8294400:2450000);
-  const name='ABYSS-'+['Sgr-A','M87','Cyg-X1','Gargantua','TON-618','Girtias-X1'][target]+'-'+Date.now()+'.png';
+  const name='ABYSS-'+['Sgr-A','M87','Cyg-X1','Gargantua','TON-618','Girtias-X1'][target]+(s.cinema?'-Cinema':'')+'-'+Date.now()+'.png';
   const size=canvas.width+' × '+canvas.height;
   const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!file)throw Error('PNG');
@@ -1169,6 +1290,7 @@ function tick(now){
  if(!dirty&&draft===previousDraft&&(!animated||dt<1/(engine.gpu?60:22)-.001))return;
  if(dt&&animated){
   s.clock+=Math.min(.12,dt)*s.speed;
+  if(s.cinema&&s.planet)millerTime+=Math.min(1,dt)*s.speed;
   if(s.orbit){s.yaw=(s.yaw+Math.min(dt,.12)*4.5*s.speed)%360;ranges.yaw()}
  }
  if(!dirty&&engine.gpu&&s.quality===1&&dt<.5&&animated&&!draft){
@@ -1188,7 +1310,7 @@ function loadPic(src){
 }
 async function boot(){
  try{
-  const programs=Promise.resolve(["#version 300 es\nout vec2 uv;\nvoid main(){\n uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);\n gl_Position=vec4(uv*2.-1.,0.,1.);\n}\n","#version 300 es\nprecision highp float;\nprecision highp sampler2D;\nin vec2 uv;\nout vec4 col;\nuniform vec2 resolution;\nuniform sampler2D sky,flow,geodesic;\nuniform float scale,tilt,yaw,roll,clock,exposure,outer,stars,shift,ring,gravity,jet,art;\nuniform int palette;\nconst float PI=3.14159265359,TAU=6.28318530718, CRIT=5.196152423, R=42.0;\nconst float K=0.9759000729485332;\nconst float H=2.27950705695, L=8.431014254;\nfloat unorm(vec2 pair){return dot(pair,vec2(256.,1.))/257.;}\nfloat lut(float x,float j){vec2 p=vec2(x*4096.-.5,j);vec2 f=fract(p);ivec2 l=ivec2(floor(p));ivec2 h=min(l+1,ivec2(4095,770));float t=mix(unorm(texelFetch(geodesic,l,0).rg),unorm(texelFetch(geodesic,ivec2(h.x,l.y),0).rg),f.x);float s=mix(unorm(texelFetch(geodesic,ivec2(l.x,h.y),0).rg),unorm(texelFetch(geodesic,h,0).rg),f.x);return mix(t,s,f.y);}\nfloat sat(float x){return clamp(x,0.,1.);}\nfloat sq(float x){return x*x;}\nfloat grain(vec2 pt){return fract(52.982*fract(dot(pt,vec2(.06711056,.00583715))));}\nfloat disk(float r, float az, float bx, float order, float edge){\n if(r<5.83||r>outer||outer==0.)return 0.;\n float h=log(r/5.8)/1.74;\n float omega=pow(6./r,1.5);\n // Phase-shifted flows take turns being re-seeded to limit accumulated shear.\n float p=clock/18., p0=fract(p),p1=fract(p+.5);\n float a=az/TAU+.07*h;\n vec3 color0=textureLod(flow,vec2(a-omega*(p0-.5)*1.47-floor(p)*.374,h),order).rgb;\n vec3 color1=textureLod(flow,vec2(a-omega*(p1-.5)*1.47-floor(p+.5)*.374+.4,h),order).rgb;\n float blend=smoothstep(0.,.5,abs(p0-.5));\n vec3 stream=mix(color0,color1,blend);\n float ringlet=textureLod(flow,vec2(.125,h),order*.5).b;\n float flares=textureLod(flow,vec2(a-clock*.023+.5*h,h),order).g;\n float t=(stream.r-.45)*4.22+(stream.g-.48)*.91+(ringlet-.47)*1.35+(flares-.472)*1.25;\n float profile=smoothstep(5.84,6.49,r)*(1.-smoothstep(max(8.,outer*mix(.51,.85,art)),outer,r));\n float g=sqrt(1.-3./r)/max(.4,1.+bx*inversesqrt(r*r*r));\n float doppler=mix(1.,pow(g,2.04)*1.3,shift);\n float flux=(.10+exp(t*1.21)*.90)*profile*pow(6.65/r,mix(2.63,.88,art))*doppler;\n return flux*(1.+.19*edge);\n}\nvec3 mapColor(float t,int style){\n vec3 a,b,c;\n if(style==1){a=vec3(17,29,104);b=vec3(54,139,248);c=vec3(141,226,255);}\n else if(style==2){a=vec3(59,18,98);b=vec3(146,88,255);c=vec3(237,173,255);}\n else if(style==3){a=vec3(21,28,118);b=vec3(86,116,255);c=vec3(92,255,200);}\n else if(style==4){a=vec3(54);b=vec3(151);c=vec3(224);}\n else if(style==6){a=vec3(79,24,115);b=vec3(100,91,247);c=vec3(136,229,255);}\n else if(style==7){a=vec3(0,54,74);b=vec3(0,186,213);c=vec3(27,240,251);}\n else if(style==5){a=vec3(99,49,19);b=vec3(229,152,84);c=vec3(255,231,185);}\n else {a=vec3(96,28,18);b=vec3(242,103,41);c=vec3(255,202,147);}\n vec3 light=mix(vec3(0.),a,sat(t*10.));\n light=mix(light,b,sat((t-.10)/.31));\n light=mix(light,c,sat((t-.41)/.5));\n if(style==7)light=mix(light,vec3(199.,255.,255.),1.-exp(-max(t-.91,0.)*.74));\n else light=mix(light,vec3(255.,252.,243.),1.-exp(-max(t-.91,0.)*2.0));\n return light/255.;\n}\n// Artist's bipolar plasma plume. World-space axis projects along the disk normal.\n// Each moving knot follows the axis. View it edge-on for the longest projection.\nfloat outflow(vec2 xy,float si,float co){\n float z=abs(xy.y);\n if(jet==0.||z<4.95||co<.035)return 0.;\n float t=z/max(co,.035);\n float phase=t-clock*3.1;\n float w=.21+.056*t;\n float u=xy.x/w;\n if(abs(u)>5.5)return 0.;\n float thread=sin(phase*.88+yaw+sign(xy.y)*1.96);\n float knot=.68+.32*cos(phase*1.47+.31*thread);\n float core=exp(-sq((u-.10*thread)/(.22+.13*knot)));\n float shell=exp(-sq((abs(u+.135*thread)-.55-.12*knot)/.24));\n float fil=textureLod(flow,vec2(.044*phase+.083*sign(xy.y),.47+.087*u+.009*thread),.45).r;\n float power=exp((fil-.45)*3.);\n float cone=(core*(.94+.46*knot)+.27*shell+.32*exp(-sq(u)))*(.25+.75*power)+.16*exp(-sq(u*.41));\n float beam=1.+sign(xy.y)*si*.84;\n return jet*beam*cone*smoothstep(5.11,6.26,z)*exp(-max(t-7.,0.)*.081)*(1.-smoothstep(38.,69.,t));\n}\nvoid main(){\n vec2 p=(uv-.5)*resolution/scale;\n float rad=max(.0001,length(p));\n float c=cos(roll),s=sin(roll);\n vec2 dir=mat2(c,-s,s,c)*p/rad;\n float si=sin(tilt), co=cos(tilt);\n float b=rad*inversesqrt(1.+sq(rad/R))/K;\n float x=(.5+4095.*(sign(b-CRIT)*sqrt(abs(b-CRIT))+H)/L)/4096.;\n float alpha=gravity>0.?lut(x,770.)*24.:PI-atan(rad/R);\n float signY=si<0.?-1.:1.;\n float phi=atan(max(abs(si),.0001),-dir.y*co*signY);\n float j=phi*256./PI;\n // Girtias has a low, broad rear arch and a narrow foreground band.\n // Taper that artistic adjustment to zero for overhead views.\n float shape=art*gravity*(1.-smoothstep(.25,.91,abs(si)));\n float rise=dir.y*signY;\n float farAngle=atan(max(abs(si)*.42,.0001),-rise*co);\n float directJ=mix(j,farAngle*256./PI,shape*smoothstep(-.04,.48,rise));\n float r0=gravity>0.?2./max(lut(x,directJ),.001):rad/max(.00001,sin(phi)+rad/R*cos(phi));\n float r1=gravity>0.?2./max(lut(x,j+256.),.001):100.;\n float r2=gravity>0.?2./max(lut(x,j+512.),.001):100.;\n if(gravity==0.&&rad<2.&&phi>PI*.5) r0=100.;\n float az=atan(dir.x*abs(si),-dir.y*signY)+yaw;\n float line=b*dir.x*co;\n float edge=pow(1.-abs(si),4.);\n float compression=clamp(log2(abs(dFdy(r0))+abs(dFdx(r0)) + .015) + 4.65,0.,4.);\n float direct=disk(r0,az,line,min(2.35,compression*.60),edge);\n float second=disk(r1,az+PI,line,1.75,edge)*.81;\n float front=shape*smoothstep(.05,.46,-rise);\n float inner=5.84+front*2.25;\n direct*=mix(1.,smoothstep(inner,inner+.58,r0),art);\n second*=mix(1.,smoothstep(.045,.53,b-CRIT)*smoothstep(.37,.57,-rise),shape);\n float third=disk(r2,az,line,2.5,edge)*.52*(1.-art);\n if(abs(si)<.036 && outer>0.){\n  // Approximate finite vertical thickness at grazing angles.\n  float f=1.-smoothstep(.0,.036,abs(si));\n  float v=dir.y*rad;\n  float g=exp(-abs(v)*7.);\n  direct+=f*g*1.85*(1.-smoothstep(6.,outer,rad))*(1.-.35*shift*dir.x);\n }\n // A shallow equatorial layer gives the nearly edge-on gas a finite thickness.\n if(palette==5 && outer>0.){\n  second*=.53;\n  float fall=1.-smoothstep(.013,.094,abs(si));\n  float ax=abs(dir.x*rad);\n  float z=abs(dir.y*rad+si*(8.-min(8.,ax*.60)));\n  float strip=.82*exp(-z*9.)+.19*exp(-z*3.4)+.036*exp(-z*1.12);\n  direct+=fall*strip*(1.-smoothstep(5.,outer+3.,ax))*(1.-.38*shift*dir.x);\n }\n float occlude=smoothstep(.025,.65,direct);\n float flux=direct+(second+third)*(1.-mix(.82*occlude,smoothstep(.001,.12,direct),art));\n float dr=(b-CRIT);\n float px=max(1./scale,.009);\n float thin=exp(-abs(dr)*2.3/max(.026,px))*.65+exp(-abs(dr)*14.)*.094;\n float rim=thin*(palette==5?.49:1.)*ring*(1.-.68*occlude)*(1.-shift*dir.x*.29*co)*gravity;\n flux=(flux+rim*(1.-art))*exposure;\n vec3 bg=vec3(0.);\n if(stars>0.&&alpha>0.&&(gravity>0.?b>CRIT:rad>2.)){\n  float ca=cos(alpha),sa=sin(alpha);\n  vec3 D=vec3(dir.x*sa,si*ca+co*dir.y*sa,co*ca-si*dir.y*sa);\n  vec2 st=vec2(.5+(atan(D.x,-D.z)-yaw)/TAU,.5-asin(clamp(D.y,-1.,1.))/PI);\n  float lod=clamp(log2(24./scale+10./(scale*max(abs(dr),.005))),0.,4.);\n  bg=textureLod(sky,st,lod).rgb*stars;\n  // A nearer field of suspended dust and unresolved stars outside the ring.\n  vec3 dust=normalize(vec3(dir.x*rad,-42.*si+co*dir.y*rad,-42.*co-si*dir.y*rad));\n  vec2 nearUV=vec2(.5+(atan(dust.x,-dust.z)-yaw)/TAU,.5-asin(clamp(dust.y,-1.,1.))/PI);\n  float fill=smoothstep(7.,19.,rad);\n  vec3 wisps=textureLod(sky,nearUV,clamp(log2(22./scale),0.,4.)).rgb;\n  bg=bg*(1.-.65*fill)+wisps*vec3(.93,1.,1.26)*stars*fill;\n  bg*=1.-.28*exp(-abs(rad-14.)*.43);\n  bg*=smoothstep(0.,.15,abs(dr)+1.-gravity);\n }\n float glow=1.-exp(-flux*.93);\n vec3 diskRGB=mapColor(flux,palette);\n vec3 rgb=bg*exp(-flux*17.)+diskRGB;\n // Keep the fine white stroke behind the near side of the rotating disk.\n if(art>0. && ring>0. && gravity>0.){\n  float width=max(.060,px*.57);\n  float stroke=1.-smoothstep(width-px*.62,width+px*.62,abs(dr));\n  rgb=mix(rgb,vec3(1.),stroke*(1.-smoothstep(.001,.08,direct))*sat(exposure*2.));\n }\n float plume=outflow(dir*rad,si,co);\n if(plume>0.){\n  vec3 tint=vec3(.205,.46,1.5)+vec3(.56,.86,.48)*smoothstep(.33,1.23,plume);\n  rgb=1.-(1.-rgb)*exp(-plume*tint*1.62);\n  glow=1.-(1.-glow)*exp(-plume*.72);\n }\n col=vec4(rgb,glow);\n}\n","#version 300 es\nprecision highp float;\nin vec2 uv;\nout vec4 col;\nuniform sampler2D mainTex;\nvoid main(){\n vec2 d=1./vec2(textureSize(mainTex,0));\n vec4 v=texture(mainTex,uv)*4.;\n v+=texture(mainTex,uv+d*vec2(-1.,-1.));\n v+=texture(mainTex,uv+d*vec2(-1.,1.));\n v+=texture(mainTex,uv+d*vec2(1.,-1.));\n v+=texture(mainTex,uv+d*vec2(1.,1.));\n col=v*.125;\n}\n","#version 300 es\nprecision highp float;\nin vec2 uv;\nout vec4 col;\nuniform sampler2D mainTex;\nuniform highp sampler2D glow1,glow2,glow3,glow4;\nuniform float bloom;\nuniform int palette;\nfloat blur(sampler2D tex,float radius){\n vec2 d=radius/vec2(textureSize(tex,0));\n vec4 t=texture(tex,uv)*4.;\n t+=texture(tex,uv+d*vec2(-1.,-1.));\n t+=texture(tex,uv+d*vec2(-1.,1.));\n t+=texture(tex,uv+d*vec2(1.,-1.));\n t+=texture(tex,uv+d*vec2(1.,1.));\n t+=(texture(tex,uv+vec2(d.x,0))+texture(tex,uv-vec2(d.x,0))+texture(tex,uv+vec2(0,d.y))+texture(tex,uv-vec2(0,d.y)))*2.;\n return t.a/16.;\n}\nvec3 tint(int style){\n if(style==1)return vec3(.18,.55,1.);\n if(style==2)return vec3(.62,.25,1.);\n if(style==3)return vec3(.13,.54,.95);\n if(style==6)return vec3(.26,.27,1.);\n if(style==7)return vec3(.008,.77,.91);\n if(style==5)return vec3(1.,.655,.346);\n if(style==4)return vec3(.75,.81,.92);\n return vec3(1.,.383,.17);\n}\nvoid main(){\n vec4 raw=texture(mainTex,uv);\n float f1=texture(glow1,uv).a, f2=texture(glow2,uv).a,f3=texture(glow3,uv).a,f4=blur(glow4,1.25);\n float lum=(.45*f1+.65*f2+.79*f3+1.00*f4)*bloom;\n if(palette==5){\n  // Horizontal lens scatter, reconstructed from the illuminated gas.\n  float flare=0.;\n  for(int i=1;i<=6;i++){\n   float x=float(i)*.027;\n   vec2 d=vec2(x,0.);\n   flare+=(texture(glow2,uv-d).a+texture(glow2,uv+d).a)*(1.-x*5.);\n  }\n  lum+=flare*.060*bloom;\n }\n vec3 radiance=tint(palette)*lum;\n vec3 rgb=raw.rgb;\n rgb=1.-(1.-rgb)*exp(-radiance*(1.+raw.a));\n rgb+=.047*raw.a;\n float vignette=1.-.29*pow(length(uv-.5)*1.43,2.);\n float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;\n col=vec4(rgb*vignette+grain*(.011+.021*min(lum,1.)),1.);\n}\n"]);
+  const programs=Promise.resolve(["#version 300 es\nout vec2 uv;\nvoid main(){\n uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);\n gl_Position=vec4(uv*2.-1.,0.,1.);\n}\n","#version 300 es\nprecision highp float;\nprecision highp sampler2D;\nin vec2 uv;\nout vec4 col;\nuniform vec2 resolution;\nuniform sampler2D sky,flow,geodesic;\nuniform float scale,tilt,yaw,roll,clock,exposure,outer,stars,shift,ring,gravity,jet,art,cinema,originX,originY,moonX,moonY,moonR;\nuniform int palette;\nconst float PI=3.14159265359,TAU=6.28318530718, CRIT=5.196152423, R=42.0;\nconst float K=0.9759000729485332;\nconst float H=2.27950705695, L=8.431014254;\nfloat unorm(vec2 pair){return dot(pair,vec2(256.,1.))/257.;}\nfloat lut(float x,float j){vec2 p=vec2(x*4096.-.5,j);vec2 f=fract(p);ivec2 l=ivec2(floor(p));ivec2 h=min(l+1,ivec2(4095,770));float t=mix(unorm(texelFetch(geodesic,l,0).rg),unorm(texelFetch(geodesic,ivec2(h.x,l.y),0).rg),f.x);float s=mix(unorm(texelFetch(geodesic,ivec2(l.x,h.y),0).rg),unorm(texelFetch(geodesic,h,0).rg),f.x);return mix(t,s,f.y);}\nfloat sat(float x){return clamp(x,0.,1.);}\nfloat sq(float x){return x*x;}\nfloat grain(vec2 pt){return fract(52.982*fract(dot(pt,vec2(.06711056,.00583715))));}\nfloat disk(float r, float az, float bx, float order, float edge){\n if(r<5.83||r>outer||outer==0.)return 0.;\n float h=log(r/5.8)/1.74;\n float omega=pow(6./r,1.5);\n // Phase-shifted flows take turns being re-seeded to limit accumulated shear.\n float p=clock/18., p0=fract(p),p1=fract(p+.5);\n float a=az/TAU+.07*h;\n vec3 color0=textureLod(flow,vec2(a-omega*(p0-.5)*1.47-floor(p)*.374,h),order).rgb;\n vec3 color1=textureLod(flow,vec2(a-omega*(p1-.5)*1.47-floor(p+.5)*.374+.4,h),order).rgb;\n float blend=smoothstep(0.,.5,abs(p0-.5));\n vec3 stream=mix(color0,color1,blend);\n float ringlet=textureLod(flow,vec2(.125,h),order*.5).b;\n float flares=textureLod(flow,vec2(a-clock*.023+.5*h,h),order).g;\n float t=(stream.r-.45)*4.22+(stream.g-.48)*.91+(ringlet-.47)*1.35+(flares-.472)*1.25;\n float profile=smoothstep(5.84,6.49,r)*(1.-smoothstep(max(8.,outer*mix(.51,.85,art)),outer,r));\n float g=sqrt(1.-3./r)/max(.4,1.+bx*inversesqrt(r*r*r));\n float doppler=mix(1.,pow(g,2.04)*1.3,shift);\n float flux=(.10+exp(t*1.21)*.90)*profile*pow(6.65/r,mix(2.63,.88,art))*doppler;\n if(cinema>0.)flux*=1.-.81*smoothstep(9.,26.,r);\n return flux*(1.+.19*edge);\n}\nvec3 mapColor(float t,int style){\n vec3 a,b,c;\n if(style==1){a=vec3(17,29,104);b=vec3(54,139,248);c=vec3(141,226,255);}\n else if(style==2){a=vec3(59,18,98);b=vec3(146,88,255);c=vec3(237,173,255);}\n else if(style==3){a=vec3(21,28,118);b=vec3(86,116,255);c=vec3(92,255,200);}\n else if(style==4){a=vec3(54);b=vec3(151);c=vec3(224);}\n else if(style==6){a=vec3(79,24,115);b=vec3(100,91,247);c=vec3(136,229,255);}\n else if(style==7){a=vec3(0,54,74);b=vec3(0,186,213);c=vec3(27,240,251);}\n else if(style==5 && cinema>0.){a=vec3(109,49,21);b=vec3(232,140,112);c=vec3(255,222,201);}\n else if(style==5){a=vec3(99,49,19);b=vec3(229,152,84);c=vec3(255,231,185);}\n else {a=vec3(96,28,18);b=vec3(242,103,41);c=vec3(255,202,147);}\n vec3 light=mix(vec3(0.),a,sat(t*10.));\n light=mix(light,b,sat((t-.10)/.31));\n light=mix(light,c,sat((t-.41)/.5));\n if(style==7)light=mix(light,vec3(199.,255.,255.),1.-exp(-max(t-.91,0.)*.74));\n else light=mix(light,vec3(255.,252.,243.),1.-exp(-max(t-.91,0.)*2.0));\n return light/255.;\n}\n// Artist's bipolar plasma plume. World-space axis projects along the disk normal.\n// Each moving knot follows the axis. View it edge-on for the longest projection.\nfloat outflow(vec2 xy,float si,float co){\n float z=abs(xy.y);\n if(jet==0.||z<4.95||co<.035)return 0.;\n float t=z/max(co,.035);\n float phase=t-clock*3.1;\n float w=.21+.056*t;\n float u=xy.x/w;\n if(abs(u)>5.5)return 0.;\n float thread=sin(phase*.88+yaw+sign(xy.y)*1.96);\n float knot=.68+.32*cos(phase*1.47+.31*thread);\n float core=exp(-sq((u-.10*thread)/(.22+.13*knot)));\n float shell=exp(-sq((abs(u+.135*thread)-.55-.12*knot)/.24));\n float fil=textureLod(flow,vec2(.044*phase+.083*sign(xy.y),.47+.087*u+.009*thread),.45).r;\n float power=exp((fil-.45)*3.);\n float cone=(core*(.94+.46*knot)+.27*shell+.32*exp(-sq(u)))*(.25+.75*power)+.16*exp(-sq(u*.41));\n float beam=1.+sign(xy.y)*si*.84;\n return jet*beam*cone*smoothstep(5.11,6.26,z)*exp(-max(t-7.,0.)*.081)*(1.-smoothstep(38.,69.,t));\n}\nvoid main(){\n vec2 p=(uv-vec2(originX,originY))*resolution/scale;\n float rad=max(.0001,length(p));\n float c=cos(roll),s=sin(roll);\n vec2 dir=mat2(c,-s,s,c)*p/rad;\n float si=sin(tilt), co=cos(tilt);\n float b=rad*inversesqrt(1.+sq(rad/R))/K;\n float x=(.5+4095.*(sign(b-CRIT)*sqrt(abs(b-CRIT))+H)/L)/4096.;\n float alpha=gravity>0.?lut(x,770.)*24.:PI-atan(rad/R);\n float signY=si<0.?-1.:1.;\n float phi=atan(max(abs(si),.0001),-dir.y*co*signY);\n float j=phi*256./PI;\n // Girtias has a low, broad rear arch and a narrow foreground band.\n // Taper that artistic adjustment to zero for overhead views.\n float shape=art*gravity*(1.-smoothstep(.25,.91,abs(si)));\n float rise=dir.y*signY;\n float farAngle=atan(max(abs(si)*.42,.0001),-rise*co);\n float directJ=mix(j,farAngle*256./PI,shape*smoothstep(-.04,.48,rise));\n float r0=gravity>0.?2./max(lut(x,directJ),.001):rad/max(.00001,sin(phi)+rad/R*cos(phi));\n float r1=gravity>0.?2./max(lut(x,j+256.),.001):100.;\n float r2=gravity>0.?2./max(lut(x,j+512.),.001):100.;\n if(gravity==0.&&rad<2.&&phi>PI*.5) r0=100.;\n float az=atan(dir.x*abs(si),-dir.y*signY)+yaw;\n float line=b*dir.x*co;\n float edge=pow(1.-abs(si),4.);\n float compression=clamp(log2(abs(dFdy(r0))+abs(dFdx(r0)) + .015) + 4.65,0.,4.);\n float direct=disk(r0,az,line,min(2.35,compression*.60),edge);\n float second=disk(r1,az+PI,line,1.75,edge)*.81;\n float front=shape*smoothstep(.05,.46,-rise);\n float inner=5.84+front*2.25;\n direct*=mix(1.,smoothstep(inner,inner+.58,r0),art);\n second*=mix(1.,smoothstep(.045,.53,b-CRIT)*smoothstep(.37,.57,-rise),shape);\n if(cinema>0.){\n  direct*=1.-.94*smoothstep(8.4,13.9,r0)*smoothstep(-.06,.17,rise);\n  second*=1.-.95*smoothstep(8.,12.3,r1);\n }\n float third=disk(r2,az,line,2.5,edge)*.52*(1.-art);\n if(abs(si)<.036 && outer>0.){\n  // Approximate finite vertical thickness at grazing angles.\n  float f=1.-smoothstep(.0,.036,abs(si));\n  float v=dir.y*rad;\n  float g=exp(-abs(v)*7.);\n  direct+=f*g*1.85*(1.-smoothstep(6.,outer,rad))*(1.-.35*shift*dir.x);\n }\n // A shallow equatorial layer gives the nearly edge-on gas a finite thickness.\n if(palette==5 && outer>0.){\n  second*=.53;\n  float fall=1.-smoothstep(.013,.094,abs(si));\n  float ax=abs(dir.x*rad);\n  float z=abs(dir.y*rad+si*(8.-min(8.,ax*.60)));\n  float strip=.82*exp(-z*9.)+.19*exp(-z*3.4)+.036*exp(-z*1.12);\n  if(cinema>0.){\n   float detail=textureLod(flow,vec2(dir.x*rad*.026-clock*.012,.44+z*.19),.95).r;\n   strip=(.99*exp(-z*z*10.)+.16*exp(-z*2.9))*exp(3.*(detail-.45))*(1.-smoothstep(3.,12.,ax));\n  }\n  direct+=fall*strip*(1.-smoothstep(5.,outer+3.,ax))*(1.-.38*shift*dir.x);\n }\n float occlude=smoothstep(.025,.65,direct);\n float flux=direct+(second+third)*(1.-mix(.82*occlude,smoothstep(.001,.12,direct),art));\n float dr=(b-CRIT);\n float px=max(1./scale,.009);\n float thin=exp(-abs(dr)*2.3/max(.026,px))*.65+exp(-abs(dr)*14.)*.094;\n float rim=thin*(palette==5?.49:1.)*ring*(1.-.68*occlude)*(1.-shift*dir.x*.29*co)*gravity;\n flux=(flux+rim*(1.-art))*exposure;\n if(cinema>0.)flux*=1.-.84*smoothstep(8.,22.,rad);\n vec3 bg=vec3(0.);\n if(stars>0.&&alpha>0.&&(gravity>0.?b>CRIT:rad>2.)){\n  float ca=cos(alpha),sa=sin(alpha);\n  vec3 D=vec3(dir.x*sa,si*ca+co*dir.y*sa,co*ca-si*dir.y*sa);\n  vec2 st=vec2(.5+(atan(D.x,-D.z)-yaw)/TAU,.5-asin(clamp(D.y,-1.,1.))/PI);\n  float lod=clamp(log2(24./scale+10./(scale*max(abs(dr),.005))),0.,4.);\n  bg=textureLod(sky,st,lod).rgb*stars;\n  // A nearer field of suspended dust and unresolved stars outside the ring.\n  vec3 dust=normalize(vec3(dir.x*rad,-42.*si+co*dir.y*rad,-42.*co-si*dir.y*rad));\n  vec2 nearUV=vec2(.5+(atan(dust.x,-dust.z)-yaw)/TAU,.5-asin(clamp(dust.y,-1.,1.))/PI);\n  float fill=smoothstep(7.,19.,rad);\n  vec3 wisps=textureLod(sky,nearUV,clamp(log2(22./scale),0.,4.)).rgb;\n  bg=bg*(1.-.65*fill)+wisps*vec3(.93,1.,1.26)*stars*fill;\n  bg*=1.-.28*exp(-abs(rad-14.)*.43);\n  bg*=smoothstep(0.,.15,abs(dr)+1.-gravity);\n }\n float glow=1.-exp(-flux*.93);\n vec3 diskRGB=mapColor(flux,palette);\n vec3 rgb=bg*exp(-flux*17.)+diskRGB;\n if(cinema>0.){\n  float thinWhite=exp(-abs(dr)*32.)*ring*gravity*sat(exposure);\n  rgb=mix(rgb,vec3(1.,.945,.88),thinWhite);\n  float light=(.029+.24*exp(-sq(rad/9.4))+.075*exp(-sq(rad/6.1)))*sat(outer)*sat(exposure);\n  rgb=1.-(1.-rgb)*(1.-light*vec3(.66,.91,1.02));\n  if(moonR>0.){\n   vec2 q=(p-vec2(moonX,moonY))/moonR;\n   float rr=dot(q,q);\n   if(rr<1.3){\n    vec3 normal=vec3(q,sqrt(max(0.,1.-rr)));\n    float day=sat(dot(normal,normalize(vec3(1.,.18,-.47))));\n    vec3 surface=vec3(.029,.035,.043)+vec3(.80,.71,.6)*(day*.68+day*day*.23);\n    surface+=vec3(.58,.82,1.)*pow(1.-normal.z,4.)*(.036+.24*day);\n    float alphaMoon=1.-smoothstep(.99-.6*px/moonR,1.+.6*px/moonR,sqrt(rr));\n    rgb=mix(rgb,surface,alphaMoon);\n    glow*=1.-alphaMoon;\n   }\n  }\n }\n // Keep the fine white stroke behind the near side of the rotating disk.\n if(art>0. && ring>0. && gravity>0.){\n  float width=max(.060,px*.57);\n  float stroke=1.-smoothstep(width-px*.62,width+px*.62,abs(dr));\n  rgb=mix(rgb,vec3(1.),stroke*(1.-smoothstep(.001,.08,direct))*sat(exposure*2.));\n }\n float plume=outflow(dir*rad,si,co);\n if(plume>0.){\n  vec3 tint=vec3(.205,.46,1.5)+vec3(.56,.86,.48)*smoothstep(.33,1.23,plume);\n  rgb=1.-(1.-rgb)*exp(-plume*tint*1.62);\n  glow=1.-(1.-glow)*exp(-plume*.72);\n }\n col=vec4(rgb,glow);\n}\n","#version 300 es\nprecision highp float;\nin vec2 uv;\nout vec4 col;\nuniform sampler2D mainTex;\nvoid main(){\n vec2 d=1./vec2(textureSize(mainTex,0));\n vec4 v=texture(mainTex,uv)*4.;\n v+=texture(mainTex,uv+d*vec2(-1.,-1.));\n v+=texture(mainTex,uv+d*vec2(-1.,1.));\n v+=texture(mainTex,uv+d*vec2(1.,-1.));\n v+=texture(mainTex,uv+d*vec2(1.,1.));\n col=v*.125;\n}\n","#version 300 es\nprecision highp float;\nin vec2 uv;\nout vec4 col;\nuniform sampler2D mainTex;\nuniform highp sampler2D glow1,glow2,glow3,glow4;\nuniform float bloom,cinema;\nuniform int palette;\nfloat blur(sampler2D tex,float radius){\n vec2 d=radius/vec2(textureSize(tex,0));\n vec4 t=texture(tex,uv)*4.;\n t+=texture(tex,uv+d*vec2(-1.,-1.));\n t+=texture(tex,uv+d*vec2(-1.,1.));\n t+=texture(tex,uv+d*vec2(1.,-1.));\n t+=texture(tex,uv+d*vec2(1.,1.));\n t+=(texture(tex,uv+vec2(d.x,0))+texture(tex,uv-vec2(d.x,0))+texture(tex,uv+vec2(0,d.y))+texture(tex,uv-vec2(0,d.y)))*2.;\n return t.a/16.;\n}\nvec3 tint(int style){\n if(style==1)return vec3(.18,.55,1.);\n if(style==2)return vec3(.62,.25,1.);\n if(style==3)return vec3(.13,.54,.95);\n if(style==6)return vec3(.26,.27,1.);\n if(style==7)return vec3(.008,.77,.91);\n if(style==5)return vec3(1.,.655,.346);\n if(style==4)return vec3(.75,.81,.92);\n return vec3(1.,.383,.17);\n}\nvoid main(){\n vec4 raw=texture(mainTex,uv);\n float f1=texture(glow1,uv).a, f2=texture(glow2,uv).a,f3=texture(glow3,uv).a,f4=blur(glow4,1.25);\n float lum=(.45*f1+.65*f2+.79*f3+1.00*f4)*bloom;\n if(palette==5 && cinema==0.){\n  // Horizontal lens scatter, reconstructed from the illuminated gas.\n  float flare=0.;\n  for(int i=1;i<=6;i++){\n   float x=float(i)*.027;\n   vec2 d=vec2(x,0.);\n   flare+=(texture(glow2,uv-d).a+texture(glow2,uv+d).a)*(1.-x*5.);\n  }\n  lum+=flare*.060*bloom;\n }\n vec3 radiance=tint(palette)*lum;\n if(cinema>0. && palette==5)radiance=vec3(1.,.82,.745)*lum*1.11;\n vec3 rgb=raw.rgb;\n rgb=1.-(1.-rgb)*exp(-radiance*(1.+raw.a));\n rgb+=.047*raw.a;\n float vignette=1.-.29*pow(length(uv-.5)*1.43,2.);\n if(cinema>0.)vignette=1.-.21*pow(length(uv-vec2(.71,.58)),2.);\n float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;\n col=vec4(rgb*vignette+grain*(.011+.021*min(lum,1.)),1.);\n}\n"]);
   const [sky,flow]=await Promise.all([loadPic('abyss_2.webp'),loadPic('abyss_3.webp')]);
   const source=await programs,table=trace();
   function fallback(){
