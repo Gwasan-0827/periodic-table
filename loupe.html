@@ -383,7 +383,7 @@ function init(){
    g.uniform3f(u('eye'),0,0,dist);g.uniform3f(u('ctr'),0,0,CZ);g.uniform1f(u('zoom'),5.82*scale*ZM*(matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches?.82:1));
    g.uniformMatrix3fv(u('model'),false,model);g.uniformMatrix3fv(u('room'),false,room);
    {const st=GEMS[gi].st,X0=LP_X[st];if(X0){window.LP_CAUF&&LP_CAUF(null);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);if(window[X0.fn]&&!LP_XM[st]){try{while(g.getError());LP_XM[st]=window[X0.fn](g);const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' GL '+ge+(ge===1285?' (out of memory)':''),true)}catch(e){console.error(e);window[X0.fn]=null;window.lpFail&&lpFail('init',X0.fn+': '+(e&&e.message||e),true)}}const M0=LP_XM[st];if(M0){const t=elm('pyLd');if(t)t.hidden=true;const q0=X0.P[LP_XS][0];try{M0.draw({R0:X0.pose?X0.pose(q0,LP_XS):mul(Z(q0[2]),mul(X(q0[1]),Y(q0[0]))),id:LP_XS,R:model,angle,asp:[S/cw,S/ch],zoom:scale*X0.z(LP_XS,ph),preset:GEMS[gi].py||0,wire:!!window.LP_FON,uv:!!window.LP_UVW,W:can.width,ph});if(!M0._ck){M0._ck=1;const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' draw GL '+ge+(ge===1285?' (out of memory)':''),true)}}catch(e){if(!M0._ce){M0._ce=1;console.error(e);window.lpFail&&lpFail('init',X0.fn+' draw: '+(e&&e.message||e),true)}}}return}}
-   if(window.LP_CAUF){try{LP_CAUF({R:model,dist,CZ,zoom:5.82*scale*ZM*(ph?.82:1),asp:[S/cw,S/ch],S,cw,ch,ang:angle,cuts:CUTS,np:CNP,geo:curGeo,abs:LPT.absorb?LPT.absorb.cur:[0,0,0],n:GEMS[gi].n,st:GEMS[gi].st||'garnet',metal:GEMS[gi].metal,fast})}catch(e){console.error(e);window.LP_CAUF=null}}const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.drawElements(g.TRIANGLES,NI,g.UNSIGNED_SHORT,0);
+   if(window.LP_CAUF){try{LP_CAUF({R:model,dist,CZ,zoom:5.82*scale*ZM*(ph?.82:1),asp:[S/cw,S/ch],S,cw,ch,ang:angle,cuts:CUTS,np:CNP,geo:curGeo,abs:LPT.absorb?LPT.absorb.cur:[0,0,0],abs2:LPT.absorb2?LPT.absorb2.cur:[0,0,0],zm:GEMS[gi].a2?GEMS[gi].zo||0:0,zb:GEMS[gi].zb||.5,zs:GEMS[gi].zs||.15,n:GEMS[gi].n,st:GEMS[gi].st||'garnet',metal:GEMS[gi].metal,fast})}catch(e){console.error(e);window.LP_CAUF=null}}const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.drawElements(g.TRIANGLES,NI,g.UNSIGNED_SHORT,0);
    if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
  }
  function frame(ts){
@@ -1377,7 +1377,11 @@ return function paint(o,fast){const t0=performance.now();
  const back=v=>[R[0]*v[0]+R[1]*v[1]+R[2]*v[2],R[3]*v[0]+R[4]*v[1]+R[5]*v[2],R[6]*v[0]+R[7]*v[1]+R[8]*v[2]];
  const L=back(Lc),n=back(N),u=back(U),v=back(V);let h=9,hc=-9;for(const f of F)for(let i=0;i<f.P.length;i+=3){const t=n[0]*f.P[i]+n[1]*f.P[i+1]+n[2]*f.P[i+2];h=Math.min(h,t);hc=Math.max(hc,t)}h-=.12;hc+=.25;/* 위로 나간 빛은 위쪽 판에 맺힌 무늬를 바닥에 겹쳐 그림 */
  const cz=o.CZ,hN=h-n[2]*cz,A=o.abs,sx=o.zoom*o.asp[0]*W/2,sy=o.zoom*o.asp[1]*H/2;
- const D=2.2*DSP[o.st],/* 무지개가 보이게 2.2배 과장 */TH=.0034,MAXD=6,GAIN=5;let cnt=0;
+ const D=2.2*DSP[o.st],/* 무지개가 보이게 2.2배 과장 */MAXD=6,GAIN=5;let TH=.0034;let cnt=0;
+ /* b1292 두 색 투어멀린: 빛이 지나온 자리마다 셰이더와 같은 비율로 두 흡수색을 섞음. zm 1 = 긴 축(y) 위아래, 2 = 속·겉 */
+ const zm=o.zm||0,A9=o.abs2,rims=zm>1.5?F.filter(f=>Math.abs(f.p[1])<.05).map(f=>f.p):[];
+ const zz=(X,Y,Z)=>{let t=0;if(zm<1.5)t=.5-.5*Y;else for(const p of rims)t=Math.max(t,(p[0]*X+p[2]*Z)/p[3]);t=(Math.max(0,Math.min(1,t))-(o.zb-.5*o.zs))/o.zs;t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const zseg=(P,Q)=>{const c=[0,0,0],d=[0,0,0],n=P.length/3,k=Q.length/3;for(let i=0;i<P.length;i++)c[i%3]+=P[i]/n;for(let i=0;i<Q.length;i++)d[i%3]+=Q[i]/k;let s=0;for(let i=0;i<5;i++){const t=(i+.5)/5;s+=zz(c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t,c[2]+(d[2]-c[2])*t)}return s/5};
  x.globalCompositeOperation='lighter';
  const land=(P,d,pw,rgb)=>{const dn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];if(Math.abs(dn)<.09)return;const hh=dn<0?h:hc;let Q=[];
   for(let i=0;i<P.length;i+=3){const t=(hh-(P[i]*n[0]+P[i+1]*n[1]+P[i+2]*n[2]))/dn,X=P[i]+d[0]*t,Y=P[i+1]+d[1]*t,Z=P[i+2]+d[2]*t-cz;Q.push(X*u[0]+Y*u[1]+Z*u[2],X*v[0]+Y*v[1]+Z*v[2],0)}
@@ -1388,10 +1392,10 @@ return function paint(o,fast){const t0=performance.now();
   x.fill();cnt++};
  /* b1280: 면을 타고 가는 길은 가운데 파장으로 한 번만 추적하고, 양 끝 파장(빨강 d0 · 보라 d1)은 방향만 같이 들고 감. 나갈 때 9색을 그 사이에서 나눠 꺾음 — 움직일 때도 멈췄을 때와 같은 무지개 */
  const eM=o.n,e0=o.n-.45*D,e1=o.n+.55*D,rfl=(d,p)=>{const c=2*(d[0]*p[0]+d[1]*p[1]+d[2]*p[2]);return [d[0]-c*p[0],d[1]-c*p[1],d[2]-c*p[2]]},
-  walk=(P,d,d0,d1,pw,from,len,dep)=>{for(const f of F){if(f===from)continue;const p=f.p,dn=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(dn<1e-4)continue;
+  walk=(P,d,d0,d1,pw,from,tu,dep)=>{for(const f of F){if(f===from)continue;const p=f.p,dn=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(dn<1e-4)continue;
     let Q=new Array(P.length),sl=0;for(let i=0;i<P.length;i+=3){const s=(p[3]-(p[0]*P[i]+p[1]*P[i+1]+p[2]*P[i+2]))/dn;sl+=s;Q[i]=P[i]+d[0]*s;Q[i+1]=P[i+1]+d[1]*s;Q[i+2]=P[i+2]+d[2]*s}
     for(const e of f.E){Q=clip(Q,e[0],e[1],e[2],e[3]);if(Q.length<9)break}if(Q.length<9)continue;const ar=area(Q),w=pw*ar*dn;if(w<TH)continue;
-    const l2=len+Math.max(0,sl/(P.length/3)),A0=Math.exp(-A[0]*l2),A1=Math.exp(-A[1]*l2),A2=Math.exp(-A[2]*l2);
+    const ln=Math.max(0,sl/(P.length/3)),m=zm?zseg(P,Q):0,l2=[0,1,2].map(j=>tu[j]+ln*(m?A[j]+(A9[j]-A[j])*m:A[j])),A0=Math.exp(-l2[0]),A1=Math.exp(-l2[1]),A2=Math.exp(-l2[2]);
     for(const [t,col] of SP){const eta=e0+(e1-e0)*t;let a=d0[0]+(d1[0]-d0[0])*t,b=d0[1]+(d1[1]-d0[1])*t,c=d0[2]+(d1[2]-d0[2])*t;const l=1/Math.hypot(a,b,c);a*=l;b*=l;c*=l;
      const dk=p[0]*a+p[1]*b+p[2]*c,k=1-eta*eta*(1-dk*dk);if(dk<1e-4||k<1e-5)continue;const ct=Math.sqrt(k),q=ct-eta*dk;
      land(Q,[eta*a+q*p[0],eta*b+q*p[1],eta*c+q*p[2]],w*(1-fres(dk,ct,eta)),[col[0]*A0,col[1]*A1,col[2]*A2])}
@@ -1399,7 +1403,13 @@ return function paint(o,fast){const t0=performance.now();
     if(dep<MAXD&&w*fr>TH)walk(Q,rfl(d,p),rfl(d0,p),rfl(d1,p),pw*fr,f,l2,dep+1)}};
  for(const f of F){const p=f.p,c=-(p[0]*L[0]+p[1]*L[1]+p[2]*L[2]);if(c<.02)continue;
   const go=e=>{const ct=Math.sqrt(1-(1-c*c)/(e*e)),k=c/e-ct;return [L[0]/e+k*p[0],L[1]/e+k*p[1],L[2]/e+k*p[2],ct]},m=go(eM);
-  walk(f.P,m,go(e0),go(e1),(1-fres(c,m[3],1/eM))*c/m[3],f,0,0)}
+  const g0=go(e0),g1=go(e1),pw=(1-fres(c,m[3],1/eM))*c/m[3];
+  /* 긴 면을 통째로 쏘면 평균색 하나가 되니까, 긴 축 방향으로 잘라서 들여보냄 */
+  if(zm===1&&Math.abs(p[1])<.95){const ys=[];for(let i=1;i<f.P.length;i+=3)ys.push(f.P[i]);const lo=Math.min(...ys),hi=Math.max(...ys),mid=1-2*o.zb,hw=o.zs*.9,nz=fast?4:7,cs=[-1,(mid-hw-1)/2];
+   /* 색이 바뀌는 구간은 잘게, 나머지는 굵게 — 경계가 칼로 자른 듯 보이지 않게 */
+   for(let i=0;i<=nz;i++)cs.push(mid-hw+2*hw*i/nz);cs.push((mid+hw+1)/2,1);const ed=[lo,...cs.filter(q=>q>lo+.01&&q<hi-.01),hi];
+   for(let i=0;i+1<ed.length;i++){let Q=clip(f.P,0,1,0,ed[i+1]);if(Q.length>=9)Q=clip(Q,0,-1,0,-ed[i]);TH=.0034*Math.min(1,(ed[i+1]-ed[i])/(hi-lo+1e-6)*1.15);if(Q.length>=9)walk(Q,m,g0,g1,pw,f,[0,0,0],0)}TH=.0034}
+  else walk(f.P,m,g0,g1,pw,f,[0,0,0],0)}
  /* b1277 조각 → 빛줄기: 보석 가운데서 바깥으로 늘여 겹치고(1→2→4…배), 넓게 번진 빛을 더함 */
  soft(W,H,fast);
  x.globalCompositeOperation='destination-in';const G=x.createRadialGradient(W/2,H/2,0,W/2,H/2,o.S*q*1.02);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(.5,'rgba(0,0,0,.9)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
@@ -1417,8 +1427,8 @@ function send(o,fast){if(P){if(fast&&cost>22&&skip++%(cost>45?3:2))return;const 
 window.LP_CAUF=function(o){
  const ok=!!o&&!o.metal&&!!DSP[o.st]&&o.np>5;if(B.hidden===ok){B.hidden=!ok;document.documentElement.classList.toggle('lpHasC',ok)}
  if(!ok||!on||window.LP_UVW||window.LP_FON){want=false;next=null;if(!cv.hidden)cv.hidden=true;clearTimeout(tm);sig='';return}
- want=true;const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,...o.abs,...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){if(!busy)cv.hidden=false;return}clearTimeout(tm);
- const c={...o,R:Array.from(o.R),abs:Array.from(o.abs)};
+ want=true;const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,o.zm||0,...o.abs,...(o.abs2||[]),...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){if(!busy)cv.hidden=false;return}clearTimeout(tm);
+ const c={...o,R:Array.from(o.R),abs:Array.from(o.abs),abs2:Array.from(o.abs2||[0,0,0])};
  if(o.fast){sig='';send(c,true)}else{sig=sg;send(c,false)}};
 const set=()=>{B.setAttribute('aria-pressed',!!on);document.documentElement.classList.toggle('lpCauOn',!!on)};set();
 B.onclick=()=>{on=on?0:1;try{localStorage.setItem('lp_cau',on)}catch(e){}set();try{LP_GET().active();LP_GET().update(false)}catch(e){}};
@@ -2548,6 +2558,6 @@ main.lp-bi #gName{background-image:linear-gradient(100deg,#fff 0%,color-mix(in s
 /* 두 색 배경이 결정 긴 축을 따라 기울기 (b1291) */
 (function(){const B=document.getElementById('lpBi'),I=B&&B.querySelector('i'),M=document.querySelector('main');if(!I)return;let a=0,last='';window.LP_BID=(x,cx,cy,q,bl)=>{const Q=LP_GET(),G=Q.GEMS[Q.gi];x.save();x.globalAlpha=.36;x.filter='blur('+Math.round(bl)+'px)';x.translate(cx,cy);let g;if(G.zo>1.5){g=x.createRadialGradient(0,0,0,0,0,q);g.addColorStop(.4,G.c);g.addColorStop(.66,G.c2)}else{x.rotate(a);g=x.createLinearGradient(0,-q,0,q);g.addColorStop(.34,G.c);g.addColorStop(.66,G.c2)}x.fillStyle=g;x.beginPath();x.arc(0,0,q,0,7);x.fill();x.restore()};
  (function f(){requestAnimationFrame(f);if(!M.classList.contains('lp-bi')||!window.LP_GET)return;let R;try{R=LP_GET().R}catch(e){return}
-  const x=R[6],y=R[7];if(B.dataset.m==='1'&&Math.hypot(x,y)>.22){let d=Math.atan2(x,y)-a;d=Math.atan2(Math.sin(d),Math.cos(d));a+=Math.abs(d)<.002?d:d*.14}
+  const x=R[3],y=R[4];if(B.dataset.m==='1'&&Math.hypot(x,y)>.22){let d=Math.atan2(x,y)-a;d=Math.atan2(Math.sin(d),Math.cos(d));a+=Math.abs(d)<.002?d:d*.14}
   const t='rotate('+a.toFixed(3)+'rad)';if(t!==last){last=t;I.style.transform=t}})()})();
 </script></body></html>
