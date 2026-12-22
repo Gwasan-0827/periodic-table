@@ -2559,7 +2559,7 @@ const DOT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=24;
 const mkF=(back,y)=>({x:Math.random()*W,y:y===undefined?-20-Math.random()*60:y,s:back?2+Math.random()*5:11+Math.pow(Math.random(),1.6)*19,v:back?.32+Math.random()*.4:.55+Math.random()*.7,p:Math.random()*TAU,w:.006+Math.random()*.012,r:Math.random()*TAU,vr:(Math.random()-.5)*.02,f:Math.random()*TAU,k:Math.floor(Math.random()*SP.length),a:back?.25+Math.random()*.4:.62+Math.random()*.38,vx:0,vy:0});
 const big=f=>{f.big=1;f.s=70+Math.random()*90;f.v=1.5+Math.random()*.9;f.a=.06+Math.random()*.07;f.k%=4;f.vr*=.5;return f};
 function fit(){const ow=h.length,oh=h,oH=H;W=innerWidth;H=innerHeight;A.width=Math.ceil(W/2);A.height=Math.ceil(H/2);C.width=W;C.height=H;const n=Math.ceil(W/CW)+2;h=new Float32Array(n);tx=new Float32Array(n);
- const base=frac(T)*H;for(let i=0;i<n;i++){tx[i]=.5+.3*Math.sin(i*.021+seed)+.22*Math.sin(i*.057+seed*2)+.1*Math.sin(i*.19+seed*3);h[i]=oH?oh[Math.min(ow-1,Math.round(i*ow/n))]*(H/oH):base*(.78+.44*tx[i])}
+ const base=frac(T)*H;for(let i=0;i<n;i++){tx[i]=.5+.3*Math.sin(i*.021+seed)+.22*Math.sin(i*.057+seed*2)+.1*Math.sin(i*.19+seed*3);h[i]=oH?oh[Math.min(ow-1,Math.round(i*ow/n))]*(H/oH):base+Math.min(base*.44,130)*(tx[i]-.5)}
  const q=(window.LP_QK||1)<.8?.55:1,ar=Math.min(1.5,W*H/1.6e6+.35);F=[];B=[];for(let i=0;i<Math.round(24*ar*q);i++)F.push(mkF(false,Math.random()*H));for(let i=0;i<Math.round(3*ar*q);i++){const f=mkF(false,Math.random()*H);f.big=1;F.push(f)}for(const f of F)if(f.big)big(f);for(let i=0;i<Math.round(70*ar*q);i++)B.push(mkF(true,Math.random()*H));caps=[];capT=0}
 fit();addEventListener('resize',fit);
 /* 처음 셋은 버튼 묶음 위에 얹히는 눈 */
@@ -2587,9 +2587,9 @@ float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float rl(vec2 p){return N(p*vec2(.10,.21))*2.1+N(p*vec2(.30,.52)+40.)*.42+N(p*1.9+90.)*.035+N(p*5.3+17.)*.022;}
 vec4 layer(vec2 p,float h,float slope,float back){
  float fl=(N(p*1.5+back*61.)-.5)*3.4+(N(p*6.+back*31.)-.5)*2.4,d=h-p.y+fl*min(1.,h/9.);if(d<-1.5||h<.35)return vec4(0.);
- float al=smoothstep(-1.5,2.2,d),e=1.6;vec2 q=p+back*vec2(311.,97.);q.y-=h*.12;float r0=rl(q),gx=(rl(q+vec2(e,0.))-r0)/e,gy=(rl(q+vec2(0.,e))-r0)/e;
+ float al=smoothstep(-1.5,2.2,d),e=1.6;vec2 q=p+back*vec2(311.,97.);float r0=rl(q),gx=(rl(q+vec2(e,0.))-r0)/e,gy=(rl(q+vec2(0.,e))-r0)/e;
  float dd=max(d,0.),top=exp(-dd/22.),bev=exp(-dd/7.);
- vec3 nn=normalize(vec3(-gx*5.2-slope*(.25+.75*top)*.7,-gy*5.2+.95*top+.35*bev+.16,1.)),L=normalize(vec3(-.45,.80,.48));
+ vec3 nn=normalize(vec3(-gx*5.2-clamp(slope,-1.6,1.6)*exp(-dd/34.)*.75,-gy*5.2+.95*top+.35*bev+.16,1.)),L=normalize(vec3(-.45,.80,.48));
  float df=max(0.,dot(nn,L)),am=.5+.5*nn.y;
  vec3 sh=mix(vec3(.115,.145,.215),vec3(.27,.325,.44),exp(-dd/170.)),li=mix(vec3(.40,.465,.59),vec3(.90,.935,.99),exp(-dd/95.));
  vec3 c=mix(sh,li,df*.86)+vec3(.05,.065,.10)*am;c*=mix(vec3(1.),vec3(.74,.79,.90),back);
@@ -2618,8 +2618,9 @@ function pack(now){if(!PK)return;const {V,g,u}=PK;V.hidden=false;/* 큰 화면�
  g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.R32F,h.length,1,0,g.RED,g.FLOAT,h);g.uniform2f(u.res,W,H);g.uniform1f(u.cw,CW);g.uniform1f(u.n,h.length);g.uniform1f(u.t,now/1000%3600);g.uniform1f(u.sc,sc);g.uniform3f(u.gem,...gm);g.drawArrays(g.TRIANGLES,0,3)}
 function step(now){requestAnimationFrame(step);if(off()){if(!C._o){C._o=1;a.clearRect(0,0,A.width,A.height);c.clearRect(0,0,W,H);if(PK)PK.V.hidden=true}lt=0;return}C._o=0;if(document.hidden)return;
  const real=lt?(now-lt)/1000:0;lt=now;const dt=Math.min(3,real*60||1),T0=T;T+=real;
- /* 쌓이기 */const add=(frac(T)-frac(T0))*H;if(add>0)for(let i=0;i<h.length;i++)h[i]+=add*(.62+.76*tx[i]);
- const N=h.length,sl=CW*.95,ks=.32*dt;for(let i=1;i<N;i++){const df=h[i]-h[i-1];if(df>sl){const m=(df-sl)*Math.min(.45,ks);h[i]-=m;h[i-1]+=m}else if(df<-sl){const m=(-df-sl)*Math.min(.45,ks);h[i]+=m;h[i-1]-=m}}
+ /* 쌓이기 */const add=(frac(T)-frac(T0))*H;if(add>0)for(let i=0;i<h.length;i++)h[i]+=add*(T0<2400?.62+.76*tx[i]:.94+.12*tx[i]);
+ const N=h.length,sl=CW*.72,ks=.32*dt;for(let i=1;i<N;i++){const df=h[i]-h[i-1];if(df>sl){const m=(df-sl)*Math.min(.45,ks);h[i]-=m;h[i-1]+=m}else if(df<-sl){const m=(-df-sl)*Math.min(.45,ks);h[i]+=m;h[i-1]-=m}}
+ /* 뾰족한 데는 스스로 둥글어짐 (b1302): 이웃 평균 쪽으로 조금씩. 넓은 언덕과 쓸어 낸 길은 남음 */{const kd=Math.min(.24,.05*dt);let pv=h[0];for(let i=1;i<N-1;i++){const cu=h[i],q=(pv+h[i+1])*.5-cu;pv=cu;h[i]=cu+q*kd*(q<0?1:.55)}}
  if(now-capT>900){capT=now;rects()}for(const q2 of caps)q2.t=Math.min(1,q2.t+real/170+(T0>400&&q2.t===0&&T-T0<1?0:0));
  const wind=Math.sin(now*.00013)*.35+Math.sin(now*.00041+2)*.18;mvx*=.9;mvy*=.9;
  const mv=(f,bk)=>{f.p+=f.w*dt;const dx=f.x-mx,dy=f.y-my,r2=dx*dx+dy*dy,R=bk?90:140;if(r2<R*R&&mx>-900){const k=1-Math.sqrt(r2)/R;f.vx+=mvx*.022*k*dt;f.vy+=mvy*.016*k*dt}f.vx*=Math.pow(.965,dt);f.vy*=Math.pow(.955,dt);f.x+=(Math.sin(f.p)*.42+wind*(bk?.7:1)+f.vx)*dt;f.y+=(f.v+f.vy)*dt;f.r+=(f.vr+f.vx*.006)*dt;f.f+=.017*dt;if(f.x<-24)f.x=W+20;else if(f.x>W+24)f.x=-20};
