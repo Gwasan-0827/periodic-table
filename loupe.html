@@ -1325,10 +1325,12 @@ html.lpCur.lpCurOn #lpCurL.on{opacity:1}
 /* LPCAU (b1276, 과산 「카우스틱」): 보석 뒤 보이지 않는 바닥에 떨어지는 빛. 진짜 계산 — 조명에서 온 평행광을 면 다각형 단위로 추적(굴절 → 속 반사 몇 번 → 나감 → 바닥 투영).
    평행광 + 평평한 면이라 빛다발은 항상 볼록 다각형이고, 밝기 = 실어 나른 빛 ÷ 바닥 넓이. 색마다 굴절률이 달라서 무지개가 저절로 갈라짐. LP_X(외부 모델)는 대상 아님 */
 (function(){
-const cv=document.getElementById('lpCau'),B=document.getElementById('lpCauB'),M=document.querySelector('main');if(!cv||!B)return;const x=cv.getContext('2d');
+const cv=document.getElementById('lpCau'),B=document.getElementById('lpCauB'),M=document.querySelector('main');if(!cv||!B)return;
 const EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();let on=0;try{on=+localStorage.getItem('lp_cau')||0}catch(e){}
 /* 실제 분산값(B–G) */
 const DSP={diamond:.044,zircon:.039,garnet:.024,tanzanite:.021,spinel:.020,peridot:.020,sapphire:.018,ruby:.018,tourmaline:.017,alexandrite:.015,topaz:.014,beryl:.014,quartz:.013};
+/* 계산과 그리기는 전부 core 안 — 워커(OffscreenCanvas)에서 돌리고, 안 되는 브라우저만 화면 쪽에서 (b1279) */
+function core(cv,DSP){const x=cv.getContext('2d');
 /* 빨강 → 보라 표본. 합이 흰색 */
 const mk=n=>{const o=[];for(let i=0;i<n;i++){const t=n===1?.5:i/(n-1),h=t*.76*6,c=[5,3,1].map(k=>{const q=(k+h)%6;return 1-Math.max(0,Math.min(1,Math.min(q,4-q)))});o.push([t,c])}
  const s=[0,1,2].map(j=>o.reduce((a,q)=>a+q[1][j],0));o.forEach(q=>q[1]=q[1].map((v,j)=>v/s[j]));return o},SP={3:mk(3),7:mk(7)};
@@ -1344,7 +1346,7 @@ function build(C,n){F=[];const pl=[];for(let i=0;i<n;i++){const a=C[4*i],b=C[4*i
  for(const f of F){f.E=[];const P=f.P,n=P.length;for(let i=0;i<n;i+=3){const j=(i+3)%n,m=[0,1,2].map(k=>(P[i+k]+P[j+k])/2);if(Math.hypot(P[i]-P[j],P[i+1]-P[j+1],P[i+2]-P[j+2])<1e-5)continue;
    for(const g of F)if(g!==f&&Math.abs(g.p[0]*m[0]+g.p[1]*m[1]+g.p[2]*m[2]-g.p[3])<2e-5&&!f.E.includes(g.p)){f.E.push(g.p);break}}}}
 const fres=(a,b,r)=>{const s=(a*r-b)/(a*r+b),p=(a-b*r)/(a+b*r);return .5*(s*s+p*p)};
-const mkc=()=>{const c=document.createElement('canvas');return [c,c.getContext('2d')]},T1=mkc(),T2=mkc(),T3=mkc(),T4=mkc();
+const mkc=()=>{const c=typeof document==='undefined'?new OffscreenCanvas(2,2):document.createElement('canvas');return [c,c.getContext('2d')]},T1=mkc(),T2=mkc(),T3=mkc(),T4=mkc();
 function soft(W,H,fast){const fit=(t,w,h)=>{if(t[0].width!==w||t[0].height!==h){t[0].width=w;t[0].height=h}else{t[1].globalCompositeOperation='source-over';t[1].globalAlpha=1;t[1].clearRect(0,0,w,h)}};
  const w=Math.round(W*.7),h=Math.round(H*.7);fit(T1,w,h);T1[1].drawImage(cv,0,0,w,h);let a=T1,b=T2,i=0;
  for(const k of [.012,.024,.048,.095,.18,.26]){if(i++===3){fit(T4,w,h);T4[1].drawImage(a[0],0,0)}fit(b,w,h);const q=b[1];q.globalCompositeOperation='lighter';q.globalAlpha=.53;q.drawImage(a[0],0,0);const s=1+k;q.drawImage(a[0],w/2*(1-s),h/2*(1-s),w*s,h*s);const t=a;a=b;b=t}
@@ -1353,19 +1355,11 @@ function soft(W,H,fast){const fit=(t,w,h)=>{if(t[0].width!==w||t[0].height!==h){
  /* 자동 노출: 어두운 가넷은 올리고 다이아 · 토파즈는 내림 */
  let m=0;try{const d=T3[1].getImageData(0,0,gw,gh).data,v=[];for(let i=0;i<d.length;i+=4)v.push(Math.max(d[i],d[i+1],d[i+2])*d[i+3]/65025);v.sort((p,q)=>q-p);const n=Math.max(1,Math.round(v.length*.12));for(let i=0;i<n;i++)m+=v[i]/n}catch(e){m=.3}
  const G=Math.max(.35,Math.min(5,.58/Math.max(.02,m))),put=(c,g)=>{while(g>.01){x.globalAlpha=Math.min(1,g);x.drawImage(c,0,0,W,H);g-=1}};
- put(T4[0],G*.75);put(a[0],G*.8);put(T3[0],G*.3);x.globalAlpha=1;window.LP_CAUG=[m,G]}
-let cost=0,skip=0,sig='',tm=0;
-window.LP_CAUF=function(o){
- const ok=!!o&&!o.metal&&!!DSP[o.st]&&o.np>5;if(B.hidden===ok){B.hidden=!ok;document.documentElement.classList.toggle('lpHasC',ok)}
- if(!ok||!on||window.LP_UVW||window.LP_FON){if(!cv.hidden)cv.hidden=true;clearTimeout(tm);sig='';return}
- /* 같은 화면이면 다시 안 그림. 멈추면 먼저 가볍게, 잠시 뒤 곱게 */
- const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,...o.abs,...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){cv.hidden=false;return}clearTimeout(tm);
- if(!o.fast){tm=setTimeout(()=>{paint(o,false);sig=sg},130)}sig='';
- if(o.fast&&cost>22&&skip++%(cost>45?3:2))return;paint(o,true)};
-function paint(o,fast){const t0=performance.now();
+ put(T4[0],G*.75);put(a[0],G*.8);put(T3[0],G*.3);x.globalAlpha=1}
+return function paint(o,fast){const t0=performance.now();
  if(key!==o.geo){key=o.geo;build(o.cuts,o.np)}
  const R=o.R,q=Math.min(1,(fast?620:1100)/Math.max(o.cw,o.ch)*1),W=Math.max(2,Math.round(o.cw*q)),H=Math.max(2,Math.round(o.ch*q));
- if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}else x.clearRect(0,0,W,H);cv.hidden=false;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}else x.clearRect(0,0,W,H);
  /* 바닥: 화면에서 45도쯤 누운 면. 조명 각도 = 바닥 위에서 빛이 도는 방위 */
  const tl=36*Math.PI/180,N=[0,Math.sin(tl),Math.cos(tl)],U=[1,0,0],V=[0,Math.cos(tl),-Math.sin(tl)],el=46*Math.PI/180,az=(o.ang+100)*Math.PI/180;
  const Lc=[0,1,2].map(j=>-(Math.sin(el)*N[j]+Math.cos(el)*(Math.cos(az)*U[j]+Math.sin(az)*V[j])));
@@ -1395,7 +1389,22 @@ function paint(o,fast){const t0=performance.now();
  soft(W,H,fast);
  x.globalCompositeOperation='destination-in';const G=x.createRadialGradient(W/2,H/2,0,W/2,H/2,o.S*q*1.02);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(.5,'rgba(0,0,0,.9)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
  const G2=x.createLinearGradient(0,H*.68,0,H);G2.addColorStop(0,'rgba(0,0,0,1)');G2.addColorStop(.35,'rgba(0,0,0,.42)');G2.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=G2;x.fillRect(0,0,W,H);/* 버튼 뒤는 은은하게 */x.globalCompositeOperation='source-over';
- const ms=performance.now()-t0;if(fast)cost=cost*.7+ms*.3;window.LP_CAUS=[cnt,ms,F.length]};
+ return [cnt,performance.now()-t0,F.length]}}
+let sig='',tm=0,want=false,busy=false,next=null,wk=null,P=null;
+try{if(!cv.transferControlToOffscreen||typeof OffscreenCanvas==='undefined')throw 0;
+ wk=new Worker(URL.createObjectURL(new Blob(['let P;onmessage=e=>{const d=e.data;try{if(d.cv){P=('+core+')(d.cv,d.DSP);return}postMessage(P(d.o,d.fast))}catch(x){postMessage({err:String(x)})}}'],{type:'text/javascript'})));
+ const of=cv.transferControlToOffscreen();wk.postMessage({cv:of,DSP},[of]);
+ wk.onmessage=e=>{busy=false;if(e.data.err)console.warn('caustics',e.data.err);else window.LP_CAUS=e.data;if(want&&cv.hidden)cv.hidden=false;if(next){const n=next;next=null;send(n[0],n[1])}};wk.onerror=()=>{busy=false}
+}catch(e){if(!wk)P=core(cv,DSP)}
+let cost=0,skip=0;
+function send(o,fast){if(P){if(fast&&cost>22&&skip++%(cost>45?3:2))return;const q=P(o,fast);window.LP_CAUS=q;if(fast)cost=cost*.7+q[1]*.3;cv.hidden=false;return}
+ if(busy){next=[o,fast];return}busy=true;wk.postMessage({o,fast})}/* 밀리면 마지막 것만 */
+window.LP_CAUF=function(o){
+ const ok=!!o&&!o.metal&&!!DSP[o.st]&&o.np>5;if(B.hidden===ok){B.hidden=!ok;document.documentElement.classList.toggle('lpHasC',ok)}
+ if(!ok||!on||window.LP_UVW||window.LP_FON){want=false;next=null;if(!cv.hidden)cv.hidden=true;clearTimeout(tm);sig='';return}
+ want=true;const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,...o.abs,...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){if(!busy)cv.hidden=false;return}clearTimeout(tm);
+ const c={...o,R:Array.from(o.R),abs:Array.from(o.abs)};
+ if(!o.fast)tm=setTimeout(()=>{send(c,false);sig=sg},wk?60:130);sig='';send(c,true)};
 const set=()=>{B.setAttribute('aria-pressed',!!on);document.documentElement.classList.toggle('lpCauOn',!!on)};set();
 B.onclick=()=>{on=on?0:1;try{localStorage.setItem('lp_cau',on)}catch(e){}set();try{LP_GET().active();LP_GET().update(false)}catch(e){}};
 const l=EN?'Caustics':'카우스틱';B.setAttribute('aria-label',l);B.dataset.tip=l;
