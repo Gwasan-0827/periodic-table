@@ -238,10 +238,13 @@ window.LP_AMB=function(g){
  const V=vaos(g,geom);tex(g,4,256,128,g.RGB,g.RGB8,g.UNSIGNED_BYTE,lightTex,1,1);tex(g,5,1024,metalTex.length/4096,g.RGBA,g.RGBA32F,g.FLOAT,metalTex,0,0);
  g.uniform1i(loc.lighting,4);g.uniform1i(loc.relief,5);g.useProgram(prev);
  return {draw(o){
-  const free=!!window.LP_AMF,id=free?2:o.id,m=o.R,r=mul(mul(Z(o.angle),X(22)),m),[ex,ey0,ext]=fit2(m,limits[id],o.R0),ey=ey0-(o.ph?0:.09)*7*ext/(.889*o.zoom);/* PC는 버튼 줄이 하나 더 있어 살짝 위로 */
+  const free=!!window.LP_AMF,id=free?2:o.id,m=o.R,r=mul(mul(Z(o.angle),X(22)),m),[ex,ey0,ext]=fit2(m,limits[id],o.R0);
+  /* 버튼 줄이 하나 더 있어 살짝 위로. 폰은 주소창 때문에 화면이 짧으면 그만큼만 올리고 줄임 (b1275) */
+  let up=.09,k=1;if(o.ph){const h=innerHeight,S=Math.min(innerWidth*1.09,h*.74),hf=.4*S;k=Math.max(.6,Math.min(1,(h-358)/(2*hf)));up=2*Math.max(0,hf*k-(h/2-223))/S}
+  const zm=o.zoom*k,ey=ey0-up*7*ext/(.889*zm);
   const s=begin(g,P,V[id]);if(free)g.disable(g.CULL_FACE);
   g.uniform1i(loc.single,id);g.uniform1f(loc.uvMix,o.uv?1:0);g.uniformMatrix3fv(loc.model,false,m);g.uniformMatrix3fv(loc.room,false,r);g.uniform3fv(loc.eye,[ex,ey,7]);
-  g.uniform3fv(loc.settings,[o.preset||0,.71,.82]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1i(loc.mode,o.wire?2:window.LP_AMN&&!free?1:0);
+  g.uniform3fv(loc.settings,[o.preset||0,.71,.82]);g.uniform1f(loc.zoom,(.889/ext)*zm);g.uniform2fv(loc.asp,o.asp);g.uniform1i(loc.mode,o.wire?2:window.LP_AMN&&!free?1:0);
   g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);if(free)g.enable(g.CULL_FACE);end(g,s)}};
 };
 })();
