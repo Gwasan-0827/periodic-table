@@ -2,7 +2,7 @@
   <img src="lab_asriel_stand.webp" alt="아스리엘" width="150">
 </p>
 
-<h1 align="center">페리오딕//테이블</h1>
+<h1 align="center">페리오딕 // 테이블</h1>
 
 <p align="center">
   <i>과학적으로 정확한 헛소리를 지향합니다.</i><br>
