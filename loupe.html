@@ -208,7 +208,7 @@ function init(){
  uniform float cutsOn,chromaFix,uvOn;
  uniform vec3 uvCol;
  uniform vec3 ctr;
- uniform float eta;
+ uniform float eta,sRef;
  uniform vec3 absorb,tint,etaC;
  uniform float disp,rough;
  uniform float zMode,zB,zS,zK;uniform vec3 absorb2;vec3 gA;
@@ -247,7 +247,7 @@ function init(){
    vec3 n=rough>.5||smk>.5?gN:normalize(N),p=point;
    vec3 ray=refract(d,n,1./eta);
    float F=fres(-dot(n,d),-dot(n,ray),1./eta);
-   vec3 result=F*studio(reflect(d,n)),weight=vec3(1.-F);
+   vec3 result=F*studio(reflect(d,n))*sRef,weight=vec3(1.-F);
    for(int k=0;k<10;k++){
      float hit=100.;
      for(int j=0;j<205;j++){
@@ -668,7 +668,7 @@ function init(){
    elm('cutName').textContent=rawOn?(EN?(S.rwe||'Hexagonal crystal'):(S.rwk||'육각기둥 원석')):(G.cutName||S.cut);elm('gFac').textContent=rawOn?'—':(G.fac||S.fac);{const bk=G.bk||S.bk,be=G.be||S.be,sh=bk?'':'none';elm('gB').textContent=EN?be:bk;[elm('gB'),elm('gB').previousElementSibling,elm('gBn')].forEach(e=>e.style.display=sh);}elm('gB').textContent=EN?(G.be||S.be):(G.bk||S.bk);elm('gBn').textContent=EN?(G.bne||S.bne||'per the 1912 US jewelers’ list'):(G.bnk||S.bnk||'1912년 미국 보석상 협회 목록');
    elm('stones').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(st==='watermelon'?'tourmaline':st)));{const n=STONES.findIndex(x=>x.k===st)+1;{const S0=STONES.find(x=>x.k===(st==='watermelon'?'tourmaline':st)),c=S0.cat||'gem',L=STONES.filter(x=>(x.cat||'gem')===c&&x.k!=='watermelon');elm('stones').dataset.cat=c;elm('lpIdx').textContent=String(L.indexOf(S0)+1).padStart(2,'0')+' / '+String(L.length).padStart(2,'0');}{const sb=elm('stones').querySelector('button[aria-pressed=true]'),gb=elm('lpGemBtn');if(sb){const G2=GEMS[i],cc=(G2.shades&&!(G2.st==='beryl'&&LP_SHAPE==='raw')?G2.shades[LP_SHADE].c:(lt==='bulb'&&G2.cw||G2.c));sb.style.setProperty('--ic',cc);const sx=[...document.querySelectorAll('#lpSheet .gr [data-k]')].find(x=>x.dataset.k===sb.dataset.k);if(sx)sx.style.setProperty('--ic',cc);}if(sb&&gb){gb.setAttribute('style',sb.getAttribute('style'));if(gb.dataset.k!==sb.dataset.k)gb.dataset.k=sb.dataset.k,gb.innerHTML=sb.querySelector('.lpI').outerHTML+'<span>'+sb.querySelector('.lpN').textContent+'</span><svg class="ch" viewBox="0 0 12 12"><path d="M3 4.5L6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'}if(window.lpIc&&sb){const G3=GEMS[i],c1=(G3.shades&&!(G3.st==='beryl'&&LP_SHAPE==='raw')?G3.shades[LP_SHADE].c:(lt==='bulb'&&G3.cw||G3.c)),c2=G3.c2||'',rd=G3.zo>1.5;[sb.querySelector('.lpI'),gb&&gb.querySelector('.lpI'),([...document.querySelectorAll('#lpSheet .gr [data-k]')].find(x=>x.dataset.k===sb.dataset.k)||{querySelector:()=>null}).querySelector('.lpI')].forEach(v=>v&&lpIc(v,c1,c2,rd))}}const c=elm('stones'),bb=c.querySelector('button[aria-pressed=true]');if(bb&&c.scrollHeight>c.clientHeight+2){const r=bb.getBoundingClientRect(),q=c.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)c.scrollTo({top:c.scrollTop+r.top-q.top-c.clientHeight/2+r.height/2,behavior:'smooth'})}}
    const same=GEMS.filter(x=>(x.st||'garnet')===st).length>1;elm('chips').querySelectorAll('button').forEach(b=>b.hidden=!same||b.dataset.st!==st);
-   g.uniform1f(u('eta'),G.n);
+   g.uniform1f(u('eta'),G.n);g.uniform1f(u('sRef'),(G.st||'garnet')==='garnet'?.5:1);
    if(LP_LASTG!==i){LP_SHADE=0;LP_LASTG=i}const SH=G.shades&&!(G.st==='beryl'&&LP_SHAPE==='raw')?G.shades[LP_SHADE]:null;
    lpTw('absorb',(SH?SH.a:(lt==='bulb'&&G.aw||G.a||CHG[lt])).map(v=>v*(LP_SHAPE!=='raw'?1:G.st==='peridot'?1.52:G.st==='alexandrite'?1.46:G.st==='zircon'?1.6:G.st==='spinel'?1.3:1)*(G.st==='tourmaline'?(LP_TV?.7:2.2):1)));
    g.uniform1f(u('zMode'),G.zo||0);lpTw('absorb2',(G.a2||[0,0,0]).map(v=>v*(LP_TV?.7:2.2)));g.uniform1f(u('zB'),G.zb||.5);g.uniform1f(u('zS'),G.zs||.15);g.uniform1f(u('zK'),LP_TV?2.6:1);g.uniform1f(u('pleo'),G.ax?1:0);g.uniform1f(u('metal'),G.metal?1:0);if(G.metal)g.disable(g.CULL_FACE);else g.enable(g.CULL_FACE);if(G.metal&&!window.LP_WM){[elev,tilt,spin,angle]=[90,LP_BT,0,121];R=pose();}window.LP_WM=!!G.metal;g.uniform1f(u('film'),G.film||0);if(G.ax){const K=LP_SHAPE==='raw'?4.2:1;g.uniform3fv(u('axX'),G.ax[0].map(v=>v*K));g.uniform3fv(u('axY'),G.ax[1].map(v=>v*K));g.uniform3fv(u('axZ'),G.ax[2].map(v=>v*K));}
