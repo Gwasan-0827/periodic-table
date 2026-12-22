@@ -310,7 +310,7 @@ a{display:inline-block;color:#c8bcff;font-size:.875rem;text-underline-offset:4px
 #says{position:absolute;left:0;top:0;z-index:3;pointer-events:none;max-width:min(260px,72vw);padding:9px 15px;border-radius:18px 18px 18px 4px;background:#fff3e8f2;color:#2b1710;font-size:.875rem;font-weight:600;line-height:1.45;word-break:keep-all;opacity:0;transition:opacity .2s}
 #says.show{opacity:1}
 @media(max-width:600px){#miller{padding:0;border:0;text-align:center}#miller span{font-size:.875rem}#miller small{display:none}}
-#abCursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}html.abCur,html.abCur *{cursor:none!important}
+#abCursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}html.abCur,html.abCur *{cursor:none!important}html.abCur input::-webkit-slider-thumb{cursor:none!important}html.abCur input::-moz-range-thumb{cursor:none!important}
 </style>
 <!--
 Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -1341,7 +1341,7 @@ boot();
 (function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
 const C=document.getElementById('abCursor'),X=C.getContext('2d'),H=document.documentElement,TAU=Math.PI*2;
 let D=1,x=-99,y=-99,lx=0,ly=0,vx=0,vy=0,ax=0,ay=0,seen=false,native=false,hov=null,down=false,idle=0,spin=0,last=0,acc=0,dirty=null,box=null,bk=0,kick=0,pull=0;
-const P=[],HOV='button,a,[role=button],[role=switch],summary';
+let grb=null;const P=[],HOV='button,a,[role=button],[role=switch],summary,input[type=range]';
 const fit=()=>{D=Math.min(1.5,devicePixelRatio||1);C.width=Math.round(innerWidth*D);C.height=Math.round(innerHeight*D);dirty=null};fit();addEventListener('resize',fit);
 const hex=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(q=>q+q).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 let cl=[255,220,190],cm=[232,150,110];
@@ -1349,10 +1349,10 @@ const col=()=>{let a,b;if(s.cinema&&s.palette===5){a=[255,232,216];b=[236,158,12
 const c=(q,a)=>'rgba('+(q[0]|0)+','+(q[1]|0)+','+(q[2]|0)+','+Math.max(0,a).toFixed(3)+')';
 const use=()=>{const on=!!s.cursor&&seen&&!native;H.classList.toggle('abCur',on);return on};
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){seen=false;use();return}
- if(!seen){seen=true;lx=ax=e.clientX;ly=ay=e.clientY}x=e.clientX;y=e.clientY;idle=0;const t=e.target;native=!!(t&&t.closest&&t.closest('input,select,dialog'));hov=t&&t.closest?t.closest(HOV):null;use()},{passive:true});
+ if(!seen){seen=true;lx=ax=e.clientX;ly=ay=e.clientY}x=e.clientX;y=e.clientY;idle=0;const t=grb||e.target;native=!!(t&&t.closest&&t.closest('input:not([type=range]),select,dialog'));hov=t&&t.closest?t.closest(HOV):null;use()},{passive:true});
 document.addEventListener('mouseleave',()=>{seen=false;use()});
-addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;kick=1;for(let i=0;i<14;i++)add(e.clientX,e.clientY,30+Math.random()*16)},true);
-addEventListener('pointerup',()=>{down=false},true);
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;grb=e.target.matches&&e.target.matches('input[type=range]')?e.target:null;kick=1;for(let i=0;i<14;i++)add(e.clientX,e.clientY,30+Math.random()*16)},true);
+addEventListener('pointerup',()=>{down=false;grb=null},true);
 function add(px,py,r){if(P.length>=70||reduced)return;const a=Math.random()*TAU;P.push({x:px+Math.cos(a)*r,y:py+Math.sin(a)*r,vx:-Math.sin(a)*1.6,vy:Math.cos(a)*1.6,s:.7+Math.random()*1.1,l:0,w:Math.random()<.4,px:0,py:0})}
 function frame(now){requestAnimationFrame(frame);if(dirty){X.setTransform(1,0,0,1,0,0);X.clearRect(dirty[0],dirty[1],dirty[2],dirty[3]);dirty=null}
  if(document.hidden||!use()){last=0;P.length=0;return}const dt=last?Math.min(3,(now-last)/16.67):1;last=now;idle+=dt;col();
@@ -1360,7 +1360,7 @@ function frame(now){requestAnimationFrame(frame);if(dirty){X.setTransform(1,0,0,
  /* 조작부를 숨기고 가만히 있으면 커서도 사라짐 */const fade=focused?Math.max(0,Math.min(1,(150-idle)/30)):1;if(fade<=0)return;
  const sp=Math.hypot(vx,vy),B=spot(),bx=B.cx-x,by=B.cy-y,bd=Math.hypot(bx,by)||1,near=hov?0:Math.max(0,Math.min(1,1.9-bd/Math.max(40,B.hole))),inside=!hov&&bd<B.hole*.96;pull+=((near)-pull)*.12*dt;
  const planet=!hov&&s.cinema&&s.planet&&hit(x,y)==='planet';spin+=(reduced?0:.035+(down?.12:0)+kick*.2)*dt;kick*=Math.pow(.88,dt);
- /* 감쌀 모양 */let tg=null;if(hov&&hov.isConnected){const r=hov.getBoundingClientRect(),q=4;tg={x:r.left-q,y:r.top-q,w:r.width+2*q,h:r.height+2*q,r:Math.min((r.height+2*q)/2,(parseFloat(getComputedStyle(hov).borderTopLeftRadius)||8)+q)}}else if(planet){const q=B.r+9;tg={x:B.x-q,y:B.y-q,w:2*q,h:2*q,r:q}}
+ /* 감쌀 모양 */let tg=null;if(hov&&hov.isConnected&&hov.type==='range'){const r=hov.getBoundingClientRect(),a=+hov.min||0,q=(hov.value-a)/((+hov.max-a)||1);tg={x:r.left+7+q*(r.width-14)-12,y:r.top+r.height/2-12,w:24,h:24,r:12}}else if(hov&&hov.isConnected){const r=hov.getBoundingClientRect(),q=4;tg={x:r.left-q,y:r.top-q,w:r.width+2*q,h:r.height+2*q,r:Math.min((r.height+2*q)/2,(parseFloat(getComputedStyle(hov).borderTopLeftRadius)||8)+q)}}else if(planet){const q=B.r+9;tg={x:B.x-q,y:B.y-q,w:2*q,h:2*q,r:q}}
  bk+=((tg?1:0)-bk)*.2*dt;if(bk<.004)bk=0;const free={x:x-13,y:y-13,w:26,h:26,r:13};if(!box)box=free;const go=tg||free;for(const k in box)box[k]+=(go[k]-box[k])*Math.min(1,(tg?.24:.42)*dt);
  X.setTransform(D,0,0,D,0,0);X.globalAlpha=fade;let x0=x-50,y0=y-50,x1=x+50,y1=y+50;const inc=(a,b,r)=>{x0=Math.min(x0,a-r);y0=Math.min(y0,b-r);x1=Math.max(x1,a+r);y1=Math.max(y1,b+r)};
  /* 알갱이: 커서로 끌리고, 진짜 블랙홀이 가까우면 그쪽으로도 끌림 */X.lineCap='round';
