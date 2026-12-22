@@ -29,13 +29,16 @@ precision highp float;in vec3 P0;in vec3 N0;in vec4 at;out vec4 color;uniform ma
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fw;
-float bump(vec3 p){float s=0.,a=.5,f=5.;for(int i=0;i<9;i++){float k=1.-smoothstep(.18,.55,f*fw);if(k<=0.)break;float n=ns(p*f+float(i)*7.3);s+=a*k*(i<3?n:1.-abs(2.*n-1.));a*=.53;f*=2.13;}return s;}
+/* 값 + 기울기를 한 번에 (b1296): 전엔 요철 하나에 노이즈를 네 번 불렀음 */
+vec4 nd(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*(3.-2.*w),du=6.*w*(1.-w);float a=h3(i),b=h3(i+vec3(1,0,0)),c=h3(i+vec3(0,1,0)),d=h3(i+vec3(1,1,0)),e=h3(i+vec3(0,0,1)),f=h3(i+vec3(1,0,1)),g=h3(i+vec3(0,1,1)),h=h3(i+vec3(1));
+ float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g,k6=a-b-e+f,k7=-a+b+c-d+e-f-g+h;return vec4(du*(vec3(k1,k2,k3)+u.yzx*vec3(k4,k5,k6)+u.zxy*vec3(k6,k4,k5)+k7*u.yzx*u.zxy),a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z);}
+vec4 bump(vec3 p){vec4 s=vec4(0.);float a=.5,f=5.;const mat3 Q=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);mat3 M=Q;for(int i=0;i<9;i++){float k=1.-smoothstep(.18,.55,f*fw);if(k<=0.)break;vec4 n=nd(M*p*f+float(i)*7.3);n.xyz=n.xyz*M;if(i>2){float q=2.*n.w-1.;n=vec4(n.xyz*-2.*sign(q),1.-abs(q));}s+=a*k*vec4(n.xyz*f,n.w);a*=.53;f*=2.13;M=Q*M;}return s;}
 float grain(vec3 p,float f){return mix(.5,ns(p*f),1.-smoothstep(.3,.9,f*fw));}
 void main(){
  if(wire>1.5){color=vec4(.74,.76,.8,1.);return;}
  fw=length(fwidth(P0));vec3 N=normalize(N0);float cut=at.x;
  if(wire>.5){color=vec4(vec3(.06,.063,.075),1.);return;}
- float amp=mix(.085,.03,cut),e=max(.0025,fw*.8),b=bump(P0);vec3 G=vec3(bump(P0+vec3(e,0,0)),bump(P0+vec3(0,e,0)),bump(P0+vec3(0,0,e)))-b;G/=e;G-=N*dot(G,N);
+ float amp=mix(.085,.03,cut),b;vec4 bg=bump(P0);b=bg.w;vec3 G=bg.xyz;G-=N*dot(G,N);
  float gl=length(G);G*=min(1.,14./max(gl,1e-4));vec3 No=normalize(N-G*amp),n=normalize(model*No),n0=normalize(model*N);
  vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));
  vec3 W=P0+.011*(vec3(ns(P0*41.),ns(P0*41.+5.),ns(P0*41.+9.))-.5)+.004*(vec3(ns(P0*130.),ns(P0*130.+5.),ns(P0*130.+9.))-.5);float mot=ns(P0*2.3+4.),g1=grain(W+3.,34.),g2=grain(W+9.,47.),g3=.6*grain(W+21.,95.)+.25*grain(W+2.,230.)+.15*grain(P0+7.,610.);
@@ -72,8 +75,9 @@ window.LP_STN=function(g){
  const P=prog(g,vertex,frag),loc=Object.fromEntries(['model','eye','zoom','asp','ang','preset','uvOn','wire'].map(k=>[k,g.getUniformLocation(P,k)])),geom=[mesh(6,0),mesh(6,1)],low=[mesh(3,0),mesh(3,1)];
  for(const m of low){const E=new Set(),L=[];for(const f of m.F)for(let j=0;j<3;j++){const a=f[j],b=f[(j+1)%3],k=Math.min(a,b)+'_'+Math.max(a,b);if(!E.has(k)){E.add(k);L.push(a,b)}}m.li=new Uint16Array(L)}
  const V=vaos(g,geom),W=vaos(g,low),WL=vaos(g,low.map(m=>({v:m.v,i:m.li}))),lim=geom.map(m=>{const o=[];for(let i=0;i<m.pts.length;i+=21)o.push(m.pts[i],m.pts[i+1],m.pts[i+2]);return o});
- return {draw(o){const id=o.id,m=o.R,[ex,ey,ext]=fit2(m,lim[id],o.R0),s=begin(g,P,o.wire?W[id]:V[id]);
+ let fn=0;window.LP_STC=1120;return {draw(o){const t0=performance.now(),id=o.id,m=o.R,[ex,ey,ext]=fit2(m,lim[id],o.R0),s=begin(g,P,o.wire?W[id]:V[id]);
   g.uniformMatrix3fv(loc.model,false,m);g.uniform3fv(loc.eye,[ex,ey,7]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1f(loc.ang,o.angle);g.uniform1f(loc.preset,o.preset||0);g.uniform1f(loc.uvOn,o.uv?1:0);g.uniform1f(loc.wire,o.wire?1:0);
   if(o.wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1);g.drawElements(g.TRIANGLES,low[id].i.length,g.UNSIGNED_SHORT,0);g.disable(g.POLYGON_OFFSET_FILL);g.bindVertexArray(WL[id]);g.uniform1f(loc.wire,2);g.drawElements(g.LINES,low[id].li.length,g.UNSIGNED_SHORT,0)}
-  else g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);end(g,s)}}};
+  else g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);end(g,s);
+  /* 돌 전용 화질 조절: 정말 느린 기기에서만 내림 */if(o.fast&&++fn%5===0){g.finish();const ms=performance.now()-t0;if(ms>20)LP_STC=Math.max(640,LP_STC*.92);else if(ms<12)LP_STC=Math.min(1120,LP_STC*1.08)}}}};
 })();
