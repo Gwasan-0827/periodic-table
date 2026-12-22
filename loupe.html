@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><script>window.LP_JA=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q==='ja';return (localStorage.getItem('pt_lang')||'').includes('ja')}catch(e){return false}})();if(window.LP_JA)document.documentElement.lang='ja';</script><script>window.LP_XMT=(()=>{try{const d=new Date();return (d.getMonth()===11&&d.getDate()>=20&&d.getDate()<=25)||/[?&]tree\b/.test(location.search)}catch(e){return false}})();</script><script>window.LP_APR=(()=>{try{const d=new Date();return (d.getMonth()===3&&d.getDate()===1)||/[?&]april\b/.test(location.search)||/^#watermelon/.test(location.hash)}catch(e){return false}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>루페 // 페리오딕//테이블</title><meta name="theme-color" content="#0b0a10">
+<html lang="ko"><head><script>window.LP_JA=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q==='ja';return (localStorage.getItem('pt_lang')||'').includes('ja')}catch(e){return false}})();if(window.LP_JA)document.documentElement.lang='ja';</script><script>window.LP_XMT=(()=>{try{const d=new Date();return (d.getMonth()===11&&d.getDate()>=20&&d.getDate()<=25)||/[?&]tree\b/.test(location.search)}catch(e){return false}})();</script><script>window.LP_APR=(()=>{try{const d=new Date();return (d.getMonth()===3&&d.getDate()===1)||/[?&]april\b/.test(location.search)||/^#watermelon/.test(location.hash)}catch(e){return false}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>비트리어스 루페</title><meta name="theme-color" content="#0b0a10">
 <style>
 :root{color-scheme:dark;--pink:#ffb2bc;--dim:#c9b7bf}
 *{box-sizing:border-box}body{margin:0;color:#fff7f4;background:#0c0b10;font:14px/1.4 system-ui,"Malgun Gothic",sans-serif}
@@ -2809,4 +2809,13 @@ const l=EN?'Magnifier (Z · scroll to zoom)':'확대경 (Z · 휠로 배율)';if
 /* 눈 오는 동안은 렌즈 속도 움직여야 하니 세 장에 한 번 */let sn=0;window.LP_LZD=()=>{if(vis&&++sn%3===0)go()};
 window.LP_LENS=()=>({on,hold,vis,K,D:cv.width});
 })();
+</script><script>
+/* 탭 이름 (b1305) */
+(function(){const HT=document.documentElement,JA=!!window.LP_JA,EN=(()=>{try{return LP_GET().EN&&!JA}catch(e){return false}})(),L=JA?'ルーペ':EN?'Loupe':'루페';let pick=false;
+ /* 칩 이름만으로 보석인 줄 아는 것은 그대로, 색 이름뿐인 것은 보석 이름을 붙이고, 조명 이름인 광물은 광물 이름으로 */
+ const OWN=/^(garnet|diamond|beryl|sapphire|quartz|zircon|spinel|opal)$/,nm=()=>{const Q=LP_GET(),G=Q.GEMS[Q.gi],st=G.st||'garnet',S=Q.STONES.find(x=>x.k===st)||{};if(EN)return G.k==='stm'?G.ce:G.en;if(OWN.test(st)||G.k==='stm')return G.ko;if(st==='tourmaline')return G.c2?G.ko+' 투어멀린':G.ko;if(st==='topaz')return G.ko+' 토파즈';return S.ko||G.ko};
+ const tr=v=>JA&&window.LP_JT?LP_JT(v):v,snow=()=>document.hidden&&window.LP_SNOWY&&!window.LP_SNOFF&&!HT.classList.contains('lpRM');
+ const f=()=>{let t;try{t=snow()?(JA?'積雪中…':EN?'Snow piling up…':'눈 쌓이는 중…')+' // '+L:pick?tr(nm())+' // '+L:JA?'ヴィトリアス・ルーペ':EN?'Vitreous Loupe':'비트리어스 루페'}catch(e){return}if(document.title!==t)document.title=t};
+ document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#stones [data-k],#lpSheet [data-k],#chips button')){pick=true;setTimeout(f,0);setTimeout(f,120)}},true);
+ addEventListener('lpgem',()=>setTimeout(f,0));document.addEventListener('visibilitychange',f);f();setTimeout(f,1200)})();
 </script></body></html>
