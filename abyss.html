@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060d">
-<title>ABYSS · 블랙홀 뷰어</title>
+<title>루미너스 // 어비스</title>
 <meta name="description" content="궁수자리 A*, M87*, TON 618, 가르강튀아, 그리고 과산이 만든 기르티아스 X-1까지. 돌려 보고 확대하는 블랙홀 3D 뷰어.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OCA0NiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9Ii43IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YyZjBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzk5ODFmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiI+PHN0b3Agc3RvcC1jb2xvcj0iI2E3OGVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y4ZjZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTI3IDI5IDIzKSI+CjxwYXRoIGZpbGw9InVybCgjYSkiIGQ9Ik0xMC40IDE5LjZBMTkgMTkgMCAwIDEgNDggMjNoLTdhMTIgMTIgMCAwIDAtMjMuNy0zLjF6TTQ3LjYgMjYuNEExOSAxOSAwIDAgMSAxMCAyM2g3YTEyIDEyIDAgMCAwIDIzLjcgMy4xeiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2IpIiBkPSJNMTggMTZRLTggMjMgMjkgMjMuMVQ0MCAxNkM2NCAxOSA2NiAyNy4xIDI5IDI3LjFTLTYgMTkuOCAxOCAxNloiLz4KPHBhdGggZmlsbD0iI2RlZDlmZiIgZD0iTTguNSAxNy41US03IDI0LjMgMjEgMjRsMTggLjItMTcgMS41US0xMCAyNSA4LjUgMTcuNVoiLz4KPC9nPjwvc3ZnPgo=" type="image/svg+xml">
 
@@ -311,6 +311,7 @@ a{display:inline-block;color:#c8bcff;font-size:.875rem;text-underline-offset:4px
 #says.show{opacity:1}
 @media(max-width:600px){#miller{padding:0;border:0;text-align:center}#miller span{font-size:.875rem}#miller small{display:none}}
 #abCursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}html.abCur,html.abCur *{cursor:none!important}html.abCur input::-webkit-slider-thumb{cursor:none!important}html.abCur input::-moz-range-thumb{cursor:none!important}
+.brand{position:relative}@media(max-width:1000px){.brand span{display:block!important;position:absolute;left:0;top:calc(100% + 5px);margin:0;padding:0;border:0;font-size:.72rem;letter-spacing:.06em;white-space:nowrap;opacity:.8}}@media(max-height:560px) and (orientation:landscape){.brand span{display:none!important}}
 </style>
 <!--
 Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -410,7 +411,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
-<main id="viewer" aria-label="ABYSS 블랙홀 뷰어">
+<main id="viewer" aria-label="루미너스 // 어비스, 블랙홀 뷰어">
  <canvas id="space" tabindex="0" aria-label="실시간 블랙홀 모형. 드래그 또는 방향키로 회전하고 휠이나 더하기와 빼기 키로 확대와 축소를 합니다."></canvas>
  <div class="scrim chrome"></div>
  <div id="load" role="status"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OCA0NiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9Ii43IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YyZjBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzk5ODFmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiI+PHN0b3Agc3RvcC1jb2xvcj0iI2E3OGVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y4ZjZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTI3IDI5IDIzKSI+CjxwYXRoIGZpbGw9InVybCgjYSkiIGQ9Ik0xMC40IDE5LjZBMTkgMTkgMCAwIDEgNDggMjNoLTdhMTIgMTIgMCAwIDAtMjMuNy0zLjF6TTQ3LjYgMjYuNEExOSAxOSAwIDAgMSAxMCAyM2g3YTEyIDEyIDAgMCAwIDIzLjcgMy4xeiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2IpIiBkPSJNMTggMTZRLTggMjMgMjkgMjMuMVQ0MCAxNkM2NCAxOSA2NiAyNy4xIDI5IDI3LjFTLTYgMTkuOCAxOCAxNloiLz4KPHBhdGggZmlsbD0iI2RlZDlmZiIgZD0iTTguNSAxNy41US03IDI0LjMgMjEgMjRsMTggLjItMTcgMS41US0xMCAyNSA4LjUgMTcuNVoiLz4KPC9nPjwvc3ZnPgo=" alt="">빛의 경로 계산 중</div>
@@ -422,7 +423,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <path id="letter" d="M116 1v3.6h-15.3c-3.5 0-3.5 4.5 0 4.5h9.6c8.8 0 8.8 11.9 0 11.9H94v-3.6h16.1c3.5 0 3.5-4.8 0-4.8h-9.5c-8.8 0-8.8-11.6 0-11.6Z"/>
     <use href="#letter" x="29"/>
    </svg>
-   <span>블랙홀 뷰어</span>
+   <span>루미너스 // 어비스</span>
   </div>
   <nav aria-label="관측 도구">
    <button id="about" class="round glass" data-icon="info" aria-label="관측 가이드" data-tip="관측 가이드  I" aria-controls="guide"></button>
@@ -1377,4 +1378,7 @@ function frame(now){requestAnimationFrame(frame);if(dirty){X.setTransform(1,0,0,
   X.lineWidth=1.6;X.strokeStyle=c(cl,.95);X.shadowColor=c(cm,.9);X.shadowBlur=9*D;const L=2*(box.w+box.h);X.setLineDash([L*.16,L*.06,L*.04,L*.06]);X.lineDashOffset=-spin*26;X.beginPath();X.roundRect?X.roundRect(box.x,box.y,Math.max(1,box.w),Math.max(1,box.h),Math.max(0,Math.min(box.r,box.h/2,box.w/2))):X.rect(box.x,box.y,box.w,box.h);X.stroke();X.setLineDash([]);X.shadowBlur=0;X.globalAlpha=fade;inc(box.x,box.y,16);inc(box.x+box.w,box.y+box.h,16)}
  X.globalAlpha=1;dirty=[Math.floor(x0*D)-2,Math.floor(y0*D)-2,Math.ceil((x1-x0)*D)+4,Math.ceil((y1-y0)*D)+4]}
 requestAnimationFrame(frame)})();
+</script><script>
+/* 탭 이름 (b1308): 처음 = 루미너스 // 어비스, 다른 블랙홀을 고르면 (이름) // 어비스 */
+(function(){let f=target,c=false;const o=selectObject;selectObject=function(i,...a){const r=o.call(this,i,...a);if(i!==f)c=true;document.title=c?(/^(M87|TON)/.test(presets[i].name)?presets[i].name:presets[i].kor)+' // 어비스':'루미너스 // 어비스';return r}})();
 </script></body></html>
