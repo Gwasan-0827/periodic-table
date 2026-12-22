@@ -1140,7 +1140,7 @@ html.lpCur input[type=range]{cursor:grab!important}
  const HOV='button,a,[role=button],summary,.lpPick';
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){H.classList.remove('lpCur','lpCurOn');on=false;return}if(!on){H.classList.add('lpCur','lpCurOn');on=true;rx=lx=e.clientX;ry=ly=e.clientY;gp.forEach(p=>{p[0]=rx;p[1]=ry})}x=e.clientX;y=e.clientY;
   const t=e.target,nat=t&&t.closest&&t.closest('input,select,textarea');H.classList.toggle('lpCurOff',!!nat);
-  const h=t&&t.closest&&!R.classList.contains('drag')?t.closest(HOV):null;hov=h;R.classList.toggle('hov',!!h);B.classList.toggle('on',!!h)},{passive:true});
+  const h=t&&t.closest&&!R.classList.contains('drag')?t.closest(HOV):null;if(h&&h!==hov){B.classList.remove('sc');void B.offsetWidth;B.classList.add('sc')}hov=h;R.classList.toggle('hov',!!h);B.classList.toggle('on',!!h)},{passive:true});
  document.addEventListener('mouseleave',()=>H.classList.remove('lpCurOn'));document.addEventListener('mouseenter',()=>{if(on)H.classList.add('lpCurOn')});
  addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const r=document.createElement('div');r.className='lpCurRp';r.style.setProperty('--p','translate('+e.clientX+'px,'+e.clientY+'px)');document.body.appendChild(r);setTimeout(()=>r.remove(),600);
   const T=e.target;if(T&&T.closest&&!T.closest('button,a,input,select,textarea,label,footer,nav,#stones,.lp-chips,#lpCuAge,#pyLd,#err'))R.classList.add('drag')},true);
@@ -1192,7 +1192,7 @@ html.lpCur input[type=range]{cursor:grab!important}
  addEventListener('lpgem',()=>setTimeout(()=>{scan();all.forEach(f=>f())},0));
  window.LP_SLIDE=V=>{const f=make(V);if(f)all.push(f);return f};
 })();
-</script><div id="lpCurH" aria-hidden="true"><b></b><i></i></div><div id="lpCurL" aria-hidden="true"></div><style>
+</script><div id="lpCurH" aria-hidden="true"><b></b><i></i></div><div id="lpCurL" aria-hidden="true"><svg viewBox="-18 -18 36 36"><path class="f"/><path class="b"/><path class="e"/><path class="v"/></svg><span></span></div><style>
 #lpCurS{transition:d .6s cubic-bezier(.16,1,.3,1)}
 #lpCurH,#lpCurL{position:fixed;left:0;top:0;pointer-events:none;z-index:99999;font:600 9.5px/1.35 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--lpC,#fff);text-shadow:0 0 6px color-mix(in srgb,var(--lpC,#fff) 60%,transparent);white-space:pre;opacity:0;transition:opacity .25s}
 #lpCurH b{display:block;font-weight:600}#lpCurH i{display:block;font-style:normal;opacity:.6}
@@ -1202,17 +1202,21 @@ html.lpCur.lpCurOn #lpCurH{opacity:.8}html.lpCur.lpCurOff #lpCurH,html.lpCur.lpC
 html.lpCur.lpCurOn #lpCurL.on{opacity:1}
 </style><script>
 /* 커서 모션그래픽 업글 (b1251) */
-(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const H=document.documentElement,S=document.getElementById('lpCurS'),HU=document.getElementById('lpCurH'),HB=HU.querySelector('b'),HI=HU.querySelector('i'),L=document.getElementById('lpCurL');
+(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const H=document.documentElement,S=document.getElementById('lpCurS'),HU=document.getElementById('lpCurH'),HB=HU.querySelector('b'),HI=HU.querySelector('i'),L=document.getElementById('lpCurL'),LS=L.querySelector('span'),LP=[...L.querySelectorAll('path')],CB=document.getElementById('lpCurB');let gk='',gt=0;
  const SH={"cub": "M0.00 -12.00L4.00 -12.00L8.00 -12.00L12.00 -12.00L12.00 -8.00L12.00 -4.00L12.00 0.00L12.00 4.00L12.00 8.00L12.00 12.00L8.00 12.00L4.00 12.00L0.00 12.00L-4.00 12.00L-8.00 12.00L-12.00 12.00L-12.00 8.00L-12.00 4.00L-12.00 0.00L-12.00 -4.00L-12.00 -8.00L-12.00 -12.00L-8.00 -12.00L-4.00 -12.00Z", "hex": "M0.00 -14.50L3.14 -12.69L6.28 -10.88L9.42 -9.06L12.56 -7.25L12.56 -3.63L12.56 -0.00L12.56 3.62L12.56 7.25L9.42 9.06L6.28 10.88L3.14 12.69L0.00 14.50L-3.14 12.69L-6.28 10.88L-9.42 9.06L-12.56 7.25L-12.56 3.63L-12.56 0.00L-12.56 -3.62L-12.56 -7.25L-9.42 -9.06L-6.28 -10.88L-3.14 -12.69Z", "tri": "M0.00 -17.00L1.84 -13.81L3.67 -10.63L5.51 -7.44L7.35 -4.25L9.18 -1.07L11.02 2.12L12.86 5.30L14.69 8.49L11.03 8.50L7.36 8.50L3.68 8.50L-0.00 8.50L-3.68 8.50L-7.36 8.50L-11.03 8.50L-14.69 8.49L-12.86 5.30L-11.02 2.12L-9.18 -1.07L-7.35 -4.25L-5.51 -7.44L-3.67 -10.63L-1.84 -13.81Z", "tet": "M0.00 -14.00L3.92 -14.00L7.83 -14.00L9.50 -11.75L9.50 -7.83L9.50 -3.92L9.50 0.00L9.50 3.92L9.50 7.83L9.50 11.75L7.83 14.00L3.92 14.00L0.00 14.00L-3.92 14.00L-7.83 14.00L-9.50 11.75L-9.50 7.83L-9.50 3.92L-9.50 0.00L-9.50 -3.92L-9.50 -7.83L-9.50 -11.75L-7.83 -14.00L-3.92 -14.00Z", "ort": "M0.00 -9.00L3.92 -9.00L7.83 -9.00L11.75 -9.00L14.50 -7.83L14.50 -3.92L14.50 0.00L14.50 3.92L14.50 7.83L11.75 9.00L7.83 9.00L3.92 9.00L0.00 9.00L-3.92 9.00L-7.83 9.00L-11.75 9.00L-14.50 7.83L-14.50 3.92L-14.50 0.00L-14.50 -3.92L-14.50 -7.83L-11.75 -9.00L-7.83 -9.00L-3.92 -9.00Z", "mon": "M0.00 -11.00L3.78 -11.00L7.57 -11.00L11.35 -11.00L14.95 -10.87L13.66 -7.32L12.37 -3.76L11.07 -0.20L9.78 3.35L8.49 6.91L7.19 10.47L3.78 11.00L0.00 11.00L-3.78 11.00L-7.57 11.00L-11.35 11.00L-14.95 10.87L-13.66 7.32L-12.37 3.76L-11.07 0.20L-9.78 -3.35L-8.49 -6.91L-7.19 -10.47L-3.78 -11.00Z", "amo": "M0.00 -14.00L3.62 -13.52L7.00 -12.12L9.90 -9.90L12.12 -7.00L13.52 -3.62L14.00 0.00L13.52 3.62L12.12 7.00L9.90 9.90L7.00 12.12L3.62 13.52L-0.00 14.00L-3.62 13.52L-7.00 12.12L-9.90 9.90L-12.12 7.00L-13.52 3.62L-14.00 -0.00L-13.52 -3.62L-12.12 -7.00L-9.90 -9.90L-7.00 -12.12L-3.62 -13.52Z"},SYS={garnet:'cub',diamond:'cub',spinel:'cub',fluorite:'cub',pyrite:'cub',magnetite:'cub',gold:'cub',beryl:'hex',quartz:'tri',sapphire:'tri',ruby:'tri',tourmaline:'tri',bismuth:'tri',topaz:'ort',peridot:'ort',alexandrite:'ort',tanzanite:'ort',dumortierite:'ort',watermelon:'tri',diealmond:'cub',zircon:'tet',kyawthuite:'mon',opal:'amo',silver:'cub',copper:'cub',osmium:'hex',platinum:'cub',watermelon:'tri',diealmond:'cub',amber:'amo'},NM={cub:'CUBIC',hex:'HEXAGONAL',tri:'TRIGONAL',tet:'TETRAGONAL',ort:'ORTHORHOMBIC',mon:'MONOCLINIC',amo:'AMORPHOUS'};
  let sys='',x=-100,y=-100,rx=-100,ry=-100,px=-1,py=-1,hv=null,typ=0;
  const setSys=()=>{const m=document.querySelector('main'),st=(m&&m.dataset.st)||'';const k=SYS[st]||'amo';if(k===sys)return;sys=k;window.LP_CSYS=k;if(S)S.style.d='path("'+SH[k]+'")';HI.textContent=NM[k]};
  addEventListener('lpgem',()=>setTimeout(setSys,0));setTimeout(setSys,300);
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(rx<0){rx=e.clientX;ry=e.clientY}x=e.clientX;y=e.clientY;const t=e.target;
   const h=t&&t.closest?t.closest('button,a,[role=button],summary,.lpPick'):null;if(h!==hv){hv=h;clearInterval(typ);HU.classList.toggle('hide',!!h);
-   if(h){let s=(h.getAttribute('aria-label')||h.dataset.tip||h.title||h.textContent||'').replace(/\s+/g,' ').trim();s=s.replace(/\s*\(.*\)$/,'');if(s.length>18)s=s.slice(0,18)+'…';const full='▸ '+s;let n=0;L.textContent='';L.classList.add('on');typ=setInterval(()=>{n++;L.textContent=full.slice(0,n)+(n<full.length?'▌':'');if(n>=full.length)clearInterval(typ)},24)}else{L.classList.remove('on')}}},{passive:true});
+   /* b1285 보석 목록: 이름은 이미 보이니까, 오른쪽에 결정 뼈대 + 결정계 + 색 개수를 그 보석 색으로 */
+   const sk=h&&h.dataset.k&&h.closest('#stones')?h.dataset.k:'';gk=sk;gt=performance.now();L.classList.toggle('gem',!!sk);[L,CB].forEach(q=>q&&q.style.removeProperty('--lpC'));
+   if(h){let s=(h.getAttribute('aria-label')||h.dataset.tip||h.title||h.textContent||'').replace(/\s+/g,' ').trim();s=s.replace(/\s*\(.*\)$/,'');if(s.length>18)s=s.slice(0,18)+'…';let full='▸ '+s;
+    if(sk){let n=0,c='';try{const GS=LP_GET().GEMS.filter(g=>(g.st||'garnet')===sk);n=GS.length;c=GS[0]&&GS[0].c}catch(e){}full=(NM[SYS[sk]||'amo'])+(n>1?'  ×'+n:'');if(c)[L,CB].forEach(q=>q&&q.style.setProperty('--lpC','color-mix(in srgb,'+c+' 60%,#fff)'))}
+    let n=0;LS.textContent='';L.classList.add('on');typ=setInterval(()=>{n++;LS.textContent=full.slice(0,n)+(n<full.length?'▌':'');if(n>=full.length)clearInterval(typ)},24)}else{L.classList.remove('on')}}},{passive:true});
  (function f(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;HU.style.transform='translate('+(rx+24).toFixed(1)+'px,'+(ry+14).toFixed(1)+'px)';
   const X=Math.round(x),Y=Math.round(y);if(X!==px||Y!==py){px=X;py=Y;HB.textContent='X '+String(Math.max(0,X)).padStart(4,'0')+'  Y '+String(Math.max(0,Y)).padStart(4,'0')}
-  if(hv&&hv.isConnected){const r=hv.getBoundingClientRect();L.style.transform='translate('+(r.left-5)+'px,'+(r.top-26)+'px)'}
+  if(hv&&hv.isConnected){const r=hv.getBoundingClientRect();if(gk){L.style.transform='translate('+(r.right+14)+'px,'+(r.top+r.height/2-17)+'px)';window.LP_WIRE&&LP_WIRE(SYS[gk]||'amo',performance.now()-gt,LP,H.classList.contains('lpRM'))}else L.style.transform='translate('+(r.left-5)+'px,'+(r.top-26)+'px)'}
   requestAnimationFrame(f)})();
 })();
 </script><script>
@@ -1447,15 +1451,17 @@ html.lpCurDg #lpCurD path{transform:scale(.7) rotate(45deg)}
   /* 면 방향을 바깥으로 */g.F=g.F.map(f=>{const [a,b,c]=f.map(i=>g.V[i]),u=b.map((q,i)=>q-a[i]),w=c.map((q,i)=>q-a[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];return n[0]*a[0]+n[1]*a[1]+n[2]*a[2]<0?f.slice().reverse():f});
   const E=new Map();g.F.forEach((f,j)=>f.forEach((p,i)=>{const q=f[(i+1)%f.length],h=Math.min(p,q)+'_'+Math.max(p,q);E.has(h)?E.get(h)[2].push(j):E.set(h,[p,q,[j]])}));g.E=[...E.values()]}
  const n=v=>v.toFixed(1),rot=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],-(m[1]*v[0]+m[4]*v[1]+m[7]*v[2]),m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
- function draw(k,m){const g=G[k];let f='',b='',e='',v='';
+ function draw(k,m,ps){const g=G[k];let f='',b='',e='',v='';
   if(!g){/* 비정질: 고리 셋으로 만든 구 */const C=14;for(let a=0;a<3;a++){let p=null;for(let i=0;i<=28;i++){const t=i/28*Math.PI*2,q=[0,0,0];q[a]=Math.cos(t)*C;q[(a+1)%3]=Math.sin(t)*C;const s=rot(m,q);if(p){const d='M'+n(p[0])+' '+n(p[1])+'L'+n(s[0])+' '+n(s[1]);p[2]+s[2]>=0?e+=d:b+=d}p=s}}
    f='M'+C+' 0A'+C+' '+C+' 0 1 0 '+(-C)+' 0A'+C+' '+C+' 0 1 0 '+C+' 0Z'}
   else{const P=g.V.map(q=>rot(m,q)),fr=g.F.map(l=>{let s=0;for(let i=0;i<l.length;i++){const a=P[l[i]],c=P[l[(i+1)%l.length]];s+=a[0]*c[1]-c[0]*a[1]}return s<-1}),on=new Set();
    g.F.forEach((l,i)=>{if(fr[i])f+='M'+l.map(j=>n(P[j][0])+' '+n(P[j][1])).join('L')+'Z'});
    for(const [p,q,j] of g.E){const d='M'+n(P[p][0])+' '+n(P[p][1])+'L'+n(P[q][0])+' '+n(P[q][1]);if(j.some(i=>fr[i])){e+=d;on.add(p);on.add(q)}else b+=d}
    on.forEach(i=>v+='M'+n(P[i][0])+' '+n(P[i][1])+'h.01')}
-  pf.setAttribute('d',f);pb.setAttribute('d',b);pe.setAttribute('d',e);pv.setAttribute('d',v)}
+  const [a0,a1,a2,a3]=ps||[pf,pb,pe,pv];a0.setAttribute('d',f);a1.setAttribute('d',b);a2.setAttribute('d',e);a3.setAttribute('d',v)}
  let k0='',sig='',an=null;
+ /* b1285 목록 미리보기용: 시간 t(ms)에 맞춰 같은 탁·멈춤 박자로 */
+ window.LP_WIRE=(k,t,ps,still)=>{const L=ST[k]||ST.amo,c=DUR+HOLD,i=Math.floor(t/c),u=(t%c)/DUR,[A,d]=L[i%L.length],base=mm(ax(X,-64),ax(Z,24));draw(k,still?base:mm(base,ax(A,ease(u)*d)),ps)};
  /* b1283 모션그래픽: 결정의 회전 대칭 각도만큼 탁 돌고 멈춤 → 멈추면 늘 보석과 같은 방향. [축, 도] */
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],ST={cub:[[Z,90],[X,90],[Y,90]],hex:[[Z,60],[X,180],[Z,120]],tri:[[Z,120],[Y,180]],tet:[[Z,90],[X,180],[Z,90],[Y,180]],ort:[[Z,180],[X,180],[Y,180]],mon:[[Y,180]],amo:[[X,120],[Y,120],[Z,120]]};
  const DUR=880,HOLD=620;let si=0,t0=0,kick=false,xs='';const X1=document.getElementById('lpCurX'),X3=document.getElementById('lpCurX2');const gh=document.createElementNS('http://www.w3.org/2000/svg','path');gh.setAttribute('class','h');W.prepend(gh);
@@ -1478,6 +1484,15 @@ html.lpCurDg #lpCurD path{transform:scale(.7) rotate(45deg)}
 </script><style>
 #lpCurR svg{filter:drop-shadow(0 0 1.2px rgba(0,0,0,.75))}#lpCurH{text-shadow:0 0 3px rgba(0,0,0,.8)!important}
 #lpCurW .h{stroke-width:1.1;opacity:.35}
+#lpCurB{overflow:visible}#lpCurB::after{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lpC,#fff) 34%,transparent),transparent);opacity:0}
+#lpCurB.sc::after{animation:lpCurSw .55s cubic-bezier(.3,0,.2,1)}@keyframes lpCurSw{0%{left:-6%;opacity:0}25%{opacity:1}100%{left:72%;opacity:0}}
+#lpCurB.sc i{animation:lpCurIn .42s cubic-bezier(.2,1.7,.4,1) backwards}#lpCurB i:nth-child(1){--q:-11px,-8px}#lpCurB i:nth-child(2){--q:11px,-8px}#lpCurB i:nth-child(3){--q:-11px,8px}#lpCurB i:nth-child(4){--q:11px,8px}
+@keyframes lpCurIn{from{transform:translate(var(--q));opacity:0}}
+html.lpCur.lpCurOn:not(.lpNoCur) footer .controls button[data-tip]:hover::after{display:none!important}
+#lpCurL svg{display:none;width:34px;height:34px;overflow:visible;fill:none;stroke:var(--lpC,#fff);stroke-linejoin:round;stroke-linecap:round;flex:none}
+#lpCurL.gem{display:flex;align-items:center;gap:9px;padding:0 12px 0 6px;height:34px;border:0;background:none;backdrop-filter:none;font-size:10.5px;letter-spacing:.14em}#lpCurL.gem svg{display:block;animation:lpCurGi .45s cubic-bezier(.2,1.6,.4,1)}@keyframes lpCurGi{from{transform:scale(.2) rotate(-60deg);opacity:0}}
+#lpCurL.gem::before{content:'';position:absolute;left:-10px;top:50%;width:10px;border-top:1px solid var(--lpC,#fff);opacity:.6}
+#lpCurL .f{fill:var(--lpC,#fff);fill-opacity:.12;stroke:none}#lpCurL .b{stroke-width:.9;opacity:.35;stroke-dasharray:1.6 2.4}#lpCurL .e{stroke-width:1.5}#lpCurL .v{stroke-width:2.8}
 @keyframes lpCurStep3{0%{transform:rotate(0)}58%,100%{transform:rotate(120deg)}}@keyframes lpCurStep4{0%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
 #lpCurR .a{animation:lpCurStep3 1.5s cubic-bezier(.8,0,.15,1) infinite}#lpCurR.lock .a{animation-name:lpCurStep4}#lpCurR.drag .a{animation-duration:.75s}
 #lpCurX{stroke-width:1.5;stroke-linecap:round;opacity:.95}#lpCurX2{stroke-width:1;opacity:.35}
