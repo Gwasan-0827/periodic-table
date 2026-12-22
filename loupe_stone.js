@@ -1,0 +1,79 @@
+(function(){'use strict';
+function decode(s){if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(s).buffer;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
+const cs=a=>Math.cos(a*Math.PI/180),sn=a=>Math.sin(a*Math.PI/180);
+const X=a=>[1,0,0,0,cs(a),sn(a),0,-sn(a),cs(a)],Z=a=>[cs(a),sn(a),0,-sn(a),cs(a),0,0,0,1];
+function mul(a,b){const m=[];for(let c=0;c<9;c+=3)for(let j=0;j<3;j++)m.push(a[j]*b[c]+a[3+j]*b[c+1]+a[6+j]*b[c+2]);return m}
+function fit(m,p,D){D=D||7;let ex=0,ey=0,ext=1;for(let pass=0;pass<4;pass++){let l=9,b=9,h=-9,u=-9;
+ for(let k=0;k<p.length;k+=3){const x=p[k],y=p[k+1],z=p[k+2],d=D-m[2]*x-m[5]*y-m[8]*z,a=(x*m[0]+y*m[3]+z*m[6]-ex)/d,v=(x*m[1]+y*m[4]+z*m[7]-ey)/d;l=Math.min(l,a);h=Math.max(h,a);b=Math.min(b,v);u=Math.max(u,v)}
+ ex+=(h+l)*D/2;ey+=(u+b)*D/2;ext=Math.max(-l,h,-b,u)}return [ex,ey,ext]}
+// b1183: 돌릴 때 크기가 바뀌지 않게 — 크기(ext)는 모양의 처음 포즈(R0)에서 한 번만 재고, 중심은 바운딩 박스 가운데를 돌려서 씀
+const FC=new Map();
+function fit2(m,p,R0,D){let f=FC.get(p);if(!f){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let k=0;k<p.length;k+=3)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[k+j]);hi[j]=Math.max(hi[j],p[k+j])}
+ const c=lo.map((v,j)=>(v+hi[j])/2);f={c,e:fit(R0||m,p,D)[2]};FC.set(p,f)}
+ const c=f.c;return [m[0]*c[0]+m[3]*c[1]+m[6]*c[2],m[1]*c[0]+m[4]*c[1]+m[7]*c[2],f.e]}
+function prog(g,vs,fs){const P=g.createProgram();for(const [k,sc] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const sh=g.createShader(k);g.shaderSource(sh,sc);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(P,sh)}
+ g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));return P}
+function vaos(g,geom){const ab=g.getParameter(g.ARRAY_BUFFER_BINDING);const r=geom.map(m=>{const v=g.createVertexArray();g.bindVertexArray(v);for(const [t,b] of [[g.ARRAY_BUFFER,m.v],[g.ELEMENT_ARRAY_BUFFER,m.i]]){g.bindBuffer(t,g.createBuffer());g.bufferData(t,b,g.STATIC_DRAW)}for(let k=0;k<3;k++){g.enableVertexAttribArray(k);g.vertexAttribPointer(k,k===2?4:3,g.FLOAT,false,40,12*k)}return v});g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,ab);return r}
+function vaos2(g,geom){const ab=g.getParameter(g.ARRAY_BUFFER_BINDING);const r=geom.map(m=>{const v=g.createVertexArray();g.bindVertexArray(v);for(const [t,b] of [[g.ARRAY_BUFFER,m.v],[g.ELEMENT_ARRAY_BUFFER,m.i]]){g.bindBuffer(t,g.createBuffer());g.bufferData(t,b,g.STATIC_DRAW)}for(let k=0;k<2;k++){g.enableVertexAttribArray(k);g.vertexAttribPointer(k,3,g.FLOAT,false,24,12*k)}return v});g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,ab);return r}
+/* b1242: 모듈마다 자기 텍스처를 기억했다가 그릴 때 다시 묶음 — 전엔 나중에 불러온 모듈 텍스처가 4·5번 자리를 덮어써서 앞 모듈이 남의 조명·결을 썼음 */
+const TX=[];function tex(g,unit,w,h,f,ifmt,type,data,mip,wrapT){g.activeTexture(g.TEXTURE0+unit);const T=g.createTexture();TX.push([unit,T]);g.bindTexture(g.TEXTURE_2D,T);g.texImage2D(g.TEXTURE_2D,0,ifmt,w,h,0,f,type,data);if(mip){g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)}else{g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST)}if(wrapT)g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.activeTexture(g.TEXTURE0)}
+function begin(g,P,vao){const s={p:g.getParameter(g.CURRENT_PROGRAM),c:g.isEnabled(g.CULL_FACE)};g.useProgram(P);for(const [u,T] of TX){g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,T)}g.activeTexture(g.TEXTURE0);g.bindVertexArray(vao);g.enable(g.CULL_FACE);g.enable(g.DEPTH_TEST);return s}
+function end(g,s){g.bindVertexArray(null);g.useProgram(s.p);if(!s.c)g.disable(g.CULL_FACE)}
+/* 루페 돌 모듈 (b1295, 만우절) — 과산 「돌.」. 모델 파일 없이 전부 식으로 만든 그냥 돌. 확대하면 결이 계속 나옴(픽셀 크기에 맞춰 잔무늬를 더함) */
+const vertex=`#version 300 es
+layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec4 attrs;
+uniform mat3 model;uniform vec3 eye;uniform float zoom;uniform vec2 asp;out vec3 P0;out vec3 N0;out vec4 at;
+void main(){vec3 p=model*pos-eye;P0=pos;N0=normal;at=attrs;gl_Position=vec4(p.xy*zoom*asp,-1.38*p.z-8.5,-p.z);}`;
+const frag=`#version 300 es
+precision highp float;in vec3 P0;in vec3 N0;in vec4 at;out vec4 color;uniform mat3 model;uniform vec3 eye;uniform float ang,preset,uvOn,wire;
+float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fw;
+float bump(vec3 p){float s=0.,a=.5,f=5.;for(int i=0;i<9;i++){float k=1.-smoothstep(.18,.55,f*fw);if(k<=0.)break;float n=ns(p*f+float(i)*7.3);s+=a*k*(i<3?n:1.-abs(2.*n-1.));a*=.53;f*=2.13;}return s;}
+float grain(vec3 p,float f){return mix(.5,ns(p*f),1.-smoothstep(.3,.9,f*fw));}
+void main(){
+ if(wire>1.5){color=vec4(.74,.76,.8,1.);return;}
+ fw=length(fwidth(P0));vec3 N=normalize(N0);float cut=at.x;
+ if(wire>.5){color=vec4(vec3(.06,.063,.075),1.);return;}
+ float amp=mix(.085,.03,cut),e=max(.0025,fw*.8),b=bump(P0);vec3 G=vec3(bump(P0+vec3(e,0,0)),bump(P0+vec3(0,e,0)),bump(P0+vec3(0,0,e)))-b;G/=e;G-=N*dot(G,N);
+ float gl=length(G);G*=min(1.,14./max(gl,1e-4));vec3 No=normalize(N-G*amp),n=normalize(model*No),n0=normalize(model*N);
+ vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));
+ vec3 W=P0+.011*(vec3(ns(P0*41.),ns(P0*41.+5.),ns(P0*41.+9.))-.5)+.004*(vec3(ns(P0*130.),ns(P0*130.+5.),ns(P0*130.+9.))-.5);float mot=ns(P0*2.3+4.),g1=grain(W+3.,34.),g2=grain(W+9.,47.),g3=.6*grain(W+21.,95.)+.25*grain(W+2.,230.)+.15*grain(P0+7.,610.);
+ vec3 al=mix(vec3(.115,.113,.112),vec3(.205,.198,.188),mot);al*=.78+.44*g3;
+ al=mix(al,vec3(.42,.40,.37),smoothstep(.66,.74,g1)*.6);al=mix(al,vec3(.022,.022,.025),smoothstep(.68,.74,g2)*.85);
+ al=mix(al,al*vec3(1.12,.97,.8),smoothstep(.5,.8,ns(P0*3.7+30.))*.6*(1.-cut));al*=mix(1.,.55+.75*smoothstep(.22,.62,b),1.-.6*cut);
+ al=mix(al,al*1.35+vec3(.012),cut);
+ float wet=0.,moss=0.;if(preset>.5&&preset<1.5)al*=.42;else if(preset>1.5&&preset<2.5){wet=1.;al=pow(al,vec3(1.18))*.62*vec3(.94,1.,1.05);}
+ else if(preset>2.5){moss=smoothstep(.42,.62,.5*N.y+.34*ns(P0*3.1+11.)+.28*ns(P0*9.+2.)+.16*grain(P0,60.))*(1.-cut);
+  vec3 mc=mix(vec3(.016,.036,.006),vec3(.105,.155,.028),grain(P0+5.,70.)*.6+grain(P0+1.,150.)*.5);al=mix(al,mc,moss);n=normalize(mix(n,n0+.7*(vec3(grain(P0,120.),grain(P0+3.,120.),grain(P0+6.,120.))-.5),moss*.8));}
+ float nl=dot(n,L),wrap=mix(.06,.34,moss),d=max(0.,(nl+wrap)/(1.+wrap))*smoothstep(-.12,.3,dot(n0,L)+.1);
+ vec3 amb=mix(vec3(.10,.095,.10),vec3(.30,.32,.36),n.y*.5+.5)*(.55+.6*smoothstep(.2,.6,b));
+ vec3 c=al*(amb+vec3(1.,.955,.87)*2.7*d+vec3(.35,.42,.55)*.35*max(0.,dot(n,normalize(vec3(-L.x,-L.y*.3,.25)))));
+ vec3 Hh=normalize(L+V);float nh=max(0.,dot(n,Hh)),fr=pow(1.-max(0.,dot(n,V)),5.);
+ c+=vec3(.035)*pow(nh,14.)*step(0.,nl)*(1.-moss);
+ if(cut>.5)c+=vec3(1.)*smoothstep(.86,.95,grain(P0+41.,120.))*pow(nh,6.)*.5*d;
+ if(wet>.5){vec3 nw=normalize(mix(n,n0,.55)),r=reflect(-V,nw);float w=max(0.,dot(nw,Hh));c+=vec3(1.,.98,.95)*(pow(w,120.)*1.7+pow(w,28.)*.28)+vec3(.55,.62,.72)*(.04+.6*pow(1.-max(0.,dot(nw,V)),4.))*smoothstep(-.1,.7,r.y);}
+ c+=vec3(.5,.55,.65)*fr*.10*(1.-moss);
+ if(uvOn>.5)c=al*vec3(.10,.06,.26)*(.25+1.2*d);
+ c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`;
+/* 모양: 잘게 나눈 정이십면체 → 납작하게 → 여기저기 깨진 면 → 울퉁불퉁 */
+const H=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)},NS=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),w=s(z-k),l=(a,b,t)=>a+(b-a)*t;
+ return l(l(l(H(i,j,k),H(i+1,j,k),u),l(H(i,j+1,k),H(i+1,j+1,k),u),v),l(l(H(i,j,k+1),H(i+1,j,k+1),u),l(H(i,j+1,k+1),H(i+1,j+1,k+1),u),v),w)};
+function ico(n){const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(q=>q/l)}),F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ for(let s=0;s<n;s++){const M=new Map(),m=(a,b)=>{const k=a<b?a*65536+b:b*65536+a;let q=M.get(k);if(q===undefined){const v=V[a].map((p,i)=>p+V[b][i]),l=Math.hypot(...v);q=V.length;V.push(v.map(p=>p/l));M.set(k,q)}return q},G=[];for(const [a,b,c] of F){const x=m(a,b),y=m(b,c),z=m(c,a);G.push([a,x,z],[b,y,x],[c,z,y],[x,y,z])}F=G}return [V,F]}
+const CH=[];for(let i=0;i<17;i++){const y=1-2*(i+.5)/17,r=Math.sqrt(1-y*y),a=i*2.39996+.7;CH.push([Math.cos(a)*r,y,Math.sin(a)*r,.74+.2*H(i,3,8)])}
+const CP=(()=>{const v=[.34,.16,.93],l=Math.hypot(...v);return v.map(q=>q/l)})(),CD=.16;
+function shape(d,cut){let p=[d[0]*1.06,d[1]*1.02,d[2]*1.03];for(const c of CH){const s=p[0]*c[0]+p[1]*c[1]+p[2]*c[2]-c[3];if(s>-.04){const k=s>.05?s*.86:Math.pow((s+.04)/.09,2)*.043;p=p.map((q,j)=>q-c[j]*k)}}
+ p=[p[0]*1.22,p[1]*.84,p[2]*.98];let h=0,a=.085,f=1.7;for(let i=0;i<4;i++){h+=a*(NS(p[0]*f+i*5,p[1]*f+9,p[2]*f+2)-.5)*2;a*=.5;f*=2.1}p=p.map((q,j)=>q+d[j]*h);let c=0;
+ if(cut){const s=p[0]*CP[0]+p[1]*CP[1]+p[2]*CP[2]-CD-.05*(NS(p[0]*2.4,p[1]*2.4,7)-.5);if(s>0){p=p.map((q,j)=>q-CP[j]*s);c=1}}return [p,c]}
+function mesh(n,cut){const [V,F]=ico(n),S=V.map(d=>shape(d,cut)),N=V.map(()=>[0,0,0]);for(const [a,b,c] of F){const A=S[a][0],B=S[b][0],C=S[c][0],u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const k of [a,b,c])for(let j=0;j<3;j++)N[k][j]+=q[j]}
+ const o=new Float32Array(V.length*10);S.forEach(([p,c],i)=>{const l=Math.hypot(...N[i])||1;o.set([...p,N[i][0]/l,N[i][1]/l,N[i][2]/l,c,0,0,0],i*10)});return {v:o,i:new Uint16Array(F.flat()),pts:S.flatMap(q=>q[0]),F}}
+window.LP_STN=function(g){
+ const P=prog(g,vertex,frag),loc=Object.fromEntries(['model','eye','zoom','asp','ang','preset','uvOn','wire'].map(k=>[k,g.getUniformLocation(P,k)])),geom=[mesh(6,0),mesh(6,1)],low=[mesh(3,0),mesh(3,1)];
+ for(const m of low){const E=new Set(),L=[];for(const f of m.F)for(let j=0;j<3;j++){const a=f[j],b=f[(j+1)%3],k=Math.min(a,b)+'_'+Math.max(a,b);if(!E.has(k)){E.add(k);L.push(a,b)}}m.li=new Uint16Array(L)}
+ const V=vaos(g,geom),W=vaos(g,low),WL=vaos(g,low.map(m=>({v:m.v,i:m.li}))),lim=geom.map(m=>{const o=[];for(let i=0;i<m.pts.length;i+=21)o.push(m.pts[i],m.pts[i+1],m.pts[i+2]);return o});
+ return {draw(o){const id=o.id,m=o.R,[ex,ey,ext]=fit2(m,lim[id],o.R0),s=begin(g,P,o.wire?W[id]:V[id]);
+  g.uniformMatrix3fv(loc.model,false,m);g.uniform3fv(loc.eye,[ex,ey,7]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1f(loc.ang,o.angle);g.uniform1f(loc.preset,o.preset||0);g.uniform1f(loc.uvOn,o.uv?1:0);g.uniform1f(loc.wire,o.wire?1:0);
+  if(o.wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1);g.drawElements(g.TRIANGLES,low[id].i.length,g.UNSIGNED_SHORT,0);g.disable(g.POLYGON_OFFSET_FILL);g.bindVertexArray(WL[id]);g.uniform1f(loc.wire,2);g.drawElements(g.LINES,low[id].li.length,g.UNSIGNED_SHORT,0)}
+  else g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);end(g,s)}}};
+})();
