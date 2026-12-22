@@ -1343,6 +1343,16 @@ function build(C,n){F=[];const pl=[];for(let i=0;i<n;i++){const a=C[4*i],b=C[4*i
  for(const f of F){f.E=[];const P=f.P,n=P.length;for(let i=0;i<n;i+=3){const j=(i+3)%n,m=[0,1,2].map(k=>(P[i+k]+P[j+k])/2);if(Math.hypot(P[i]-P[j],P[i+1]-P[j+1],P[i+2]-P[j+2])<1e-5)continue;
    for(const g of F)if(g!==f&&Math.abs(g.p[0]*m[0]+g.p[1]*m[1]+g.p[2]*m[2]-g.p[3])<2e-5&&!f.E.includes(g.p)){f.E.push(g.p);break}}}}
 const fres=(a,b,r)=>{const s=(a*r-b)/(a*r+b),p=(a-b*r)/(a+b*r);return .5*(s*s+p*p)};
+const mkc=()=>{const c=document.createElement('canvas');return [c,c.getContext('2d')]},T1=mkc(),T2=mkc(),T3=mkc(),T4=mkc();
+function soft(W,H,fast){const fit=(t,w,h)=>{if(t[0].width!==w||t[0].height!==h){t[0].width=w;t[0].height=h}else{t[1].globalCompositeOperation='source-over';t[1].globalAlpha=1;t[1].clearRect(0,0,w,h)}};
+ const w=Math.round(W*.7),h=Math.round(H*.7);fit(T1,w,h);T1[1].drawImage(cv,0,0,w,h);let a=T1,b=T2,i=0;
+ for(const k of [.012,.024,.048,.095,.18,.26]){if(i++===3){fit(T4,w,h);T4[1].drawImage(a[0],0,0)}fit(b,w,h);const q=b[1];q.globalCompositeOperation='lighter';q.globalAlpha=.53;q.drawImage(a[0],0,0);const s=1+k;q.drawImage(a[0],w/2*(1-s),h/2*(1-s),w*s,h*s);const t=a;a=b;b=t}
+ const gw=Math.max(2,Math.round(w/14)),gh=Math.max(2,Math.round(h/14));fit(T3,gw,gh);T3[1].drawImage(a[0],0,0,gw,gh);
+ x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.imageSmoothingQuality='high';x.globalCompositeOperation='lighter';
+ /* 자동 노출: 어두운 가넷은 올리고 다이아 · 토파즈는 내림 */
+ let m=0;try{const d=T3[1].getImageData(0,0,gw,gh).data,v=[];for(let i=0;i<d.length;i+=4)v.push(Math.max(d[i],d[i+1],d[i+2])*d[i+3]/65025);v.sort((p,q)=>q-p);const n=Math.max(1,Math.round(v.length*.12));for(let i=0;i<n;i++)m+=v[i]/n}catch(e){m=.3}
+ const G=Math.max(.35,Math.min(2.6,.5/Math.max(.02,m))),put=(c,g)=>{while(g>.01){x.globalAlpha=Math.min(1,g);x.drawImage(c,0,0,W,H);g-=1}};
+ put(T4[0],G*.75);put(a[0],G*.8);put(T3[0],G*.3);x.globalAlpha=1;window.LP_CAUG=[m,G]}
 let cost=0,skip=0,sig='',tm=0;
 window.LP_CAUF=function(o){
  const ok=!!o&&!o.metal&&!!DSP[o.st]&&o.np>5;if(B.hidden===ok){B.hidden=!ok;document.documentElement.classList.toggle('lpHasC',ok)}
@@ -1361,12 +1371,12 @@ function paint(o,fast){const t0=performance.now();
  const back=v=>[R[0]*v[0]+R[1]*v[1]+R[2]*v[2],R[3]*v[0]+R[4]*v[1]+R[5]*v[2],R[6]*v[0]+R[7]*v[1]+R[8]*v[2]];
  const L=back(Lc),n=back(N),u=back(U),v=back(V);let h=9,hc=-9;for(const f of F)for(let i=0;i<f.P.length;i+=3){const t=n[0]*f.P[i]+n[1]*f.P[i+1]+n[2]*f.P[i+2];h=Math.min(h,t);hc=Math.max(hc,t)}h-=.12;hc+=.25;/* 위로 나간 빛은 위쪽 판에 맺힌 무늬를 바닥에 겹쳐 그림 */
  const cz=o.CZ,hN=h-n[2]*cz,A=o.abs,sx=o.zoom*o.asp[0]*W/2,sy=o.zoom*o.asp[1]*H/2;
- const D=DSP[o.st],S=SP[fast?3:7],TH=fast?.006:.0022,MAXD=fast?5:7,GAIN=9;let cnt=0;
+ const D=2.2*DSP[o.st],/* 무지개가 보이게 2.2배 과장 */S=SP[fast?3:7],TH=fast?.006:.0022,MAXD=fast?5:7,GAIN=5;let cnt=0;
  x.globalCompositeOperation='lighter';
  const land=(P,d,pw,rgb)=>{const dn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];if(Math.abs(dn)<.09)return;const hh=dn<0?h:hc;let Q=[];
   for(let i=0;i<P.length;i+=3){const t=(hh-(P[i]*n[0]+P[i+1]*n[1]+P[i+2]*n[2]))/dn,X=P[i]+d[0]*t,Y=P[i+1]+d[1]*t,Z=P[i+2]+d[2]*t-cz;Q.push(X*u[0]+Y*u[1]+Z*u[2],X*v[0]+Y*v[1]+Z*v[2],0)}
   const ar=area(Q);if(ar<1e-7)return;const E=pw/ar*GAIN;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){Q=clip(Q,a,b,0,4.4);if(Q.length<9)return}
-  let K=1.15*(1-Math.exp(-Math.pow(E*.75,.72))),r=rgb[0]*K,g=rgb[1]*K,b=rgb[2]*K;const m=Math.max(r,g,b);if(m<.006)return;const al=Math.min(1,m);/* 밝기 압축은 파장마다 똑같이 — 겹치면 흰색 */r/=m;g/=m;b/=m;
+  let K=.8*(1-Math.exp(-Math.pow(E*.75,.72))),r=rgb[0]*K,g=rgb[1]*K,b=rgb[2]*K;const m=Math.max(r,g,b);if(m<.006)return;const al=Math.min(1,m);/* 밝기 압축은 파장마다 똑같이 — 겹치면 흰색 */r/=m;g/=m;b/=m;
   x.fillStyle='rgba('+(255*r|0)+','+(255*g|0)+','+(255*b|0)+','+al.toFixed(3)+')';x.beginPath();
   for(let i=0;i<Q.length;i+=3){const a=Q[i],c=Q[i+1],X=N[0]*hN+U[0]*a+V[0]*c,Y=N[1]*hN+U[1]*a+V[1]*c,Z=N[2]*hN+U[2]*a+V[2]*c,k=1/Math.max(.6,o.dist-Z);const px=W/2+X*k*sx,py=H/2-Y*k*sy;i?x.lineTo(px,py):x.moveTo(px,py)}
   x.fill();cnt++};
@@ -1378,9 +1388,10 @@ function paint(o,fast){const t0=performance.now();
     if(k>1e-5){const ct=Math.sqrt(k);fr=fres(dn,ct,eta);const c=ct-eta*dn,O=[eta*d[0]+c*p[0],eta*d[1]+c*p[1],eta*d[2]+c*p[2]];land(Q,O,w*(1-fr),[col[0]*Math.exp(-A[0]*l2),col[1]*Math.exp(-A[1]*l2),col[2]*Math.exp(-A[2]*l2)])}
     if(dep<MAXD&&w*fr>TH)walk(Q,[d[0]-2*dn*p[0],d[1]-2*dn*p[1],d[2]-2*dn*p[2]],pw*fr,f,l2,dep+1)}};
   for(const f of F){const p=f.p,c=-(p[0]*L[0]+p[1]*L[1]+p[2]*L[2]);if(c<.02)continue;const ct=Math.sqrt(1-(1-c*c)/(eta*eta)),fr=fres(c,ct,1/eta),k=c/eta-ct,d=[L[0]/eta+k*p[0],L[1]/eta+k*p[1],L[2]/eta+k*p[2]];
-   land(f.P,[L[0]+2*c*p[0],L[1]+2*c*p[1],L[2]+2*c*p[2]],area(f.P)*c*fr*.12,col);
+   /* 겉면 반사는 뺌 (b1277): 회색 조각 · 점선 고리가 유리 파편처럼 보였음 */
    walk(f.P,d,(1-fr)*c/ct,f,0,0)}}
- /* 가장자리로 갈수록 사라지게 */
+ /* b1277 조각 → 빛줄기: 보석 가운데서 바깥으로 늘여 겹치고(1→2→4…배), 넓게 번진 빛을 더함 */
+ soft(W,H,fast);
  x.globalCompositeOperation='destination-in';const G=x.createRadialGradient(W/2,H/2,0,W/2,H/2,o.S*q*1.02);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(.5,'rgba(0,0,0,.9)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
  const G2=x.createLinearGradient(0,H*.68,0,H);G2.addColorStop(0,'rgba(0,0,0,1)');G2.addColorStop(.35,'rgba(0,0,0,.42)');G2.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=G2;x.fillRect(0,0,W,H);/* 버튼 뒤는 은은하게 */x.globalCompositeOperation='source-over';
  const ms=performance.now()-t0;if(fast)cost=cost*.7+ms*.3;window.LP_CAUS=[cnt,ms,F.length]};
