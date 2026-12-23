@@ -2795,16 +2795,25 @@ main.lp-bi #gName{background-image:linear-gradient(100deg,#fff 0%,color-mix(in s
  (function f(){requestAnimationFrame(f);if(!M.classList.contains('lp-bi')||!window.LP_GET)return;let R;try{R=LP_GET().R}catch(e){return}
   const x=R[3],y=R[4];if(B.dataset.m==='1'&&Math.hypot(x,y)>.22){let d=Math.atan2(x,y)-a;d=Math.atan2(Math.sin(d),Math.cos(d));a+=Math.abs(d)<.002?d:d*.14}
   const t='rotate('+a.toFixed(3)+'rad)';if(t!==last){last=t;I.style.transform=t}})()})();
-</script><div id="lpLens" aria-hidden="true"><div class="w"><canvas width="8" height="8"></canvas><i></i><svg viewBox="-50 -50 100 100"><circle r="49"/><path d="M0-49V-45M0 49V45M-49 0H-45M49 0H45M-2.5 0H-1M1 0H2.5M0-2.5V-1M0 1V2.5"/></svg></div><b></b></div><style>
+</script><div id="lpLens" aria-hidden="true"><div class="bz"></div><div class="w"><canvas width="8" height="8"></canvas><i></i><svg viewBox="-50 -50 100 100"><path class="rt"/><path class="gl" d="M-42.500-16A45.400 45.400 0 0 1-12-43.800Q-31-33-42.500-16Z"/><path class="gl g2" d="M43.500 13A45.400 45.400 0 0 1 26 37.200Q37 27 43.500 13Z"/><g class="ir"><path class="if" fill-rule="evenodd"/><path class="ib"/></g></svg></div><svg class="dl" viewBox="-70 -70 140 140"><g class="rg"></g><circle class="o" r="50"/><circle class="o" r="60"/><circle class="ar" r="61.800" pathLength="360" stroke-dasharray="0 360" transform="rotate(-90)"/><path class="ix" d="M0-59.300 2.900-65.400H-2.900Z"/><path class="cr" d="M0-67.500V-71M0 66V70M-66 0H-70M66 0H70"/><g class="lt"><path d="M64-2 66 0 64 2 62 0Z"/></g><path class="ld" d="M44.500 44.500L52 52H59"/></svg><b><u></u><s></s></b></div><style>
+/* 확대경 리워크 (b1331): 커서(b1329)와 한 세트. 금속 테 + 배율에 따라 도는 숫자 눈금 + 조리개로 열림. 단위는 안쪽 반지름 = 50 */
 #lpLens{position:fixed;left:0;top:0;width:var(--s,230px);height:var(--s,230px);pointer-events:none;z-index:9000;visibility:hidden;transition:visibility 0s .22s}
 #lpLens.on{visibility:visible;transition-delay:0s}
-#lpLens .w{position:absolute;inset:0;border-radius:50%;overflow:hidden;transform:scale(.18);opacity:0;transition:transform .2s ease-in,opacity .18s;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--lpC,#fff) 85%,transparent),0 0 0 7px rgba(18,16,24,.72),0 0 0 8.5px color-mix(in srgb,var(--lpC,#fff) 38%,transparent),0 22px 60px rgba(0,0,0,.6)}
-#lpLens.on .w{transform:none;opacity:1;transition:transform .38s cubic-bezier(.2,1.5,.35,1),opacity .12s}
+#lpLens .w,#lpLens .bz,#lpLens .dl{position:absolute;inset:0;border-radius:50%;transform:scale(.5);opacity:0;transition:transform .2s ease-in,opacity .18s}
+#lpLens.on .w,#lpLens.on .bz,#lpLens.on .dl{transform:none;opacity:1;transition:transform .42s cubic-bezier(.2,1.45,.35,1),opacity .12s}
+#lpLens .w{overflow:hidden}
+#lpLens .bz{inset:-10%;background:radial-gradient(circle,transparent 58%,rgba(0,0,0,.45) 59.500%,transparent 63%,transparent 66%,rgba(255,255,255,.1) 69.500%,rgba(0,0,0,.35) 70.700%),conic-gradient(from 200deg,#26232c,#121017,#3b3743,#17151c,#2c2933,#100e14,#35313c,#1a181f,#26232c);box-shadow:0 0 0 1px rgba(0,0,0,.55),0 20px 54px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.4)}
 #lpLens canvas{width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0;display:block}
-#lpLens i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.13),transparent 34%);box-shadow:inset 0 0 26px rgba(0,0,0,.5),inset 0 2px 5px rgba(255,255,255,.22)}
-#lpLens svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--lpC,#fff);stroke-width:.6;opacity:.75}#lpLens svg circle{opacity:.5}
-#lpLens b{position:absolute;left:50%;top:calc(100% + 17px);transform:translateX(-50%);font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;white-space:pre;color:var(--lpC,#fff);text-shadow:0 0 4px #000,0 0 2px #000;opacity:0;transition:opacity .2s}#lpLens.on b{opacity:1}
-html.lpLz #lpCurR,html.lpLz #lpCurD,html.lpLz #lpCurH,html.lpLz #lpCur .g{opacity:0!important}
+#lpLens i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 26px rgba(0,0,0,.55),inset 3px 0 7px rgba(255,70,90,.16),inset -3px 0 7px rgba(70,150,255,.18),inset 0 0 3px 1px rgba(0,0,0,.7)}
+#lpLens svg{position:absolute;fill:none;stroke:color-mix(in srgb,var(--lpC,#fff) 75%,#fff);overflow:visible}#lpLens .w svg{inset:0;width:100%;height:100%}#lpLens .dl{inset:-20%;width:140%;height:140%}
+#lpLens .rt{stroke-width:.5;opacity:.75;filter:drop-shadow(0 0 .8px rgba(0,0,0,.9))}#lpLens .gl{fill:#fff;fill-opacity:.075;stroke:none}#lpLens .g2{fill-opacity:.045}
+#lpLens .ir{opacity:0}#lpLens .if{fill:#0c0a11;stroke:none}#lpLens .ib{stroke-width:.7}
+#lpLens .o{stroke-width:.7;opacity:.75}#lpLens .rg .s{stroke-width:.4;opacity:.5}#lpLens .rg .l{stroke-width:.7;opacity:.95}#lpLens .rg text{fill:color-mix(in srgb,var(--lpC,#fff) 40%,#fff);stroke:none;font:700 4.500px ui-monospace,Menlo,Consolas,monospace;text-anchor:middle;opacity:.62;transition:opacity .2s}#lpLens .rg text.now{opacity:1}
+#lpLens .ar{stroke-width:1.300}#lpLens .ix{fill:var(--lpC,#fff);stroke:#0c0a11;stroke-width:.5}#lpLens .cr{stroke-width:.7;opacity:.6}#lpLens .lt path{fill:var(--lpC,#fff);stroke:none}#lpLens .ld{stroke-width:.5;opacity:.75}
+#lpLens b{position:absolute;left:calc(50% + var(--s,230px)*.61);top:calc(50% + var(--s,230px)*.52 - 7px);font:600 10.5px/1.45 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;white-space:pre;color:color-mix(in srgb,var(--lpC,#fff) 42%,#fff);text-shadow:0 1px 3px rgba(4,6,14,.9),0 0 7px rgba(4,6,14,.6);opacity:0;transition:opacity .2s}#lpLens.on b{opacity:1}#lpLens b u,#lpLens b s{display:block;text-decoration:none}#lpLens b s{opacity:.8}
+#lpLens.fl b{left:auto;right:calc(50% + var(--s,230px)*.61);text-align:right}#lpLens.up b{top:calc(50% - var(--s,230px)*.52 - 8px)}
+#lpLens.tc b{left:50%;right:auto;top:calc(100% + var(--s,230px)*.13 + 4px);transform:translateX(-50%);text-align:center}#lpLens.tc .ld{display:none}
+html.lpLz #lpCurL,html.lpLz #lpCurB,html.lpLz #lpCurR,html.lpLz #lpCurD,html.lpLz #lpCurH,html.lpLz #lpCur .g{opacity:0!important}
 html.lpLz #stone{cursor:none!important}#stone{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (max-width:720px),(max-aspect-ratio:4/5),(hover:none){#lpLensB{display:none!important}}
 @media (min-width:721px) and (max-width:1500px){footer .controls .lpLab{display:none!important}footer .range #light{width:104px!important}}
@@ -2815,17 +2824,28 @@ html.lpLz #stone{cursor:none!important}#stone{-webkit-touch-callout:none;-webkit
 const can=document.getElementById('stone'),L=document.getElementById('lpLens'),B=document.getElementById('lpLensB'),H=document.documentElement;if(!can||!L)return;
 const cv=L.querySelector('canvas'),x=cv.getContext('2d'),lab=L.querySelector('b'),EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();
 let on=false,hold=false,K=3,Kt=3,px=-1,py=-1,mx=-999,my=-999,touch=false,vis=false,dirty=false,tm=0,sx=0,sy=0,pid=null,raf=0;
-const size=()=>touch?Math.min(190,innerWidth*.46):innerWidth>=1800&&innerHeight>=1000?300:230;
-const show=v=>{if(v!==vis){vis=v;L.classList.toggle('on',v);H.classList.toggle('lpLz',v)}};
+const size=()=>touch?Math.min(180,innerWidth*.44):innerWidth>=1800&&innerHeight>=1000?300:230;
+const show=v=>{if(v!==vis){vis=v;L.classList.toggle('on',v);H.classList.toggle('lpLz',v);if(v){L.classList.toggle('tc',touch);iris()}}};
 function place(){const r=can.getBoundingClientRect(),S=size();px=mx-r.left;py=my-r.top;let cx=mx,cy=my;
- if(touch){cy=my-S*.5-54;if(cy<S/2+8){cy=S/2+8;cx=mx+(mx>innerWidth/2?-1:1)*(S*.5+54)}cx=Math.max(S/2+8,Math.min(innerWidth-S/2-8,cx))}
- L.style.setProperty('--s',S+'px');L.style.transform='translate('+(cx-S/2).toFixed(1)+'px,'+(cy-S/2).toFixed(1)+'px)'}
+ if(touch){const B=S*.66+4;cy=my-B-52;if(cy<B){cy=B;cx=mx+(mx>innerWidth/2?-1:1)*(B+44)}cx=Math.max(B,Math.min(innerWidth-B,cx))}
+ L.style.setProperty('--s',S+'px');L.style.transform='translate('+(cx-S/2).toFixed(1)+'px,'+(cy-S/2).toFixed(1)+'px)';flip()}
 function paint(){dirty=false;if(!vis||!window.LP_LZR)return;const S=size(),r=can.getBoundingClientRect(),z=S*Math.min(2,Math.max(1,devicePixelRatio||1))*(window.LP_QK&&LP_QK<1?LP_QK:1);
  let q;try{q=LP_LZR(px,py,K,S,z,(D,W,Hh)=>{if(cv.width!==D){cv.width=cv.height=D}
   const M=getComputedStyle(document.querySelector('main'));x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=M.getPropertyValue('--lpB').trim()||'#17161d';x.fillRect(0,0,D,D);
   const c=document.getElementById('lpCau');if(c&&!c.hidden&&c.width>2){const k=D*K/S;x.save();x.globalCompositeOperation='lighter';x.drawImage(c,D/2-px*k,D/2-py*k,r.width*k,r.height*k);x.restore()}
   const kk=D*K/S;window.LP_SNL&&LP_SNL(x,D,px+r.left,py+r.top,kk,true);x.drawImage(can,0,Hh-D,D,D,0,0,D,D);window.LP_SNL&&LP_SNL(x,D,px+r.left,py+r.top,kk,false)})}catch(e){console.error(e);stop();on=false;sync();return}
- const n=K>=9.95?10:K;lab.textContent='×'+(n===10?'10':n.toFixed(1))+(window.LP_SNIN&&!touch&&LP_SNIN(mx,my)?(EN?'  ICE · HEXAGONAL':'  얼음 · 육방정계'):n===10?(document.querySelector('main').dataset.st==='stone'?(EN?'  A BIGGER ROCK':'  더 큰 돌'):EN?'  LOUPE GRADE':'  감정용 배율'):'')}
+ const n=K>=9.95?10:K,rk=document.querySelector('main').dataset.st==='stone',sn=window.LP_SNIN&&!touch&&LP_SNIN(mx,my),ix=((document.getElementById('gN')||{}).textContent||'').match(/^\s*([1-3]\.\d+)/),X='×'+(n===10?'10':n.toFixed(1)),w=(a,b,c)=>EN?a:window.LP_JA?c:b;
+ const u=sn?'ICE CRYSTAL':n===10?(rk?'A BIGGER ROCK':'LOUPE GRADE'):rk?'STILL A ROCK':'MAGNIFYING',s=sn?w('HEXAGONAL','얼음 · 육방정계','氷 · 六方晶系')+' · '+X:n===10?w(rk?';;':'10×',rk?'더 큰 돌':'감정용 배율',rk?'もっと大きい石':'鑑定用の倍率')+(EN?'':' · '+X):rk?w('',"확대해도 돌;;",'拡大しても石;;')+(EN?'':' · ')+X:(EN?'':w('','확대 중','拡大中')+' · ')+X+(ix?' · n '+ix[1]:'');
+ if(U.textContent!==u||V.textContent!==s){U.textContent=u;V.textContent=s;lw=lab.offsetWidth;flip()}dial()}
+/* 눈금판: 배율은 로그 눈금으로 250도에 펼침. 지금 배율이 늘 위쪽 바늘에 옴 */
+const U=lab.querySelector('u'),V=lab.querySelector('s'),RG=L.querySelector('.rg'),AR=L.querySelector('.ar'),RT=L.querySelector('.rt'),LT=L.querySelector('.lt'),IR=L.querySelector('.ir'),LD=L.querySelector('.ld'),AN=k=>Math.log(k/2)/Math.log(5)*250;let lw=0,shown='',lt0=null,NT=[];
+(()=>{let s='',l='',h='';const P=(r,a)=>{a=(a-90)*Math.PI/180;return (Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2)};for(let i=10;i<=50;i++){const k=i/5;if(k>5&&i*2%5!==0&&i%5!==0)continue;const a=AN(k),b=i%5===0;if(b)l+='M'+P(50.6,a)+'L'+P(53,a);else s+='M'+P(50.6,a)+'L'+P(52.1,a)}
+ for(const k of [2,3,4,5,6,8,10])h+='<text data-k="'+k+'" y="-54.3" transform="rotate('+AN(k).toFixed(1)+')">'+k+'</text>';/* 눈금이 없는 빈 곳 */h+='<text y="-54.3" transform="rotate(305)" style="font-size:3.4px;letter-spacing:.3px;opacity:.4">LOUPE</text>';RG.innerHTML='<path class="s" d="'+s+'"/><path class="l" d="'+l+'"/>'+h;NT=[...RG.querySelectorAll('[data-k]')]})();
+function dial(){const k=K.toFixed(2);if(k!==shown){shown=k;const a=AN(Math.max(2,Math.min(10,K)));RG.setAttribute('transform','rotate('+(-a).toFixed(1)+')');AR.setAttribute('stroke-dasharray',a.toFixed(1)+' 360');NT.forEach(t=>t.classList.toggle('now',Math.abs(+t.dataset.k-K)<.26));
+  /* 십자 눈금 간격도 배율만큼 벌어짐 */let d='M-2.6 0H-1M1 0H2.6M0-2.6V-1M0 1V2.6';const g=K*1.9;for(let i=1;i*g<47;i++){const q=(i*g).toFixed(1),z=i%5===0?1.9:1;d+='M'+q+'-'+z+'V'+z+'M-'+q+'-'+z+'V'+z+'M-'+z+' '+q+'H'+z+'M-'+z+'-'+q+'H'+z}RT.setAttribute('d',d)}
+ let a=null;try{a=LP_GET().angle}catch(e){}if(a!==null&&a!==lt0){lt0=a;LT.setAttribute('transform','rotate('+(-(a+100)).toFixed(1)+')')}}
+function flip(){if(touch)return;const S=size(),f=mx+S*.61+lw+8>innerWidth,u=my+S*.52+30>innerHeight;L.classList.toggle('fl',f);L.classList.toggle('up',u);LD.setAttribute('transform','scale('+(f?-1:1)+' '+(u?-1:1)+')')}
+/* 열릴 때 조리개가 벌어짐 */let i0=0;function iris(){i0=performance.now();if(!window.LP_IRIS||H.classList.contains('lpRM')){IR.style.opacity=0;return}const [a,b]=IR.children;(function f(){const u=Math.min(1,(performance.now()-i0)/460),e=1-Math.pow(1-u,2.6),q=LP_IRIS(1.5+e*57,50);a.setAttribute('d',q[0]);b.setAttribute('d',q[1]);IR.style.opacity=u<1?1:0;if(u<1&&vis)requestAnimationFrame(f);else IR.style.opacity=0})()}
 function loop(){raf=0;if(!vis)return;if(Math.abs(Kt-K)>.004){K+=(Kt-K)*.25;dirty=true}else if(K!==Kt){K=Kt;dirty=true}if(dirty)paint();raf=requestAnimationFrame(loop)}
 const go=()=>{dirty=true;if(!raf)raf=requestAnimationFrame(loop)};
 /* 보석이 돌거나 바뀌어서 큰 화면을 새로 그렸을 때 */window.LP_LZF=()=>{if(vis)paint()};
@@ -2977,15 +2997,16 @@ setInterval(tick,70);window.LP_STAT=()=>cur})();
 #lpCurG .tk,#lpCurG .o{opacity:.3;transition:opacity .3s}#lpCurR.lock #lpCurG .tk{opacity:.72}#lpCurR.drag #lpCurG .tk{opacity:1}#lpCurG .s{stroke-width:.8}#lpCurG .l{stroke-width:1.3}#lpCurG .o{stroke-width:.7;opacity:.18}
 #lpCurG .ar{stroke-width:2.1;opacity:.5;transition:opacity .3s}#lpCurR.lock #lpCurG .ar{opacity:.95}#lpCurG[data-k=rot] .ar,#lpCurG[data-k=foc] .ar,#lpCurG[data-k=load] .ar,#lpCurG[data-k=frz] .ar,#lpCurG[data-k=cap] .ar{opacity:1;stroke-width:2.6}
 #lpCurG .ld{stroke-width:1;opacity:.6;transition:opacity .2s}html.lpNoHud #lpCurG .ld{display:none}#lpCurG .ir{opacity:0}#lpCurG .if{fill:#0b0a12;fill-opacity:.62;stroke:none}#lpCurG .ib{stroke-width:1.1}</style><script>/* LPGAUGE (b1329, 과산 + ChatGPT 시안 「정밀 광학 장비」): 눈금 고리 + 게이지 호 + 지시선 + 조리개. 상태는 lpstat.js의 LP_STAT */
+/* 조리개: 바깥 반지름 Ro, 육각 구멍 h, 날 여섯. 확대경도 같이 씀 */
+window.LP_IRIS=(h,Ro)=>{let hx='',b='';const P=[],n=v=>v.toFixed(2);for(let i=0;i<6;i++)P.push([Math.cos(i*Math.PI/3+h/Ro)*h,Math.sin(i*Math.PI/3+h/Ro)*h]);
+ P.forEach((p,i)=>{const q=P[(i+1)%6],dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy)||1,ux=dx/m,uy=dy/m,k=p[0]*ux+p[1]*uy,t=-k+Math.sqrt(Math.max(0,k*k-(h*h-Ro*Ro)));hx+=(i?'L':'M')+n(p[0])+' '+n(p[1]);b+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[0]+ux*t)+' '+n(p[1]+uy*t)});
+ return ['M'+Ro+' 0A'+Ro+' '+Ro+' 0 1 0-'+Ro+' 0A'+Ro+' '+Ro+' 0 1 0 '+Ro+' 0Z'+hx+'Z',b]};
 (function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
 const $=i=>document.getElementById(i),R=$('lpCurR'),H=document.documentElement;if(!R)return;const NS='http://www.w3.org/2000/svg',mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 const G=mk('svg',{id:'lpCurG',viewBox:'-48 -48 96 96'}),C=(r,a)=>(Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);
 let s='',l='';for(let i=0;i<72;i++){const a=i*Math.PI/36;if(i%18===0)continue;if(i%9===0)l+='M'+C(36.5,a)+'L'+C(42,a);else s+='M'+C(36.5,a)+'L'+C(i%3?38.4:39.6,a)}
 const T=mk('g',{class:'tk'},G);mk('path',{class:'s',d:s},T);mk('path',{class:'l',d:l},T);mk('circle',{class:'o',r:33.2},G);const A=mk('circle',{class:'ar',r:33.2,pathLength:360,'stroke-dasharray':'0 360'},G),L=mk('path',{class:'ld',d:'M28.6 28.6L38 38H45'},G),I=mk('g',{class:'ir'},G),If=mk('path',{class:'if','fill-rule':'evenodd'},I),Ib=mk('path',{class:'ib'},I);R.appendChild(G);
-/* 조리개: 육각 구멍 h, 날 여섯 */
-function iris(h){let hx='',b='';const P=[];for(let i=0;i<6;i++)P.push([Math.cos(i*Math.PI/3+h*.03)*h,Math.sin(i*Math.PI/3+h*.03)*h]);
- P.forEach((p,i)=>{const q=P[(i+1)%6],dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,k=p[0]*ux+p[1]*uy,t=-k+Math.sqrt(Math.max(0,k*k-(h*h-33.2*33.2)));hx+=(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2);b+='M'+p[0].toFixed(2)+' '+p[1].toFixed(2)+'L'+(p[0]+ux*t).toFixed(2)+' '+(p[1]+uy*t).toFixed(2)});
- If.setAttribute('d','M33.2 0A33.2 33.2 0 1 0-33.2 0A33.2 33.2 0 1 0 33.2 0Z'+hx+'Z');Ib.setAttribute('d',b)}
+function iris(h){const q=LP_IRIS(h,33.2);If.setAttribute('d',q[0]);Ib.setAttribute('d',q[1])}
 let len=0,st=-90,tk=0,turn=0,pr=null,was='',ti=-9e9,sg='',z0=0,zt=-9e9,rt=-9e9,wh=-9e9,lx=0,dir=1;
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(Math.abs(e.clientX-lx)>1)dir=e.clientX>lx?1:-1;lx=e.clientX}},{passive:true,capture:true});
 addEventListener('wheel',()=>{wh=performance.now()},{passive:true,capture:true});
