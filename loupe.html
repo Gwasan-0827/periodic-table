@@ -2867,7 +2867,7 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){touch=false;mx=e.
  if(e.pointerId!==pid)return;mx=e.clientX;my=e.clientY;if(hold){place();go()}else if(tm&&Math.hypot(mx-sx,my-sy)>9){clearTimeout(tm);tm=0}},{passive:true,capture:true});
 can.addEventListener('pointerdown',e=>{if(e.button>0)return;if(pid!==null){stop();return}pid=e.pointerId;touch=e.pointerType!=='mouse';mx=sx=e.clientX;my=sy=e.clientY;if(on&&!touch)return;
  clearTimeout(tm);tm=setTimeout(()=>{tm=0;hold=true;window.LP_LZH=true;place();show(true);go();try{touch&&navigator.vibrate&&navigator.vibrate(12)}catch(x){}},touch?420:360)});
-const up=e=>{if(e.pointerId!==pid)return;pid=null;stop();if(on)sync()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);can.addEventListener('lostpointercapture',up);
+const up=e=>{if(e.pointerId!==pid)return;pid=null;/* 켜 둔 채로 뗄 땐 껐다 켜지 않음 (b1333, 과산 제보: 클릭할 때마다 조리개가 다시 열림) */if(on&&!touch){clearTimeout(tm);tm=0;hold=false;window.LP_LZH=false;sync();return}stop();if(on)sync()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);can.addEventListener('lostpointercapture',up);
 can.addEventListener('contextmenu',e=>{if(hold||touch)e.preventDefault()});
 document.addEventListener('mouseleave',()=>{if(!hold)show(false)});addEventListener('blur',()=>{pid=null;stop()});
 addEventListener('wheel',e=>{if(!vis)return;e.preventDefault();e.stopPropagation();Kt=Math.max(2,Math.min(10,Kt*Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?30:1)))*.0018)));if(Kt>9.7)Kt=10;go()},{passive:false,capture:true});
