@@ -386,7 +386,7 @@ function init(){
    }
    g.uniform3f(u('eye'),0,0,dist);g.uniform3f(u('ctr'),0,0,CZ);g.uniform1f(u('zoom'),5.82*scale*ZM*(matchMedia('(max-width:720px),(max-aspect-ratio:4/5)').matches?.82:1));
    g.uniformMatrix3fv(u('model'),false,model);g.uniformMatrix3fv(u('room'),false,room);
-   {const st=GEMS[gi].st,X0=LP_X[st];if(X0){!lz&&window.LP_CAUF&&LP_CAUF(null);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);if(window[X0.fn]&&!LP_XM[st]){try{while(g.getError());LP_XM[st]=window[X0.fn](g);const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' GL '+ge+(ge===1285?' (out of memory)':''),true)}catch(e){console.error(e);window[X0.fn]=null;window.lpFail&&lpFail('init',X0.fn+': '+(e&&e.message||e),true)}}const M0=LP_XM[st];if(M0){const t=elm('pyLd');if(t)t.hidden=true;const q0=X0.P[LP_XS][0];try{M0.draw({R0:X0.pose?X0.pose(q0,LP_XS):mul(Z(q0[2]),mul(X(q0[1]),Y(q0[0]))),id:LP_XS,R:model,angle,asp:[S/cw,S/ch],zoom:scale*X0.z(LP_XS,ph),preset:GEMS[gi].py||0,wire:!!window.LP_FON,uv:!!window.LP_UVW,W:lz||can.width,ph,fast});if(!M0._ck){M0._ck=1;const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' draw GL '+ge+(ge===1285?' (out of memory)':''),true)}}catch(e){if(!M0._ce){M0._ce=1;console.error(e);window.lpFail&&lpFail('init',X0.fn+' draw: '+(e&&e.message||e),true)}}}return}}
+   {const st=GEMS[gi].st,X0=LP_X[st];if(X0){let cq=null;g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);if(window[X0.fn]&&!LP_XM[st]){try{while(g.getError());LP_XM[st]=window[X0.fn](g);const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' GL '+ge+(ge===1285?' (out of memory)':''),true)}catch(e){console.error(e);window[X0.fn]=null;window.lpFail&&lpFail('init',X0.fn+': '+(e&&e.message||e),true)}}const M0=LP_XM[st];if(M0){const t=elm('pyLd');if(t)t.hidden=true;const q0=X0.P[LP_XS][0];try{cq=M0.draw({R0:X0.pose?X0.pose(q0,LP_XS):mul(Z(q0[2]),mul(X(q0[1]),Y(q0[0]))),id:LP_XS,R:model,angle,asp:[S/cw,S/ch],zoom:scale*X0.z(LP_XS,ph),preset:GEMS[gi].py||0,wire:!!window.LP_FON,uv:!!window.LP_UVW,W:lz||can.width,ph,fast});if(!M0._ck){M0._ck=1;const ge=g.getError();if(ge&&window.lpFail)lpFail('init',X0.fn+' draw GL '+ge+(ge===1285?' (out of memory)':''),true)}}catch(e){if(!M0._ce){M0._ce=1;console.error(e);window.lpFail&&lpFail('init',X0.fn+' draw: '+(e&&e.message||e),true)}}}if(!lz&&window.LP_CAUF){try{LP_CAUF(cq?{...cq,R:model,CZ:0,asp:[S/cw,S/ch],S,cw,ch,ang:angle,n:GEMS[gi].n,st,fast}:null)}catch(e){console.error(e);window.LP_CAUF=null}}return}}
    if(!lz&&window.LP_CAUF){try{LP_CAUF({R:model,dist,CZ,zoom:5.82*scale*ZM*(ph?.82:1),asp:[S/cw,S/ch],S,cw,ch,ang:angle,cuts:CUTS,np:CNP,geo:curGeo,abs:LPT.absorb?LPT.absorb.cur:[0,0,0],abs2:LPT.absorb2?LPT.absorb2.cur:[0,0,0],zm:GEMS[gi].a2?GEMS[gi].zo||0:0,zb:GEMS[gi].zb||.5,zs:GEMS[gi].zs||.15,n:GEMS[gi].n,st:GEMS[gi].st||'garnet',metal:GEMS[gi].metal,fast})}catch(e){console.error(e);window.LP_CAUF=null}}const t0=performance.now();g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.drawElements(g.TRIANGLES,NI,g.UNSIGNED_SHORT,0);
    if(fast&&(++FN%4===0)){g.finish();const ms=performance.now()-t0;if(ms>14)FC=Math.max(360,FC*.88);else if(ms<8)FC=Math.min(1120,FC*1.06);}
  }
@@ -593,87 +593,87 @@ function init(){
  function lpStep(now){let busy=false;for(const n in LPT){const o=LPT[n];if(!o.t0)continue;let k=Math.min(1,(now-o.t0)/450);k=k*k*(3-2*k);o.cur=o.from.map((a,j)=>a+(o.to[j]-a)*k);g.uniform3fv(u(n),o.cur);if(k<1)busy=true;else o.t0=0}lpRaf=busy?requestAnimationFrame(lpStep):0;update(busy)}
  let LP_XS=0,LP_XC='';const LP_XM={},LP_XL={};
  const LP_DP=[[13,8,-51,353],[0,90,0,35],[90,0,0,77],[180,0,0,282]];
- const LP_X={pyrite:{f:'loupe_pyrite.js?v=cc05217a',fn:'LP_PYR',hk:['','cube','octa','pyrito'],
+ const LP_X={pyrite:{f:'loupe_pyrite.js?v=9bc476f0',fn:'LP_PYR',hk:['','cube','octa','pyrito'],
    sh:EN?['Cluster','Cube','Octahedron','Pyritohedron']:['군집','정육면체','정팔면체','십이면체'],
    nm:EN?['Crystal cluster','Cube','Octahedron','Pyritohedron']:['결정 군집','정육면체','정팔면체','황철석형 십이면체'],fac:['—','6  {100}','8  {111}','12  {210}'],
    tx:EN?['Big and small cubes grown into one another. Move the light and look for reflections bouncing between the crystals.','Six square faces. Look at two faces across an edge: their growth stripes meet at right angles.','Eight triangular faces meeting at six points. Octahedral pyrite is rarer than cubes.','Twelve pentagons, each with one edge longer than the other four. A perfectly regular dodecahedron cannot form in a crystal, so this slightly squashed shape is named after pyrite.']:['큰 결정과 작은 결정이 맞물린 군집이에요. 조명을 돌려 결정 사이에 비치는 반사를 찾아보세요.','정사각형 여섯 면이에요. 모서리를 사이에 둔 두 면의 성장 줄무늬가 서로 직각으로 엇갈려요.','정삼각형 여덟 면이 여섯 꼭짓점에 모여요. 황철석에서는 정육면체보다 드문 모양이에요.','오각형 열두 면인데, 오각형마다 한 변이 나머지 넷보다 길어요. 결정은 완벽한 정십이면체로 자랄 수 없어서, 이 살짝 찌그러진 모양에 황철석 이름이 붙었어요.'],
    P:[[[-12,6,2,112],[0,90,0,26],[90,0,0,52],[180,0,0,23]],[[-33,26,-9,25],[0,90,0,6],[90,0,0,122],[180,0,0,38]],[[-15,9,-5,54],[0,90,0,10],[90,0,0,44],[180,0,0,35]],[[-30,22,-6,48],[0,90,0,34],[90,0,0,164],[180,0,0,33]]],
    z:(k,ph)=>(ph?.76:.8)*(k?(ph?.76:.68):1)},
-  fluorite:{f:'loupe_fluorite.js?v=e5a7030c',fn:'LP_FLU',hk:['','cube','octa'],sh:EN?['Cluster','Cube','Octahedron']:['군집','정육면체','팔면체'],
+  fluorite:{f:'loupe_fluorite.js?v=fa3a9ce1',fn:'LP_FLU',hk:['','cube','octa'],sh:EN?['Cluster','Cube','Octahedron']:['군집','정육면체','팔면체'],
    nm:EN?['Crystal cluster','Cube','Octahedron']:['결정 군집','정육면체','팔면체'],fac:['—','6  {100}','8  {111}'],
    tx:EN?['Thirty-one cubes grown into one another. Press UV to see it glow.','Six faces. Look inside for the cleavage cracks running parallel to the octahedron faces.','Eight faces. Fluorite splits cleanly along these planes, so many octahedra in shops are cleaved, not grown.']:['정육면체 서른한 개가 맞물린 군집이에요. UV를 누르면 형광으로 빛나요.','여섯 면이에요. 속을 보면 팔면체 면과 나란한 쪼개짐 금이 보여요.','여덟 면이에요. 형석은 이 면을 따라 깔끔하게 쪼개져서, 가게에서 파는 팔면체는 자란 게 아니라 쪼갠 경우가 많아요.'],
    P:[[[-10,8,-6,348],[0,90,0,40],[90,0,0,105],[180,0,0,87]],[[-30,22,-6,32],[0,90,0,76],[90,0,0,138],[180,0,0,125]],[[18,17,-9,63],[0,90,0,325],[90,0,0,26],[180,0,0,49]]],
    z:(k,ph)=>(ph?.78:.8)*(k?(ph?.78:.7):1)},
-  magnetite:{f:'loupe_magnetite.js?v=cea55f59',fn:'LP_MAG',hk:['','single','field'],sh:EN?['Cluster','Single','Magnetic field']:['군집','단독','자기장'],
+  magnetite:{f:'loupe_magnetite.js?v=91277abf',fn:'LP_MAG',hk:['','single','field'],sh:EN?['Cluster','Single','Magnetic field']:['군집','단독','자기장'],
    nm:EN?['Crystal cluster','Single octahedron','Dipole field model']:['결정 군집','단독 팔면체','쌍극자 자기장 모형'],fac:['—','8  {111}','—'],
    tx:EN?['137 black octahedra grown together. Each face carries stacked triangular growth lines.','A single octahedron. The triangles on each face are growth layers, piled up like steps as the crystal grew.','If the crystal were a magnet, its field would loop from one pole to the other like this. These are ideal point-dipole field lines drawn around the model, not a measurement of a real specimen.']:['검은 팔면체 137개가 엉겨 붙은 군집이에요. 면마다 삼각형 성장선이 겹겹이 들어가 있어요.','팔면체 하나예요. 면의 삼각형 무늬는 결정이 자라면서 계단처럼 쌓인 성장층이에요.','결정이 자석이라면 자기력선이 이렇게 한쪽 극에서 다른 쪽 극으로 고리를 그려요. 실제 표본을 잰 게 아니라 이상적인 쌍극자 모형으로 그린 선이에요.'],
    P:[[[-18,8,-2,36],[0,90,0,32],[90,0,0,204],[180,0,0,127]],[[18,19,-10,24],[0,90,0,52],[90,0,0,313],[180,0,0,53]],[[18,19,-10,24],[0,90,0,52],[90,0,0,313],[180,0,0,53]]],
    z:(k,ph)=>(ph?.78:.8)*(k===1?(ph?.78:.7):1)},
-  gold:{f:'loupe_gold.js?v=7c0152d2',fn:'LP_GLD',hk:['','cube','leaf'],sh:EN?['Native gold','Element cube','Gold leaf']:['자연금','금 큐브','금박'],
+  gold:{f:'loupe_gold.js?v=b3f944cc',fn:'LP_GLD',hk:['','cube','leaf'],sh:EN?['Native gold','Element cube','Gold leaf']:['자연금','금 큐브','금박'],
    nm:EN?['Native gold nugget','Element collector cube','Gold leaf']:['자연금 덩어리','원소 수집용 금 큐브','금박'],fac:['—','—','—'],
    tx:EN?['','A gold cube made for element collectors. The front is engraved with 79, Au, GOLD and the atomic weight 196.96657. Turn the light and the inner walls of the cut letters catch it.','A single sheet of beaten gold, crumpled. Real gold leaf is so thin that light passing through it looks green. The thickness is exaggerated here so the folds show.']:['','원소 수집용으로 만든 금 큐브예요. 정면에 79, Au, GOLD, 원자량 196.96657을 음각으로 새겼어요. 조명을 돌리면 파인 글자의 안쪽 벽이 반짝여요.','두드려 편 금 한 장이 구겨진 모습이에요. 진짜 금박은 너무 얇아서 빛에 비춰 보면 초록빛이 비쳐요. 여기서는 주름이 잘 보이게 두께를 과장했어요.'],
    P:[[[-12,12,7,42],[0,90,0,0],[90,0,0,170],[180,0,0,36],[0,0,0,74]],[[-29,19,-6,72],[0,90,0,34],[90,0,0,83],[180,0,0,110],[0,0,0,264]],[[-18,-42,-19,63],[0,90,0,53],[90,0,0,98],[180,0,0,114],[0,0,0,64]]],
    z:(k,ph)=>(ph?.8:.76)*(k===1?(ph?.94:.86):1)},
-  silver:{f:'loupe_silver.js?v=3ebbfcde',fn:'LP_SLV',hk:['','cube','leaf'],sh:EN?['Native silver','Element cube','Silver leaf']:['자연은','은 큐브','은박'],
+  silver:{f:'loupe_silver.js?v=b06a4fbe',fn:'LP_SLV',hk:['','cube','leaf'],sh:EN?['Native silver','Element cube','Silver leaf']:['자연은','은 큐브','은박'],
    nm:EN?['Native silver dendrite','Element collector cube','Silver leaf']:['자연은 덴드라이트','원소 수집용 은 큐브','은박'],fac:['—','—','—'],
    tx:EN?['Native silver grows as dendrites: each tip pulls in silver faster than the hollows around it, so it keeps splitting into branches. Snowflakes branch for the same reason.','A silver cube made for element collectors. The front is engraved with 47, Ag, SILVER and the atomic weight 107.8682. Turn the light and the inner walls of the cut letters catch it.','A single sheet of beaten silver, crumpled. In India, silver leaf (varak) is laid on sweets as decoration. The thickness is exaggerated here so the folds show.']:['자연은은 나뭇가지처럼 갈라지는 덴드라이트로 자라요. 가지 끝이 주변 은을 먼저 끌어와 더 빨리 자라서 계속 갈라지는 거예요. 눈 결정이 여섯 갈래로 뻗는 것도 같은 원리예요.','원소 수집용으로 만든 은 큐브예요. 정면에 47, Ag, SILVER, 원자량 107.8682를 음각으로 새겼어요. 조명을 돌리면 파인 글자의 안쪽 벽이 반짝여요.','두드려 편 은 한 장이 구겨진 모습이에요. 인도에서는 은박(바르크)을 과자 위에 장식으로 얹어 먹기도 해요. 여기서는 주름이 잘 보이게 두께를 과장했어요.'],
    P:[[[10,8,-7,54],[0,90,0,0],[90,0,0,170],[180,0,0,36],[0,0,0,74]],[[-29,19,-6,72],[0,90,0,34],[90,0,0,83],[180,0,0,110],[0,0,0,264]],[[-18,-42,-19,63],[0,90,0,53],[90,0,0,98],[180,0,0,114],[0,0,0,64]]],
    z:(k,ph)=>(ph?.8:.76)*(k===1?(ph?.94:.86):1)},
-  copper:{f:'loupe_copper.js?v=f7cf5b0a',fn:'LP_CUP',hk:['','cube','leaf'],sh:EN?['Native copper','Element cube','Copper leaf']:['자연동','구리 큐브','동박'],
+  copper:{f:'loupe_copper.js?v=57482aba',fn:'LP_CUP',hk:['','cube','leaf'],sh:EN?['Native copper','Element cube','Copper leaf']:['자연동','구리 큐브','동박'],
    nm:EN?['Native copper','Element collector cube','Copper leaf']:['자연동','원소 수집용 구리 큐브','동박'],fac:['—','—','—'],
    tx:EN?['Native copper is copper found pure in nature; Michigan’s Keweenaw Peninsula is famous for it. Raise the oxidation and verdigris appears first in the hollows between the branches.','A copper cube made for element collectors. The front is engraved with 29, Cu, COPPER and the atomic weight 63.546. Even under verdigris, the edges and letter rims that get touched stay coppery.','A single sheet of beaten copper, crumpled. The thickness is exaggerated here so the folds show.']:['자연동은 자연에서 순수한 구리 그대로 나는 광물이에요. 미국 미시간주 키위노반도가 유명한 산지예요. 산화 정도를 올리면 가지 사이 움푹한 곳부터 녹청이 생겨요.','원소 수집용으로 만든 구리 큐브예요. 정면에 29, Cu, COPPER, 원자량 63.546을 음각으로 새겼어요. 녹청이 생겨도 손이 자주 닿는 모서리와 글자 테두리에는 구리빛이 남아요.','두드려 편 구리 한 장이 구겨진 모습이에요. 여기서는 주름이 잘 보이게 두께를 과장했어요.'],
    P:[[[-12,12,7,42],[0,90,0,0],[90,0,0,170],[180,0,0,36],[0,0,0,74]],[[-29,19,-6,72],[0,90,0,34],[90,0,0,83],[180,0,0,110],[0,0,0,264]],[[-18,-42,-19,63],[0,90,0,53],[90,0,0,98],[180,0,0,114],[0,0,0,64]]],
    z:(k,ph)=>(ph?.8:.76)*(k===1?(ph?.94:.86):1)},
-  osmium:{f:'loupe_osmium.js?v=014a1503',fn:'LP_OSM',hk:['','cube'],sh:EN?['Osmium crystals','Element cube']:['오스뮴 결정','오스뮴 큐브'],
+  osmium:{f:'loupe_osmium.js?v=45a6fb61',fn:'LP_OSM',hk:['','cube'],sh:EN?['Osmium crystals','Element cube']:['오스뮴 결정','오스뮴 큐브'],
    nm:EN?['Vapor-grown osmium crystals','Element collector cube']:['기상 성장 오스뮴 결정','원소 수집용 오스뮴 큐브'],fac:['—','—'],
    tx:EN?['Osmium almost never turns up pure in nature, so crystals like these are grown in a lab from osmium vapor. Long hexagonal prisms with pointed tips fan out from a crust of small crystals, and the fine steps along their sides break up the reflections.','An osmium cube made for element collectors, with 76, Os, OSMIUM and the atomic weight 190.23 engraved on the front. A 1 cm cube of osmium weighs about 22.6 g, more than a 1 cm cube of gold.']:['오스뮴은 자연에서 순수하게 거의 나지 않아서, 이런 결정은 실험실에서 오스뮴 기체로 키워요. 끝이 뾰족한 긴 육각기둥이 작은 결정 바닥에서 부채꼴로 솟아 있고, 기둥 옆면의 가는 계단 무늬가 반사광을 잘게 끊어 줘요.','원소 수집용으로 만든 오스뮴 큐브예요. 정면에 76, Os, OSMIUM, 원자량 190.23을 음각으로 새겼어요. 한 변이 1센티미터인 오스뮴 큐브는 약 22.6그램으로, 같은 크기의 금보다도 무거워요.'],
    P:[[[0,0,0,35],[0,90,0,32],[90,0,0,176],[180,0,0,144],[13,-9,-20,73]],[[-29,19,-6,72],[0,90,0,34],[90,0,0,83],[180,0,0,110],[0,0,0,264]]],
    z:(k,ph)=>(ph?.8:.76)*(k===1?(ph?.94:.86):1)},
-  platinum:{f:'loupe_platinum.js?v=825244f0',fn:'LP_PLT',hk:['','cube','nugget'],sh:EN?['Crystals','Element cube','Nugget']:['백금 결정','백금 큐브','백금 너겟'],
+  platinum:{f:'loupe_platinum.js?v=ebcf8e71',fn:'LP_PLT',hk:['','cube','nugget'],sh:EN?['Crystals','Element cube','Nugget']:['백금 결정','백금 큐브','백금 너겟'],
    nm:EN?['Platinum crystals','Element collector cube','Platinum nugget']:['백금 결정','원소 수집용 백금 큐브','백금 너겟'],fac:['—','—','—'],
    tx:EN?['Platinum crystals are rare even in nature. Here flat, plate-like crystals grow over one another. Zoom in on the brightest plate in the middle: a groove turns once more along its inner edge, and small crystals have grown in layers behind it.','A platinum cube made for element collectors, with 78, Pt, PLATINUM and the atomic weight 195.084 engraved on the front. Turn it a little away from the front and light falls on the letter edges and their inner walls in turn. A 1 cm cube of platinum weighs about 21.5 g.','A rounded, flat lump of platinum, as if worn smooth by water. Most natural platinum is found as grains and nuggets like this in river sand. Turn the light to the side and long highlights form on the bumps while the small hollows give short sparkles.']:['백금 결정은 자연에서도 아주 드물어요. 여기서는 넓적한 판 모양 결정들이 서로 겹쳐 자라 있어요. 가운데 가장 밝은 판을 확대해 보세요. 안쪽을 따라 한 번 더 꺾이는 홈과 그 뒤로 층층이 자란 작은 결정들이 보여요.','원소 수집용으로 만든 백금 큐브예요. 정면에 78, Pt, PLATINUM, 원자량 195.084를 음각으로 새겼어요. 정면에서 조금만 돌려 보면 글자 테두리와 안쪽 벽에 빛이 번갈아 닿아요. 한 변이 1센티미터인 백금 큐브는 약 21.5그램이에요.','물에 닳은 듯 둥글고 납작한 백금 덩어리예요. 자연의 백금은 대부분 이렇게 강모래 속 알갱이나 덩어리로 나와요. 조명을 옆으로 돌리면 둥근 돌출부에는 긴 하이라이트가, 작은 홈에는 짧은 반짝임이 맺혀요.'],
    P:[[[0,0,0,318],[0,90,0,32],[90,0,0,176],[180,0,0,144],[13,-9,-20,73]],[[-29,19,-6,72],[0,90,0,34],[90,0,0,83],[180,0,0,110],[0,0,0,264]],[[-9,18,-9,45],[0,90,0,88],[90,0,0,153],[180,0,0,27],[0,0,0,67]]],
    z:(k,ph)=>(ph?.8:.76)*(k===1?(ph?.94:.86):1)},
-  amber:{f:'loupe_amber.js?v=19ef95a2',fn:'LP_AMB',hk:['','rough'],sh:EN?['Polished','Rough']:['연마석','원석'],
+  amber:{f:'loupe_amber.js?v=695a3d54',fn:'LP_AMB',hk:['','rough'],sh:EN?['Polished','Rough']:['연마석','원석'],
    nm:EN?['Polished amber','Rough amber']:['연마한 호박','호박 원석'],fac:['—','—'],
    tx:EN?['','Rough amber with its crust and broken faces left as they were. Turn the light to the bright side and look for the clear windows. The fern shows through them.']:['','거친 껍질과 깨진 면을 그대로 둔 호박 원석이에요. 조명을 밝은 쪽으로 돌려서 맑게 열린 부분을 찾아보세요. 그 틈으로 고사리가 비쳐 보여요.'],
    P:[[[-15,8,-8,32],[0,90,0,32],[90,0,0,32],[180,0,0,32],[0,0,0,32]],[[18,-11,-10,49],[0,90,0,49],[90,0,0,49],[180,0,0,49],[0,0,0,49]]],
    z:(k,ph)=>ph?.8:.68},
-  tree:{f:'loupe_tree.js?v=b6f8fe49',fn:'LP_TRE',hk:[''],sh:EN?['Tree']:['트리'],nm:EN?['Holiday specimen']:['성탄절 한정 표본'],fac:['—'],tx:[''],
+  tree:{f:'loupe_tree.js?v=cc0c0c7a',fn:'LP_TRE',hk:[''],sh:EN?['Tree']:['트리'],nm:EN?['Holiday specimen']:['성탄절 한정 표본'],fac:['—'],tx:[''],
    P:[[[-14,9,0,121],[0,90,0,121],[90,4,0,121],[180,9,0,121]]],z:(k,ph)=>ph?.78:.79},
-  corundum:{f:'loupe_corundum.js?v=9be37a9c',fn:'LP_COR',hk:[''],sh:[''],nm:EN?['Barrel crystal']:['술통형 결정'],fac:['130'],tx:[''],P:[[[7,27,14,17],[0,90,0,24],[90,0,0,24],[180,0,0,24]]],z:(k,ph)=>ph?.66:.69},
-  rubyraw:{f:'loupe_corundum.js?v=9be37a9c',fn:'LP_CRR',hk:[''],sh:[''],nm:EN?['Tabular rough']:['육각 판상 원석'],fac:['104'],tx:[''],P:[[[9,43,-14,58],[0,90,0,18],[90,0,0,18],[180,0,0,18]]],z:(k,ph)=>ph?.70:.70},
-  sapphireraw:{f:'loupe_corundum.js?v=9be37a9c',fn:'LP_CRS',hk:[''],sh:[''],nm:EN?['Bipyramid rough']:['육각 쌍뿔 원석'],fac:['117'],tx:[''],P:[[[12,12,-20,14],[0,90,0,74],[90,0,0,74],[180,0,0,74]]],z:(k,ph)=>ph?.72:.72},
-  stone:{f:'loupe_stone.js?v=5eea49e0',fn:'LP_STN',hk:['','half'],sh:EN?['Rock','Split']:['돌','쪼갠 돌'],nm:EN?['Just a rock','Split rock']:['그냥 돌','쪼갠 돌'],fac:['—','—'],
+  corundum:{f:'loupe_corundum.js?v=b60ad9b5',fn:'LP_COR',hk:[''],sh:[''],nm:EN?['Barrel crystal']:['술통형 결정'],fac:['130'],tx:[''],P:[[[7,27,14,17],[0,90,0,24],[90,0,0,24],[180,0,0,24]]],z:(k,ph)=>ph?.66:.69},
+  rubyraw:{f:'loupe_corundum.js?v=b60ad9b5',fn:'LP_CRR',hk:[''],sh:[''],nm:EN?['Tabular rough']:['육각 판상 원석'],fac:['104'],tx:[''],P:[[[9,43,-14,58],[0,90,0,18],[90,0,0,18],[180,0,0,18]]],z:(k,ph)=>ph?.70:.70},
+  sapphireraw:{f:'loupe_corundum.js?v=b60ad9b5',fn:'LP_CRS',hk:[''],sh:[''],nm:EN?['Bipyramid rough']:['육각 쌍뿔 원석'],fac:['117'],tx:[''],P:[[[12,12,-20,14],[0,90,0,74],[90,0,0,74],[180,0,0,74]]],z:(k,ph)=>ph?.72:.72},
+  stone:{f:'loupe_stone.js?v=a0df1864',fn:'LP_STN',hk:['','half'],sh:EN?['Rock','Split']:['돌','쪼갠 돌'],nm:EN?['Just a rock','Split rock']:['그냥 돌','쪼갠 돌'],fac:['—','—'],
    tx:EN?['','I got curious and split it. There is more rock inside.']:['','궁금해서 쪼개 봤어요. 안에도 돌이 들어 있어요.'],
    P:[[[-24,16,-6,130],[0,90,0,121],[90,0,0,121],[180,0,0,60]],[[-14,8,-6,128],[0,90,0,121],[90,0,0,121],[180,0,0,60]]],z:(k,ph)=>ph?.8:.74},
-  diealmond:{f:'loupe_diealmond.js?v=a88d27dd',fn:'LP_DAL',hk:['','gem'],sh:EN?['Almond','Diamond cut']:['통아몬드','다이아 컷'],
+  diealmond:{f:'loupe_diealmond.js?v=3a857e3e',fn:'LP_DAL',hk:['','gem'],sh:EN?['Almond','Diamond cut']:['통아몬드','다이아 컷'],
    nm:EN?['Die Almond','A very fancy nut']:['다이 아몬드','아주 비싼 견과'],fac:['—','—'],
    tx:EN?['','A pear brilliant cut shaped like an almond. Turn it and light that gets into the facets bounces around inside. The eyes are still out cold.']:['','아몬드 모양으로 깎은 페어 브릴리언트 컷이에요. 각도를 바꾸면 연마면 안으로 들어간 빛이 여러 번 반사돼요. 눈은 여전히 기절 상태예요.'],
    P:[[[-12,8,-16,15],[0,90,0,12],[90,0,0,24],[180,0,0,0],[0,0,0,12]],[[12,15,14,0],[0,90,0,15],[90,0,0,86],[180,0,0,40],[0,0,0,24]]],
    z:(k,ph)=>ph?.8:.76},
-  watermelon:{f:'loupe_watermelon.js?v=be6c07e1',fn:'LP_WML',hk:['','whole','slice','wedge'],sh:EN?['Crystal','Whole','Slice','Wedge']:['결정','통수박','슬라이스','한 조각'],
+  watermelon:{f:'loupe_watermelon.js?v=a6287de5',fn:'LP_WML',hk:['','whole','slice','wedge'],sh:EN?['Crystal','Whole','Slice','Wedge']:['결정','통수박','슬라이스','한 조각'],
    nm:EN?['Watermelon tourmaline','Whole watermelon','Watermelon slice','Watermelon wedge']:['워터멜론 투어멀린','통수박','수박 슬라이스','수박 한 조각'],fac:['—','—','—','—'],
    tx:EN?['','A stem turned up on the rough stone. Press Cut it open below to see inside. The colour chips change the colour of the flesh.','A round slice with seeds on both sides. Pick another colour chip and the flesh changes with it.','This time the cut is a watermelon cut. Press Take a bite below and watch what happens to the specimen.']:['','원석에서 꼭지가 발견되었어요. 아래 「잘라 보기」를 누르면 속을 볼 수 있어요. 색 칩을 바꾸면 과육 색이 바뀌어요.','양쪽 면에 수박씨가 박힌 둥근 단면이에요. 다른 색 칩을 고르면 과육 색도 같이 바뀌어요.','이번 가공 방식은 수박 컷이에요. 아래 「한입」을 눌러 표본이 어떻게 변하는지 보세요.'],
    P:[[[-21,16,-11,25],[0,90,0,34],[90,0,0,14],[180,0,0,25],[0,0,0,24]],[[-25,12,13,20],[0,90,0,34],[90,0,0,14],[180,0,0,25],[0,0,0,24]],[[-24,22,-8,22],[0,90,0,34],[90,0,0,14],[180,0,0,25],[0,0,0,24]],[[-22,14,-9,14],[0,90,0,34],[90,0,0,14],[180,0,0,25],[0,0,0,24]]],
    z:(k,ph)=>ph?.8:.76},
-  bismuth:{f:'loupe_bismuth.js?v=efb0211f',fn:'LP_BIS',hk:['','single'],sh:EN?['Cluster','Single']:['군집','단독'],
+  bismuth:{f:'loupe_bismuth.js?v=d99c8864',fn:'LP_BIS',hk:['','single'],sh:EN?['Cluster','Single']:['군집','단독'],
    nm:EN?['Hopper cluster · 94 hoppers','Single hopper']:['호퍼 결정 군집 · 호퍼 94개','단독 호퍼 결정'],fac:['—','—'],
    tx:EN?['','A single hopper. The edges grew faster than the middle, leaving steps that sink inward like a staircase.']:['','호퍼 하나예요. 가장자리가 가운데보다 빨리 자라서 안쪽으로 계단처럼 파고 들어갔어요.'],
    P:[[[29,-22,0,107],[0,0,0,146],[-25,-79,0,228],[35,-143,0,142]],[[-30,-34,3,107],[0,0,0,146],[-12,-85,0,102],[44,-137,0,312]]],
    pose:q=>mul(Z(q[2]),mul(X(q[1]),Z(q[0]))),z:(k,ph)=>ph?.8:.74,
    photo:{ko:'과산 실물',en:'Real specimen',cap:EN?'Gwasan’s own crystal · about 2.1 × 3.9 cm · 25 g':'과산의 실물 결정 · 약 2.1 × 3.9 cm · 25 g',img:['loupe_bi_close.webp','loupe_bi_scale.webp']}},
-  opal:{f:'loupe_opal.js?v=15495fae',fn:'LP_OPA',hk:['','rough'],sh:EN?['Cabochon','Rough']:['가공석','원석'],
+  opal:{f:'loupe_opal.js?v=f3c7a212',fn:'LP_OPA',hk:['','rough'],sh:EN?['Cabochon','Rough']:['가공석','원석'],
    nm:EN?['Oval cabochon','Rough on matrix']:['타원형 캐보션','모암 붙은 원석'],fac:['193','—'],
    tx:EN?['','Opal often fills cracks in the host rock, so rough pieces come out with the matrix still attached.']:['','오팔은 바위 틈을 메우며 생겨서, 원석은 모암이 붙은 채로 나오는 경우가 많아요.'],
    P:[[[-31,-27,0,0],[0,0,0,30],[0,-90,0,332],[0,-170,0,274]],[[-19,-16,0,0],[0,0,0,30],[-8,-87,0,315],[18,-162,0,217]]],
    pose:q=>mul(Z(q[2]),mul(X(q[1]),Z(q[0]))),z:(k,ph)=>ph?.8:.74},
-  kyawthuite:{f:'loupe_kyawthuite.js?v=fc4139d4',fn:'LP_KYA',hk:['','rough'],sh:EN?['Cut','Rough']:['가공석','원석'],
+  kyawthuite:{f:'loupe_kyawthuite.js?v=84ce7c83',fn:'LP_KYA',hk:['','rough'],sh:EN?['Cut','Rough']:['가공석','원석'],
    nm:EN?['Rectangular cushion · 1.61 ct','Rough (reconstructed) · 3.66 ct']:['직사각형 쿠션 컷 · 1.61 ct','원석 (추정 복원) · 3.66 ct'],fac:['145','—'],
    tx:EN?['The cut stone measures 5.80 × 4.58 × 3.00 mm. Near the top edge, a row of tiny hollow tubes steps along like a staircase.','The only record of the rough is that it weighed 3.66 ct and was a water-worn rectangular prism. There is no photo and no measurement, so this shape is a reconstruction from that description.']:['가공석 크기는 5.80 × 4.58 × 3.00 mm예요. 윗변 가까이에 속이 빈 가는 관들이 계단처럼 늘어서 있어요.','깎기 전 원석은 3.66 ct, 물에 닳은 직사각 기둥이었다는 기록만 남아 있어요. 사진도 치수도 없어서 그 기록으로 추정해 복원한 모양이에요.'],
    P:[[[-19,-29,15,35],[0,0,0,202],[0,-90,0,24],[0,180,0,14]],[[28,-19,8,55],[-24,14,-12,23],[90,0,0,216],[0,180,0,205]]],
    pose:(q,s)=>s?mul(Z(q[2]),mul(X(q[1]),Y(q[0]))):mul(X(q[1]),mul(Y(q[0]),Z(q[2]))),z:(k,ph)=>ph?.84:.76,real:{mm:[5.80,4.58]}},
-  dumortierite:{f:'loupe_dumortierite.js?v=add1fcac',fn:'LP_DUM',hk:['','pins','host'],sh:EN?['Specimen','Needles','Quartz']:['표본','바늘만','수정만'],
+  dumortierite:{f:'loupe_dumortierite.js?v=4b49f217',fn:'LP_DUM',hk:['','pins','host'],sh:EN?['Specimen','Needles','Quartz']:['표본','바늘만','수정만'],
    nm:EN?['Needles in quartz','Dumortierite needles','Clear quartz']:['수정 속 바늘 결정','바늘 결정','투명 수정'],fac:['—','—','—'],
    tx:EN?['','The needles on their own, before the quartz bends their light. Switch back to the specimen and some needles appear twice on the side faces, from refraction and internal reflection.','Only the host quartz, with no needles. Turn on facet view to see the crystal’s faces.']:['','수정을 통과하기 전의 바늘 다발 그대로예요. 다시 표본으로 돌아가면 굴절과 안쪽 반사 때문에 옆면에 바늘이 한 번 더 비쳐 보여요.','바늘을 뺀 바깥 수정만이에요. 면 보기를 켜면 결정 면이 드러나요.'],
    P:[LP_DP,LP_DP,LP_DP],z:(k,ph)=>ph?.82:.74}};
@@ -703,7 +703,7 @@ function init(){
   x.fillStyle='#fff';x.font='italic '+Math.round(bh*.3)+'px '+getComputedStyle(elm('gName')).fontFamily;x.fillText(O.querySelector('.cn').textContent,W/2,H-bh*.68);
   x.fillStyle='rgba(255,255,255,.66)';x.font='500 '+Math.round(bh*.12)+'px system-ui,sans-serif';x.fillText(O.querySelector('.ck').textContent,W/2,H-bh*.36);
   const a=document.createElement('a');a.download='Loupe_'+(GEMS[gi].en||'gem').replace(/\W+/g,'_')+'_cinematic.png';a.href=c.toDataURL('image/png');a.click()}
- function lpXLoad(st){const X0=LP_X[st];if(window[X0.fn]||LP_XL[st])return;LP_XL[st]=1;const t=elm('pyLd');if(t)t.hidden=false;window.LP_LDK=st;const SZ={"loupe_dumortierite.js": 233784, "loupe_fluorite.js": 361784, "loupe_pyrite.js": 2451894, "loupe_platinum.js": 8883584, "loupe_opal.js": 1100484, "loupe_silver.js": 11105431, "loupe_diealmond.js": 8803838, "loupe_osmium.js": 6761792, "loupe_corundum.js": 236479, "loupe_gold.js": 9558003, "loupe_tree.js": 13147, "loupe_amber.js": 6954107, "loupe_copper.js": 10148557, "loupe_kyawthuite.js": 186676, "loupe_magnetite.js": 646131, "loupe_bismuth.js": 4388406, "loupe_watermelon.js": 5558780, "loupe_stone.js": 12729},EN0=(()=>{try{return LP_GET().EN}catch(e){return false}})(),T=elm('pyLdT'),B=elm('pyLdB'),N=elm('pyLdN');if(T)T.textContent=EN0?'Loading':'불러오는 중';{const S0=elm('pyLdS');if(S0)S0.textContent=EN0?'(can’t skip this, sorry;)':'(스킵 못해요 죄송요;)'}if(t)t.classList.remove('ind');const prog=k=>{if(B)B.style.width=Math.round(k*100)+'%';if(N)N.textContent=Math.min(99,Math.floor(k*100))+'%'};prog(0);
+ function lpXLoad(st){const X0=LP_X[st];if(window[X0.fn]||LP_XL[st])return;LP_XL[st]=1;const t=elm('pyLd');if(t)t.hidden=false;window.LP_LDK=st;const SZ={"loupe_dumortierite.js": 234216, "loupe_fluorite.js": 362216, "loupe_pyrite.js": 2452326, "loupe_platinum.js": 8884016, "loupe_opal.js": 1100916, "loupe_silver.js": 11105863, "loupe_diealmond.js": 8804270, "loupe_osmium.js": 6762224, "loupe_corundum.js": 236985, "loupe_gold.js": 9558435, "loupe_tree.js": 13579, "loupe_amber.js": 6954539, "loupe_copper.js": 10148989, "loupe_kyawthuite.js": 187185, "loupe_magnetite.js": 646563, "loupe_bismuth.js": 4388838, "loupe_watermelon.js": 5559212, "loupe_stone.js": 13161},EN0=(()=>{try{return LP_GET().EN}catch(e){return false}})(),T=elm('pyLdT'),B=elm('pyLdB'),N=elm('pyLdN');if(T)T.textContent=EN0?'Loading':'불러오는 중';{const S0=elm('pyLdS');if(S0)S0.textContent=EN0?'(can’t skip this, sorry;)':'(스킵 못해요 죄송요;)'}if(t)t.classList.remove('ind');const prog=k=>{if(B)B.style.width=Math.round(k*100)+'%';if(N)N.textContent=Math.min(99,Math.floor(k*100))+'%'};prog(0);
    const done=()=>{if(!window[X0.fn]&&window.lpFail){lpFail('data',X0.f+' — script ran but '+X0.fn+' missing (memory?)',true);window.LP_ERRK=st}window.LP_LDK=null;update(false)},fail=()=>{LP_XL[st]=0;window.LP_LDK=null;if(window.lpFail){lpFail('data',X0.f,true);window.LP_ERRK=st}};
    const viaTag=()=>{if(t)t.classList.add('ind');if(N)N.textContent='';const sc=document.createElement('script');sc.src=X0.f;sc.onload=done;sc.onerror=fail;document.head.appendChild(sc)};
    if(!window.fetch||!window.ReadableStream){viaTag();return}
@@ -1368,12 +1368,12 @@ html.lpCauOn #lpRockSh.on{display:block}</style><script>
  addEventListener('lpgem',()=>setTimeout(f,0));new MutationObserver(f).observe(M,{attributes:true,attributeFilter:['data-st']});f()})();
 </script><script>
 /* LPCAU (b1276, 과산 「카우스틱」): 보석 뒤 보이지 않는 바닥에 떨어지는 빛. 진짜 계산 — 조명에서 온 평행광을 면 다각형 단위로 추적(굴절 → 속 반사 몇 번 → 나감 → 바닥 투영).
-   평행광 + 평평한 면이라 빛다발은 항상 볼록 다각형이고, 밝기 = 실어 나른 빛 ÷ 바닥 넓이. 색마다 굴절률이 달라서 무지개가 저절로 갈라짐. LP_X(외부 모델)는 대상 아님 */
+   평행광 + 평평한 면이라 빛다발은 항상 볼록 다각형이고, 밝기 = 실어 나른 빛 ÷ 바닥 넓이. 색마다 굴절률이 달라서 무지개가 저절로 갈라짐. 외부 모델은 draw가 {cuts…}를 돌려주는 것만(b1316: 크야수이트 · 루비 원석 · 사파이어 원석). hz = 속이 뿌연 원석이라 더 번지게 */
 (function(){
 const cv=document.getElementById('lpCau'),B=document.getElementById('lpCauB'),M=document.querySelector('main');if(!cv||!B)return;
 const EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();let on=0;try{on=+localStorage.getItem('lp_cau')||0}catch(e){}
 /* 실제 분산값(B–G) */
-const DSP={diamond:.044,zircon:.039,garnet:.024,tanzanite:.021,spinel:.020,peridot:.020,sapphire:.018,ruby:.018,tourmaline:.017,alexandrite:.015,topaz:.014,beryl:.014,quartz:.013};
+const DSP={diamond:.044,zircon:.039,garnet:.024,tanzanite:.021,spinel:.020,peridot:.020,sapphire:.018,ruby:.018,tourmaline:.017,alexandrite:.015,topaz:.014,beryl:.014,quartz:.013,rubyraw:.018,sapphireraw:.018,kyawthuite:.05/* 잰 값이 없어서 어림 */};
 /* 계산과 그리기는 전부 core 안 — 워커(OffscreenCanvas)에서 돌리고, 안 되는 브라우저만 화면 쪽에서 (b1279) */
 function core(out,DSP){const xo=out.getContext('2d');let x,cv;
 /* 빨강 → 보라 표본. 합이 흰색 */
@@ -1395,16 +1395,16 @@ const mkc=()=>{const c=typeof document==='undefined'?new OffscreenCanvas(2,2):do
 /* 앞 장면과 섞어서 보여 줌: 돌릴 때 무늬가 번쩍이지 않고, 멈추면 몇 장에 걸쳐 스르륵 자리 잡음 (b1280) */
 const mix=a=>{const W=cv.width,H=cv.height;if(out.width!==W||out.height!==H){out.width=W;out.height=H;a=1}xo.globalCompositeOperation='destination-out';xo.globalAlpha=1;xo.fillStyle='rgba(0,0,0,'+a+')';xo.fillRect(0,0,W,H);xo.globalCompositeOperation='lighter';xo.globalAlpha=a;xo.drawImage(cv,0,0)};
 const show=fast=>{clearTimeout(tmS);if(fast){mix(.55);return}let n=0;const st=()=>{mix(n>=7?1:.4);if(n++<7)tmS=setTimeout(st,16)};st()};
-function soft(W,H,fast){const fit=(t,w,h)=>{if(t[0].width!==w||t[0].height!==h){t[0].width=w;t[0].height=h}else{t[1].globalCompositeOperation='source-over';t[1].globalAlpha=1;t[1].clearRect(0,0,w,h)}};
+function soft(W,H,fast,cx,cy,hz){const fit=(t,w,h)=>{if(t[0].width!==w||t[0].height!==h){t[0].width=w;t[0].height=h}else{t[1].globalCompositeOperation='source-over';t[1].globalAlpha=1;t[1].clearRect(0,0,w,h)}};
  const w=Math.round(W*(fast?.52:.7)),h=Math.round(H*(fast?.52:.7));fit(T1,w,h);T1[1].drawImage(cv,0,0,w,h);let a=T1,b=T2,i=0;
- for(const k of [.012,.024,.048,.095,.18,.26]){if(i++===3){fit(T4,w,h);T4[1].drawImage(a[0],0,0)}fit(b,w,h);const q=b[1];q.globalCompositeOperation='lighter';q.globalAlpha=.53;q.drawImage(a[0],0,0);const s=1+k;q.drawImage(a[0],w/2*(1-s),h/2*(1-s),w*s,h*s);const t=a;a=b;b=t}
+ for(const k of [.012,.024,.048,.095,.18,.26]){if(i++===3){fit(T4,w,h);T4[1].drawImage(a[0],0,0)}fit(b,w,h);const q=b[1];q.globalCompositeOperation='lighter';q.globalAlpha=.53;q.drawImage(a[0],0,0);const s=1+k;q.drawImage(a[0],w*cx*(1-s),h*cy*(1-s),w*s,h*s);const t=a;a=b;b=t}
  const gw=Math.max(2,Math.round(w/14)),gh=Math.max(2,Math.round(h/14));fit(T3,gw,gh);T3[1].drawImage(a[0],0,0,gw,gh);
  x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.imageSmoothingQuality='high';x.globalCompositeOperation='screen';/* 더하기 대신 스크린 — 뭉친 곳이 하얗게 날아가지 않게 (b1278) */
  /* 자동 노출: 어두운 가넷은 올리고 다이아 · 토파즈는 내림 */
  /* 읽어 오기는 느려서 움직일 땐 네 장에 한 번만 */
  let m=gM;if(!fast||nS++%4===0){m=0;try{const d=T3[1].getImageData(0,0,gw,gh).data,v=[];for(let i=0;i<d.length;i+=4)v.push(Math.max(d[i],d[i+1],d[i+2])*d[i+3]/65025);v.sort((p,q)=>q-p);const n=Math.max(1,Math.round(v.length*.12));for(let i=0;i<n;i++)m+=v[i]/n}catch(e){m=.3}gM=m}
  const Gt=Math.max(.35,Math.min(5,.58/Math.max(.02,m))),G=gG=fast&&gG?gG+.3*(Gt-gG):Gt,put=(c,g)=>{while(g>.01){x.globalAlpha=Math.min(1,g);x.drawImage(c,0,0,W,H);g-=1}};
- put(T4[0],G*.75);put(a[0],G*.8);put(T3[0],G*.3);x.globalAlpha=1}
+ put(T4[0],G*(hz?.22:.75));put(a[0],G*(hz?.62:.8));put(T3[0],G*(hz?.62:.3));x.globalAlpha=1}
 return function paint(o,fast){const t0=performance.now();
  if(key!==o.geo){key=o.geo;build(o.cuts,o.np)}
  const R=o.R,q=Math.min(1,860/Math.max(o.cw,o.ch)*1),W=Math.max(2,Math.round(o.cw*q)),H=Math.max(2,Math.round(o.ch*q));
@@ -1415,7 +1415,7 @@ return function paint(o,fast){const t0=performance.now();
  const back=v=>[R[0]*v[0]+R[1]*v[1]+R[2]*v[2],R[3]*v[0]+R[4]*v[1]+R[5]*v[2],R[6]*v[0]+R[7]*v[1]+R[8]*v[2]];
  const L=back(Lc),n=back(N),u=back(U),v=back(V);let h=9,hc=-9;for(const f of F)for(let i=0;i<f.P.length;i+=3){const t=n[0]*f.P[i]+n[1]*f.P[i+1]+n[2]*f.P[i+2];h=Math.min(h,t);hc=Math.max(hc,t)}h-=.12;hc+=.25;/* 위로 나간 빛은 위쪽 판에 맺힌 무늬를 바닥에 겹쳐 그림 */
  const cz=o.CZ,hN=h-n[2]*cz,A=o.abs,sx=o.zoom*o.asp[0]*W/2,sy=o.zoom*o.asp[1]*H/2;
- const D=2.2*DSP[o.st],/* 무지개가 보이게 2.2배 과장 */MAXD=6,GAIN=5;let TH=.0034;let cnt=0;
+ const D=2.2*DSP[o.st],/* 무지개가 보이게 2.2배 과장 */MAXD=o.hz?3:6,GAIN=5,ox=o.ex||0,oy=o.ey||0,cx=.5-ox/o.dist*o.zoom*o.asp[0]/2,cy=.5+oy/o.dist*o.zoom*o.asp[1]/2;let TH=.0034;let cnt=0;
  /* b1292 두 색 투어멀린: 빛이 지나온 자리마다 셰이더와 같은 비율로 두 흡수색을 섞음. zm 1 = 긴 축(y) 위아래, 2 = 속·겉 */
  const zm=o.zm||0,A9=o.abs2,rims=zm>1.5?F.filter(f=>Math.abs(f.p[1])<.05).map(f=>f.p):[];
  const zz=(X,Y,Z)=>{let t=0;if(zm<1.5)t=.5-.5*Y;else for(const p of rims)t=Math.max(t,(p[0]*X+p[2]*Z)/p[3]);t=(Math.max(0,Math.min(1,t))-(o.zb-.5*o.zs))/o.zs;t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -1426,7 +1426,7 @@ return function paint(o,fast){const t0=performance.now();
   const ar=area(Q);if(ar<1e-7)return;const E=pw/ar*GAIN;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){Q=clip(Q,a,b,0,4.4);if(Q.length<9)return}
   let K=.42*(1-Math.exp(-Math.pow(E*.75,.72))),r=rgb[0]*K,g=rgb[1]*K,b=rgb[2]*K;const m=Math.max(r,g,b);if(m<.006)return;const al=Math.min(1,m);/* 밝기 압축은 파장마다 똑같이 — 겹치면 흰색 */r/=m;g/=m;b/=m;
   x.fillStyle='rgba('+(255*r|0)+','+(255*g|0)+','+(255*b|0)+','+al.toFixed(3)+')';x.beginPath();
-  for(let i=0;i<Q.length;i+=3){const a=Q[i],c=Q[i+1],X=N[0]*hN+U[0]*a+V[0]*c,Y=N[1]*hN+U[1]*a+V[1]*c,Z=N[2]*hN+U[2]*a+V[2]*c,k=1/Math.max(.6,o.dist-Z);const px=W/2+X*k*sx,py=H/2-Y*k*sy;i?x.lineTo(px,py):x.moveTo(px,py)}
+  for(let i=0;i<Q.length;i+=3){const a=Q[i],c=Q[i+1],X=N[0]*hN+U[0]*a+V[0]*c,Y=N[1]*hN+U[1]*a+V[1]*c,Z=N[2]*hN+U[2]*a+V[2]*c,k=1/Math.max(.6,o.dist-Z);const px=W/2+(X-ox)*k*sx,py=H/2-(Y-oy)*k*sy;i?x.lineTo(px,py):x.moveTo(px,py)}
   x.fill();cnt++};
  /* b1280: 면을 타고 가는 길은 가운데 파장으로 한 번만 추적하고, 양 끝 파장(빨강 d0 · 보라 d1)은 방향만 같이 들고 감. 나갈 때 9색을 그 사이에서 나눠 꺾음 — 움직일 때도 멈췄을 때와 같은 무지개 */
  const eM=o.n,e0=o.n-.45*D,e1=o.n+.55*D,rfl=(d,p)=>{const c=2*(d[0]*p[0]+d[1]*p[1]+d[2]*p[2]);return [d[0]-c*p[0],d[1]-c*p[1],d[2]-c*p[2]]},
@@ -1449,8 +1449,8 @@ return function paint(o,fast){const t0=performance.now();
    for(let i=0;i+1<ed.length;i++){let Q=clip(f.P,0,1,0,ed[i+1]);if(Q.length>=9)Q=clip(Q,0,-1,0,-ed[i]);TH=.0034*Math.min(1,(ed[i+1]-ed[i])/(hi-lo+1e-6)*1.15);if(Q.length>=9)walk(Q,m,g0,g1,pw,f,[0,0,0],0)}TH=.0034}
   else walk(f.P,m,g0,g1,pw,f,[0,0,0],0)}
  /* b1277 조각 → 빛줄기: 보석 가운데서 바깥으로 늘여 겹치고(1→2→4…배), 넓게 번진 빛을 더함 */
- soft(W,H,fast);
- x.globalCompositeOperation='destination-in';const G=x.createRadialGradient(W/2,H/2,0,W/2,H/2,o.S*q*1.02);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(.5,'rgba(0,0,0,.9)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
+ soft(W,H,fast,cx,cy,o.hz);
+ x.globalCompositeOperation='destination-in';const G=x.createRadialGradient(W*cx,H*cy,0,W*cx,H*cy,o.S*q*1.02);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(.5,'rgba(0,0,0,.9)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
  const G2=x.createLinearGradient(0,H*.68,0,H);G2.addColorStop(0,'rgba(0,0,0,1)');G2.addColorStop(.35,'rgba(0,0,0,.42)');G2.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=G2;x.fillRect(0,0,W,H);/* 버튼 뒤는 은은하게 */x.globalCompositeOperation='source-over';
  show(fast);return [cnt,performance.now()-t0,F.length]}}
 let sig='',tm=0,want=false,busy=false,next=null,wk=null,P=null;
@@ -1465,7 +1465,7 @@ function send(o,fast){if(P){if(fast&&cost>22&&skip++%(cost>45?3:2))return;const 
 window.LP_CAUF=function(o){
  const ok=!!o&&!o.metal&&!!DSP[o.st]&&o.np>5;if(B.hidden===ok){B.hidden=!ok;document.documentElement.classList.toggle('lpHasC',ok)}
  if(!ok||!on||window.LP_UVW||window.LP_FON){want=false;next=null;if(!cv.hidden)cv.hidden=true;clearTimeout(tm);sig='';return}
- want=true;const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,o.zm||0,...o.abs,...(o.abs2||[]),...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){if(!busy)cv.hidden=false;return}clearTimeout(tm);
+ want=true;const sg=[o.geo,o.ang,o.cw,o.ch,o.zoom,o.n,o.zm||0,o.ex||0,o.ey||0,...o.abs,...(o.abs2||[]),...o.R].map(q=>typeof q==='number'?q.toFixed(4):q).join();if(sg===sig){if(!busy)cv.hidden=false;return}clearTimeout(tm);
  const c={...o,R:Array.from(o.R),abs:Array.from(o.abs),abs2:Array.from(o.abs2||[0,0,0])};
  if(o.fast){sig='';send(c,true)}else{sig=sg;send(c,false)}};
 const set=()=>{B.setAttribute('aria-pressed',!!on);document.documentElement.classList.toggle('lpCauOn',!!on)};set();
