@@ -895,7 +895,7 @@ main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--l
 (function(){
 const cv=document.getElementById('lpMo');if(!cv)return;let x=cv.getContext('2d');const M=document.querySelector('main');
 let RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-const IsEN=(typeof EN!=='undefined')&&EN;
+const IsEN=(()=>{try{return !!LP_GET().EN}catch(e){return document.documentElement.lang==='en'}})();
 let W=1,H=1,D=1,col=[255,178,188],key='',st='',nm='',sh=[],sp=[],fr=0,last=0,px0=0,py0=0;
 const RN=Math.random,TAU=Math.PI*2;
 const SYS={garnet:'cub',diamond:'cub',spinel:'cub',fluorite:'cub',pyrite:'cub',magnetite:'cub',gold:'cub',beryl:'hex',tree:'hex',quartz:'tri',corundum:'tri',sapphire:'tri',ruby:'tri',rubyraw:'tri',sapphireraw:'tri',tourmaline:'tri',bismuth:'tri',topaz:'ort',peridot:'ort',alexandrite:'ort',tanzanite:'ort',dumortierite:'ort',watermelon:'tri',diealmond:'cub',zircon:'tet',kyawthuite:'mon',opal:'amo',amber:'amo',stone:'amo',silver:'cub',copper:'cub',osmium:'hex',platinum:'cub'};
@@ -2842,4 +2842,27 @@ window.LP_LENS=()=>({on,hold,vis,K,D:cv.width});
 </script><style>#stones [data-k=rubyraw],#lpSheet [data-k=rubyraw],#stones [data-k=sapphireraw],#lpSheet [data-k=sapphireraw]{display:none!important}</style><style>@media (max-width:420px){html:lang(ja) #lpBack{font-size:10.5px!important;padding:7px 10px!important;letter-spacing:0!important}}</style><script>
 (function(){if(!window.LP_JA)return;document.documentElement.lang='ja';const f=()=>{const c=document.getElementById('chips'),b=c&&c.querySelector('button[aria-pressed=true]');if(!b)return;if(c.scrollWidth>c.clientWidth+4){const r=b.getBoundingClientRect(),q=c.getBoundingClientRect();c.scrollLeft+=r.left+r.width/2-q.left-q.width/2}window.dispatchEvent(new Event('resize'))};
  let ls='';const once=()=>{const s=document.querySelector('main').dataset.st;if(s!==ls){ls=s;setTimeout(f,60);setTimeout(f,420)}};addEventListener('lpgem',once);once();setTimeout(f,1500)})();
+</script><style>
+@media (max-width:720px),(max-aspect-ratio:4/5){
+ footer .range{transform-origin:var(--lox,80%) calc(100% + 24px);width:max-content;box-sizing:border-box}
+ body.lp-lton .range{animation:lpLtIn .46s cubic-bezier(.2,1.35,.36,1) both}
+ body.lp-ltoff .range{display:flex;pointer-events:none;animation:lpLtOut .2s cubic-bezier(.5,0,.9,.4) both}
+ body.lp-lton .range>svg,body.lp-lton .range .lpIw{animation:lpLtSun .7s .06s cubic-bezier(.2,.9,.3,1.1) both}
+ body.lp-lton .range>#light{animation:lpLtBar .5s .14s cubic-bezier(.25,.8,.3,1) both}
+ body.lp-lton .range>output{animation:lpLtUp .34s .3s ease-out both}
+ body.lp-lton .range>.lpPick{animation:lpLtUp .38s .24s cubic-bezier(.2,1.3,.4,1) both}
+ @media (max-width:372px){html.lpEnV footer .view button{padding:0 2px!important;min-width:0!important;font-size:11px!important}}
+ #lbtn svg{transition:rotate .5s cubic-bezier(.3,1.4,.4,1)}body.lp-lton #lbtn svg{rotate:90deg}
+}
+@keyframes lpLtIn{from{opacity:0;scale:.12 .2;translate:0 14px}45%{opacity:1}to{opacity:1;scale:1;translate:0 0}}
+@keyframes lpLtOut{from{opacity:1;scale:1;translate:0 0}to{opacity:0;scale:.14 .22;translate:0 14px}}
+@keyframes lpLtSun{from{opacity:0;rotate:-160deg;scale:.3}to{opacity:1;rotate:0deg;scale:1}}
+@keyframes lpLtBar{from{clip-path:inset(-10px 100% -10px -12px)}to{clip-path:inset(-10px -12px -10px -12px)}}
+@keyframes lpLtUp{from{opacity:0;translate:0 9px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+</style><script>
+(function(){const B=document.body,L=document.getElementById('lbtn'),R=document.querySelector('footer .range');if(!L||!R)return;let on=false,t=0;try{if(LP_GET().EN)for(const n of R.childNodes)if(n.nodeType===3&&/조명/.test(n.data))n.data='Light angle';if(LP_GET().EN){const T={'사선':'Tilt','윗면':'Top','옆면':'Side','뒷면':'Back','정면':'Front'};document.querySelectorAll('.view button').forEach(b=>{const f=()=>{for(const n of b.childNodes)if(n.nodeType===3&&T[n.data.trim()])n.data=T[n.data.trim()]};f();new MutationObserver(f).observe(b,{childList:true,characterData:true,subtree:true})});document.querySelectorAll('.info small,#lpSheet small,main small').forEach(e=>{for(const n of e.childNodes)if(n.nodeType===3&&/ \([가-힣]+\)/.test(n.data))n.data=n.data.replace(/ \([가-힣]+\)/,'')});document.querySelectorAll('#pax button').forEach(e=>{for(const n of e.childNodes)if(n.nodeType===3)n.data=n.data.replace('축',' axis')});document.documentElement.classList.add('lpEnV');dispatchEvent(new Event('lpgem'))}}catch(e){}
+
+ new MutationObserver(()=>{const n=B.classList.contains('lp-lton');if(n===on)return;on=n;clearTimeout(t);
+  if(n){B.classList.remove('lp-ltoff');/* 해 버튼 자리에서 펼쳐지게. 크기 애니메이션 중에도 맞게 가운데 기준으로 잼 */const l=L.getBoundingClientRect(),p=R.offsetParent.getBoundingClientRect(),w=R.offsetWidth*(p.width/(R.offsetParent.offsetWidth||1)),c=p.left+p.width/2;if(w)R.style.setProperty('--lox',Math.max(0,Math.min(100,(l.left+l.width/2-c)/w*100+50)).toFixed(1)+'%')}
+  else if(!document.documentElement.classList.contains('lpRM')){B.classList.add('lp-ltoff');t=setTimeout(()=>B.classList.remove('lp-ltoff'),190)}}).observe(B,{attributes:true,attributeFilter:['class']})})();
 </script><style>main[data-st=stone] .kr{font-family:system-ui,sans-serif}main.lpEcy #gDesc{display:block!important;font-weight:600}</style><script>/* 이끾끼 돌은 폰에서도 제목 밑 문구가 보이게 */if(window.LP_APR)(()=>{const M=document.querySelector('main'),f=()=>{let k='';try{const L=LP_GET();k=L.GEMS[L.gi].k}catch(e){}M.classList.toggle('lpEcy',k==='stm')};new MutationObserver(f).observe(document.getElementById('gDesc'),{childList:true,characterData:true,subtree:true});f()})()</script></body></html>
