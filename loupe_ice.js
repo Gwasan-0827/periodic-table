@@ -62,13 +62,19 @@ vec3 trace(vec3 P1){
  vec3 AM=vec3(.17,.23,.29);
  for(int b=0;b<5;b++){float o=float(b),kb=b<1?0.:min(.88,.04+.34*(o-1.));
   /* 상자 밖으로 나가는 거리 */
-  float t=0.;for(int i=0;i<40;i++){float s=-sd(p+d*t);if(s<.0004)break;t+=s;}
+  /* 얼음 안에 쏙 들어가는 작은 상자(.93)까지는 한 번에 건너뛰고 나머지만 걸어감 (b1325): 같은 그림, 훨씬 적은 계산 */
+  vec3 iv=1./(d+vec3(1e-6)),t1=(-.93-p)*iv,t2=(.93-p)*iv,ta=min(t1,t2),tz=max(t1,t2);float t=min(tz.x,min(tz.y,tz.z));if(t<max(0.,max(ta.x,max(ta.y,ta.z))))t=0.;
+  for(int i=0;i<18;i++){float s=-sd(p+d*t);if(s<.0004)break;t+=s;}
   /* 기포 */
   float tb=t;int hb=-1;for(int i=0;i<NB;i++){vec4 q=bub[i];if(preset>.5&&preset<1.5&&i>2)break;vec3 o=p-q.xyz;float e=dot(o,d),h=e*e-dot(o,o)+q.w*q.w;if(h>0.){float s=-e-sqrt(h);if(s>.001&&s<tb){tb=s;hb=i;}}}
   float len=hb>=0?tb:t;
-  if(cl>.5||gl>.5){/* 심 지나기 */
-   float N=b<1?12.:7.,ds=len/N,j=.5;for(float i=0.;i<N;i++){vec3 q=p+d*ds*(i+j);float g=gl>.5?.09*smoothstep(.3,.8,ns(q*3.))+.05:fog(q)*4.6;if(g<.003)continue;
-     float sh=.42+.58*smoothstep(-.75,.75,dot(q,Lm)/.55),A=1.-exp(-g*ds);vec3 sc=uvOn>.5?vec3(.10,.06,.34):mix(vec3(.50,.66,.80),vec3(1.05,1.07,1.08),sh);c+=T*A*sc*(gl>.5?vec3(.35,.72,.95):vec3(.93));T*=1.-A;}}
+  if(cl>.5){/* 심 지나기: 심을 감싼 타원과 만나는 구간만 (b1325) */
+   vec3 E=vec3(.70,.50,.65),po=p/E,pd=d/E;float qa=dot(pd,pd),qb=dot(po,pd),qd=qb*qb-qa*(dot(po,po)-1.);
+   if(qd>0.){qd=sqrt(qd);float s0=max(0.,(-qb-qd)/qa),s1=min(len,(-qb+qd)/qa);
+    if(s1>s0){float N=b<1?9.:5.,ds=(s1-s0)/N;for(float i=0.;i<N;i++){vec3 q=p+d*(s0+ds*(i+.5));float g=fog(q)*4.6;if(g<.003)continue;
+     float sh=.42+.58*smoothstep(-.75,.75,dot(q,Lm)/.55),A=1.-exp(-g*ds);vec3 sc=uvOn>.5?vec3(.10,.06,.34):mix(vec3(.50,.66,.80),vec3(1.05,1.07,1.08),sh);c+=T*A*sc*.93;T*=1.-A;}}}}
+  else if(gl>.5){/* 빙하: 고르게 아주 옅은 뿌염 */
+   float g=.05+.09*smoothstep(.3,.8,ns((p+d*len*.5)*3.)),A=1.-exp(-g*len);c+=T*A*(uvOn>.5?vec3(.10,.06,.34):vec3(.80,.88,.95))*vec3(.35,.72,.95);T*=1.-A;}
   T*=exp(-ab*len);
   if(hb>=0){vec3 q=p+d*tb,m=normalize(q-bub[hb].xyz);float k=-dot(d,m),f=fre(k,1.31);vec3 rr=env(refract(d,m,1.31)+vec3(1e-5));if(f>=1.)rr=vec3(0.);c+=T*(mix(rr*.9,env(reflect(d,m)),f)+vec3(.05,.07,.09));T*=0.;break;}
   p+=d*t;vec3 m=wav(p,gr(p));float k=max(0.,dot(d,m)),f=fre(k,1.31);
@@ -96,9 +102,11 @@ window.LP_ICE=function(g){
  const G={v,i:new Uint16Array(M0.i)},E=new Set(),L=[];for(let k=0;k<M0.i.length;k+=3)for(let j=0;j<3;j++){const a=M0.i[k+j],b=M0.i[k+(j+1)%3],q=Math.min(a,b)+'_'+Math.max(a,b);if(!E.has(q)){E.add(q);L.push(a,b)}}
  const li=new Uint16Array(L),[V,W]=vaos(g,[G,{v,i:li}]),lim=[];for(let i=0;i<n;i++)lim.push(M0.v[i*6],M0.v[i*6+1],M0.v[i*6+2]);
  g.useProgram(P);g.uniform4fv(loc.bub,new Float32Array(M0.b));g.useProgram(prev);
- return {draw(o){const m=o.R,[ex,ey,ext]=fit2(m,lim,o.R0),zm=(.889/ext)*o.zoom,s=begin(g,P,V);
+ let fn=0;const PX=new Uint8Array(4);window.LP_ICC=1120;
+ return {draw(o){const t0=performance.now(),m=o.R,[ex,ey,ext]=fit2(m,lim,o.R0),zm=(.889/ext)*o.zoom,s=begin(g,P,V);
   g.uniformMatrix3fv(loc.model,false,m);g.uniform3fv(loc.eye,[ex,ey,7]);g.uniform1f(loc.zoom,zm);g.uniform2fv(loc.asp,o.asp);g.uniform1f(loc.ang,o.angle);g.uniform1f(loc.preset,o.preset||0);g.uniform1f(loc.uvOn,o.uv?1:0);g.uniform1f(loc.fast,o.fast?1:0);g.uniform1f(loc.wire,o.wire?1:0);
   if(o.wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1);g.drawElements(g.TRIANGLES,G.i.length,g.UNSIGNED_SHORT,0);g.disable(g.POLYGON_OFFSET_FILL);g.bindVertexArray(W);g.uniform1f(loc.wire,2);g.drawElements(g.LINES,li.length,g.UNSIGNED_SHORT,0)}
   else g.drawElements(g.TRIANGLES,G.i.length,g.UNSIGNED_SHORT,0);end(g,s);
+  /* 얼음 전용 화질: 돌려도 선명하게, 정말 느린 기기에서만 조금 내림 (b1325) */if(o.fast&&++fn%5===0){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX);/* finish()는 크롬에서 안 기다려서 한 점을 읽어 옴 */const ms=performance.now()-t0;if(ms>22)LP_ICC=Math.max(760,LP_ICC*.94);else if(ms<13)LP_ICC=Math.min(1120,LP_ICC*1.08)}
   const H=hull(G,1,CUB);return cau('ice',H,H.p,ex,ey,7,zm,o.preset===2?[1.1,.62,.5]:o.preset===1?[.38,.38,.38]:[1,1,1],o.preset===1?0:1)}}};
 })();
