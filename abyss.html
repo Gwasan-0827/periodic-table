@@ -312,6 +312,7 @@ a{display:inline-block;color:#c8bcff;font-size:.875rem;text-underline-offset:4px
 @media(max-width:600px){#miller{padding:0;border:0;text-align:center}#miller span{font-size:.875rem}#miller small{display:none}}
 #abCursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}html.abCur,html.abCur *{cursor:none!important}html.abCur input::-webkit-slider-thumb{cursor:none!important}html.abCur input::-moz-range-thumb{cursor:none!important}
 .brand{position:relative}@media(max-width:1000px){.brand span{display:block!important;position:absolute;left:0;top:calc(100% + 5px);margin:0;padding:0;border:0;font-size:.72rem;letter-spacing:.06em;white-space:nowrap;opacity:.8}}@media(max-height:560px) and (orientation:landscape){.brand span{display:none!important}}
+html.wall #viewer>:not(#space),html.wall body>:not(#viewer):not(#space):not(script){display:none!important}html.wall,html.wall *{cursor:default!important;pointer-events:none!important}
 </style>
 <!--
 Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -1289,7 +1290,7 @@ function tick(now){
  const dt=lastTime?Math.min(1,(now-lastTime)/1000):0;
  const draft=held||now-startMove<160;
  const animated=s.playing&&((s.disk&&s.exposure>0)||s.orbit);
- if(!dirty&&draft===previousDraft&&(!animated||dt<1/(engine.gpu?60:22)-.001))return;
+ if(!dirty&&draft===previousDraft&&(!animated||dt<1/(window.LP_WALL?30:engine.gpu?60:22)-.001))return;
  if(dt&&animated){
   s.clock+=Math.min(.12,dt)*(s.speed>10?10+6*Math.log10(s.speed/10):s.speed);
   if(s.cinema&&s.planet)millerTime+=Math.min(1,dt)*s.speed;
@@ -1381,4 +1382,15 @@ requestAnimationFrame(frame)})();
 </script><script>
 /* 탭 이름 (b1308): 처음 = 루미너스 // 어비스, 다른 블랙홀을 고르면 (이름) // 어비스 */
 (function(){let f=target,c=false;const o=selectObject;selectObject=function(i,...a){const r=o.call(this,i,...a);if(i!==f)c=true;document.title=c?(/^(M87|TON)/.test(presets[i].name)?presets[i].name:presets[i].kor)+' // 어비스':'루미너스 // 어비스';return r}})();
+</script><script>
+(function(){const Q=new URLSearchParams(location.search);if(!Q.has('wall'))return;
+ window.LP_WALL=1;document.documentElement.classList.add('wall');
+ const i=Math.max(0,['sgr','m87','cyg','gar','ton','gir'].indexOf((Q.get('wall')||'sgr').toLowerCase()));
+ selectObject(i,false,i===3);s.cursor=0;s.playing=true;
+ const n=(k,a,b,d)=>{const v=parseFloat(Q.get(k));return v>=a&&v<=b?v:d};
+ s.zoom=n('zoom',.45,3,s.zoom);s.speed=n('speed',.1,100,s.speed);s.quality=Math.round(n('q',0,2,s.quality));
+ const T=s.tilt,R=s.roll,t0=performance.now();
+ if(!Q.has('still'))setInterval(()=>{const t=(performance.now()-t0)/1000;s.tilt=T+Math.sin(t*.06)*1.1;s.roll=R+Math.sin(t*.043)*1.3},33);
+ addEventListener('keydown',e=>e.stopImmediatePropagation(),true);sync();changed();
+})();
 </script></body></html>
