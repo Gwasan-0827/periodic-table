@@ -99,7 +99,7 @@ function build(){const O=[],E=[];const tri=(a,b,c,m,k)=>{const n=nm(cr(sb(b,a),s
  /* 꽝: 돌. */{const rv=p=>{const f=1+.16*Math.sin(p[0]*3.1+1)+.13*Math.sin(p[1]*4.3+p[2]*2.2)+.08*Math.sin(p[2]*7+p[0]*5);return [p[0]*f*.95,p[1]*f*.68,p[2]*f*.86]};ball([0,0,0],1,4,[.40,.40,.42],3);for(let i=0;i<O.length;i+=30){const P=[0,1,2].map(k=>rv([O[i+10*k],O[i+10*k+1],O[i+10*k+2]])),n=nm(cr(sb(P[1],P[0]),sb(P[2],P[0])));for(let k=0;k<3;k++){O.splice(i+10*k,6,...P[k],...n)}}}const K=take();
  return {...T,pts,gifts,J,K}}
 /* 선물 상태: 화면 쪽 스크립트와 나눠 씀. op[i] = 연 시각(ms), gem = {c 색 | rock, i 상자, t0, end}, hit = 화면 자리 */
-const TG=window.LP_TRG={op:[0,0,0,0],wob:0,gem:null,hit:[]};
+const TG=window.LP_TRG={op:[0,0,0,0],wt:-1,wob:0,gem:null,hit:[]};
 const eB=t=>{t=Math.min(1,Math.max(0,t));const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},eO=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),RY=a=>{const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,1,0,s,0,c]},RX=a=>{const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,c,s,0,-s,c]},mv=(m,p)=>[m[0]*p[0]+m[3]*p[1]+m[6]*p[2],m[1]*p[0]+m[4]*p[1]+m[7]*p[2],m[2]*p[0]+m[5]*p[1]+m[8]*p[2]];
 window.LP_TRE=function(g){const M=build(),P=prog(g,vertex,frag),loc=Object.fromEntries(['model','eye','zoom','asp','ang','preset','uvOn','wire','time','off','scl','tint'].map(k=>[k,g.getUniformLocation(P,k)])),Q=[M,...M.gifts.flatMap(q=>[q.B,q.D]),M.J,M.K],V=vaos(g,Q),VL=vaos(g,Q.map(q=>({v:q.lv,i:q.li})));
  return {n:M.i.length,draw(o){const m=o.R,[ex,ey,ext]=fit2(m,M.pts,o.R0),s=begin(g,P,V[0]),zm=(.889/ext)*o.zoom,now=performance.now(),still=document.documentElement.classList.contains('lpRM');g.disable(g.CULL_FACE);
@@ -107,14 +107,14 @@ window.LP_TRE=function(g){const M=build(),P=prog(g,vertex,frag),loc=Object.fromE
   const dr=(k,mt,of,sc,ti)=>{g.uniformMatrix3fv(loc.model,false,mt);g.uniform3fv(loc.off,of);g.uniform1f(loc.scl,sc);g.uniform3fv(loc.tint,ti||[-1,0,0]);g.uniform1f(loc.wire,o.wire?1:0);if(o.wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1)}g.bindVertexArray(V[k]);g.drawElements(g.TRIANGLES,Q[k].i.length,g.UNSIGNED_SHORT,0);
    if(o.wire){g.disable(g.POLYGON_OFFSET_FILL);g.bindVertexArray(VL[k]);g.uniform1f(loc.wire,2);g.drawElements(g.LINES,Q[k].li.length,g.UNSIGNED_SHORT,0)}};
   dr(0,m,[0,0,0],1);const hit=[];
-  M.gifts.forEach((q,i)=>{const t=TG.op[i]?(now-TG.op[i])/1000:-1,w=(now-TG.wob)/1000,wb=t<0&&!still&&w>i*.12&&w<i*.12+.55?Math.sin((w-i*.12)*34)*.085*(1-(w-i*.12)/.55):0,sq=t>=0&&t<.16&&!still?1-.12*Math.sin(t/.16*Math.PI):1;
+  M.gifts.forEach((q,i)=>{const t=TG.op[i]?(now-TG.op[i])/1000:-1,w=(now-TG.wob)/1000,wb=t<0&&!still&&w>i*.12&&w<i*.12+.55?Math.sin((w-i*.12)*34)*.085*(1-(w-i*.12)/.55):t<0&&TG.wt===i&&!still?Math.sin(now/27)*.05:0,sq=t>=0&&t<.16&&!still?1-.12*Math.sin(t/.16*Math.PI):1;
    const mt=mul(m,mul(RY(q.ry),wb?mul(Z(wb*57.3),RX(wb*.5)):[1,0,0,0,1,0,0,0,1])),b=mv(m,[q.x,-1.155,q.z]),a=t<0?0:still?1:t<.13?0:eB((t-.13)/.5);
    dr(1+2*i,mt,b,sq);const e=mv(mt,[0,q.H*sq,-q.L]),ld=mul(mt,RX(-a*1.92));dr(2+2*i,ld,e.map((v,j)=>v+b[j]),sq);
    const c=mv(m,[q.x,-1.155+q.s,q.z]),d=7-c[2];hit.push({x:(c[0]-ex)*zm*o.asp[0]/d,y:(c[1]-ey)*zm*o.asp[1]/d,r:q.s*1.75*zm*o.asp[0]/d,z:c[2],y0:0})});
-  const G=TG.gem;if(G){const q=M.gifts[G.i],t=still?9:(now-G.t0)/1000-.3,out=G.end?eO((now-G.end)/380):0;if(t>0&&out<1){const f=mv(m,[q.x,-1.155+q.s,q.z]),to=[ex,ey+(o.ph?.36:.06),1.7],k=eO(t/1.15),up=Math.sin(Math.min(1,k)*Math.PI)*.42,p=f.map((v,j)=>v+(to[j]-v)*k);p[1]+=up+(k>=1?Math.sin(now/620)*.018:0);
+  TG.gp=null;const G=TG.gem;if(G){const q=M.gifts[G.i],t=still?9:(now-G.t0)/1000-.3,out=G.end?eO((now-G.end)/380):0;if(t>0&&out<1){const f=mv(m,[q.x,-1.155+q.s,q.z]),to=[ex,ey+(o.ph?.36:.06),1.7],k=eO(t/1.15),up=Math.sin(Math.min(1,k)*Math.PI)*.42,p=f.map((v,j)=>v+(to[j]-v)*k);p[1]+=up+(k>=1?Math.sin(now/620)*.018:0);
     const sc=(.05+.30*eB(t/1.15))*(1-out),r=mul(RX(.62),RY(now/1000*.9+7*(1-k)));
     /* 반짝이: 상자에서 터져 나옴 */if(!still&&t<1.5&&!G.rock)for(let i=0;i<18;i++){const a=i*2.4,v=.35+.5*((i*7%11)/11),x=t*1.25,l=1-t/1.5,pp=[f[0]+Math.cos(a)*v*x*.8,f[1]+v*2.0*x-1.35*x*x+.05,f[2]+.25+Math.sin(a)*v*x*.6];if(l>0)dr(9,mul(RX(now/170+i),RY(now/210+i)),pp,.034*l+.004,i%3?[1.,.78,.30]:G.c)}
-    dr(G.rock?10:9,r,p,sc*(G.rock?.86:1),G.rock?null:G.c)}}
+    /* 진짜 모델(b1322)은 화면 쪽 lpGfDraw가 이 자리에 그림. 못 불러왔을 때만 유리 보석 */if(G.real){const d=7-p[2];TG.gp={x:(p[0]-ex)*zm*o.asp[0]/d,y:(p[1]-ey)*zm*o.asp[1]/d,r:sc*1.5*zm*o.asp[0]/d,a:still?0:-400*(1-k)+30*Math.sin(Math.max(0,t-1.0)*.9)}}else dr(G.rock?10:9,r,p,sc*(G.rock?.86:1),G.rock?null:G.c)}}
   if(!o.lz){TG.hit=hit;TG.on=!o.wire}
   if(s.c)g.enable(g.CULL_FACE);end(g,s)}}};
 })();
