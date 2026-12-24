@@ -136,7 +136,7 @@ body:not(.m-orb) #rowN .on,body:not(.m-orb) #rowL .on,body:not(.m-orb) #rowM .on
         <div class="row" style="margin-top:6px"><button class="chip" id="fAll" data-t="fAll">전체 표시</button><button class="chip" id="fOut" data-t="fOut">최외각</button><button class="chip" id="fNone" data-t="fNone">전체 숨기기</button><button class="chip" id="fBoost" data-t="fBoost">가독성 보정</button></div></div>
       <div class="hint" id="elHint"></div></div>
     <div class="sec"><h3 data-t="hr">렌더링</h3>
-      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button><button class="chip" id="mE" data-t="eReal">실제 전자 수</button></div><div class="row" id="eSpd" style="display:none;margin-top:6px"></div><div class="hint" id="eHint"></div>
+      <div class="row"><button class="chip on" id="mPts" data-t="pts">점 구름</button><button class="chip" id="mVol" data-t="vol">볼륨</button><button class="chip on" id="mNeb" data-t="neb" style="display:none">성운</button><button class="chip" id="mAur" data-t="aur">오라</button><button class="chip" id="mE" data-t="eReal">실제 전자 수</button></div><div class="row" id="eSpd" style="display:none;margin-top:6px"></div><div class="hint" id="eHint"></div>
       <div id="volOpt" style="display:none;margin-top:10px"><div class="lab"><span data-t="bri">밝기</span><b id="briV">1.0</b></div><input type="range" id="bri" min="0.3" max="3" step="0.1" value="1"></div>
     </div>
     <div class="sec" id="ptsSec"><h3 data-t="hp">파티클</h3>
@@ -180,7 +180,7 @@ const TX = {
     hi: '정보', rn: '방사 마디', an: '각 마디', en: '에너지', sz: '90% 반지름', busy: '전자 뿌리는 중…', busy2: '오비탈 불러오는 중...', back: '← 페리오딕 // 테이블', title: '프로버블 // 오비탈', plus: '+ 위상', minus: '− 위상',
     note: '점 하나하나는 전자를 한 번 「찍어 봤을 때」 나올 수 있는 자리예요. 수소 원자의 파동 함수 ψ를 직접 계산해서, |ψ|²가 큰 곳일수록 점이 많이 찍혀요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요.',
     noteV: '밝게 빛날수록 전자가 발견될 확률(|ψ|²)이 높은 곳이에요. 수소 원자의 파동 함수 ψ를 화면 픽셀마다 직접 계산해서 연속된 구름으로 쌓았어요. 바깥 덩이는 부피가 커서 묽게 퍼지니까 보기 좋게 조금 밝혀 줬어요. <b>마디</b>는 전자가 절대 발견되지 않는 면이고, 방사 마디(둥근 껍질) n − l − 1개와 각 마디(평면·원뿔) l개가 있어요. 「반 자르기」를 켜면 안쪽 껍질이 보여요.',
-    neb: '성운', nebOn: '오비탈 보러 왔는데 성운을 봐 버렸어요',
+    neb: '성운', aur: '오라', noteA: '볼륨과 똑같이 파동 함수 ψ를 화면 픽셀마다 계산해서 그린 진짜 오비탈 모양이에요. 밝은 테두리와 흐르는 빛 결은 보기 좋으라고 입힌 거라, 정확한 밀도를 볼 땐 「볼륨」이나 「점 구름」이 좋아요. 반짝이는 점은 ψ에서 실제로 뽑은 전자 자리예요.', nebOn: '오비탈 보러 왔는데 성운을 봐 버렸어요',
     hyAll: '「전부」에서 색은 파동 함수 부호가 아니라 어느 혼성 오비탈인지(#1~#4)를 나타내요. 그 자리에서 가장 센 혼성 오비탈의 색으로 칠했어요. 분홍은 어느 쪽이든 − 부호예요(위상 색일 때).',
     fAll: '전체 표시', fOut: '최외각', fNone: '전체 숨기기', fBoost: '가독성 보정', fShow: '표시 중인 부껍질', boostHint: '가독성 보정: 점 위치·개수는 그대로 두고, 안쪽 껍질만 흐리게 그린 시각적 보정이에요. 실제 확률 밀도와는 달라요.',
     eReal: '실제 전자 수', eN: k => '전자 ' + k + '개', eShots: '찍은 자리', eEmpty: '(비어 있는 오비탈이라 전자 1개를 넣어 봤어요)', eHint: '진짜 들어 있는 전자 수만큼만 빛점으로 보여 줘요. 빛점은 확률 분포를 따라 떠돌고(메트로폴리스 방법), 지나간 자리가 쌓이면 오비탈 구름이 돼요. 전자가 실제로 이렇게 움직이는 건 아니에요. 확률 분포에서 자리를 뽑는 계산 방법이에요.',
@@ -207,7 +207,7 @@ const TX = {
     hi: 'Info', rn: 'Radial nodes', an: 'Angular nodes', en: 'Energy', sz: '90% radius', busy: 'Scattering electrons…', busy2: 'Loading orbital...', back: '← Periodic // Table', title: 'Probable // Orbital', plus: '+ phase', minus: '− phase',
     note: 'Each dot is a place the electron could turn up if you measured it once. The hydrogen wavefunction ψ is computed directly, so dots pile up where |ψ|² is large. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones).',
     noteV: 'The brighter it glows, the more likely (|ψ|²) the electron is to be found there. The hydrogen wavefunction ψ is computed for every pixel and stacked into a continuous cloud; outer lobes are spread thin over a bigger volume, so they are brightened a little. <b>Nodes</b> are surfaces where the electron is never found: n − l − 1 radial nodes (spherical shells) and l angular nodes (planes or cones). Turn on Cut in half to see the inner shells.',
-    neb: 'Nebula', nebOn: 'Came for an orbital, found a nebula',
+    neb: 'Nebula', aur: 'Aura', noteA: 'The shape is real: the wavefunction ψ is computed for every pixel, just like Volume. The bright rim and flowing strands of light are dressing, so use Volume or Point cloud to read the density. The sparkles sit where an electron was actually sampled from ψ.', nebOn: 'Came for an orbital, found a nebula',
     hyAll: 'In All, the colours show which hybrid it is (#1–#4), not the sign of the wavefunction: each spot takes the colour of the strongest hybrid there. Pink is a − sign for any of them (with phase colours on).',
     fAll: 'Show all', fOut: 'Outermost', fNone: 'Hide all', fBoost: 'Readability boost', fShow: 'Subshells shown', boostHint: 'Readability boost: dots stay where they are; inner shells are only drawn fainter. A visual aid, not the real probability density.',
     eReal: 'Real electron count', eN: k => k + (k === 1 ? ' electron' : ' electrons'), eShots: 'spots sampled', eEmpty: '(this orbital is empty, so one electron was added)', eHint: 'Only as many glowing dots as there are real electrons. Each wanders following the probability distribution (the Metropolis method) and the spots it visits build up the orbital cloud. Electrons do not actually move like this; it is a way of drawing positions from the probability.',
@@ -236,7 +236,7 @@ const $ = id => document.getElementById(id);
 const LCOL = ['#78beff', '#82e6aa', '#ffd65a', '#c896ff', '#6ee8e8', '#ff9e7a', '#aec0e9'];
 const MINUS0 = '#ff78a0', CBP = '#56b4e9', CBM = '#e69f00'; const minusC = () => st.cb ? CBM : MINUS0; const PLUS_ = () => st.cb ? CBP : st.mode === 'mo' ? LCOL[MOS[st.mo].t === 7 ? 1 : MOS[st.mo].t >= 6 ? 3 : MOS[st.mo].t >= 3 ? 2 : MOS[st.mo].t ? 1 : 0] : st.hy ? HYONE : (LCOL[st.l] || '#78beff');   // + 쪽은 부껍질 색(페테 규칙), 반대 부호만 분홍
 const LET = 'spdfghi';
-const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, fillAll: false, cb: false, mode: 'orb', cf: '', mo: 's1', fillStep: 0, fvis: null, boost: false };
+const st = { vol: false, bri: 1, n: 3, l: 2, m: 0, N: 100000, size: 1, phase: true, cut: false, axes: true, spin: true, hy: '', hk: 1, Z: 1, real: false, neb: false, aur: false, fillAll: false, cb: false, mode: 'orb', cf: '', mo: 's1', fillStep: 0, fvis: null, boost: false };
 // ── 혼성 오비탈: 같은 n의 s·p를 섞는 계수 (물리 좌표 s, px, py, pz) ──
 const R2 = Math.SQRT1_2, R3 = 1 / Math.sqrt(3), R6 = 1 / Math.sqrt(6), R23 = Math.sqrt(2 / 3);
 const HYB = {
@@ -570,10 +570,66 @@ function upload(){
 // VOLPERF b1060: 폰(가로 700 미만)에서 볼륨은 페테 원소 정보 오비탈처럼 화면 배율 1부터 시작, 계속 느리면 .6까지 자동으로 낮춤
 let VQ = innerWidth < 700 ? .6 : 1, lastVol = 0, volMoveT = 0, volSharp = true, vfN = 0, vt0 = 0, volMoving = false;
 // VOLPERF3 b1067: 폰 볼륨 = 움직이는 동안은 낮은 해상도로 초당 60번(실제 GPU 시간을 재서 10ms 안에 들게 VQ 자동 조절), 멈추면 선명한 한 장(배율 1)
-function resize(){ const d = st.vol && vpr ? (innerWidth < 700 ? (volMoving ? VQ : 1) : Math.min(2, devicePixelRatio || 1) * .85) : Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
+function resize(){ const d = st.vol && vpr && !st.aur ? (innerWidth < 700 ? (volMoving ? VQ : 1) : Math.min(2, devicePixelRatio || 1) * .85) : Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); dirty = true; } }
 function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   // 열 우선: yaw(y축) 다음 pitch(x축)
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
+/* ORBAUR (b1366, 과산 「이 오비탈 렌더링 진짜 예쁜데 프로버블에 추가」): 렌더링 「오라」. 볼륨(VFS)과 같은 ψ 계산을 쓰고, 밝은 테두리 · 빛 결 · 번짐(HDR → 블룸 → ACES)을 입힘. 캔버스는 따로(WebGL2) */
+const AUR = (() => {
+  const o = { ok: false, cv: null, show(){}, draw(){} };
+  try{
+    const c = document.createElement('canvas'); c.id = 'cvA'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'; cv.after(c);
+    const g = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if(!g || !(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))) { c.remove(); return o; }
+    const PH = innerWidth < 700, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const H = '#version 300 es\nprecision highp float;precision highp sampler3D;', FV = H + 'out vec2 q;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);q=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
+    const prog = (v, f) => { const p = g.createProgram(); [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if(!g.getShaderParameter(x, g.COMPILE_STATUS)) throw g.getShaderInfoLog(x); g.attachShader(p, x); }); g.linkProgram(p); if(!g.getProgramParameter(p, g.LINK_STATUS)) throw g.getProgramInfoLog(p);
+      const u = {}; for(let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < n; i++){ const k = g.getActiveUniform(p, i).name; u[k] = g.getUniformLocation(p, k); } return { p, u }; };
+    /* 볼륨 셰이더를 그대로 가져와서 쌓는 방법만 바꿈 */
+    let s = VFS; const sw = (a, b) => { if(!s.includes(a)) throw 'aur: ' + a.slice(0, 40); s = s.replace(a, () => b); };
+    sw('precision highp float;varying vec2 v;', H + 'in vec2 q;out vec4 oC;uniform sampler3D nz;uniform float tt;\n#define v (q*2.-1.)\n'); s = s.split('gl_FragColor').join('oC');
+    const i0 = s.indexOf('void add('), i1 = s.indexOf('void main(){'); if(i0 < 0) throw 'aur add';
+    s = s.slice(0, i0) + `void add(float f,vec3 cpp,float wt,inout vec3 acc,inout float aa){float D=min(1.6,f*f*inv);if(D<8e-4)return;if(cbm>.5&&f<0.)D*=.35+.65*step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/9.));
+vec3 u=gO/Rb*1.45;float r=length(u),rx=length(u.xz),an=atan(u.z,u.x)+tt*.22*(u.y<0.?-1.:1.)+rx*2.;vec2 da=vec2(cos(an),sin(an));
+float s1=texture(nz,vec3(da*.55,u.y*2.6+r*1.8)).r,s2=texture(nz,vec3(da*1.3,u.y*5.4-r*3.+tt*.07)).g,fil=pow(clamp(s1*.62+s2*.62-.13,0.,1.),5.)*6.5;
+float e=log(D+1e-5),rim=exp(-pow((e+1.45)*2.3,2.)),ou=exp(-pow((e+3.3)*2.2,2.))*.25;
+float a=(rim*(.34+fil*1.5)+ou*(.3+fil)+D*(.03+fil*.5)+sqrt(D)*.03)*wt*lo;vec3 cc=f>=0.?cpp:cm;vec3 k=mix(cc*cc*.4+cc*.6,mix(cc,vec3(1.),.35),clamp(rim*.35*(.3+fil)+fil*D*.25,0.,1.));
+float T=exp(-a*.5);acc=acc*T+k*a*(1.+rim*.6);aa=1.-(1.-aa)*T;}
+` + s.slice(i1);
+    sw('const int N=110', 'const int N=' + (PH ? 52 : 96)); sw('float g=.8+.4*n3(o*.7),wt=g*(dz/zr)*(.65+.35*t);', 'o+=(texture(nz,o/Rb*1.1+vec3(0.,tt*.03,tt*.05)).rgg-.5)*.075*length(o);float wt=dz/zr;');
+    const e0 = s.indexOf('vec3 col=1.-exp(-acc*lo)'); if(e0 < 0) throw 'aur end'; s = s.slice(0, e0) + 'oC=vec4(max(acc,0.),clamp(aa,0.,1.));}';
+    const pV = prog(FV, s);
+    const pD = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a;uniform vec2 px;uniform float f;vec3 G(vec2 d){vec3 c=min(texture(a,q+d*px).rgb,vec3(16.));return f>.5?c/(1.+max(c.r,max(c.g,c.b))*.25):c;}void main(){vec3 c=G(vec2(0.))*.25;c+=(G(vec2(-1.))+G(vec2(1.,-1.))+G(vec2(-1.,1.))+G(vec2(1.)))*.125;c+=(G(vec2(-2.,0.))+G(vec2(2.,0.))+G(vec2(0.,-2.))+G(vec2(0.,2.)))*.0625;o=vec4(c,1.);}');
+    const pU = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=texture(a,q).rgb*4.;c+=(texture(a,q+vec2(px.x,0.)).rgb+texture(a,q-vec2(px.x,0.)).rgb+texture(a,q+vec2(0.,px.y)).rgb+texture(a,q-vec2(0.,px.y)).rgb)*2.;c+=texture(a,q+px).rgb+texture(a,q-px).rgb+texture(a,q+vec2(px.x,-px.y)).rgb+texture(a,q+vec2(-px.x,px.y)).rgb;o=vec4(c/16.*.62,1.);}');
+    const pF = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a,b;uniform vec2 px;void main(){vec4 c=texture(a,q)*.28;c+=(texture(a,q+vec2(px.x,0.))+texture(a,q-vec2(px.x,0.))+texture(a,q+vec2(0.,px.y))+texture(a,q-vec2(0.,px.y)))*.12;c+=(texture(a,q+px)+texture(a,q-px)+texture(a,q+vec2(px.x,-px.y))+texture(a,q+vec2(-px.x,px.y)))*.06;vec3 k=c.rgb+texture(b,q).rgb*.30;k*=1.15;k=k*(2.51*k+.03)/(k*(2.43*k+.59)+.14);k=pow(clamp(k,0.,1.),vec3(1./2.2));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);float m=max(k.r,max(k.g,k.b));k=max(k+(n-.5)*.012*step(.004,m),0.);o=vec4(k,min(1.,max(c.a*.8,m*.55)));}');
+    /* 구름 속 반짝이: 진짜로 뽑은 전자 자리 */
+    const pS = prog(H + 'layout(location=0)in vec3 p;uniform mat3 R;uniform float sc,asp,tt,px,cut;out float k;out float st;float h(float n){return fract(sin(n*12.9898)*43758.5453);}void main(){float i=float(gl_VertexID),a=h(i+1.),b=h(i+7.3);vec3 w=R*p*sc;gl_Position=vec4(w.x/asp,w.y,0.,1.);st=step(.94,a);float t=.5+.5*sin(tt*(.7+2.*b)+i*2.4);k=t*t*(.25+.75*a)*(cut>.5&&p.x>0.?0.:1.);gl_PointSize=px*(st>.5?22.+16.*b:2.4+2.6*b);}',
+      H + 'in float k,st;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p),g=max(1.-r,0.);float v=st>.5?exp(-r*70.)*1.1+(exp(-abs(p.x)*42.)*exp(-abs(p.y)*4.)+exp(-abs(p.y)*42.)*exp(-abs(p.x)*4.))*g*.8:g*g;o=vec4(vec3(.93,.95,1.)*v*k*.9,0.);}');
+    /* 이음매 없는 3D 노이즈 */
+    const NZ = g.createTexture(); { const N = 32, r = new Uint8Array(N * N * N * 2); let sd = 1; const Rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, G = [4, 8, 16].map(n => ({ n, d: Float32Array.from({ length: n * n * n * 2 }, Rn) })), L = (a, b, t) => a + (b - a) * t, S = t => t * t * (3 - 2 * t);
+      for(let z = 0; z < N; z++) for(let y = 0; y < N; y++) for(let x = 0; x < N; x++) for(let ch = 0; ch < 2; ch++){ let a = 0, w = 0; G.forEach(({ n, d }, i) => { const am = [1, .55, .3][i], f = n / N, X = x * f, Y = y * f, Z = z * f, x0 = X | 0, y0 = Y | 0, z0 = Z | 0, U = S(X - x0), V = S(Y - y0), W = S(Z - z0), q = (i, j, k) => d[(((k % n) * n + (j % n)) * n + (i % n)) * 2 + ch];
+        a += am * L(L(L(q(x0, y0, z0), q(x0 + 1, y0, z0), U), L(q(x0, y0 + 1, z0), q(x0 + 1, y0 + 1, z0), U), V), L(L(q(x0, y0, z0 + 1), q(x0 + 1, y0, z0 + 1), U), L(q(x0, y0 + 1, z0 + 1), q(x0 + 1, y0 + 1, z0 + 1), U), V), W); w += am; }); r[((z * N + y) * N + x) * 2 + ch] = Math.max(0, Math.min(1, (a / w - .5) * 1.9 + .5)) * 255; }
+      g.bindTexture(g.TEXTURE_3D, NZ); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage3D(g.TEXTURE_3D, 0, g.RG8, N, N, N, 0, g.RG, g.UNSIGNED_BYTE, r); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T, g.TEXTURE_WRAP_R].forEach(k => g.texParameteri(g.TEXTURE_3D, k, g.REPEAT)); g.texParameteri(g.TEXTURE_3D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_3D, g.TEXTURE_MAG_FILTER, g.LINEAR); }
+    let F = [], key = '', Q = PH ? .55 : .75, last = 0, slow = 0, fast = 0, src = null, cnt = 0, vis = false; const va = g.createVertexArray(), vs = g.createVertexArray(), bs = g.createBuffer();
+    g.bindVertexArray(vs); g.bindBuffer(g.ARRAY_BUFFER, bs); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 0, 0); g.bindVertexArray(va);
+    const mk = (w, h) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, w, h, 0, g.RGBA, g.HALF_FLOAT, null); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)); [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.LINEAR)); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+    const fit = () => { const d = Math.min(PH ? 2 : 1.5, devicePixelRatio || 1), W = Math.max(2, Math.round(cv.clientWidth * d)), Hh = Math.max(2, Math.round(cv.clientHeight * d)); if(c.width !== W || c.height !== Hh){ c.width = W; c.height = Hh; }
+      const u = Q * Math.min(1, Math.sqrt(3.4e6 / (W * Hh))) * (PH ? 1 : 1), w = Math.max(16, Math.round(W * u)), h = Math.max(16, Math.round(Hh * u)), k = w + 'x' + h; if(k !== key){ key = k; F.forEach(x => { g.deleteTexture(x.t); g.deleteFramebuffer(x.f); }); F = [mk(w, h)]; let a = w, b = h; for(let i = 0; i < 6; i++){ a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); F.push(mk(a, b)); } } return d; };
+    const tx = (u, i, t) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(u, i); }, to = f => { g.bindFramebuffer(g.FRAMEBUFFER, f ? f.f : null); g.viewport(0, 0, f ? f.w : c.width, f ? f.h : c.height); }, tri = () => g.drawArrays(g.TRIANGLES, 0, 3);
+    const lin = k => { const v = k.map(x => Math.pow(x, 2.2)), m = Math.max(...v) || 1; return v.map(x => m * Math.pow(x / m, 1.22)); };   // 페테 공식 색 그대로, 어두운 데서만 진하게
+    o.cv = c; o.show = on => { if(on !== vis){ vis = on; c.style.display = on ? 'block' : 'none'; last = 0; } };
+    o.draw = (M, sc, asp, now, set) => { o.show(true);
+      /* 느리면 구름만 조금씩 낮춤 */if(last){ const d = now - last; if(d < 250){ if(d > 30){ slow++; fast = 0; }else{ fast++; slow = Math.max(0, slow - .3); } if(slow > 14 && Q > .3){ Q = Math.max(.3, Q * .84); slow = 0; } if(fast > 240 && Q < (PH ? .55 : .75)){ Q = Math.min(PH ? .55 : .75, Q * 1.12); fast = 0; } } } last = now;
+      const d = fit(), tt = RM ? 0 : now / 1000 % 4000; g.bindVertexArray(va); g.disable(g.BLEND); to(F[0]); let u = pV.u; g.useProgram(pV.p); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_3D, NZ); g.uniform1i(u.nz, 0); g.uniform1f(u.tt, tt); g.uniformMatrix3fv(u.R, false, M);
+      const V = set(lin); for(const k in V){ if(!u[k]) continue; const x = V[k]; typeof x === 'number' ? g.uniform1f(u[k], x) : x.length === 4 ? g.uniform4fv(u[k], x) : g.uniform3fv(u[k], x); } g.uniform1f(u.sc, sc); g.uniform1f(u.asp, asp); tri();
+      g.useProgram(pD.p); for(let i = 1; i < F.length; i++){ to(F[i]); tx(pD.u.a, 0, F[i - 1].t); g.uniform2f(pD.u.px, 1 / F[i - 1].w, 1 / F[i - 1].h); g.uniform1f(pD.u.f, i === 1 ? 1 : 0); tri(); }
+      g.useProgram(pU.p); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); for(let i = F.length - 1; i > 1; i--){ to(F[i - 1]); tx(pU.u.a, 0, F[i].t); g.uniform2f(pU.u.px, 1 / F[i].w, 1 / F[i].h); tri(); } g.disable(g.BLEND);
+      to(null); g.useProgram(pF.p); tx(pF.u.a, 0, F[0].t); tx(pF.u.b, 1, F[1].t); g.uniform2f(pF.u.px, 1 / F[0].w, 1 / F[0].h); tri(); g.activeTexture(g.TEXTURE0);
+      if(LASTPOS && LASTPOS !== src){ src = LASTPOS; cnt = Math.min(PH ? 220 : 420, src.length / 3 | 0); const a = new Float32Array(cnt * 3), q = Math.max(1, (src.length / 3 / cnt) | 0); for(let i = 0; i < cnt; i++) for(let k = 0; k < 3; k++) a[i * 3 + k] = src[i * q * 3 + k]; g.bindBuffer(g.ARRAY_BUFFER, bs); g.bufferData(g.ARRAY_BUFFER, a, g.STATIC_DRAW); }
+      if(cnt){ g.bindVertexArray(vs); g.useProgram(pS.p); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); u = pS.u; g.uniformMatrix3fv(u.R, false, M); g.uniform1f(u.sc, sc); g.uniform1f(u.asp, asp); g.uniform1f(u.tt, tt); g.uniform1f(u.px, d * (PH ? .72 : 1)); g.uniform1f(u.cut, st.cut ? 1 : 0); g.drawArrays(g.POINTS, 0, cnt); g.disable(g.BLEND); } };
+    o.info = () => ({ Q, key, size: c.width + 'x' + c.height, vis, err: g.getError() }); o.ok = true;
+  }catch(e){ console.warn('aura', e); }
+  return o;
+})(); window.ORB_AUR = AUR;
 // 축 이름 자리: 화면 좌표계 p → 물리 좌표 (x, y, z) = (p.x, −p.z, p.y). 축 끝 조금 바깥(1.12배)에
 function axLabels(M, sc, asp){
   const on = st.axes, L = R90 * 1.25 * 1.12, pv = st.vol && vpr ? 0 : .25, W = cv.clientWidth, H = cv.clientHeight;
@@ -602,7 +658,8 @@ function frame(now){
   requestAnimationFrame(frame);
   const rdt = (now - lastT) / 1000 || 0, dt = Math.min(.05, rdt); lastT = now;
   if(st.spin && !drag){ yaw += dt * .35; dirty = true; }
-  if(st.vol && vpr && innerWidth < 700 && !document.hidden){
+  if(st.aur && st.vol && AUR.ok && !document.hidden) dirty = true;
+  if(st.vol && vpr && !st.aur && innerWidth < 700 && !document.hidden){
     if(dirty && (drag || st.spin || pts.size)) volMoveT = now;
     const mv = now - volMoveT < 220;
     if(mv){ volSharp = false; volMoving = true; if(dirty && now - lastVol < 16) return; if(dirty) lastVol = now; }
@@ -615,8 +672,16 @@ function frame(now){
     gl.uniformMatrix3fv(AU.R, false, M); gl.uniform1f(AU.sc, sc); gl.uniform1f(AU.asp, asp); gl.uniform1f(AU.pv, st.vol && vpr ? 0 : .25);
     gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bAC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.LINES, 0, 6); gl.disableVertexAttribArray(1); }
-  if(window.__dynDraw && window.__dynDraw(M, asp, now)) return;   // ORBDYN b1084
+  if(window.__dynDraw && window.__dynDraw(M, asp, now)){ AUR.show(false); return; }   // ORBDYN b1084
   const one = hex(PLUS_());
+  if(st.vol && vpr && st.aur && AUR.ok){
+    const mo = st.mode === 'mo' ? MOS[st.mo] : null, set = st.mode === 'orb' && st.hy ? HYB[st.hy] : null, cs = set ? (st.hk === 0 ? set : [set[st.hk - 1]]) : [], Z4 = [0, 0, 0, 0];
+    AUR.draw(M, sc, asp, now, L => ({ Rb: R90 * 1.7, inv: INV, lo: 1.2 * st.bri, wr: wrNow(), neb: 0, cbm: st.cb ? 1 : 0, cut: st.cut ? 1 : 0, mo: mo ? 1 : 0, mt: mo ? mo.t : 0, ms: mo ? mo.s : 0, mz: mo ? mo.z : 0, mR: mo ? mo.R : 0, n: st.n, l: st.l, m: st.m,
+      hy: set ? 1 : 0, hall: set && st.hk === 0 ? 1 : 0, nh: set ? set.length : 0, ns: set ? nS(st.n) : 0, np: set ? nP(st.n) : 0, c0: cs[0] || Z4, c1: cs[1] || Z4, c2: cs[2] || Z4, c3: cs[3] || Z4,
+      k0: L(hex(st.phase ? HCOL[0] : HYONE)), k1: L(hex(st.phase ? HCOL[1] : HYONE)), k2: L(hex(st.phase ? HCOL[2] || HYONE : HYONE)), k3: L(hex(st.phase ? HCOL[3] || HYONE : HYONE)), cp: L(hex(PLUS_())), cm: L(st.phase ? hex(minusC()) : hex(PLUS_())) }));
+    return;
+  }
+  AUR.show(false);
   if(st.vol && vpr){
     gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
@@ -864,7 +929,7 @@ function legend(){
 function texts(){
   document.documentElement.lang = LANG; try{ rgDraw(); }catch(e){}
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
-  $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); $('foot').textContent = t('foot'); $('busy').textContent = t('busy'); $('back').textContent = t('back'); $('nogl').textContent = t('nogl');
+  $('note').innerHTML = t(st.vol ? st.aur ? 'noteA' : 'noteV' : 'note'); $('foot').textContent = t('foot'); $('busy').textContent = t('busy'); $('back').textContent = t('back'); $('nogl').textContent = t('nogl');
   $('hud').querySelector('h1 span').textContent = t('title'); $('lang').textContent = LANG === 'ko' ? 'EN' : '한국어'; legend();
 }
 function elUI(){
@@ -925,7 +990,7 @@ const tog = (id, k, after) => $(id).onclick = () => { st[k] = !st[k]; $(id).clas
 $('cPhase').onclick = () => { st.phase = true; $('cPhase').classList.add('on'); $('cOne').classList.remove('on'); dirty = true; legend(); };
 $('cOne').onclick = () => { st.phase = false; $('cOne').classList.add('on'); $('cPhase').classList.remove('on'); dirty = true; legend(); };
 tog('cut', 'cut'); tog('axes', 'axes'); tog('spin', 'spin');
-const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol && !st.neb); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? 'noteV' : 'note'); dirty = true; resize(); };
+const mode = v => { st.vol = v && !!vpr; $('mVol').classList.toggle('on', st.vol && !st.neb && !st.aur); $('mAur').classList.toggle('on', st.vol && st.aur); $('mPts').classList.toggle('on', !st.vol); $('volOpt').style.display = st.vol ? '' : 'none'; $('ptsSec').style.display = st.vol ? 'none' : ''; $('note').innerHTML = t(st.vol ? st.aur ? 'noteA' : 'noteV' : 'note'); dirty = true; resize(); };
 $('cbBtn').onclick = () => { st.cb = !st.cb; $('cbBtn').classList.toggle('on', st.cb); legend(); pcUI(); dirty = true; };
 function eUI(){ $('eSpd').style.display = EW.on ? '' : 'none';
   $('eSpd').innerHTML = [1, 10, 100].map(v => `<button class="chip${EW.spd === v ? ' on' : ''}">×${v}</button>`).join('');
@@ -941,7 +1006,7 @@ $('snap').onclick = () => {
   try{
     const W = cv.width, H = cv.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     const bg = g.createRadialGradient(W / 2, -H * .1, 0, W / 2, -H * .1, H * 1.1); bg.addColorStop(0, '#0d1430'); bg.addColorStop(.6, '#05070f'); bg.addColorStop(1, '#05070f'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.drawImage(cv, 0, 0);
+    g.drawImage(cv, 0, 0); if(st.aur && st.vol && AUR.ok) g.drawImage(AUR.cv, 0, 0, W, H);
     const k = H / 800, pad = 22 * k;
     g.fillStyle = '#ffffff'; g.font = `${44 * k}px OvAW, monospace`; g.textBaseline = 'alphabetic';
     g.fillText($('bigName').textContent, pad, H - pad - 22 * k);
@@ -952,7 +1017,10 @@ $('snap').onclick = () => {
     toast(LANG === 'en' ? 'Saved' : '저장했어요');
   }catch(e){ toast(LANG === 'en' ? 'Could not save' : '저장하지 못했어요'); }
 };
-function nebUI(){ $('mNeb').style.display = st.neb ? '' : 'none'; $('mNeb').classList.toggle('on', st.neb); $('mVol').classList.toggle('on', st.vol && !st.neb); dirty = true; }
+function nebUI(){ $('mNeb').style.display = st.neb ? '' : 'none'; $('mNeb').classList.toggle('on', st.neb); $('mVol').classList.toggle('on', st.vol && !st.neb && !st.aur); $('mAur').classList.toggle('on', st.vol && st.aur); dirty = true; }
+$('mAur').style.display = AUR.ok ? '' : 'none';
+$('mAur').onclick = () => { if(st.mode === 'fill') return; if(EW.on){ EW.on = false; eUI(); } st.neb = false; st.aur = true; nebUI(); mode(true); };
+['mPts', 'mVol', 'mE', 'mNeb'].forEach(k => $(k).addEventListener('click', () => { st.aur = false; }, true));
 $('mNeb').onclick = () => { st.neb = false; nebUI(); mode(true); };
 function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
 if(!vpr) $('mVol').disabled = true;
@@ -960,7 +1028,7 @@ $('bri').oninput = e => { st.bri = +e.target.value; $('briV').textContent = st.b
 $('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; try{ localStorage.setItem('pt_lang', LANG); }catch(e){} texts(); elUI(); rows(); info(); eUI(); };
 // 주소 #3d0 같은 걸로 바로 열기
 // 지난번 설정 불러오기: 보기 설정은 늘, 오비탈은 주소(#…)가 없을 때만
-const PREF_KEYS = ['vol', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost', 'cb'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo', 'fillAll'];
+const PREF_KEYS = ['vol', 'aur', 'bri', 'N', 'size', 'phase', 'cut', 'axes', 'spin', 'real', 'Z', 'boost', 'cb'], ORB_KEYS = ['n', 'l', 'm', 'hy', 'hk', 'mode', 'mo', 'fillAll'];
 try{ const P = JSON.parse(localStorage.getItem('pt_orbv') || 'null');
   if(P){ PREF_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(!location.hash) ORB_KEYS.forEach(k => { if(k in P) st[k] = P[k]; }); if(st.mode === 'fill' && !st.fillAll) st.mode = 'orb'; } }catch(e){}
 try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[1] >= 1 && +zm[1] <= 118) st.Z = +zm[1];
