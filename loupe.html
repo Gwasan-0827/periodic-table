@@ -1011,10 +1011,12 @@ function bbox(c){const s=Math.max(1,Math.round(Math.max(c.width,c.height)/480)),
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return [0,0,c.width,c.height];const p=2;return [Math.max(0,(x0-p)*s),Math.max(0,(y0-p)*s),Math.min(c.width,(x1+p+1)*s)-Math.max(0,(x0-p)*s),Math.min(c.height,(y1+p+1)*s)-Math.max(0,(y0-p)*s)]}
 function fitText(x,s,max,font){x.font=font;let w=x.measureText(s).width;return w>max?max/w:1}
-async function save(){
+async function save(mode){
  const G=window.LP_GET?LP_GET():null,EN=G?G.EN:false;try{G&&G.active()}catch(e){}try{G&&G.update(false)}catch(e){}
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- const c=$('stone'),W=1600,H=2000,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const c=$('stone'),W=1600,H=2000,cv=document.createElement('canvas');
+ /* 보석만 (b1353): 투명한 곳을 잘라내고 여백 조금. 배경·글자 없음 */if(mode==='cut'){const[a,b,w,h]=bbox(c),m=Math.round(Math.max(w,h)*.03);cv.width=Math.round(w)+m*2;cv.height=Math.round(h)+m*2;cv.getContext('2d').drawImage(c,a,b,w,h,m,m,w,h);return out(cv,EN,'_cut')}
+ cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const M=getComputedStyle(document.querySelector('main')),v=n=>M.getPropertyValue(n).trim(),A=v('--lpA')||'#3b1c2b',B=v('--lpB')||'#1e141f',PK=v('--pink')||'#ffb2bc',LP=v('--lpP')||'#fff',LT=v('--lpT')||'#fff';
  const cx=W/2,cy=820;
  // 배경
@@ -1030,7 +1032,7 @@ async function save(){
  {const cut=($('cutName')||{}).textContent||'';x.textAlign='right';x.fillStyle='rgba(255,255,255,.55)';x.font='600 22px ui-monospace,Menlo,monospace';try{x.letterSpacing='4px'}catch(e){}x.fillText(cut.toUpperCase(),R0,1530);x.textAlign='left'}
  try{x.letterSpacing='0px'}catch(e){}
  {const nm=($('gName')||{}).textContent||'',nf=getComputedStyle($('gName'));let font=`${nf.fontStyle} 400 130px ${nf.fontFamily}`;const k=fitText(x,nm,W-2*L,font);font=`${nf.fontStyle} 400 ${Math.round(130*k)}px ${nf.fontFamily}`;x.font=font;
-  const tw=x.measureText(nm).width,tg=x.createLinearGradient(L,0,L+tw,0);if(document.querySelector('main').classList.contains('lp-bi')){const g5=G.GEMS[G.gi],l5=c=>'#'+[1,3,5].map(j=>Math.round(parseInt(c.substr(j,2),16)*.72+71).toString(16).padStart(2,'0')).join('');tg.addColorStop(0,'#fff');tg.addColorStop(.34,l5(g5.c));tg.addColorStop(.78,l5(g5.c2))}else{tg.addColorStop(0,'#fff');tg.addColorStop(.45,LP);tg.addColorStop(.7,PK);tg.addColorStop(1,LT);}
+  const tw=x.measureText(nm).width,tg=x.createLinearGradient(L,0,L+tw,0);if(document.querySelector('main').classList.contains('lp-bi')){const g5=G.GEMS[G.gi],l5=c=>'#'+[1,3,5].map(j=>Math.round(parseInt(c.substr(j,2),16)*.72+71).toString(16).padStart(2,'0')).join('');tg.addColorStop(0,'#fff');tg.addColorStop(.34,l5(g5.c));tg.addColorStop(.78,l5(g5.c2))}else{const g3=window.LP_PAL?LP_PAL():[LP,PK,LT];tg.addColorStop(0,'#fff');tg.addColorStop(.34,g3[0]);tg.addColorStop(.66,g3[1]);tg.addColorStop(1,g3[2]);}
   if(document.querySelector('main').classList.contains('lp-rb')){tg.addColorStop(0,'#fff')}x.fillStyle=tg;x.fillText(nm,L-4,1660)}
  {const kr=($('gKr')||{}).textContent||'';x.fillStyle=PK;x.font='500 34px system-ui,sans-serif';x.fillText(kr,L,1718);const no=$('lpNo')&&$('lpNo').textContent;if(no){x.textAlign='right';x.fillStyle=$('lpNo').classList.contains('real')?'#ffd48a':'rgba(255,255,255,.55)';x.font='600 24px ui-monospace,Menlo,monospace';try{x.letterSpacing='3px'}catch(e){}x.fillText(no,R0,1718);x.textAlign='left';try{x.letterSpacing='0px'}catch(e){}}}
  // 성질 5칸
@@ -1042,10 +1044,11 @@ async function save(){
  x.fillStyle='rgba(255,255,255,.4)';x.font='600 18px ui-monospace,Menlo,monospace';try{x.letterSpacing='4px'}catch(e){}x.fillText('PERIODIC // TABLE',L,1930);
  {const b=(($('gB')||{}).textContent||'').trim();if(b){x.textAlign='right';x.fillText((EN?'BIRTHSTONE  ':'BIRTHSTONE  ')+b.toUpperCase(),R0,1930);x.textAlign='left'}}
  try{x.letterSpacing='0px'}catch(e){}
- const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;const f='loupe_'+((location.hash.slice(1)||'gem').replace(/[^\w-]/g,''))+'.png';
+ return out(cv,EN,'')}
+async function out(cv,EN,sfx){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;const f='loupe_'+((location.hash.slice(1)||'gem').replace(/[^\w-]/g,''))+sfx+'.png';
  try{const P=window.parent;if(P!==window&&P.rxNative&&P.rxNative()&&P.rxNativeGallery&&await P.rxNativeGallery(blob,f)){T(EN?'Saved to your gallery (Pictures › PeriodicTable)':'갤러리에 저장했어요 (사진 › PeriodicTable)');return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);window.dispatchEvent(new Event('lpshot'));T(EN?'Saved as an image':'사진으로 저장했어요')}
-function hook(){const b=$('lpSave');if(b)b.onclick=save}
+function hook(){const b=$('lpSave');if(b)b.onclick=()=>save();window.LP_SAVE=save}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hook,0));else setTimeout(hook,0);
 })();
 </script><script>
@@ -1155,7 +1158,7 @@ function uv(on){const a=ac();if(!a)return;const t=a.currentTime;
 // 보석마다 음높이: 굴절률(보석) · 경도(금속 광물)
 addEventListener('lpgem',()=>{setTimeout(()=>{const nm=(($('gName')||{}).textContent||'').trim();if(performance.now()-t0<1500){lastNm=nm;return}if(nm&&nm!==lastNm){lastNm=nm;chime()}},30)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main button,#lpReal button');if(!b||b.id==='lpSnd')return;
- if(b.id==='lpSave')return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
+ if(b.dataset.sv)return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
  if(b.closest('#chips,#stones,.lp-chips'))return; /* 보석 바뀌면 lpgem이 「팅」 */ tick()},true);
 document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))whoosh()});
 // 음소거 버튼 (조작 바 끝)
@@ -3282,7 +3285,7 @@ const $=i=>document.getElementById(i),H=document.documentElement,M=document.quer
 /* id, 숨김, 태그(pc·겨울·4월), 아이콘, [영 이름,설명], [한], [일] */
 const A=[
 ['lens',0,'','<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/>',['First appraisal','Opened the magnifier for the first time'],['첫 감정','확대경을 처음 켰어요'],['はじめての鑑定','拡大鏡をはじめて使った']],
-['x10',0,'pc','<circle cx="12" cy="12" r="8.5"/><text x="12" y="15.300" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="ui-monospace,Menlo,monospace">10</text>',['Loupe grade','Turned the dial to ×10'],['감정용 배율','배율판을 ×10까지 돌렸어요'],['鑑定用の倍率','ダイヤルを×10まで回した']],
+['x10',0,'','<circle cx="12" cy="12" r="8.5"/><text x="12" y="15.300" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="ui-monospace,Menlo,monospace">10</text>',['Loupe grade','Turned the dial to ×10'],['감정용 배율','배율판을 ×10까지 돌렸어요'],['鑑定用の倍率','ダイヤルを×10まで回した']],
 ['spin',0,'pc','<path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v4.500h-4.500"/>',['1000°','Spun a stone 1000 degrees without a break'],['1000°','쉬지 않고 1000도를 돌렸어요'],['1000°','休まずに1000度回した']],
 ['tour',0,'','<path d="M4 20V9l8-5 8 5v11M8 20v-7M12 20v-7M16 20v-7M2.500 20h19"/>',['Museum tour','Looked at every mineral on display'],['전시 관람','진열된 광물을 전부 둘러봤어요'],['展示見学','並んでいる鉱物を全部見た']],
 ['uv',0,'','<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/><circle cx="12" cy="12" r="2.500"/>',['Lights off','Made a stone glow under UV'],['불 꺼 봐','자외선으로 보석을 빛나게 했어요'],['電気を消して','紫外線で宝石を光らせた']],
@@ -3290,10 +3293,10 @@ const A=[
 ['wipe',0,'pc','<path d="M7 11V8.500a5 5 0 0 1 10 0V13c0 3-1 5.500-2.500 7.500M10 20c1.500-2 2-4 2-7V8.500M7 14.500c0 1.500-.300 3-1 4.500"/>',['Squeaky clean','Wiped the fingerprints off the lens'],['뽀득','렌즈에 묻은 지문을 끝까지 닦았어요'],['キュッ','レンズの指紋を最後まで拭いた']],
 ['snow',0,'xm','<path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250 3.800 16.750M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>',['Snow duty','Swept away a third of a screen of snow'],['제설 작업','화면 3분의 1만큼 눈을 치웠어요'],['雪かき当番','画面の3分の1ぶんの雪を片づけた']],
 ['gift',0,'xm','<path d="M4 10h16v10H4ZM3 7h18v3H3ZM12 7v13M12 7C9 7 7 5.500 8 4s3.500 0 4 3c.500-3 3-4.500 4-3s-1 3-4 3"/>',['Merry Christmas','Opened a present under the tree'],['메리 크리스마스','트리 밑 선물을 열었어요'],['メリークリスマス','ツリーの下のプレゼントを開けた']],
-['un',1,'pc','<path d="M7 11V7.500a5 5 0 0 1 9.700-1.700M5 11h14v10H5ZM12 15v2.500"/>',['Limiter off','Pushed the dial past ×10'],['리미터 해제','×10에서 멈추지 않고 더 밀었어요'],['リミッター解除','×10で止まらずにさらに回した']],
-['eng',1,'pc','<path d="M4 20l4-1L19 8l-3-3L5 16ZM13.500 7.500l3 3M12 20h8"/>',['The 1px secret','Found a laser inscription on a diamond'],['1px의 비밀','다이아몬드의 레이저 각인을 찾았어요'],['1pxの秘密','ダイヤモンドのレーザー刻印を見つけた']],
-['eng7',1,'pc','<circle cx="12" cy="9" r="6"/><path d="M8.500 14 7 21.500l5-2.500 5 2.500L15.500 14M9.500 9l2 2 3.500-3.500"/>',['Certified appraiser','Found the inscriptions on all seven diamonds'],['공인 감정사','다이아몬드 일곱 개의 각인을 전부 찾았어요'],['公認鑑定士','ダイヤモンド7個の刻印を全部見つけた']],
-['breath',1,'pc','<path d="M3 9h10.500a2.750 2.750 0 1 0-2.750-2.750M3 13h15a2.750 2.750 0 1 1-2.750 2.750M3 17h7.500a2.200 2.200 0 1 1-2.200 2.200"/>',['Out of breath;;','Held your breath for too long'],['숨차요;;','숨을 너무 오래 참았어요'],['息切れ;;','息を止めすぎた']],
+['un',1,'','<path d="M7 11V7.500a5 5 0 0 1 9.700-1.700M5 11h14v10H5ZM12 15v2.500"/>',['Limiter off','Pushed the dial past ×10'],['리미터 해제','×10에서 멈추지 않고 더 밀었어요'],['リミッター解除','×10で止まらずにさらに回した']],
+['eng',1,'','<path d="M4 20l4-1L19 8l-3-3L5 16ZM13.500 7.500l3 3M12 20h8"/>',['The 1px secret','Found a laser inscription on a diamond'],['1px의 비밀','다이아몬드의 레이저 각인을 찾았어요'],['1pxの秘密','ダイヤモンドのレーザー刻印を見つけた']],
+['eng7',1,'','<circle cx="12" cy="9" r="6"/><path d="M8.500 14 7 21.500l5-2.500 5 2.500L15.500 14M9.500 9l2 2 3.500-3.500"/>',['Certified appraiser','Found the inscriptions on all seven diamonds'],['공인 감정사','다이아몬드 일곱 개의 각인을 전부 찾았어요'],['公認鑑定士','ダイヤモンド7個の刻印を全部見つけた']],
+['breath',1,'','<path d="M3 9h10.500a2.750 2.750 0 1 0-2.750-2.750M3 13h15a2.750 2.750 0 1 1-2.750 2.750M3 17h7.500a2.200 2.200 0 1 1-2.200 2.200"/>',['Out of breath;;','Held your breath for too long'],['숨차요;;','숨을 너무 오래 참았어요'],['息切れ;;','息を止めすぎた']],
 ['frost',1,'xm','<path d="M10 14.500V5a2 2 0 1 1 4 0v9.500a4.500 4.500 0 1 1-4 0ZM12 12v5M17.500 5H20M17.500 9H20"/>',['Almost frostbite','Sat still until the screen froze over'],['동상 직전','화면이 꽁꽁 얼 때까지 가만히 있었어요'],['凍傷寸前','画面が凍るまでじっとしていた']],
 ['kya',1,'xm','<path d="M6 4h12l4 6-10 11L2 10ZM2 10h20M9 10l3 11 3-11M6 4l3 6 3-6 3 6 3-6"/>',['The only one in the world','Got the kyawthuite from a present'],['세상에 하나뿐인','선물에서 크야수이트가 나왔어요'],['世界にひとつだけ','プレゼントからキャウスーアイトが出た']],
 ['man',1,'xm','<circle cx="12" cy="15.500" r="5.500"/><circle cx="12" cy="6.500" r="3.500"/><path d="M6.700 14 3 11M17.300 14 21 11M12 14v.010M12 17v.010"/>',['Mr. Snowgrump','Built a snowman. He seems to have complaints'],['눈쓰람 씨','눈사람을 만들었어요. 불만이 많아 보여요'],['雪だるま氏','雪だるまを作った。不満が多そう']],
@@ -3334,7 +3337,7 @@ let seal=null;function paint(){const c=D.querySelector('canvas'),x=c.getContext(
 /* 판정 */let ltk=null,acc=0,at=0;const gem=()=>{const s=M.dataset.st;if(!s)return;const k=/^(ruby|sapphire)(raw)?$/.test(s)?'corundum':s==='watermelon'?'tourmaline':s==='diealmond'?'diamond':s;if(!seen.includes(k)){seen.push(k);wr('lp_seen',seen)}const l=stN();if(l.length>5&&l.every(q=>seen.includes(q)))give('tour')};addEventListener('lpgem',()=>setTimeout(gem,60));setTimeout(gem,1500);
 addEventListener('lpshot',()=>setTimeout(()=>give('shot'),700));addEventListener('lpclean',()=>setTimeout(()=>give('wipe'),900));addEventListener('lpsnowb',e=>setTimeout(()=>give(e.detail),500));addEventListener('lpgift',e=>{const k=e.detail;setTimeout(()=>{give('gift');if(k==='rock')give('dud');if(k==='kyawthuite')give('kya')},1500)});
 addEventListener('lpeng',e=>{const t=e.detail;if(!en.includes(t)){en.push(t);wr('lp_eng',en);if(P.classList.contains('on'))draw();if(got.eng&&en.length<7){const m=$('lpWmMsg');if(m){m.textContent=w('Inscriptions found: ','각인 찾음: ','刻印を発見：')+en.length+' / 7';m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),2400)}}}give('eng');if(en.length>=7)give('eng7')});
-setInterval(()=>{if(document.hidden)return;const l=window.LP_LENS&&LP_LENS();if(l&&l.vis){give('lens');if(!l.hold&&l.K>=9.99)give('x10');if(l.un)give('un');if(l.brN>1)give('breath');if(M.dataset.st==='stone'&&l.K>39.5)give('rock')}
+setInterval(()=>{if(document.hidden)return;const l=window.LP_LENS&&LP_LENS();if(l&&l.vis){give('lens');if(l.K>=9.99)give('x10');if(l.un)give('un');if(l.brN>1)give('breath');if(M.dataset.st==='stone'&&l.K>39.5)give('rock')}
  if(!got.spin&&window.LP_GAUGE){const t=LP_GAUGE().tk,n=performance.now();if(ltk!==null&&Math.abs(t-ltk)>.5){acc+=Math.abs(t-ltk);at=n;if(acc>=1000)give('spin')}else if(n-at>2000)acc=0;ltk=t}
  if(!got.uv&&window.LP_UVW){const u=$('gUv'),t=u?u.textContent.trim():'';if(t&&!/^(없음|none|なし)$/.test(t))give('uv')}
  if(!got.snow&&window.LP_DUG>=.333)give('snow');if(!got.frost&&window.LP_FROST&&LP_FROST().f>.8)give('frost')},160);
@@ -3351,4 +3354,33 @@ main[data-st=stone] .info em{font-family:'LpJun',system-ui,sans-serif;font-style
 main[data-st=stone] .info #gB{padding-top:5px}
 html[lang=ja] main[data-st=stone] :is(#gKr,#cutName,#gDesc,.info span){font-size:14px;letter-spacing:.04em;-webkit-text-stroke:0}html[lang=ja] main[data-st=stone] .info em{font-size:11px}
 #lpGift.rk b,#lpGift.rk p span{font-family:'LpJun',system-ui,sans-serif}#lpGift.rk b{font-size:34px;font-weight:400;line-height:1.3;-webkit-text-stroke:.8px currentColor}#lpGift.rk p span{font-size:17px}
-</style><style>#lpSet .sg button{white-space:nowrap}#lpSet .r>.sg{flex:none}</style></body></html>
+</style><style>#lpSet .sg button{white-space:nowrap}#lpSet .r>.sg{flex:none}</style><style>@property --g1{syntax:'<color>';inherits:true;initial-value:#ff8fa8}@property --g2{syntax:'<color>';inherits:true;initial-value:#ffc0cc}@property --g3{syntax:'<color>';inherits:true;initial-value:#ffe6ea}
+main,#lpSet,#lpAcP{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--lpT .7s ease,--g1 .7s ease,--g2 .7s ease,--g3 .7s ease}#lpSet,#lpAcP{transition:--g1 .7s ease,--g2 .7s ease,--g3 .7s ease,opacity .25s,visibility .25s}
+.lpSl>.lpInd{background:linear-gradient(105deg,var(--g1),var(--g2) 50%,var(--g3))!important}
+main button[aria-pressed=true]:not(#stones button):not(#stones *):not(.lpSl>button),main .lp-chips button[aria-pressed=true]:not(.lpSl>button),footer .controls button[aria-pressed=true]:not(.lpSl>button){background:linear-gradient(105deg,var(--g1),var(--g2) 50%,var(--g3))!important}
+#lpSet .tg[aria-checked=true],#lpSet .sg:not(.lpSl) button[aria-pressed=true]{background:linear-gradient(105deg,var(--g1),var(--g2) 50%,var(--g3))!important}
+main:not(.lp-rb):not(.lp-bi) #gName{background-image:linear-gradient(100deg,#fff 0%,var(--g1) 34%,var(--g2) 66%,var(--g3) 100%)}
+#light::-webkit-slider-runnable-track{background:linear-gradient(90deg,transparent var(--lp),#2b2932 var(--lp)),linear-gradient(90deg,var(--g1),var(--g2) 50%,var(--g3))}
+main #stones button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2),var(--g3)) 0 0/2.5px 100% no-repeat,linear-gradient(100deg,rgba(255,255,255,.2) 0%,color-mix(in srgb,var(--g2) 16%,rgba(255,255,255,.07)) 55%,rgba(255,255,255,.02) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06),0 6px 20px rgba(5,4,10,.3)!important}
+#lpAcP .bar u{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3))}#lpAcP header{width:100%!important;max-width:none!important;align-self:stretch;justify-content:flex-start}#lpAcP header>div{flex:1 1 auto!important}
+/* 조작 바 테두리: 유리 위에 1px 그라데이션 고리. 보석을 바꾼 순간에만 한 번 흐름 */
+footer .controls{border-color:transparent!important}footer .controls::before{content:''!important;display:block!important;position:absolute;inset:-1px;width:auto;height:auto;padding:1px;border:0;border-radius:inherit;opacity:.62;pointer-events:none;background:linear-gradient(100deg,var(--g1),var(--g2) 25%,var(--g3) 50%,var(--g2) 75%,var(--g1)) 0 0/200% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+main.lpFlow footer .controls::before{animation:lpFlow 1.4s cubic-bezier(.3,.1,.2,1)}@keyframes lpFlow{0%{background-position:200% 0;opacity:1}100%{background-position:0 0;opacity:.62}}html.lpRM main.lpFlow footer .controls::before{animation:none}
+#lpSv{position:fixed;z-index:60;display:flex;gap:4px;padding:5px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05)),color-mix(in srgb,var(--g2) 8%,rgba(20,17,28,.62));border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 50px rgba(4,3,10,.55);opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:50% 100%;transition:opacity .16s,transform .28s cubic-bezier(.16,1.3,.3,1),visibility 0s .2s}#lpSv.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+main #lpSv button{display:block;padding:9px 16px 10px;border:0;border-radius:15px;background:none;color:#fff;text-align:left;white-space:nowrap}main #lpSv button:hover,main #lpSv button:focus-visible{background:rgba(255,255,255,.14)}#lpSv b{display:block;font:650 14px system-ui,sans-serif}#lpSv small{display:block;margin-top:2px;font:500 11.5px system-ui,sans-serif;color:rgba(255,255,255,.66)}
+</style><script>/* LPADP (b1353, 과산 「LOUPE // ADAPTIVE」, 아이디어 ChatGPT): 보석마다 UI 그라데이션 세 색(--g1~3). 여러 색 보석은 표에서, c2가 있으면 두 색에서, 나머지는 어두운 쪽에서 밝은 쪽으로 만듦. 어두운 글자가 읽히게 밝기를 맞춤 */
+(function(){const H=document.documentElement,M=document.querySelector('main');if(!M)return;
+const P={bcy:['#27e1e9','#8fe88a','#ffdc47'],bpg:['#ff7895','#a6e0a0','#24b96d'],wml:['#ff7895','#ffe3e6','#24b96d'],avd:['#3ddab5','#b9a6d8','#ff7a94'],asb:['#91c8a8','#c3b3cf','#e58a9a'],acl:['#94f2dc','#cbbdf0','#ff9fb4'],chg:['#5f9fae','#a99cc4','#e07a9a'],bir:['#ffd36e','#b58cff','#5fd0ff'],bis:['#e7d3b4','#d9c8d6','#b4c6e4'],tbl:['#6f82ff','#8f68ea','#aebcff'],tvi:['#7f6bff','#ac70f2','#dcc0ff'],obl:['#4f86ff','#1bc997','#ff8a6c'],owh:['#dfe8ff','#a5f0cd','#ffb9d6'],ocr:['#8ad8ff','#8af2d1','#ffd08a'],ofi:['#ffd24a','#ff931c','#ff5f6c'],oho:['#ffeaa8','#ffce64','#9be0b0'],opi:['#ffd9c0','#ffbfd3','#c9b8ff'],fho:['#ffce59','#ffe9a8','#b9e6ff'],cuv:['#ef9a6c','#7cc3a8','#a6e6d8'],wmr:['#ff6f8a','#ffd9dd','#43c06e'],wmy:['#ffac19','#ffe08a','#43c06e'],wmp:['#ff81aa','#ffd3e2','#43c06e'],wms:['#4f9fff','#bfe0ff','#43c06e'],xte:['#ffd76a','#35b978','#ff7484'],gdd:['#d9a441','#efd19a','#fff1cf'],svd:['#9fb8d6','#dbe8f8','#ffffff']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),lum=q=>{const f=q.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*f[0]+.7152*f[1]+.0722*f[2]},fix=q=>{let k=0,z=q;while(lum(z)<.3&&k<1){k+=.04;z=q.map(v=>v+(255-v)*k)}return'rgb('+z.map(Math.round).join()+')'};
+const hsl=(h,s,l)=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+function pal(G){if(P[G.k])return P[G.k].map(rgb);const q=rgb(G.c);if(G.c2){const b=rgb(G.c2);return[q,q.map((v,i)=>(v+b[i])/2*.75+64),b]}
+ const[r,g,b]=q.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2,D=mx-mn,S=D?D/(1-Math.abs(2*L-1)):0;let h=0;if(D){h=mx===r?((g-b)/D)%6:mx===g?(b-r)/D+2:(r-g)/D+4;h=(h*60+360)%360}const s=Math.min(.95,S);return[hsl((h+350)%360,s*.95,.58),hsl(h,s*.92,.74),hsl((h+14)%360,s*.9,.89)]}
+let last='',tm=0;function set(){let G;try{const Q=LP_GET();G=Q.GEMS[Q.gi]}catch(e){return}if(!G||G.k===last)return;const first=!last;last=G.k;pal(G).map(fix).forEach((c,i)=>H.style.setProperty('--g'+(i+1),c));if(first)return;M.classList.remove('lpFlow');void M.offsetWidth;M.classList.add('lpFlow');clearTimeout(tm);tm=setTimeout(()=>M.classList.remove('lpFlow'),1500)}
+window.LP_PAL=()=>[1,2,3].map(i=>H.style.getPropertyValue('--g'+i));addEventListener('lpgem',()=>setTimeout(set,0));set();setTimeout(set,300)})();
+/* 저장 고르기 (b1353): 카드 / 보석만(투명 배경) */
+(function(){const B=document.getElementById('lpSave');if(!B)return;let EN=false;try{EN=LP_GET().EN}catch(e){}const w=(a,b,c)=>window.LP_JA?c:EN?a:b;
+const U=document.createElement('div');U.id='lpSv';U.setAttribute('role','menu');U.innerHTML='<button role="menuitem" data-sv="card"><b>'+w('Card','카드','カード')+'</b><small>'+w('With name and details','이름과 성질까지','名前と性質つき')+'</small></button><button role="menuitem" data-sv="cut"><b>'+w('Gem only','보석만','宝石だけ')+'</b><small>'+w('Transparent background','투명 배경','透明な背景')+'</small></button>';document.querySelector('main').appendChild(U);
+B.setAttribute('aria-haspopup','menu');const show=v=>{U.classList.toggle('on',v);B.setAttribute('aria-expanded',v);if(v){const r=B.getBoundingClientRect(),z=U.offsetWidth;U.style.left=Math.max(10,Math.min(innerWidth-z-10,r.left+r.width/2-z/2))+'px';U.style.bottom=innerHeight-r.top+12+'px'}};
+setTimeout(()=>{B.onclick=()=>show(!U.classList.contains('on'))},50);U.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;show(false);LP_SAVE(b.dataset.sv)});
+addEventListener('pointerdown',e=>{if(U.classList.contains('on')&&!U.contains(e.target)&&!B.contains(e.target))show(false)},true);addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});addEventListener('resize',()=>show(false))})();
+</script></body></html>
