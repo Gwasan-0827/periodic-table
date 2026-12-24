@@ -1287,7 +1287,7 @@ $('photo').onclick=async()=>{
  }catch(e){showMessage('이미지를 저장할 수 없어')}
  finally{busy=false;changed();$('photo').disabled=false}
 };
-let previousDraft=false;
+let previousDraft=false,dvol=1,dslow=0;const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function tick(now){
  requestAnimationFrame(tick);
  if(!engine||window.ABTS||document.hidden||busy||artDialog.open||!innerWidth||!innerHeight)return;
@@ -1305,9 +1305,10 @@ function tick(now){
   if(slow>15&&volume>.46){volume*=.72;slow=0}
   if(fast>150&&volume<1){volume=Math.min(1,volume*1.21);fast=0}
  }
+ if(draft&&previousDraft&&FINE&&animated&&dt<.5){if(dt>.034)dslow++;else dslow=Math.max(0,dslow-.5);if(dslow>5){dvol=Math.max(.25,dvol*.72);dslow=0}}else if(!draft&&previousDraft)dslow=0;
  lastTime=now;dirty=false;previousDraft=draft;
  let max=engine.gpu?[850000,3200000*volume,7500000][s.quality]:[430000,1400000,2450000][s.quality];
- if(draft)max=Math.min(max,engine.gpu?1600000:120000);
+ if(draft)max=Math.min(max,engine.gpu?(FINE?Math.max(1600000,max*dvol):1600000):120000);
  else if(!engine.gpu&&s.orbit&&s.playing)max=Math.min(max,300000);
  else if(!animated&&s.quality===1)max=engine.gpu?4200000:1650000;
  draw(max);
