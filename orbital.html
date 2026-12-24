@@ -589,8 +589,8 @@ const AUR = (() => {
     sw('precision highp float;varying vec2 v;', H + 'in vec2 q;out vec4 oC;uniform sampler3D nz;uniform float tt;\n#define v (q*2.-1.)\n'); s = s.split('gl_FragColor').join('oC');
     const i0 = s.indexOf('void add('), i1 = s.indexOf('void main(){'); if(i0 < 0) throw 'aur add';
     s = s.slice(0, i0) + `void add(float f,vec3 cpp,float wt,inout vec3 acc,inout float aa){float D=min(1.6,f*f*inv);if(D<8e-4)return;if(cbm>.5&&f<0.)D*=.35+.65*step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/9.));
-vec3 u=gO/Rb*1.45;float r=length(u),rx=length(u.xz),an=atan(u.z,u.x)+tt*.22*(u.y<0.?-1.:1.)+rx*2.;vec2 da=vec2(cos(an),sin(an));
-float s1=texture(nz,vec3(da*.55,u.y*2.6+r*1.8)).r,s2=texture(nz,vec3(da*1.3,u.y*5.4-r*3.+tt*.07)).g,fil=pow(clamp(s1*.62+s2*.62-.13,0.,1.),5.)*6.5;
+vec3 u=gO/Rb*1.45;float r=length(u),rx=length(u.xz),an=tt*.16+rx*1.5,ca=cos(an),sa=sin(an);vec2 da=mat2(ca,sa,-sa,ca)*u.xz;/* 각도(atan) 대신 돌린 좌표: z축에서 이음새가 안 생김 */
+float s1=texture(nz,vec3(da*.62,u.y*2.6+r*1.6)).r,s2=texture(nz,vec3(da*1.45+.37,u.y*5.4-r*2.6+tt*.07)).g,fil=pow(clamp(s1*.62+s2*.62-.13,0.,1.),5.)*6.5;
 float e=log(D+1e-5),rim=exp(-pow((e+1.45)*2.3,2.)),ou=exp(-pow((e+3.3)*2.2,2.))*.25;
 float a=(rim*(.34+fil*1.5)+ou*(.3+fil)+D*(.03+fil*.5)+sqrt(D)*.03)*wt*lo;vec3 cc=f>=0.?cpp:cm;vec3 k=mix(cc*cc*.4+cc*.6,mix(cc,vec3(1.),.35),clamp(rim*.35*(.3+fil)+fil*D*.25,0.,1.));
 float T=exp(-a*.5);acc=acc*T+k*a*(1.+rim*.6);aa=1.-(1.-aa)*T;}
