@@ -3615,7 +3615,7 @@ const SL=[ /* 색, 들어오는 효과, 글, 머무는 시간(ms). b1379: 과산
  ['#f08a1d','spin',w('GPU가 터졌어요','the GPU blew up','GPUが爆発しました'),1800],
  ['#e0489b','shut',w('그래서 최신 렌더링 기술을\n도입했어요','so i switched to the latest\nrendering technology','そこで最新のレンダリング技術を\n導入しました'),2400],
  ['#0f9fb0','blind',w('파워포인트라고 아시나요','have you heard of powerpoint','パワーポイントって知ってますか'),2000],
- ['#8b5cf6','push',w('암튼 기다려주셔서 감사합니다\n돌임','anyway thanks for waiting\nits a rock','とにかくお待ちいただき感謝です\n石です'),2200]];
+ ['#b3fd5e','push',w('암튼 기다려주셔서 감사합니다\n돌임','anyway thanks for waiting\nits a rock','とにかくお待ちいただき感謝です\n石です'),2200]];
 let R=null,tm=[],raf=0,live=false,wait=null;const at=(ms,f)=>tm.push(setTimeout(()=>{if(live)f()},ms)),el=(c,p)=>{const e=document.createElement('div');e.className=c;(p||R).appendChild(e);return e};
 const isSt=()=>M.dataset.st==='stone';
 function pick(){if(isSt())return;const b=document.querySelector('#stones button[data-k="stone"]');if(b)b.click();else location.hash='#stone-stg'}
@@ -3624,7 +3624,7 @@ function sprite(){const c=$('stone');if(!c||!c.width)return null;const s=Math.ma
  for(let y=0;y<h;y++)for(let x=0;x<W;x++)if(d[4*(y*W+x)+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return null;const a=x0*s,b=y0*s,ww=(x1-x0+1)*s,hh=(y1-y0+1)*s,z=Math.min(1,900/Math.max(ww,hh)),o=document.createElement('canvas');o.width=Math.round(ww*z);o.height=Math.round(hh*z);o.getContext('2d').drawImage(c,a,b,ww,hh,0,0,o.width,o.height);
  const r=c.getBoundingClientRect(),fx=r.width/c.width,fy=r.height/c.height;return {c:o,x:r.left+a*fx,y:r.top+b*fy,w:ww*fx,h:hh*fy}}
-function slide(i){const [c,fx,t]=SL[i],e=el('sl '+(RM()?'fade':fx)),p=document.createElement('p');e.style.background=c;p.textContent=t;e.appendChild(p);p.style.fontSize='100px';const k=Math.min(innerWidth*.94/p.offsetWidth,innerHeight*.5/p.offsetHeight);p.style.fontSize=(t.length<4?Math.min(innerWidth*75/p.offsetWidth,innerHeight*.62):Math.min(100*k,innerHeight*.17,170)).toFixed(1)+'px';const old=[...R.querySelectorAll('.sl')].slice(0,-1),rm=RM();R.querySelectorAll('.bk').forEach(b=>b.remove());
+function slide(i){const [c,fx,t]=SL[i],e=el('sl '+(RM()?'fade':fx)),p=document.createElement('p');e.style.background=c;p.textContent=t;if(i===6)p.style.color='#111';/* 연두 바탕은 흰 글씨가 안 보임 (b1403) */e.appendChild(p);p.style.fontSize='100px';const k=Math.min(innerWidth*.94/p.offsetWidth,innerHeight*.5/p.offsetHeight);p.style.fontSize=(t.length<4?Math.min(innerWidth*75/p.offsetWidth,innerHeight*.62):Math.min(100*k,innerHeight*.17,170)).toFixed(1)+'px';const old=[...R.querySelectorAll('.sl')].slice(0,-1),rm=RM();R.querySelectorAll('.bk').forEach(b=>b.remove());
  /* film: 앞 장이 작아져 까만 바탕 위에서 왼쪽으로 밀려나고, 새 장이 오른쪽에서 들어와 커짐 · shut: 셔터처럼 떨어져 쿵 + 반동 */
  if(fx==='film'&&!rm)old.forEach(o=>o.classList.add('bye'));/* b1392: PPT 넘기는 소리는 전부 뺌 (과산) */setTimeout(()=>old.forEach(o=>o.remove()),fx==='film'?1300:1000)}
 /* 사진 넷을 미리 그려 둠: 0 그냥 · 1 가로 · 2 세로 · 3 셋이 붙은 돌. 1·2는 0번 사진을 틀째로 늘림 (b1397, 과산: 원본처럼 배경까지 뭉개지게. 크기는 lpcut.css .k1 .k2) */
