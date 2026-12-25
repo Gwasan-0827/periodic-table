@@ -1009,7 +1009,11 @@ $('snap').onclick = () => {
     g.drawImage(cv, 0, 0); if(st.aur && st.vol && AUR.ok) g.drawImage(AUR.cv, 0, 0, W, H);
     const k = H / 800, pad = 22 * k;
     g.fillStyle = '#ffffff'; g.font = `${44 * k}px OvAW, monospace`; g.textBaseline = 'alphabetic';
-    g.fillText($('bigName').textContent, pad, H - pad - 22 * k);
+    let nx = pad; const nmDraw = (el, fs, y) => el.childNodes.forEach(n => {   // 화면처럼 아래·위첨자를 작게
+      if(n.nodeType === 3){ g.font = `${fs}px OvAW, monospace`; g.fillText(n.data, nx, y); nx += g.measureText(n.data).width; return; }
+      const sb = n.nodeName === 'SUB', sp = n.nodeName === 'SUP'; if(sb || sp) nx += fs * .04;
+      nmDraw(n, sb || sp ? fs * (sb ? .5 : .6) : fs, sb ? y + fs * .14 : sp ? y - fs * .38 : y); });
+    nmDraw($('bigName'), 44 * k, H - pad - 27 * k);
     g.fillStyle = 'rgba(200,206,240,.75)'; g.font = `${13 * k}px OvAW, monospace`; g.fillText($('bigSub').textContent, pad, H - pad);
     g.fillStyle = 'rgba(200,206,240,.55)'; g.font = `${12 * k}px OvAW, monospace`; g.fillText('PROBABLE // ORBITAL', pad, pad + 12 * k);
     g.textAlign = 'right'; g.fillText('Periodic // Table', W - pad, H - pad);
