@@ -1157,7 +1157,7 @@ window.LPSND_pop=()=>chime();
 let BM=null,BB=null,BS=null;window.LPSND_boom=()=>{if(!BM)BM=Promise.all(['loupe_boom.mp3','loupe_damn.mp3','loupe_ding.mp3?v=2'].map(f=>fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)))};
 function boomOff(q){if(BS)for(const {s,g} of BS){try{const t=A.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,q);s.stop(t+q*8)}catch(e){}}BS=null}
 /* b1373: 붐 + 고함(과산이 준 damn pukeko)을 같이. 고함은 원본이 훨씬 커서 작게 */
-/* b1405 돌 떼: 고함만 한 번 더. 앞 사진의 붐 울림은 그대로 두고 앞 고함만 끊음 */function yell(){if(!BB[1])return;const t=A.currentTime,o=BS&&BS.find(q=>q.y);if(o){try{o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.018);o.s.stop(t+.15)}catch(e){}BS=BS.filter(q=>q!==o)}const n=A.createBufferSource(),g=A.createGain();n.buffer=BB[1];g.gain.value=.5;n.connect(g).connect(MG);n.start(t);(BS=BS||[]).push({s:n,g,y:1})}
+/* 돌 떼 (b1405 고함, b1419 과산 「쾅소리도」): 붐 + 고함, 사진 때보다 크게. 원래 음높이 */function yell(){boomOff(.018);BS=BB.slice(0,2).map((b,i)=>{if(!b)return null;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;g.gain.value=[.78,.46][i];s.connect(g).connect(MG);s.start(A.currentTime);return {s,g}}).filter(Boolean)}
  function boom(){boomOff(.018);BS=BB.slice(0,2).map((b,i)=>{if(!b)return null;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;g.gain.value=[.62,.34][i];s.connect(g).connect(MG);s.start(A.currentTime);return {s,g,y:i}}).filter(Boolean)}
 /* b1376: 빨간 원이 뜰 때 「띵」(과산이 준 효과음). 두 번이 겹쳐 울리게 두고, 건너뛰면 끔 */
 let DG=[];function ding(){const s=A.createBufferSource(),g=A.createGain();s.buffer=BB[2];g.gain.value=1.6;s.connect(g).connect(MG);s.start(A.currentTime);DG.push(g)}function dingOff(){for(const g of DG)try{g.gain.setTargetAtTime(0,A.currentTime,.04)}catch(e){}DG=[]}
