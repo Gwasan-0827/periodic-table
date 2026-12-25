@@ -3324,7 +3324,7 @@ const A=[
 ['back',1,'xm','<circle cx="8" cy="8" r="3.500"/><path d="M20 20c0-7-4-12-9-12M20 20l-3-3M20 20l2.500-3.500M4 20l3-2M6 22l2-3"/>',['What goes around','Got hit by Mr. Snowgrump'],['인과응보','눈쓰람 씨가 던진 눈덩이에 맞았어요'],['因果応報','雪だるま氏の雪玉に当たった']],
 ['dud',1,'xm','<path d="M4 17c0-5 3-10 8-10 4 0 8 4 8 9 0 3-3 4-8 4s-8-.500-8-3ZM9 12l2 2M14 11l1.500 2.500"/>',['Santa slipped up','Got a rock from a present'],['산타의 실수','선물에서 돌이 나왔어요'],['サンタのうっかり','プレゼントから石が出た']],
 ['rock',1,'ap','<path d="M3 18 6 9l6-4 6 3 3 10ZM6 9l5 3 7-4M11 12l1 6"/>',['Still a rock;;','Looked at a rock at ×40'],['그냥 돌;;','돌을 ×40으로 봤어요. 그래도 돌이에요'],['ただの石;;','石を×40で見た。それでも石だった']],
-['cut',1,'ap','<path d="M3 5h18v11H3ZM12 16v4M8 20.500h8M9 12.500l1-3 2.500-1.500 2.500 1.500 1 3Z"/>',['Rock bottom','Watched the whole rock presentation. Thank you for your attention'],['돌겠네','돌 발표를 끝까지 봤어요. 경청해 주셔서 감사합니다'],['石の上にも15秒','石の発表を最後まで見た。ご清聴ありがとうございました']]];
+['cut',1,'ap','<path d="M3 5h18v11H3ZM12 16v4M8 20.500h8M9 12.500l1-3 2.500-1.500 2.500 1.500 1 3Z"/>',['Rock bottom','Watched the whole rock presentation. Thank you for your attention'],['돌겠네','돌 발표를 끝까지 봤어요. 경청해 주셔서 감사합니다'],['石の上にも20秒','石の発表を最後まで見た。ご清聴ありがとうございました']]];
 let got={},en=[],seen=[];const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};got=rd('lp_ach',{});en=rd('lp_eng',[]);seen=rd('lp_seen',[]);
 const TR='<path d="M7 4h10v5.500a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.300 10.700M17 5.500h3.500C20.500 9 19 10.500 16.700 10.700M12 14.500V18M8 20.500h8M9.500 20.500c0-1.500 1-2.500 2.500-2.500s2.500 1 2.500 2.500"/>',sv=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>',L=a=>a[EN?4:JA?6:5];
 /* 팝업 */const box=document.createElement('div');box.id='lpAcB';box.setAttribute('role','status');document.body.appendChild(box);let nx=0;
@@ -3563,18 +3563,22 @@ window.LP_SZ=()=>({sz,F:F.length,L:L.length,sit:F.filter(f=>f.st).length,man:!MC
 #lpCut .ph{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#lpCut .ph canvas{position:static!important;display:block;width:min(84vw,105vh)!important;height:min(56vw,70vh)!important;border-radius:0!important;box-shadow:0 20px 80px rgba(0,0,0,.6)}#lpCut .fl{position:absolute;inset:0;width:100%;height:100%}
 #lpCutR{display:block;margin:12px 0 0;padding:8px 15px;border-radius:18px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:#fff;font:600 13px system-ui,sans-serif}#lpCutR[hidden]{display:none}#lpCutR:hover{background:rgba(255,255,255,.17)}
 #lpCut .go{margin-top:20px;padding:13px 30px;border:1px solid rgba(255,255,255,.55);border-radius:30px;background:none;color:#fff;font:600 clamp(15px,1.3vw,19px) system-ui,sans-serif}#lpCut .go:hover,#lpCut .go:focus-visible{background:#fff;color:#000;outline:0}
+#lpCut .sl.flip{animation:lpcV .7s linear both}#lpCut .sl.blind{-webkit-mask:linear-gradient(#000 var(--lpb),transparent 0) 0 0/100% 12.5%;mask:linear-gradient(#000 var(--lpb),transparent 0) 0 0/100% 12.5%;animation:lpcN .7s linear both}
+@property --lpb{syntax:'<percentage>';inherits:false;initial-value:100%}@keyframes lpcN{0%{--lpb:0%}100%{--lpb:100%}}@keyframes lpcV{0%{transform:perspective(1200px) rotateY(88deg)}100%{transform:perspective(1200px)}}
 </style><script>/* LPCUT (b1369, 과산 「저 컷신을 루페에 적용하면ㅋ」): 만우절에 처음 열 때 한 번, 돌 발표 컷신. 진짜 4월 1일에만 저절로 나옴(해마다 한 번, lp_stcs=연도). 아무 날이나 보려면 ?april=cut. 누르거나 Esc/Space면 건너뜀. 돌 화면에서는 「발표 다시 보기」 */
 (function(){
 if(!window.LP_APR)return;
 const $=i=>document.getElementById(i),M=document.querySelector('main'),H=document.documentElement,JA=!!window.LP_JA,EN=!JA&&(()=>{try{return LP_GET().EN}catch(e){return false}})(),w=(k,e,j)=>EN?e:JA?j:k;
 const now=new Date(),real=now.getMonth()===3&&now.getDate()===1,force=/[?&]april=cut\b/.test(location.search),Y=String(now.getFullYear());
 const RM=()=>H.classList.contains('lpRM')||matchMedia('(prefers-reduced-motion:reduce)').matches,snd=(k,z)=>{try{window.LPSND_cut&&LPSND_cut(k,z)}catch(e){}};
-const SL=[ /* 색, 들어오는 효과, 글, 머무는 시간(ms) */
- ['#4f8df5','now',w('안녕하세요','hello everyone','こんにちは'),1200],
- ['#22b573','zoom',w('원래 돌이 다이아몬드로 변하는\n장면을 만들려고 했어요','i wanted to show a rock\nturning into a diamond','本当は石がダイヤモンドに変わる\nシーンを作るつもりでした'),2400],
- ['#ef4b4b','fade',w('GPU가 울었어요','the GPU cried','GPUが泣きました'),1500],
- ['#f08a1d','spin',w('생각해 보니 만우절이네요','then i noticed the date','よく考えたらエイプリルフールでした'),1900],
- ['#8b5cf6','push',w('기다리게 해서 죄송합니다\n돌입니다','sorry for the wait\nhere is a rock','お待たせしてすみません\n石です'),1900]];
+const SL=[ /* 색, 들어오는 효과, 글, 머무는 시간(ms). b1379: 과산과 고른 일곱 장 */
+ ['#4f8df5','now',w('안녕하세요 과산입니다','hello, gwasan here','こんにちは、Gwasanです'),1400],
+ ['#22b573','zoom',w('원래 돌이 다이아로 변하는\n개쩌는 컷신을 만들려고 했는데','i was going to make a sick cutscene\nwhere a rock becomes a diamond','本当は石がダイヤに変わる\nヤバいムービーを作るはずが'),2700],
+ ['#ef4b4b','fade',w('엄','um','えーと'),1100],
+ ['#f08a1d','spin',w('GPU가 터졌어요','the GPU blew up','GPUが爆発しました'),1800],
+ ['#e0489b','flip',w('그래서 최신 렌더링 기술을\n도입했어요','so i switched to the latest\nrendering technology','そこで最新のレンダリング技術を\n導入しました'),2200],
+ ['#0f9fb0','blind',w('파워포인트라고 아시나요','have you heard of powerpoint','パワーポイントって知ってますか'),2000],
+ ['#8b5cf6','push',w('암튼 기다려주셔서 감사합니다\n돌임','anyway thanks for waiting\nits a rock','とにかくお待ちいただき感謝です\n石です'),2200]];
 let R=null,tm=[],raf=0,live=false,wait=null;const at=(ms,f)=>tm.push(setTimeout(()=>{if(live)f()},ms)),el=(c,p)=>{const e=document.createElement('div');e.className=c;(p||R).appendChild(e);return e};
 const isSt=()=>M.dataset.st==='stone';
 function pick(){if(isSt())return;const b=document.querySelector('#stones button[data-k="stone"]');if(b)b.click();else location.hash='#stone-stg'}
@@ -3583,7 +3587,7 @@ function sprite(){const c=$('stone');if(!c||!c.width)return null;const s=Math.ma
  for(let y=0;y<h;y++)for(let x=0;x<W;x++)if(d[4*(y*W+x)+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return null;const a=x0*s,b=y0*s,ww=(x1-x0+1)*s,hh=(y1-y0+1)*s,z=Math.min(1,900/Math.max(ww,hh)),o=document.createElement('canvas');o.width=Math.round(ww*z);o.height=Math.round(hh*z);o.getContext('2d').drawImage(c,a,b,ww,hh,0,0,o.width,o.height);
  const r=c.getBoundingClientRect(),fx=r.width/c.width,fy=r.height/c.height;return {c:o,x:r.left+a*fx,y:r.top+b*fy,w:ww*fx,h:hh*fy}}
-function slide(i){const [c,fx,t]=SL[i],e=el('sl '+(RM()?'fade':fx)),p=document.createElement('p');e.style.background=c;p.textContent=t;e.appendChild(p);p.style.fontSize='100px';const k=Math.min(innerWidth*.94/p.offsetWidth,innerHeight*.5/p.offsetHeight);p.style.fontSize=Math.min(100*k,innerHeight*.17,170).toFixed(1)+'px';snd(fx==='now'?0:fx==='spin'?2:1);const old=[...R.querySelectorAll('.sl')].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),900)}
+function slide(i){const [c,fx,t]=SL[i],e=el('sl '+(RM()?'fade':fx)),p=document.createElement('p');e.style.background=c;p.textContent=t;e.appendChild(p);p.style.fontSize='100px';const k=Math.min(innerWidth*.94/p.offsetWidth,innerHeight*.5/p.offsetHeight);p.style.fontSize=(t.length<4?Math.min(innerWidth*75/p.offsetWidth,innerHeight*.62):Math.min(100*k,innerHeight*.17,170)).toFixed(1)+'px';snd(fx==='now'?0:fx==='spin'?2:1);const old=[...R.querySelectorAll('.sl')].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),900)}
 /* 사진 넷을 미리 그려 둠: 0 그냥 · 1 가로 · 2 세로 · 3 셋이 붙은 돌 */
 function photos(S){const im=S.c,ar=im.width/im.height;return [0,1,2,3].map(k=>{const c=document.createElement('canvas'),x=(c.width=1200,c.height=800,c.getContext('2d')),g=x.createLinearGradient(0,0,0,800);g.addColorStop(0,'#b9bcc0');g.addColorStop(.55,'#a3a6aa');g.addColorStop(1,'#85888c');x.fillStyle=g;x.fillRect(0,0,1200,800);
  const D=(cx,by,W,h)=>{x.save();x.filter='blur(16px)';x.fillStyle='rgba(20,20,24,.5)';x.beginPath();x.ellipse(cx,by-h*.03,W*.46,Math.min(34,W*.09),0,0,7);x.fill();x.restore();x.drawImage(im,cx-W/2,by-h,W,h)};
