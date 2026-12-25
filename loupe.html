@@ -1151,7 +1151,7 @@ window.LPSND_song=i=>{const a=ac();if(!a)return 0;if(SG){try{SG.gain.cancelSched
 window.LPSND_pop=()=>chime();
 /* 돌 발표 컷신 (b1369): 0 띵 · 1 슉 · 2 빙글 · 3 사진 찰칵 · 4 돌 떨어짐(z 세기) · 5 빨간 동그라미 · 6 웅장. 누르기 전이라 소리가 막혀 있으면 쌓아 두지 않고 그냥 넘어감(안 그러면 첫 클릭 때 한꺼번에 터짐) */
 /* 붐 (b1370, 과산이 준 효과음): 이상한 돌 사진이 뜰 때마다. 4월 컷신이 시작될 때만 받고, 다음 붐이 오면 앞 붐은 바로 줄임 */
-let BM=null,BB=null,BS=null;window.LPSND_boom=()=>{if(!BM)BM=Promise.all(['loupe_boom.mp3','loupe_damn.mp3','loupe_ding.mp3'].map(f=>fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)))};
+let BM=null,BB=null,BS=null;window.LPSND_boom=()=>{if(!BM)BM=Promise.all(['loupe_boom.mp3','loupe_damn.mp3','loupe_ding.mp3?v=2'].map(f=>fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)))};
 function boomOff(q){if(BS)for(const {s,g} of BS){try{const t=A.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,q);s.stop(t+q*8)}catch(e){}}BS=null}
 /* b1373: 붐 + 고함(과산이 준 damn pukeko)을 같이. 고함은 원본이 훨씬 커서 작게 */
 function boom(){boomOff(.018);BS=BB.slice(0,2).map((b,i)=>{if(!b)return null;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;g.gain.value=[.62,.34][i];s.connect(g).connect(MG);s.start(A.currentTime);return {s,g}}).filter(Boolean)}
