@@ -285,7 +285,41 @@ function init(){
    }
    return result;
  }
- float gPx;void main(){
+ float gPx;/* 아파타이트 원석 겉 · 속 (b1425). 가로 금은 결정 속을 지나는 진짜 면: 겉에 닿은 자리는 가는 틈, 속에 있는 자리는 은빛 막으로 비침 */
+float hy(int k,vec2 q){float f=float(k);return -.60+.185*f+.09*(hash3(vec3(f,3.,7.))-.5)+q.x*(.16*hash3(vec3(f,9.,1.))-.08)+q.y*(.16*hash3(vec3(f,4.,2.))-.08)+.05*(noise3(vec3(q*3.1,f*5.))-.5)+.012*(noise3(vec3(q*17.,f*5.))-.5);}
+float hm(int k,vec2 q){float f=float(k);return smoothstep(.40,.56,noise3(vec3(q*2.1+f*3.7,f*7.3)));}
+float inhex(vec3 q){float m=0.;for(int i=0;i<3;i++){float a=float(i)*1.0471976+.13962634;m=max(m,abs(q.x*cos(a)+q.z*sin(a)));}return 1.-smoothstep(.44,.47,m);}
+float rgh(vec3 q){return .5*noise3(q*13.)+.27*noise3(q*31.)+.15*noise3(q*67.)+.08*noise3(q*140.);}
+vec3 apat(vec3 r){
+ vec3 q=point,n=normalize(N),dv=normalize(point-(transpose(model)*eye+ctr)),L=transpose(model)*normalize(vec3(-.45,.62,.64)),L2=transpose(model)*normalize(vec3(.75,.1,.45));
+ float cap=smoothstep(.45,.7,n.y),side=1.-smoothstep(.3,.6,abs(n.y));
+ /* 겉 요철: 옆면은 세로 결이 살짝, 뿔면은 거칠게 */
+ float e=.004,am=mix(.012,.050,cap);vec3 qs=mix(q*vec3(1.6,.35,1.6),q,cap);float b0=rgh(qs);vec3 gb=vec3(rgh(qs+vec3(e,0.,0.)),rgh(qs+vec3(0.,e,0.)),rgh(qs+vec3(0.,0.,e)))-b0;gb-=n*dot(gb,n);vec3 bn=normalize(n-gb/e*am);
+ float df=max(0.,dot(bn,L)),lit=.20+1.05*df+.28*max(0.,dot(bn,L2));
+ /* 속: 굴절한 시선을 따라가며 흐린 덩어리 + 금 면 */
+ vec3 rd=refract(dv,n,1./1.634);vec3 v=vec3(0.);float T=1.;
+ for(int i=0;i<6;i++){float t=.05+.13*float(i);vec3 p=q+rd*t;float in1=inhex(p)*step(abs(p.y),.95);float d=smoothstep(.46,.74,.65*noise3(p*vec3(3.4,2.6,3.4)+3.)+.35*noise3(p*vec3(9.,7.,9.)))*in1;v+=T*exp(-gA*(t*1.7+.42))*d*.24;T*=1.-.42*d;}
+ float ln=0.,rim=0.;vec3 sheet=vec3(0.);
+ for(int k=0;k<8;k++){float y=hy(k,q.xz),d=q.y-y,m=hm(k,q.xz),w=(.0008+.0034*noise3(vec3(q.xz*11.,float(k)*9.)))*(.35+.65*m),aa=gPx*.75;
+  ln=max(ln,m*min(1.,w/aa*1.4+.25)*(1.-smoothstep(w,w+aa,abs(d))));rim=max(rim,m*smoothstep(-.001,.001,d-w)*(1.-smoothstep(w+aa,w+aa+.007,d)));
+  if(abs(rd.y)>.02){float t=(hy(k,q.xz)-q.y)/rd.y;vec3 p=q+rd*t;t=(hy(k,p.xz)-q.y)/rd.y;if(t>.006&&t<1.3){p=q+rd*t;float s=hm(k,p.xz)*inhex(p);if(s>0.){float sp=.35+.65*noise3(p*vec3(23.,2.,23.)),gl=pow(1.-abs(rd.y),2.);sheet+=s*exp(-gA*(t*1.1+.16))*(.10+.6*gl)*sp*exp(-t*1.3)*.42;}}}}
+
+ for(int k=0;k<2;k++){float f=float(k),sc=k==0?9.:17.,y=q.y*sc+.55*noise3(q*vec3(4.,1.,4.)+f*5.)+.16*noise3(q*vec3(22.,3.,22.)),c0=floor(y),d=(fract(y)-.5)/sc,m=smoothstep(.64,.76,noise3(vec3(q.x*3.4,c0*5.7+f*41.,q.z*3.4))),w=.0007,aa=gPx*.7;ln=max(ln,.6*m*(1.-smoothstep(w,w+aa,abs(d))));rim=max(rim,.45*m*step(0.,d)*(1.-smoothstep(w+aa,w+aa+.004,d)));}
+ float lr=dot(r,vec3(.2126,.7152,.0722));vec3 deep=mix(r,exp(-gA*.55)*lr*1.25,.6)*exp(-gA*.42)*.34;
+ vec3 c=deep*(.55+.6*lit)*(1.-.35*(1.-T))+(v+sheet)*(.45+.75*lit)+exp(-gA*.75)*.040*(.5+b0)*lit;
+ {float l0=dot(c,vec3(.25,.6,.15));c*=.30+1.15*smoothstep(.02,.42,l0);}/* 어두운 곳은 더 깊게 */
+ /* 겉 반짝임 */vec3 H=normalize(L-dv),H2=normalize(L2-dv);c+=vec3(.9,.97,1.)*(pow(max(0.,dot(bn,H)),70.)*.55+pow(max(0.,dot(bn,H2)),40.)*.03)*(1.-.75*cap);
+ /* 금이 겉에 닿은 자리: 어두운 틈 + 위쪽 가장자리만 빛남 */
+ ln*=side;rim*=side;c=mix(c,exp(-gA*1.5)*.012,ln*.86);c+=(vec3(.30,.35,.37)*.5+exp(-gA*.4)*.24)*rim*(.3+.8*df)*(.05+1.3*smoothstep(.25,.7,noise3(q*vec3(14.,3.,14.)+9.)));
+ /* 뿔면 껍질: 회청색 거친 막, 얇은 곳은 속이 비침 */
+ float th=smoothstep(.30,.58,.6*noise3(q*vec3(6.,9.,6.)+7.)+.4*b0),pit=smoothstep(.34,.24,b0);vec3 cr=mix(vec3(.030,.040,.062),vec3(.135,.145,.165),smoothstep(.33,.70,b0))*(.16+1.25*df)*(1.-.6*pit);cr=mix(cr,cr*(exp(-gA*.5)*1.5+.25),.35);c=mix(c,cr,cap*(.62+.36*th));
+ float gd=smoothstep(.77,.84,noise3(q*vec3(92.,74.,92.)+noise3(q*31.)*2.))*smoothstep(.42,.62,noise3(q*9.+4.));c+=mix(vec3(.95,.86,.62),vec3(.9,.95,1.),noise3(q*21.))*gd*(.15+.7*df)*cap*.7;
+ /* 닳은 모서리 */
+ float eg=5.;for(int j=0;j<40;j++){if(j>=planeCount)break;vec4 pl=cuts[j];float k=dot(pl.xyz,n);if(k<.9999)eg=min(eg,(pl.w-dot(q,pl.xyz))*inversesqrt(max(.0001,1.-k*k)));}
+ float ew=.0025+.011*smoothstep(.45,.8,noise3(q*vec3(19.,15.,19.)));float ed=(1.-smoothstep(ew*.4,ew+gPx*.8,eg));c=mix(c,(exp(-gA*.38)*.30+vec3(.045,.055,.062))*(.30+.9*max(df,.3))*(.4+.9*b0),ed*.55*smoothstep(.25,.6,noise3(q*vec3(7.,6.,7.)+2.)));
+ if(uvOn>.5){float g=dot(v+deep,vec3(.35));c=c*.16+uvCol*(.05+.55*sqrt(max(g,0.)))*(1.-.8*cap)*(1.-.7*ln)+uvCol*(rim*.18+dot(sheet,vec3(.4)));}
+ return c;}
+void main(){
    gPx=fwidth(point.x)+fwidth(point.y)+fwidth(point.z);
    if(metal>.5){vec3 n=normalize(cross(dFdx(point),dFdy(point))),d=normalize(point-(transpose(model)*eye+ctr));if(dot(n,d)>0.)n=-n;
     vec3 r=reflect(d,n),Lm=transpose(model)*normalize(vec3(-.45,.62,.64));float df=max(dot(n,Lm),0.),sp=pow(max(dot(r,Lm),0.),24.);
@@ -324,15 +358,7 @@ function init(){
    if(rough>1.5){float w=smoothstep(.59,.82,gCloud)*.53+.025+gMilk*.76+max(0.,gLine)*.076;vec3 soft=exp(-gA*.75)*(.12+.45*gCloud)+(rough>3.5?vec3(.77,.79,.57):vec3(.85,.84,.93))*(gMilk*(.08+.62*gCloud))*clamp(2.4-dot(gA,vec3(.1)),.2,1.);r=mix(r,soft,min(w,.96))*(1.+.16*gLine+(.5-gCloud)*.55);
     if(rough>3.5){vec3 q=point*vec3(4.,6.,4.);float warp=noise3(q*1.33),rib=noise3(vec3(point.x*9.,point.y*27.+point.x*17.+warp*3.7,point.z*22.)),veil=smoothstep(.55,.78,gCloud)*(.25+.75*rib),speck=smoothstep(.87,.97,noise3(q*17.))*smoothstep(.48,.7,warp);
      r=r*(1.-.79*speck-.48*veil)+exp(-gA*.75)*(.57*veil)+vec3(.42,.43,.22)*veil*veil;}
-    if(crk>.5){vec3 q=point;float wb=noise3(q*vec3(3.1,.6,3.1))-.5,wf=noise3(q*vec3(15.,4.,15.))-.5,ln=0.,sh=0.;
-     for(int k=0;k<3;k++){float sc=k==0?3.1:k==1?6.3:13.,y=q.y*sc+(k==1?-.55:.6)*wb+.16*wf+float(k)*3.7,c=floor(y),d=abs(fract(y)-.5)/sc,w0=(k==0?.0034:k==1?.002:.0012)*(.2+1.5*noise3(q*vec3(9.,2.,9.)+c)),aa=gPx*.8+.0004,
-       on=smoothstep(k==0?.42:.52,k==0?.6:.66,noise3(vec3(q.x*2.3,c*7.3+float(k)*31.,q.z*2.3)))*(k==0?1.:k==1?.8:.5);
-      ln=max(ln,on*min(1.,2.2*w0/(w0+aa*.5))*(1.-smoothstep(w0,w0+aa,d)));sh=max(sh,on*(1.-smoothstep(0.,.03,d))*step(.5,fract(y)));}
-     ln*=1.-smoothstep(.3,.6,abs(N.y));sh*=1.-smoothstep(.3,.6,abs(N.y));
-     float cap=smoothstep(.45,.7,N.y),lit=.55+.6*clamp(dot(normalize(model*N),normalize(vec3(-.45,.62,.64))),0.,1.),fl=noise3(q*vec3(38.,60.,38.)),pt=noise3(q*6.3);
-     vec3 body=exp(-gA*.62)*(.03+.2*smoothstep(.3,.75,gCloud)+.07*fl)*lit;r=mix(r*exp(-gA*.35)*.62,body,.52+.26*smoothstep(.42,.66,gCloud));
-     r*=1.+.55*sh;r=mix(r,mix(vec3(.5,.56,.58),exp(-gA*.25),.35)*lit*(.35+.7*fl),ln*.75);
-     r=mix(r,(vec3(.075,.085,.105)+exp(-gA*.5)*.07)*(.45+.8*pt+.45*fl)*lit,cap*.7);r+=vec3(.75,.72,.62)*smoothstep(.79,.9,noise3(q*47.))*(.12+.6*cap)*lit;}}
+    if(crk>.5)r=apat(r);}
    else if(rough>.5){float vein=smoothstep(.66,.94,gCloud),thread=smoothstep(.24,.48,gStria)*.31;vec3 glow=exp(-gA*.82);
     r=mix(r,glow*(.82+gCloud*.57),clamp(.061+vein*.5+thread+gStria*.074,0.,.64));r=mix(r,glow*.32+vec3(.79,.8,.82)*(gCloud+.15),gFrost*.79);}
    if(zMode>1.5&&abs(N.y)>.5){vec3 q=point*vec3(26.,4.,26.);float fr=noise3(q),fg=noise3(q*3.7+fr),pit=smoothstep(.74,.95,noise3(q*9.1));float t0=0.;for(int j=0;j<205;j++){if(j>=planeCount)break;vec4 h=cuts[j];if(abs(h.y)<.05)t0=max(t0,(h.x*point.x+h.z*point.z)/h.w);}t0=clamp(t0+.025*(fr-.5),0.,1.);
