@@ -1226,7 +1226,7 @@ addEventListener('lpgem',()=>{if(isSt())lovR()});if(window.LP_APR)setTimeout(()=
 function lov(){const a=ac();if(!a)return;lovR().then(b=>b instanceof ArrayBuffer?(LV=a.decodeAudioData(b).catch(()=>null)):b).then(b=>{if(!b||muted)return;const t=a.currentTime;if(LG)try{LG.gain.cancelScheduledValues(t);LG.gain.setTargetAtTime(0,t,.018)}catch(e){}const s=a.createBufferSource(),g=LG=a.createGain();s.buffer=b;g.gain.value=.62;s.connect(g).connect(MG);s.start(t);window.LPSND_lovN=(window.LPSND_lovN||0)+1})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main button,#lpReal button');if(!b||b.id==='lpSnd')return;
  if(b.dataset.sv)return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
- if(b.closest('#chips,.lp-chips')&&isSt())setTimeout(()=>{try{const G=LP_GET();if(G.GEMS[G.gi].k==='stl')lov()}catch(e){}},0);
+ if(b.closest('#chips,.lp-chips')&&isSt())setTimeout(()=>{try{const G=LP_GET();if(G.GEMS[G.gi].k==='stl'){lov();window.LP_LOVP&&LP_LOVP()}}catch(e){}},0);
  if(b.closest('#chips,#stones,.lp-chips'))return; /* 보석 바뀌면 lpgem이 「팅」 */ tick()},true);
 document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))whoosh()});
 // 음소거 버튼 (조작 바 끝)
@@ -3624,7 +3624,7 @@ window.LP_SZ=()=>({sz,F:F.length,L:L.length,sit:F.filter(f=>f.st).length,man:!MC
 @keyframes lpcF{0%{opacity:0}100%{opacity:1}}@keyframes lpcZ{0%{transform:scale(0)}100%{transform:none}}@keyframes lpcS{0%{transform:rotate(-180deg) scale(3);opacity:0}14%{opacity:.35}100%{transform:none;opacity:1}}@keyframes lpcP{0%{transform:translateX(100%)}100%{transform:none}}
 #lpCut .bk .go{animation:lpcU .5s 2.15s cubic-bezier(.2,.7,.2,1) both}#lpCut .sk{animation:lpcF .5s .9s both;position:absolute;z-index:5;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font:500 12.5px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.34);padding:6px 13px;border-radius:20px;white-space:nowrap}
 #lpCut .rc{position:absolute;box-sizing:border-box;border:clamp(11px,1.5vw,30px) solid #f00;border-radius:50%;display:grid;place-items:center;white-space:nowrap;color:#fff;font-family:Arial,"Malgun Gothic","Noto Sans KR","Noto Sans JP",sans-serif;font-weight:700;line-height:1}
-#lpCut .ph{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#lpCut .ph canvas{position:static!important;display:block;width:min(84vw,105vh)!important;height:min(56vw,70vh)!important;border-radius:0!important;box-shadow:0 20px 80px rgba(0,0,0,.6)}#lpCut .ph .k1{width:min(95vw,158vh)!important;height:min(35vw,48vh)!important}#lpCut .ph .k2{width:min(42vw,44vh)!important;height:min(125vw,92vh)!important}#lpCut .fl{position:absolute;inset:0;width:100%;height:100%}
+:is(#lpCut,#lpLov) .ph{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}:is(#lpCut,#lpLov) .ph canvas{position:static!important;display:block;width:min(84vw,105vh)!important;height:min(56vw,70vh)!important;border-radius:0!important;box-shadow:0 20px 80px rgba(0,0,0,.6)}:is(#lpCut,#lpLov) .ph .k1{width:min(95vw,158vh)!important;height:min(35vw,48vh)!important}:is(#lpCut,#lpLov) .ph .k2{width:min(42vw,44vh)!important;height:min(125vw,92vh)!important}#lpCut .fl{position:absolute;inset:0;width:100%;height:100%}
 #lpCutR{display:block;margin:12px 0 0;padding:8px 15px;border-radius:18px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:#fff;font:600 13px system-ui,sans-serif}#lpCutR[hidden]{display:none}#lpCutR:hover{background:rgba(255,255,255,.17)}
 #lpCut .go{margin-top:20px;padding:13px 30px;border:1px solid rgba(255,255,255,.55);border-radius:30px;background:none;color:#fff;font:600 clamp(15px,1.3vw,19px) system-ui,sans-serif}#lpCut .go:hover,#lpCut .go:focus-visible{background:#fff;color:#000;outline:0}
 #lpCut .sl.film{animation:lpcW 1.15s both}#lpCut .sl.bye{animation:lpcO 1.15s both!important}#lpCut .sl.shut{animation:lpcH .85s both}#lpCut .sl.blind{-webkit-mask:linear-gradient(#000 var(--lpb),transparent 0) 0 0/100% 12.5%;mask:linear-gradient(#000 var(--lpb),transparent 0) 0 0/100% 12.5%;animation:lpcN .7s linear both}
@@ -3656,6 +3656,11 @@ html.lpCutHd #stone,html.lpCutHd #lpRockSh{opacity:0!important}html.lpCutJp #sto
 /* 가운데 갈라짐 (b1408, 과산이 보여준 원본처럼): 반쪽 둘이 납작하게 그대로 양옆으로 밀려남 */
 #lpCut .sl.dr{animation:.8s cubic-bezier(.35,.05,.6,1) both}#lpCut .dr.l{clip-path:inset(0 50% 0 0);animation-name:lpcDl}#lpCut .dr.r{clip-path:inset(0 0 0 50%);animation-name:lpcDr}
 @keyframes lpcDl{0%{transform:none}100%{transform:translateX(-50.5%)}}@keyframes lpcDr{0%{transform:none}100%{transform:translateX(50.5%)}}
+
+/* 사랑스러운 돌 사진 (b1428) */
+#lpLov{position:fixed;inset:0;z-index:99980;pointer-events:none;animation:lplO 1.2s linear both}#lpLov .ph{animation:lplP .26s cubic-bezier(.2,1.5,.4,1) both,lplZ 1.2s linear both}
+@keyframes lplP{0%{scale:.25;rotate:-7deg}100%{scale:1;rotate:0deg}}@keyframes lplZ{0%{transform:none}100%{transform:scale(1.07)}}@keyframes lplO{0%,62%{opacity:1}100%{opacity:0}}
+#lpLov.rm{animation-duration:1.2s!important}#lpLov.rm .ph{animation:none}
 </style><script>/* LPCUT (b1369, 과산 「저 컷신을 루페에 적용하면ㅋ」): 만우절에 처음 열 때 한 번, 돌 발표 컷신. 진짜 4월 1일에만 저절로 나옴(해마다 한 번, lp_stcs=연도). 아무 날이나 보려면 ?april=cut. 누르거나 Esc/Space면 건너뜀. 돌 화면에서는 「발표 다시 보기」 */
 (function(){
 if(!window.LP_APR)return;
@@ -3682,7 +3687,7 @@ function slide(i){const [c,fx,t]=SL[i],e=el('sl '+(RM()?'fade':fx)),p=document.c
  /* film: 앞 장이 작아져 까만 바탕 위에서 왼쪽으로 밀려나고, 새 장이 오른쪽에서 들어와 커짐 · shut: 셔터처럼 떨어져 쿵 + 반동 */
  if(fx==='film'&&!rm)old.forEach(o=>o.classList.add('bye'));/* b1392: PPT 넘기는 소리는 전부 뺌 (과산) */setTimeout(()=>old.forEach(o=>o.remove()),fx==='film'?1300:1000)}
 /* 사진 넷을 미리 그려 둠: 0 그냥 · 1 가로 · 2 세로 · 3 셋이 붙은 돌. 1·2는 0번 사진을 틀째로 늘림 (b1397, 과산: 원본처럼 배경까지 뭉개지게. 크기는 lpcut.css .k1 .k2) */
-function photos(S){const im=S.c,ar=im.width/im.height;return [0,1,2,3,4].map(k=>{const c=document.createElement('canvas'),x=(c.className='k'+k,c.width=1200,c.height=800,c.getContext('2d')),g=x.createLinearGradient(0,0,0,800);g.addColorStop(0,'#b9bcc0');g.addColorStop(.55,'#a3a6aa');g.addColorStop(1,'#85888c');x.fillStyle=g;x.fillRect(0,0,1200,800);
+function photos(S,ks){const im=S.c,ar=im.width/im.height;return (ks||[0,1,2,3,4]).map(k=>{const c=document.createElement('canvas'),x=(c.className='k'+k,c.width=1200,c.height=800,c.getContext('2d')),g=x.createLinearGradient(0,0,0,800);g.addColorStop(0,'#b9bcc0');g.addColorStop(.55,'#a3a6aa');g.addColorStop(1,'#85888c');x.fillStyle=g;x.fillRect(0,0,1200,800);
  const D=(cx,by,W,h)=>{x.save();x.filter='blur(16px)';x.fillStyle='rgba(20,20,24,.5)';x.beginPath();x.ellipse(cx,by-h*.03,W*.46,Math.min(34,W*.09),0,0,7);x.fill();x.restore();x.drawImage(im,cx-W/2,by-h,W,h)};
  if(k===4){/* b1404 (과산 「새 돌사진」): 너무 가까이서 비스듬히 찍은 돌 */const W=1500,h=W/ar;x.save();x.translate(640,430);x.rotate(-.3);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=40;x.drawImage(im,-W*.5,-h*.5,W,h);x.restore();const v=x.createRadialGradient(600,400,300,600,400,760);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=v;x.fillRect(0,0,1200,800)}else if(k<3){/* 바닥 알갱이: 늘리면 결이 보이게 */for(let i=0;i<5200;i++){const y=250+Math.random()*550;x.fillStyle=Math.random()<.5?'rgba(255,255,255,.13)':'rgba(30,32,38,.15)';x.fillRect(Math.random()*1200,y,2+y/260,2)}D(600,690,Math.min(860,560*ar),Math.min(860,560*ar)/ar)}else{const h=330,W=h*ar;for(const q of [-1,0,1])D(600+q*W*.62,590,W,h)}return c})}
 /* 돌 떼: 아래에서 우르르 튀어 올라 화면 아래쪽을 점령했다가 그대로 떨어져 사라짐 (약 0.9초) */
@@ -3710,6 +3715,8 @@ function play(){if(live)return;live=true;try{LPSND_boom()}catch(e){}H.classList.
  const ua=navigator.userActivation,mu=(()=>{try{return localStorage.getItem('lp_mute')==='1'}catch(e){return false}})();
  if(!mu&&!(ua&&ua.hasBeenActive)){const b=document.createElement('button');b.type='button';b.className='go';b.textContent=w('공개하기','Reveal it','公開する');bk.appendChild(b);s.textContent=w('건너뛰기','Skip','スキップ');s.onclick=e=>{if(wait){e.stopPropagation();end(false)}};wait=()=>{b.remove();try{LPSND_cut(-1)}catch(e){}run(1700)};setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},60)}else run(rm0?1800:3000);
  R.addEventListener('click',()=>wait?wait():end(false))}
+/* 사랑스러운 돌 (b1428, 과산 「눌렀을 때 사진도 같이 튀어나왔으면」): 칩을 누를 때마다 지금 보이는 돌로 찍은 사진이 쿵. 그냥 → 세로 → 가까이 → 가로 → 셋 붙은 돌 순서로 돌아감. 눌림은 막지 않음 */
+let LV=null,LVn=0,LVt=0;window.LP_LOVP=()=>{if(live)return;let n=0;const go=()=>{if(live||!isSt())return;if(++n<3)return requestAnimationFrame(go);const S=sprite();if(!S)return;const k=[0,2,4,1,3][LVn++%5],c=photos(S,[k])[0];if(LV)LV.remove();clearTimeout(LVt);const o=LV=document.createElement('div');o.id='lpLov';o.setAttribute('aria-hidden','true');if(RM())o.className='rm';const h=document.createElement('div');h.className='ph';h.appendChild(c);o.appendChild(h);document.body.appendChild(o);LVt=setTimeout(()=>{o.remove();if(LV===o)LV=null},1250)};requestAnimationFrame(go)};
 window.LP_CUT={play,get on(){return live}};
 /* 다시 보기 단추: 돌 화면 설명 아래 */
 const rp=()=>{let b=$('lpCutR');if(!isSt()){if(b)b.hidden=true;return}if(!b){const d=$('gDesc')||$('gD')||document.querySelector('.desc');if(!d)return;b=document.createElement('button');b.id='lpCutR';b.type='button';b.textContent=w('발표 다시 보기','Replay the announcement','発表をもう一度見る');b.onclick=()=>play();d.after(b)}b.hidden=false};
