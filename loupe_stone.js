@@ -45,21 +45,13 @@ float grain(vec3 p,float f){return mix(.5,ns(p*f),1.-smoothstep(.3,.9,f*fw));}
 /* UwU (b1424, 과산): 돌 겉에 먹으로 그린 얼굴. fO = 얼굴 가운데, fX · fY = 얼굴 평면 */
 float uu(vec2 p,float R,float h){return p.y>0.?length(vec2(abs(p.x)-R,max(p.y-h,0.))):abs(length(p)-R);}
 float face(vec3 P){vec3 q=P-fO;vec2 p=vec2(dot(q,fX),dot(q,fY))/1.45;float e=uu(vec2(abs(p.x)-.31,p.y-.02),.088,.085)-.021,w=uu(vec2(abs(p.x)-.052,p.y+.055),.052,.028)-.0165;return min(e,w)*1.45;}
-/* 핸썸 (b1430, 과산): 짙은 눈썹(한쪽 치켜올림) · 반쯤 감은 눈 · 콧대 · 삐딱한 미소 · 갈라진 턱. x = 먹, y = 반짝이 */
-float sg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}
-vec2 hand(vec3 P){vec3 q=P-fO;vec2 p=vec2(dot(q,fX),dot(q,fY))/1.42;p.y-=.035;
- float e=min(sg(p,vec2(-.175,.135),vec2(-.33,.175),.027,.030),sg(p,vec2(-.33,.175),vec2(-.445,.125),.030,.010));
- e=min(e,min(sg(p,vec2(.175,.165),vec2(.32,.235),.027,.030),sg(p,vec2(.32,.235),vec2(.44,.185),.030,.010)));
- for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec2 c=vec2(s*.30,.045),d=p-c;e=min(e,min(sg(d,vec2(-.092,.004),vec2(0.,.016),.009,.013),sg(d,vec2(0.,.016),vec2(.092,.004),.013,.009)));
-  float ir=max(length(d-vec2(.018,-.004))-.047,d.y-.012);ir=max(ir,.013-length(d-vec2(.034,-.012)));e=min(e,ir);e=min(e,sg(d,vec2(-.055,-.058),vec2(.060,-.056),.004,.004));}
- e=min(e,min(sg(p,vec2(.012,.045),vec2(.030,-.070),.005,.007),sg(p,vec2(.030,-.070),vec2(-.022,-.086),.007,.005)));
- e=min(e,min(min(sg(p,vec2(-.105,-.178),vec2(.020,-.188),.008,.013),sg(p,vec2(.020,-.188),vec2(.115,-.158),.013,.012)),sg(p,vec2(.115,-.158),vec2(.150,-.122),.012,.007)));
- e=min(e,sg(p,vec2(.178,-.090),vec2(.186,-.150),.004,.005));e=min(e,sg(p,vec2(.012,-.262),vec2(.010,-.300),.005,.008));
- vec2 a=abs(p-vec2(.535,.115));float st=sqrt(a.x)+sqrt(a.y)-.30;a=abs(p-vec2(.470,.030));st=min(st,sqrt(a.x)+sqrt(a.y)-.19);return vec2(e*1.42,st);}
 void main(){
  if(wire>1.5){color=vec4(.74,.76,.8,1.);return;}
  if(at.y>.5){/* 리본: 새틴. at.z = 가운데 매듭에 가까운 정도(주름 그늘), at.w = 줄 방향 위치 */
-  vec3 n=normalize(model*N0);if(!gl_FrontFacing)n=-n;if(wire>.5){color=vec4(.20,.05,.11,1.);return;}
+  vec3 n=normalize(model*N0);
+  if(at.y>1.5){/* 픽셀 선글라스 (그림: 과산) */if(wire>.5){color=vec4(vec3(at.y>2.5?.5:.1),1.);return;}vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));float d=max(0.,dot(n,L)),nh=max(0.,dot(n,normalize(L+V)));
+   vec3 c=at.y>2.5?vec3(.80)*(.55+.55*d):vec3(.013)*(.5+1.2*d)+vec3(.09,.10,.13)*pow(nh,24.);if(uvOn>.5)c*=vec3(.45,.30,1.);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);return;}
+  if(!gl_FrontFacing)n=-n;if(wire>.5){color=vec4(.20,.05,.11,1.);return;}
   vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8)),H=normalize(L+V);
   float weave=.5+.5*sin(at.w*260.);n=normalize(n+.03*(weave-.5)*vec3(1.,.3,0.));
   float d=max(0.,(dot(n,L)+.35)/1.35),nh=max(0.,dot(n,H)),nv=max(0.,dot(n,V));vec3 al=(bow>1.5?vec3(.030,.034,.052):vec3(.78,.085,.24))*mix(1.,.34,at.z),sh=bow>1.5?vec3(.62,.68,.85):vec3(1.,.62,.74);
@@ -77,7 +69,7 @@ void main(){
  al=mix(al,al*vec3(1.12,.97,.8),smoothstep(.5,.8,ns(P0*3.7+30.))*.6*(1.-cut));al*=mix(1.,.55+.75*smoothstep(.22,.62,b),1.-.6*cut);
  al=mix(al,al*1.35+vec3(.012),cut);
  if(bow>.5)al*=mix(.4,1.,smoothstep(.10,.42,length((P0-bc)*vec3(.8,1.,1.))));
- float star=0.;if(bow>.5&&dot(N,cross(fX,fY))>.15){vec3 wP=P0+.006*(vec3(ns(P0*60.),ns(P0*60.+5.),ns(P0*60.+9.))-.5);vec2 hd=bow>1.5?hand(wP):vec2(0.,1.);star=bow>1.5?1.-smoothstep(-.012,.012+fw*4.,hand(P0).y):0.;float e=bow>1.5?hd.x:face(wP),k=1.-smoothstep(-.004,.004+fw,e);al=mix(al,vec3(.006,.005,.006),k*.97);n=normalize(mix(n,n0,k*.6));}
+ if(bow>.5&&bow<1.5&&dot(N,cross(fX,fY))>.15){vec3 wP=P0+.006*(vec3(ns(P0*60.),ns(P0*60.+5.),ns(P0*60.+9.))-.5);float e=face(wP),k=1.-smoothstep(-.004,.004+fw,e);al=mix(al,vec3(.006,.005,.006),k*.97);n=normalize(mix(n,n0,k*.6));}
  float wet=0.,moss=0.;if(preset>.5&&preset<1.5)al*=.42;else if(preset>1.5&&preset<2.5){wet=1.;al=pow(al,vec3(1.18))*.62*vec3(.94,1.,1.05);}
  else if(preset>2.5){moss=smoothstep(.42,.62,.5*N.y+.34*ns(P0*3.1+11.)+.28*ns(P0*9.+2.)+.16*grain(P0,60.))*(1.-cut);
   vec3 mc=mix(vec3(.016,.036,.006),vec3(.105,.155,.028),grain(P0+5.,70.)*.6+grain(P0+1.,150.)*.5);al=mix(al,mc,moss);n=normalize(mix(n,n0+.7*(vec3(grain(P0,120.),grain(P0+3.,120.),grain(P0+6.,120.))-.5),moss*.8));}
@@ -90,7 +82,6 @@ void main(){
  if(wet>.5){vec3 nw=normalize(mix(n,n0,.55)),r=reflect(-V,nw);float w=max(0.,dot(nw,Hh));c+=vec3(1.,.98,.95)*(pow(w,120.)*1.7+pow(w,28.)*.28)+vec3(.55,.62,.72)*(.04+.6*pow(1.-max(0.,dot(nw,V)),4.))*smoothstep(-.1,.7,r.y);}
  c+=vec3(.5,.55,.65)*fr*.10*(1.-moss);
  if(uvOn>.5)c=al*vec3(.10,.06,.26)*(.25+1.2*d);
- if(star>0.)c=mix(c,vec3(2.6,2.8,3.2),star);
  c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`;
 /* 모양: 잘게 나눈 정이십면체 → 납작하게 → 여기저기 깨진 면 → 울퉁불퉁 */
 const H=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)},NS=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),w=s(z-k),l=(a,b,t)=>a+(b-a)*t;
@@ -116,6 +107,11 @@ function bow(cut,tie){const v=[],ix=[],bd=tie?nrm(cut?[.21,-.66,.72]:[.33,-.52,.
  grid(18,36,(u,t)=>{const a=t*Math.PI*2,b=u*Math.PI,q=Math.sin(b),w=1+.07*Math.cos(a*4);return [at(Math.cos(a)*q*.066*w,Math.cos(b)*.078,Math.sin(a)*q*.066*w+.035),.12*(1-q),u]},true);
  /* 꼬리: 돌 겉에서 살짝 띄워 앞으로 늘어뜨림, 끝은 제비꼬리 */
  if(!tie)for(const sd of [1,-1])for(const side of [1,-1])grid(44,14,(u,t)=>{const m=t*2-1,len=(sd>0?.36:.34)*(1-.20*(1-Math.abs(m))*Math.pow(u,6)),tt=u*len,wd=(.028+.062*Math.min(1,u*2.2)),lx=sd*(.05+.46*tt+.05*Math.sin(tt*9)),d=nrm(BD.map((q,j)=>q+X[j]*(lx+m*wd*.95)+Y[j]*(-tt*1.25+sd*m*wd*.36))),p=shape(d,cut)[0],lift=.020+.055*Math.exp(-u*7)+.017*Math.sin(tt*15+1.2)*Math.min(1,u*3)+.004*side;return [p.map((q,j)=>q+nrm(d)[j]*lift),.75*Math.exp(-u*9),m*.25]});
+/* 선글라스 (b1431, 그림: 과산 sungrass.png): 그림의 칸 24×5를 그대로 블록으로. # 검정 · w 하양 */
+ if(tie){const FX=cut?[.961,.104,-.255]:[.897,.1,-.431],FY=cut?[-.135,.985,-.109]:[-.207,.956,-.208],FZ=nrm(crs(FX,FY)),dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],GR=['########################','.#w#w######..#w#w######.','..#w#w#####..##w#w####..','...#w#w###....##w#w##...','....#####......#####....'],k=.060,cx=.02,cy=.13;let z0=-9;
+  for(const d of ico(4)[0]){const q=shape(d,cut)[0],x=dt(q,FX)-cx,y=dt(q,FY)-cy;if(Math.abs(x)<.62&&y<.02&&y>-.31)z0=Math.max(z0,dt(q,FZ))}
+  const W=(x,y,z)=>FX.map((q,j)=>q*x+FY[j]*y+FZ[j]*z),box=(x0,x1,y0,y1,za,zb,m)=>{for(const [n,c] of [[[0,0,1],[[x0,y0,zb],[x1,y0,zb],[x1,y1,zb],[x0,y1,zb]]],[[0,0,-1],[[x1,y0,za],[x0,y0,za],[x0,y1,za],[x1,y1,za]]],[[1,0,0],[[x1,y0,zb],[x1,y0,za],[x1,y1,za],[x1,y1,zb]]],[[-1,0,0],[[x0,y0,za],[x0,y0,zb],[x0,y1,zb],[x0,y1,za]]],[[0,1,0],[[x0,y1,zb],[x1,y1,zb],[x1,y1,za],[x0,y1,za]]],[[0,-1,0],[[x0,y0,za],[x1,y0,za],[x1,y0,zb],[x0,y0,zb]]]]){const b=v.length/10,N=W(...n);for(const p of c)v.push(...W(...p),...N,0,m,0,0);ix.push(b,b+1,b+2,b,b+2,b+3)}};
+  z0+=.012;GR.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!=='.')box(cx+(i-12)*k,cx+(i-11)*k,cy-(j+1)*k,cy-j*k,z0,z0+.05,c==='w'?3:2)}));/* 다리: 옆에서 봐도 걸쳐 있게 */for(const x of [cx-12*k,cx+11*k])box(x,x+k,cy-k,cy,z0-.62,z0,2)}
  return {v:new Float32Array(v),i:new Uint16Array(ix),pts:v.filter((_,i)=>i%10<3),c:c0,f:cut?[[.02,-.17,.02],[.961,.104,-.255],[-.135,.985,-.109]]:[[.03,-.16,.02],[.897,.1,-.431],[-.207,.956,-.208]]/* 처음 자세에서 보는 화면의 가로 · 세로 방향 */}}
 window.LP_STN=function(g){
  const P=prog(g,vertex,frag),loc=Object.fromEntries(['model','eye','zoom','asp','ang','preset','uvOn','wire','bow','bc','fO','fX','fY'].map(k=>[k,g.getUniformLocation(P,k)])),geom=[mesh(6,0),mesh(6,1)],low=[mesh(3,0),mesh(3,1)];
