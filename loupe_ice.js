@@ -45,9 +45,10 @@ const float indexIce=1.31;
 
 float sat(float x){return clamp(x,0.,1.);}
 
+bool rough=false,deep=false;
 float S(vec3 x){return textureLod(field,(x+.5)/64.,0.).r;}
 float noise(vec3 x){
- vec3 i=floor(x),u=fract(x);u=u*u*(3.-2.*u);ivec3 k=ivec3(i)&63;
+ vec3 i=floor(x),u=fract(x);u=u*u*(3.-2.*u);if(rough)return S(i+u)-.5;ivec3 k=ivec3(i)&63;
  vec4 a=mix(texelFetch(f4,k,0),texelFetch(f4,ivec3(k.xy,(k.z+1)&63),0),u.z);vec2 b=mix(a.xz,a.yw,u.x);return mix(b.x,b.y,u.y)-.5;
 }
 float fb(vec3 p){return .53*S(p)+.27*S(p*2.163)+.13*S(p*4.36)+.07*S(p*8.84);}
@@ -75,7 +76,7 @@ float clipS(float a,float b,float k){return -unionS(-a,-b,k);}
 float taper(float y){return .037+.193*sat((y+1.08)*.46)+.087*smoothstep(.46,1.,y);}
 float ice(vec3 p){
  float r=0.;
- float etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;
+ float etch=0.;
  if(kind==0){
   vec3 b=vec3(.715,.662,.71)-vec3(.069,.104,.067)*melt;
   b.xz+=p.y*.038;
@@ -83,15 +84,18 @@ float ice(vec3 p){
   float well=exp(-dot(p.xz,p.xz)*10.);
   r+=.066*well*smoothstep(.42,.63,p.y);
   r=clipS(r,dot(p,normalize(vec3(-1.,-.81,.75)))-1.009+.13*melt,.041);
+  if(rough&&abs(r)>.17)return r-sign(r)*.07;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;
   r+=etch;
  }else if(kind==1){
-  r=length(p)-.948+.126*melt+etch*.48;
+  r=length(p)-.948+.126*melt;
+  if(rough&&abs(r)>.17)return r-sign(r)*.07;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;r+=etch*.48;
   r=clipS(r,-p.y-.867+.091*melt,.048);
   r-=.007*(1.-smoothstep(.0,.021,abs(p.y+.006*noise(p*3.))))*(1.-melt);
  }else if(kind==2){
   float t=length(p.xz);
   float roll=.774-.085*melt+.023*p.y;
-  r=cap(vec2(max(t-roll,.285+.113*melt-t),abs(p.y)-.68+.063*melt),.050+.087*melt)+etch*.75;
+  r=cap(vec2(max(t-roll,.285+.113*melt-t),abs(p.y)-.68+.063*melt),.050+.087*melt);
+  if(rough&&abs(r)>.17)return r-sign(r)*.07;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;r+=etch*.75;
  }else if(kind==3){
   float k=.018+.103*melt;
   r=roundedBox(p,vec3(.94,.75,.695),.067);
@@ -103,7 +107,7 @@ float ice(vec3 p){
   r=clipS(r,dot(p,normalize(vec3(.45,.45,-.8)))-.768,k);
   r=clipS(r,dot(p,normalize(vec3(-.37,.53,.78)))-.642,k);
   r=clipS(r,dot(p,normalize(vec3(-.6,-.52,-.8)))-.69,k);
-  r+=.106*melt+etch*1.5+noise(p*9.7)*(.026-.014*melt);
+  r+=.106*melt;if(rough&&abs(r)>.2)return r-sign(r)*.09;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;r+=etch*1.5+noise(p*9.7)*(.026-.014*melt);
  }else if(kind==5){
   /* 빙하 조각: 깎인 덩어리 + 숟가락으로 뜬 것 같은 녹은 자국(스캘럽) */
   float k=.10+.12*melt;
@@ -113,16 +117,19 @@ float ice(vec3 p){
   r=clipS(r,dot(p,normalize(vec3(.80,-.45,-.30)))-.80,k);
   r=clipS(r,dot(p,normalize(vec3(-.75,-.50,.45)))-.82,k);
   r=clipS(r,dot(p,normalize(vec3(.05,-.30,.95)))-.66,k);
+  if(rough&&abs(r)>.24)return r-sign(r)*.13;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;
   float n1=noise(p*vec3(2.3,2.9,2.3)+4.1),n2=noise(p*4.6+1.7);
   r-=(.075*(1.-sqrt(n1*n1*18.+.030))+.020*(1.-sqrt(n2*n2*18.+.05)))*(1.-.35*melt);
   r+=.010+.12*melt+etch*.9;
  }else if(kind==6){
   /* 호수 얼음: 톱으로 떠낸 판. 위는 매끈, 옆은 거침 */
   r=roundedBox(p,vec3(.86,.43,.80)-.07*melt,.022+.13*melt);
+  if(rough&&abs(r)>.15)return r-sign(r)*.055;etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;
   float sd=smoothstep(.52,.76,max(abs(p.x)-.06,abs(p.z)));
   r+=sd*(noise(p*vec3(6.,2.2,6.))*.034+noise(p*vec3(3.,17.,3.))*.010)*(1.-.6*melt)+etch*.34;
   r=clipS(r,dot(p,normalize(vec3(.80,.30,.62)))-.93+.05*melt,.03);
  }else{
+  etch=noise(p*3.14+.108)*.023+noise(p*1.76+1.32)*.056;
   float u=p.y+.025*noise(p*7.);
   vec2 t=p.xz-vec2(.04*sin(p.y*2.7)+.033*p.y,.031*sin(p.y*5.));
   float rad=taper(p.y)-.032*melt;
@@ -143,24 +150,23 @@ float skin(vec3 p){
 }
 vec3 normalAt(vec3 p,bool fine){
  float e=fine?.0026:.0062;
- vec2 d=vec2(e,0.);
- vec3 x=d.xyy,y=d.yxy,z=d.yyx;
- vec3 n=vec3(ice(p+x)-ice(p-x),ice(p+y)-ice(p-y),ice(p+z)-ice(p-z));
- if(fine)n+=vec3(skin(p+x)-skin(p-x),skin(p+y)-skin(p-y),skin(p+z)-skin(p-z));
- return normalize(n);
+ const vec3 a=vec3(1,-1,-1),b=vec3(-1,-1,1),c=vec3(-1,1,-1),d=vec3(1,1,1);
+ vec4 h=vec4(ice(p+a*e),ice(p+b*e),ice(p+c*e),ice(p+d*e));
+ if(fine)h+=vec4(skin(p+a*e),skin(p+b*e),skin(p+c*e),skin(p+d*e));
+ return normalize(a*h.x+b*h.y+c*h.z+d*h.w);
 }
 // The search alternates between the air and the solid. A ray can re-enter
 // a wall after passing through the open center of tube ice.
 float travel(vec3 p,vec3 d,float side,float start){
- float t=start;
+ float t=start;rough=true;
  for(int j=0;j<57;j++){
   vec3 q=p+d*t;
   float h=ice(q)*side;
-  if(h<.0007){t+=ice(p+d*t)*side;t+=ice(p+d*t)*side;return t;}
+  if(h<.0007){rough=false;t+=ice(p+d*t)*side;t+=ice(p+d*t)*side;return t;}
   t+=max(.00064,h*(kind==4?.68:.86));
   if(t>start+2.76||dot(q,q)>1.82)break;
  }
- return -1.;
+ rough=false;return -1.;
 }
 vec3 coord(vec3 p){
  if(kind==1)return p*.78;
@@ -171,7 +177,7 @@ vec3 coord(vec3 p){
 }
 float insideCloud(vec3 p,vec3 d,float len,float seed){
  float v=0.;
- int count=int(clamp(len*30.+6.,8.,49.));
+ int count=int(clamp(len*(deep?9.:26.)+4.,5.,deep?14.:40.));
  float stepSize=len/float(count);
  for(int j=0;j<49;j++){
   if(j>=count)break;
@@ -289,7 +295,7 @@ vec4 shade(vec2 scr,float speck){
  float density=air*(1.-.25*melt)*(kind==5?.13:kind==6?.10:1.);
  vec3 AB=vec3(.241,.096,.044)+blue*vec3(1.05,.42,.03)+(kind==5?vec3(1.8,.68,.05):kind==6?vec3(.42,.13,.05):vec3(0.));
  for(int m=0;m<5;m++){
-  float t=travel(p,d,-1.,.005);
+  deep=m>1;float t=travel(p,d,-1.,.005);
   if(t<.0){lit+=weight*vec3(.105,.17,.22);weight=vec3(0.);break;}
   vec3 q=p+d*t,n=normalAt(q,false);
   float path=insideCloud(p,d,t,.25+.5*speck);
@@ -328,7 +334,7 @@ vec4 shade(vec2 scr,float speck){
    lit+=weight*vec3(.018,.029,.043)*(.34+.51*powder);
    weight*=.955;
   }
-  if(max(weight.r,max(weight.g,weight.b))<.04)break;
+  if(max(weight.r,max(weight.g,weight.b))<.05)break;
   p=q;d=normalize(reflect(d,n));
  }
  lit+=weight*vec3(.123,.181,.23);
@@ -363,11 +369,11 @@ window.LP_ICE=function(g){
  const T3=[];const vol=(slot,n,d,rep,four)=>{const t=g.TEXTURE_3D,x=g.createTexture();g.activeTexture(g.TEXTURE0+slot);const o=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(t,x);g.texImage3D(t,0,four?g.RGBA8:g.R8,n,n,n,0,four?g.RGBA:g.RED,g.UNSIGNED_BYTE,d);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,k,four?g.NEAREST:g.LINEAR);for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T,g.TEXTURE_WRAP_R])g.texParameteri(t,k,rep?g.REPEAT:g.CLAMP_TO_EDGE);g.bindTexture(t,o);T3.push([slot,x])};
  vol(5,64,F,1);vol(6,126,rl(u8(MIST)),0);vol(7,64,F4,1,1);tex(g,4,384,192,g.RGB,g.RGB8,g.UNSIGNED_BYTE,u8(ATEL),1,1);g.pixelStorei(g.UNPACK_ALIGNMENT,pa);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,fy);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pm);
  g.useProgram(P);g.uniform1i(u('lightmap'),4);g.uniform1i(u('field'),5);g.uniform1i(u('cloud'),6);g.uniform1i(u('f4'),7);g.uniform4fv(u('bubbles[0]'),new Float32Array(decode(BUBS)));g.uniform4fv(u('discs[0]'),new Float32Array(D));g.useProgram(pv);
- let fn=0;const PX=new Uint8Array(4);window.LP_ICC=1120;
+ let fn=0,sl=0;const PX=new Uint8Array(4);window.LP_ICC=1120;
  return {draw(o){const t0=performance.now(),id=o.id||0,m=o.R,s=begin(g,P,V),zm=5.5*o.zoom,up=(o.ph?.12:.075)*o.asp[1],W=g.getParameter(g.VIEWPORT),z=g._lz||[1,1,0,0],pr=o.preset||0;g.disable(g.CULL_FACE);
   const old=T3.map(([k,x])=>{g.activeTexture(g.TEXTURE0+k);const q=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(g.TEXTURE_3D,x);return q});g.activeTexture(g.TEXTURE0);
   g.uniformMatrix3fv(u('model'),false,m);g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),zm);g.uniform1f(u('up'),up);g.uniform1f(u('azimuth'),o.angle*Math.PI/180);g.uniform1i(u('kind'),id);g.uniform1f(u('blue'),pr===2?1:0);g.uniform1f(u('air'),window.LP_ICA===undefined?(pr===0?.65:pr===1?.06:.25):window.LP_ICA);g.uniform1f(u('melt'),window.LP_ICM===undefined?.29:window.LP_ICM);g.uniform1f(u('uvOn'),o.uv?1:0);g.uniform1f(u('wire'),o.wire?1:0);g.uniform1f(u('aa'),o.fast?0:1);g.uniform2f(u('pxs'),2/W[2]/o.asp[0]/z[0],2/W[3]/o.asp[1]/z[1]);
   g.drawArrays(g.TRIANGLES,0,3);T3.forEach(([k],i)=>{g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_3D,old[i])});g.activeTexture(g.TEXTURE0);end(g,s);
-  /* 돌릴 때도 그림은 똑같고 가장자리 다듬기만 뺌(b1324에서 배운 것). 느린 기기만 해상도를 내림 */if(o.fast&&!o.lz&&++fn%4===0){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX);const ms=performance.now()-t0;if(ms>22)LP_ICC=Math.max(480,LP_ICC*.88);else if(ms<11)LP_ICC=Math.min(1120,LP_ICC*1.06)}
+  /* 돌릴 때도 그림은 똑같고 가장자리 다듬기만 뺌(b1324에서 배운 것). 느린 기기만 해상도를 내림 */if(o.fast&&!o.lz&&++fn%4===0){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX);const ms=performance.now()-t0;/* b1441: 흐려지는 게 더 거슬림 → 컴퓨터는 1000, 폰은 760 밑으로 안 내려감(한 장에 75ms 넘는 아주 느린 기기만 560). 연달아 느릴 때만 */if(ms>34){if(++sl>2)LP_ICC=Math.max(ms>75?560:o.ph?760:1000,LP_ICC*.94)}else{sl=0;if(ms<20)LP_ICC=Math.min(1120,LP_ICC*1.08)}}
   const h=HL[id],bl=pr===2||id===5;return cau('ice'+id,h.m,h.p,0,-up/o.asp[1]*6.8/zm,6.8,zm,bl?[1.1,.5,.18]:[.45,.35,.3],1)}}};
 })();
