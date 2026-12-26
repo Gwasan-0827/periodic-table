@@ -368,8 +368,8 @@ vec4 shade(vec2 scr,float speck){
 }
 void main(){
  vec2 fc=gl_FragCoord.xy;float ig=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));
- if(aa<.5||wire>.5){color=shade(screen,ig);if(color.a<.5)discard;return;}
- vec4 s=vec4(0.);for(int i=0;i<NAA;i++){vec2 o=NAA==2?(i==0?vec2(-.25,-.25):vec2(.25,.25)):i==0?vec2(-.125,-.375):i==1?vec2(.375,-.125):i==2?vec2(.125,.375):vec2(-.375,.125);s+=shade(screen+o*pxs,fract(ig+float(i)/float(NAA)));}
+ if(aa<.5||wire>.5){color=shade(screen,NAA==2?.5:ig);if(color.a<.5)discard;return;}
+ vec4 s=vec4(0.);for(int i=0;i<NAA;i++){vec2 o=NAA==2?(i==0?vec2(-.25,-.25):vec2(.25,.25)):i==0?vec2(-.125,-.375):i==1?vec2(.375,-.125):i==2?vec2(.125,.375):vec2(-.375,.125);s+=shade(screen+o*pxs,NAA==2?.25+.5*float(i):fract(ig+float(i)/float(NAA)));}
  if(s.a<.5)discard;color=s/float(NAA);}
 `;
 /* 루페 얼음 모듈 v2 (b1440) — 원본: ChatGPT가 만든 Ice Viewer(과산 제공). 메시 없이 모양 식을 광선으로 훑음: 각얼음 · 고드름 + 빙하 · 호수(루페에서 더함). 구슬 · 관 · 깨진 얼음은 b1442에서 뺌(과산, 폰에서 무거움. 식은 원본에 있음). 모양마다 셰이더를 따로 구워서(kind를 상수로) 안 쓰는 갈래가 사라짐 */
@@ -391,12 +391,12 @@ window.LP_ICE=function(g){
  const T3=[];const vol=(slot,n,d,rep,four)=>{const t=g.TEXTURE_3D,x=g.createTexture();g.activeTexture(g.TEXTURE0+slot);const o=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(t,x);g.texImage3D(t,0,four?g.RGBA8:g.R8,n,n,n,0,four?g.RGBA:g.RED,g.UNSIGNED_BYTE,d);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,k,four?g.NEAREST:g.LINEAR);for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T,g.TEXTURE_WRAP_R])g.texParameteri(t,k,rep?g.REPEAT:g.CLAMP_TO_EDGE);g.bindTexture(t,o);T3.push([slot,x])};
  vol(5,64,F,1);vol(6,126,rl(u8(MIST)),0);vol(7,64,F4,1,1);tex(g,4,384,192,g.RGB,g.RGB8,g.UNSIGNED_BYTE,u8(ATEL),1,1);g.pixelStorei(g.UNPACK_ALIGNMENT,pa);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,fy);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pm);
 
- let fn=0,sl=0;const PX=new Uint8Array(4);window.LP_ICC=LT?880:1120;window.LP_ICL=LT;const DBG=/[?&]fps\b/.test(location.search)?document.body.appendChild(Object.assign(document.createElement('pre'),{id:'lpFps',style:'position:fixed;left:8px;top:40%;z-index:9999;margin:0;padding:6px 9px;background:#000b;color:#9f9;font:12px monospace;border-radius:8px;pointer-events:none'})):null,DT=[];let dl=0,gm=0;
+ let fn=0,sl=0;const PX=new Uint8Array(4);window.LP_ICC=LT?920:1120;window.LP_ICL=LT;const DBG=/[?&]fps\b/.test(location.search)?document.body.appendChild(Object.assign(document.createElement('pre'),{id:'lpFps',style:'position:fixed;left:8px;top:40%;z-index:9999;margin:0;padding:6px 9px;background:#000b;color:#9f9;font:12px monospace;border-radius:8px;pointer-events:none'})):null,DT=[];let dl=0,gm=0;
  return {draw(o){const t0=performance.now();if(DBG&&o.fast&&!o.lz){if(t0-dl<400)DT.push(t0-dl);dl=t0;if(DT.length>40)DT.shift();const a=DT.reduce((x,y)=>x+y,0)/(DT.length||1);DBG.textContent='frame '+a.toFixed(1)+' ms  max '+Math.max(0,...DT).toFixed(0)+'\ngpu '+gm.toFixed(1)+' ms\nres '+Math.round(LP_ICC)+(LT?' lite':' full')}const id=o.id||0,m=o.R,{P,u}=mk(id),s=begin(g,P,V),zm=5.5*o.zoom,up=(o.ph?.12:.075)*o.asp[1],W=g.getParameter(g.VIEWPORT),z=g._lz||[1,1,0,0],pr=o.preset||0;g.disable(g.CULL_FACE);
   const old=T3.map(([k,x])=>{g.activeTexture(g.TEXTURE0+k);const q=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(g.TEXTURE_3D,x);return q});g.activeTexture(g.TEXTURE0);
   g.uniformMatrix3fv(u('model'),false,m);g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),zm);g.uniform1f(u('up'),up);g.uniform1f(u('azimuth'),o.angle*Math.PI/180);g.uniform1f(u('blue'),pr===2?1:0);g.uniform1f(u('air'),window.LP_ICA===undefined?(pr===0?.65:pr===1?.06:.25):window.LP_ICA);g.uniform1f(u('melt'),window.LP_ICM===undefined?.29:window.LP_ICM);g.uniform1f(u('uvOn'),o.uv?1:0);g.uniform1f(u('wire'),o.wire?1:0);g.uniform1f(u('aa'),o.fast?0:1);g.uniform2f(u('pxs'),2/W[2]/o.asp[0]/z[0],2/W[3]/o.asp[1]/z[1]);
   g.drawArrays(g.TRIANGLES,0,3);T3.forEach(([k],i)=>{g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_3D,old[i])});g.activeTexture(g.TEXTURE0);end(g,s);
-  /* 돌릴 때도 그림은 똑같고 가장자리 다듬기만 뺌(b1324에서 배운 것). 재는 것 자체가 화면을 멈칫하게 해서(readPixels가 다 그릴 때까지 기다림) 가끔만 잼. 컴퓨터는 1000, 폰은 700 밑으로 안 내려감(75ms 넘는 기기만 560) */
-  if(o.fast&&!o.lz&&(++fn<40?fn%8===4:fn%30===0)){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX);const ms=gm=performance.now()-t0,lo=LT?18:34,mx=LT?880:1120;if(ms>lo){if(LT||++sl>2)LP_ICC=Math.max(ms>75?560:LT?700:1000,LP_ICC*(LT?.9:.94))}else{sl=0;if(ms<lo*.55)LP_ICC=Math.min(mx,LP_ICC*1.06)}}
+  /* 돌릴 때도 그림은 똑같고 가장자리 다듬기만 뺌(b1324에서 배운 것). 재는 것 자체가 화면을 멈칫하게 해서(readPixels가 다 그릴 때까지 기다림) 가끔만 잼. 컴퓨터는 1000, 폰은 800 밑으로 안 내려감(90ms 넘는 기기만 600) */
+  if(o.fast&&!o.lz&&(++fn<40?fn%8===4:fn%30===0)){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,PX);const ms=gm=performance.now()-t0,mx=LT?920:1120;/* b1443: 돌리는 동안 해상도가 오르내리면 그게 더 눈에 띔 → 고정. 연달아 세 번 아주 느릴 때만 한 번 내리고 다시 안 올림 */if(ms>(LT?50:34)){if(++sl>2){sl=0;LP_ICC=Math.max(ms>90?600:mx-120,LP_ICC-120)}}else sl=0}
   const h=HL[id],bl=pr===2||id===2;return cau('ice'+id,h.m,h.p,0,-up/o.asp[1]*6.8/zm,6.8,zm,bl?[1.1,.5,.18]:[.45,.35,.3],1)}}};
 })();
