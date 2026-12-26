@@ -3657,10 +3657,8 @@ html.lpCutHd #stone,html.lpCutHd #lpRockSh{opacity:0!important}html.lpCutJp #sto
 #lpCut .sl.dr{animation:.8s cubic-bezier(.35,.05,.6,1) both}#lpCut .dr.l{clip-path:inset(0 50% 0 0);animation-name:lpcDl}#lpCut .dr.r{clip-path:inset(0 0 0 50%);animation-name:lpcDr}
 @keyframes lpcDl{0%{transform:none}100%{transform:translateX(-50.5%)}}@keyframes lpcDr{0%{transform:none}100%{transform:translateX(50.5%)}}
 
-/* 사랑스러운 돌 사진 (b1428) */
-#lpLov{position:fixed;inset:0;z-index:99980;pointer-events:none;animation:lplO 1.2s linear both}#lpLov .ph{animation:lplP .26s cubic-bezier(.2,1.5,.4,1) both,lplZ 1.2s linear both}
-@keyframes lplP{0%{scale:.25;rotate:-7deg}100%{scale:1;rotate:0deg}}@keyframes lplZ{0%{transform:none}100%{transform:scale(1.07)}}@keyframes lplO{0%,62%{opacity:1}100%{opacity:0}}
-#lpLov.rm{animation-duration:1.2s!important}#lpLov.rm .ph{animation:none}
+/* 사랑스러운 돌 사진 (b1428, b1429 과산: 아무 애니메이션 없이 바로 뜨고 서서히 사라지게) */
+#lpLov{position:fixed;inset:0;z-index:99980;pointer-events:none;animation:lplO 1.8s linear both!important}@keyframes lplO{0%,12%{opacity:1}100%{opacity:0}}
 </style><script>/* LPCUT (b1369, 과산 「저 컷신을 루페에 적용하면ㅋ」): 만우절에 처음 열 때 한 번, 돌 발표 컷신. 진짜 4월 1일에만 저절로 나옴(해마다 한 번, lp_stcs=연도). 아무 날이나 보려면 ?april=cut. 누르거나 Esc/Space면 건너뜀. 돌 화면에서는 「발표 다시 보기」 */
 (function(){
 if(!window.LP_APR)return;
@@ -3716,7 +3714,7 @@ function play(){if(live)return;live=true;try{LPSND_boom()}catch(e){}H.classList.
  if(!mu&&!(ua&&ua.hasBeenActive)){const b=document.createElement('button');b.type='button';b.className='go';b.textContent=w('공개하기','Reveal it','公開する');bk.appendChild(b);s.textContent=w('건너뛰기','Skip','スキップ');s.onclick=e=>{if(wait){e.stopPropagation();end(false)}};wait=()=>{b.remove();try{LPSND_cut(-1)}catch(e){}run(1700)};setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},60)}else run(rm0?1800:3000);
  R.addEventListener('click',()=>wait?wait():end(false))}
 /* 사랑스러운 돌 (b1428, 과산 「눌렀을 때 사진도 같이 튀어나왔으면」): 칩을 누를 때마다 지금 보이는 돌로 찍은 사진이 쿵. 그냥 → 세로 → 가까이 → 가로 → 셋 붙은 돌 순서로 돌아감. 눌림은 막지 않음 */
-let LV=null,LVn=0,LVt=0;window.LP_LOVP=()=>{if(live)return;let n=0;const go=()=>{if(live||!isSt())return;if(++n<3)return requestAnimationFrame(go);const S=sprite();if(!S)return;const k=[0,2,4,1,3][LVn++%5],c=photos(S,[k])[0];if(LV)LV.remove();clearTimeout(LVt);const o=LV=document.createElement('div');o.id='lpLov';o.setAttribute('aria-hidden','true');if(RM())o.className='rm';const h=document.createElement('div');h.className='ph';h.appendChild(c);o.appendChild(h);document.body.appendChild(o);LVt=setTimeout(()=>{o.remove();if(LV===o)LV=null},1250)};requestAnimationFrame(go)};
+let LV=null,LVn=0,LVt=0;window.LP_LOVP=()=>{if(live)return;let n=0;const go=()=>{if(live||!isSt())return;if(++n<3)return requestAnimationFrame(go);const S=sprite();if(!S)return;const k=[0,2,4,1,3][LVn++%5],c=photos(S,[k])[0];if(LV)LV.remove();clearTimeout(LVt);const o=LV=document.createElement('div');o.id='lpLov';o.setAttribute('aria-hidden','true');const h=document.createElement('div');h.className='ph';h.appendChild(c);o.appendChild(h);document.body.appendChild(o);LVt=setTimeout(()=>{o.remove();if(LV===o)LV=null},1850)};requestAnimationFrame(go)};
 window.LP_CUT={play,get on(){return live}};
 /* 다시 보기 단추: 돌 화면 설명 아래 */
 const rp=()=>{let b=$('lpCutR');if(!isSt()){if(b)b.hidden=true;return}if(!b){const d=$('gDesc')||$('gD')||document.querySelector('.desc');if(!d)return;b=document.createElement('button');b.id='lpCutR';b.type='button';b.textContent=w('발표 다시 보기','Replay the announcement','発表をもう一度見る');b.onclick=()=>play();d.after(b)}b.hidden=false};
