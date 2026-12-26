@@ -3935,8 +3935,7 @@ function loop(now){const t=(now-t0)/1000,D=big?2.3:.95;if(!isX()||t>=D){E[0]=E[1
  else{E[0]=t<.5?.05*t*2+.009*Math.sin(t*105):.05*Math.max(0,1-(t-.5)*8);const h=t<.5?0:t<1.5?.62*Math.sin(Math.min(1,(t-.5)/.42)*Math.PI/2)+.02*Math.sin(t*7):.62*Math.max(0,1-Math.pow((t-1.5)/.26,2));E[1]=h>0?h:.06*Math.max(0,Math.sin((t-1.76)*11))*Math.exp(-(t-1.76)*5)}
  try{LP_GET().update(false)}catch(e){}raf=requestAnimationFrame(loop)}
 function pull(){if(raf)return;n++;big=n%10===0;const m=big?YES:NO[(n-1)%10];snd(big?'big':'pull');clearTimeout(tm);tm=setTimeout(()=>isX()&&say(m),big?620:640);if(RM())return;t0=performance.now();raf=requestAnimationFrame(loop)}
-let was=isX();addEventListener('lpgem',()=>setTimeout(()=>{if(isX()&&!was)snd('ring');was=isX()},0));
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chips button,.lp-chips button');if(!b)return;const w=was&&isX();setTimeout(()=>{if(w&&isX())pull()},0)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chips button,.lp-chips button');if(!b)return;const w=isX();setTimeout(()=>{if(isX())w?pull():snd('ring')},0)},true);
 window.LP_EXC={pull,get n(){return n},set n(v){n=v}}})();
 </script><script>/* LPPIX (b1452, 만우절, 과산 「픽셀 돌」): 픽셀 돌을 고른 채로 칩을 또 누르면 한 덩이씩 캐짐. 여섯 번째에 다 캐고 다시 생김. LP_PIX = {h: 깨진 단계, y: 통통 튀는 높이} */
 (function(){if(!window.LP_APR)return;
@@ -3946,6 +3945,5 @@ const X=window.LP_PIX={h:0,y:0};let raf=0,t0=0;const snd=k=>{try{window.LPSND_di
 const say=t=>{const m=$('lpWmMsg');if(!m)return;m.textContent=t;m.style.top='8%';m.hidden=false;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.style.top='',300)},1900)};
 function loop(n){const t=(n-t0)/1000,D=X.h?.22:.5;if(t>=D||!is()){X.y=0;raf=0;up();return}X.y=X.h?-.045*Math.sin(t/D*Math.PI):.34*Math.abs(Math.cos(t/D*Math.PI*1.5))*(1-t/D);up();raf=requestAnimationFrame(loop)}
 function hit(){X.h=(X.h+1)%6;const all=!X.h;snd(all?'all':'hit');if(all)setTimeout(()=>snd('pop'),380);say(T[all?5:X.h-1]);up();if(RM())return;cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(loop)}
-let was=is();addEventListener('lpgem',()=>setTimeout(()=>{const n=is();if(!n)X.h=0;was=n},0));
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chips button,.lp-chips button');if(!b)return;const w=was&&is();setTimeout(()=>{if(w&&is())hit()},0)},true)})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chips button,.lp-chips button');if(!b)return;const w=is();/* 누르기 전에 이미 골라져 있었나 */setTimeout(()=>{if(!is())X.h=0;else if(w)hit()},0)},true)})();
 </script></body></html>
