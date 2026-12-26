@@ -165,9 +165,8 @@ float skin(vec3 p){
 vec3 normalAt(vec3 p,bool fine){
  float e=fine?.0026:.0062;
  const vec3 a=vec3(1,-1,-1),b=vec3(-1,-1,1),c=vec3(-1,1,-1),d=vec3(1,1,1);
- vec4 h=vec4(ice(p+a*e),ice(p+b*e),ice(p+c*e),ice(p+d*e));
- if(fine)h+=vec4(skin(p+a*e),skin(p+b*e),skin(p+c*e),skin(p+d*e));
- return normalize(a*h.x+b*h.y+c*h.z+d*h.w);
+ vec3 g=vec3(0.);for(int i=0;i<4;i++){vec3 q=i==0?a:i==1?b:i==2?c:d,w=p+q*e;float h=ice(w);if(fine)h+=skin(w);g+=q*h;}
+ return normalize(g);
 }
 // The search alternates between the air and the solid. A ray can re-enter
 // a wall after passing through the open center of tube ice.
@@ -176,7 +175,7 @@ float travel(vec3 p,vec3 d,float side,float start){
  for(int j=0;j<NTR;j++){
   vec3 q=p+d*t;
   float h=ice(q)*side;
-  if(h<.0007){rough=false;t+=ice(p+d*t)*side;t+=ice(p+d*t)*side;return t;}
+  if(h<.0007){rough=false;for(int k=0;k<2;k++)t+=ice(p+d*t)*side;return t;}
   t+=max(.00064,h*(kind==4?.68:.86));
   if(t>start+lim||dot(q,q)>1.82)break;
  }
@@ -228,6 +227,8 @@ vec2 fracture(vec3 p,vec3 d,float len,vec3 pos,vec3 n,float size,float phase){
  float intensity=sat(.12+.64*w+.38*bands);
  return vec2((.102*sat(-dist*7.)+.61*edge+1.22*hair+scales)*intensity*hot,.14*edge+.05*intensity*sat(-dist*11.));
 }
+const vec4 FA[8]=vec4[8](vec4(-.145,.01,.047,.664),vec4(.21,-.04,-.04,.514),vec4(.03,-.32,.068,.458),vec4(.25,.16,.08,.352),vec4(-.22,.28,.21,.324),vec4(-.145,.04,.04,.547),vec4(.28,-.18,.19,.356),vec4(-.23,.09,-.08,.57));
+const vec4 FB[8]=vec4[8](vec4(-.54,.79,.23,2.69),vec4(.56,.63,.48,4.54),vec4(.17,.93,-.34,1.42),vec4(-.7,.5,.33,6.37),vec4(.92,-.28,-.23,3.65),vec4(.68,-.64,-.32,2.86),vec4(-.25,.95,.27,.72),vec4(.41,.65,-.7,1.71));
 vec2 cracks(vec3 p,vec3 d,float len){
  vec2 col=vec2(0.);
  float k=kind==4?.39:kind==1?1.16:1.;
@@ -236,18 +237,12 @@ vec2 cracks(vec3 p,vec3 d,float len){
   col+=fracture(p,d,len,vec3(-.28,.0,.12),normalize(vec3(-.42,.08,.90)),.80,4.54);
   col+=fracture(p,d,len,vec3(.36,.1,.30),normalize(vec3(.97,-.10,-.22)),.55,1.42);
   return col*.62;}
- col+=fracture(p,d,len,vec3(-.145,.01,.047)*k,normalize(vec3(-.54,.79,.23)),.664*k,2.69);
- col+=fracture(p,d,len,vec3(.21,-.04,-.04)*k,normalize(vec3(.56,.63,.48)),.514*k,4.54);
- col+=fracture(p,d,len,vec3(.03,-.32,.068)*k,normalize(vec3(.17,.93,-.34)),.458*k,1.42);
- col+=fracture(p,d,len,vec3(.25,.16,.08)*k,normalize(vec3(-.7,.5,.33)),.352*k,6.37);
- col+=fracture(p,d,len,vec3(-.22,.28,.21)*k,normalize(vec3(.92,-.28,-.23)),.324*k,3.65);
-#ifndef LITE
- {
-  col+=fracture(p,d,len,vec3(-.145,.04,.04)*k,normalize(vec3(.68,-.64,-.32)),.547*k,2.86);
-  col+=fracture(p,d,len,vec3(.28,-.18,.19)*k,normalize(vec3(-.25,.95,.27)),.356*k,.72);
-  col+=fracture(p,d,len,vec3(-.23,.09,-.08)*k,normalize(vec3(.41,.65,-.7)),.57*k,1.71);
- }
+#ifdef LITE
+ const int NF=5;
+#else
+ const int NF=8;
 #endif
+ for(int i=0;i<NF;i++){vec4 A=FA[i],B=FB[i];col+=fracture(p,d,len,A.xyz*k,normalize(B.xyz),A.w*k,B.w);}
  return col;
 }
 // Small ellipsoids are intersected along the refracted path, in object space.
@@ -301,7 +296,7 @@ vec4 shade(vec2 scr,float speck){
  vec3 front=ro+enter*rd;
  vec3 nf=normalAt(front,true);
  if(wire>.5){vec3 g=abs(fract(front*6.5)-.5),an=abs(nf),e=step(g,vec3(.022)*sqrt(max(vec3(.03),1.-an*an)));float m=max(e.x,max(e.y,e.z));return vec4(mix(vec3(.04,.065,.085),vec3(.62,.84,.95),m),1.);}
- if(dot(nf,rd)>-.0001)nf=normalAt(front,false);
+ if(dot(nf,rd)>-.0001)nf=normalize(nf-rd*(dot(nf,rd)+.02));
  float nv=sat(-dot(rd,nf));
 
  float ring=pow(1.-nv,5.);
@@ -368,10 +363,10 @@ vec4 shade(vec2 scr,float speck){
 }
 void main(){
  vec2 fc=gl_FragCoord.xy;float ig=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));
- if(aa<.5||wire>.5){color=shade(screen,NAA==2?.5:ig);if(color.a<.5)discard;return;}
- vec4 s=vec4(0.);for(int i=0;i<NAA;i++){vec2 o=NAA==2?(i==0?vec2(-.25,-.25):vec2(.25,.25)):i==0?vec2(-.125,-.375):i==1?vec2(.375,-.125):i==2?vec2(.125,.375):vec2(-.375,.125);s+=shade(screen+o*pxs,NAA==2?.25+.5*float(i):fract(ig+float(i)/float(NAA)));}
- if(s.a<.5)discard;color=s/float(NAA);}
-`;
+ vec4 s=vec4(0.);float ns=aa<.5||wire>.5?1.:float(NAA);
+ for(int i=0;i<NAA;i++){if(float(i)>=ns)break;vec2 o=ns<1.5?vec2(0.):NAA==2?(i==0?vec2(-.25,-.25):vec2(.25,.25)):i==0?vec2(-.125,-.375):i==1?vec2(.375,-.125):i==2?vec2(.125,.375):vec2(-.375,.125);
+  float sp=NAA==2?(ns<1.5?.5:.25+.5*float(i)):fract(ig+float(i)/ns);s+=shade(screen+o*pxs,sp);}
+ if(s.a<.5)discard;color=s/ns;}`;
 /* 루페 얼음 모듈 v2 (b1440) — 원본: ChatGPT가 만든 Ice Viewer(과산 제공). 메시 없이 모양 식을 광선으로 훑음: 각얼음 · 고드름 + 빙하 · 호수(루페에서 더함). 구슬 · 관 · 깨진 얼음은 b1442에서 뺌(과산, 폰에서 무거움. 식은 원본에 있음). 모양마다 셰이더를 따로 구워서(kind를 상수로) 안 쓰는 갈래가 사라짐 */
 const VX=`#version 300 es
 uniform vec2 asp;uniform float up;out vec2 screen;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);screen=(p-vec2(0.,up))/asp;}`;
@@ -383,7 +378,14 @@ window.LP_ICE=function(g){
  /* 거품 기둥: 한 줄기에서 오래 올라와 층층이 쌓임 */
  for(const [x,z,r,n] of [[-.42,.24,.27,4],[.20,.40,.20,4],[.46,-.20,.25,4],[-.14,-.40,.17,3],[.06,.02,.12,4],[-.62,-.22,.10,3],[.66,.26,.085,3],[-.12,.62,.08,3],[.62,.60,.06,2],[-.68,.58,.07,2],[.20,-.62,.08,3]]){let y=-.33+.05*rn();for(let i=0;i<n;i++){const q=r*(.55+.6*rn());D.push(x+(rn()-.5)*.08,y,z+(rn()-.5)*.08,q);y+=(.62/n)*(.8+.4*rn())}}
  for(let i=0;i<D.length;i+=4)D[i+1]=Math.min(.31,D[i+1]);const ND=D.length/4;
- const LT=window.LP_ILT!==undefined?window.LP_ILT:matchMedia('(pointer:coarse)').matches||matchMedia('(max-width:720px)').matches;const KD=[0,4,5,6],PS=[],mk=id=>{if(PS[id])return PS[id];const P=prog(g,VX,FI.replace(/\bND\b/g,ND).replace('/*LITE*/',LT?'#define LITE':'').replace('uniform int kind;','const int kind='+KD[id]+';')),c={},u=k=>k in c?c[k]:(c[k]=g.getUniformLocation(P,k)),pv=g.getParameter(g.CURRENT_PROGRAM);g.useProgram(P);g.uniform1i(u('lightmap'),4);g.uniform1i(u('field'),5);g.uniform1i(u('cloud'),6);g.uniform1i(u('f4'),7);g.uniform4fv(u('bubbles[0]'),new Float32Array(decode(BUBS)));g.uniform4fv(u('discs[0]'),new Float32Array(D));g.useProgram(pv);return PS[id]={P,u}},V=g.createVertexArray();
+ const LT=window.LP_ILT!==undefined?window.LP_ILT:matchMedia('(pointer:coarse)').matches||matchMedia('(max-width:720px)').matches;const KD=[0,4,5,6],PS=[],EX=g.getExtension('KHR_parallel_shader_compile'),
+  /* 번역은 뒤에서(b1444, 과산 제보 「헉 멈춤」): 윈도우에서 큰 셰이더 번역이 몇 초~수십 초 걸리는 동안 화면이 통째로 멈췄음 → 끝났는지만 가끔 물어봄. 보고 있는 모양 먼저, 나머지는 하나씩 미리 */
+  start=id=>{if(PS[id])return PS[id];const P=g.createProgram(),S=PS[id]={P,ok:0,t:performance.now()},sh=[[g.VERTEX_SHADER,VX],[g.FRAGMENT_SHADER,FI.replace(/\bND\b/g,ND).replace('/*LITE*/',LT?'#define LITE':'').replace('uniform int kind;','const int kind='+KD[id]+';')]].map(([k,c])=>{const h=g.createShader(k);g.shaderSource(h,c);g.attachShader(P,h);return h});S.go=()=>{S.go=null;for(const h of sh)g.compileShader(h);g.linkProgram(P)};S.sh=sh;if(EX)S.go();return S},
+  done=S=>{if(S.ok)return true;if(EX&&!g.isContextLost()&&!g.getProgramParameter(S.P,EX.COMPLETION_STATUS_KHR))return false;if(S.go)S.go();const P=S.P;if(!g.getProgramParameter(P,g.LINK_STATUS)){for(const h of S.sh)if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));throw Error(g.getProgramInfoLog(P))}
+   const c={},u=S.u=k=>k in c?c[k]:(c[k]=g.getUniformLocation(P,k)),pv=g.getParameter(g.CURRENT_PROGRAM);g.useProgram(P);g.uniform1i(u('lightmap'),4);g.uniform1i(u('field'),5);g.uniform1i(u('cloud'),6);g.uniform1i(u('f4'),7);g.uniform4fv(u('bubbles[0]'),new Float32Array(decode(BUBS)));g.uniform4fv(u('discs[0]'),new Float32Array(D));g.useProgram(pv);S.ok=1;return true};
+ let tk=0;const say=w=>{const t=document.getElementById('pyLd');if(!t||document.querySelector('main').dataset.st!=='ice')return;t.hidden=!w;if(w){const EN=(()=>{try{return LP_GET().EN}catch(e){return false}})(),T=document.getElementById('pyLdT'),N=document.getElementById('pyLdN');t.classList.add('ind');if(T)T.textContent=window.LP_JA?'凍らせ中':EN?'Freezing':'얼리는 중';if(N)N.textContent=''}else t.classList.remove('ind')},
+  tick=()=>{tk=0;if(g.isContextLost())return;let busy=false,rd=false;for(let i=0;i<4;i++){const S=PS[i];if(S&&!S.ok){let d=false;try{d=done(S)}catch(e){console.error(e);S.ok=-1;continue}if(d)rd=true;else busy=true}}if(rd)try{LP_GET().update(false)}catch(e){}if(!busy){const n=KD.findIndex((_,i)=>!PS[i]);if(n<0)return;if(EX&&!LT)start(n);else return}tk=setTimeout(tick,120)},
+  mk=id=>{const S=start(id);if(S.ok>0)return S;if(S.ok<0)return null;if(!tk)tk=setTimeout(tick,EX?60:90);return null},V=g.createVertexArray();
  const rl=b=>{const d=new Uint8Array(126**3);let k=0;for(let j=0;j<b.length;){const h=b[j++],n=(h&127)+1;if(!(h&128)){d.set(b.subarray(j,j+n),k);j+=n}k+=n}if(k!==d.length)throw Error('mist');return d},u8=s=>new Uint8Array(decode(s)),N=64,F=new Uint8Array(N*N*N),F4=new Uint8Array(N*N*N*4);
  for(let i=0;i<F.length;i++){let n=i+6761;n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);F[i]=(n^(n>>>16))&255}
  for(let z=0,o=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x+1)&63,Y=(y+1)&63,b=z*N*N;F4[o++]=F[b+y*N+x];F4[o++]=F[b+y*N+X];F4[o++]=F[b+Y*N+x];F4[o++]=F[b+Y*N+X]}
@@ -392,7 +394,7 @@ window.LP_ICE=function(g){
  vol(5,64,F,1);vol(6,126,rl(u8(MIST)),0);vol(7,64,F4,1,1);tex(g,4,384,192,g.RGB,g.RGB8,g.UNSIGNED_BYTE,u8(ATEL),1,1);g.pixelStorei(g.UNPACK_ALIGNMENT,pa);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,fy);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pm);
 
  let fn=0,sl=0;const PX=new Uint8Array(4);window.LP_ICC=LT?920:1120;window.LP_ICL=LT;const DBG=/[?&]fps\b/.test(location.search)?document.body.appendChild(Object.assign(document.createElement('pre'),{id:'lpFps',style:'position:fixed;left:8px;top:40%;z-index:9999;margin:0;padding:6px 9px;background:#000b;color:#9f9;font:12px monospace;border-radius:8px;pointer-events:none'})):null,DT=[];let dl=0,gm=0;
- return {draw(o){const t0=performance.now();if(DBG&&o.fast&&!o.lz){if(t0-dl<400)DT.push(t0-dl);dl=t0;if(DT.length>40)DT.shift();const a=DT.reduce((x,y)=>x+y,0)/(DT.length||1);DBG.textContent='frame '+a.toFixed(1)+' ms  max '+Math.max(0,...DT).toFixed(0)+'\ngpu '+gm.toFixed(1)+' ms\nres '+Math.round(LP_ICC)+(LT?' lite':' full')}const id=o.id||0,m=o.R,{P,u}=mk(id),s=begin(g,P,V),zm=5.5*o.zoom,up=(o.ph?.12:.075)*o.asp[1],W=g.getParameter(g.VIEWPORT),z=g._lz||[1,1,0,0],pr=o.preset||0;g.disable(g.CULL_FACE);
+ return {draw(o){const t0=performance.now();if(DBG&&o.fast&&!o.lz){if(t0-dl<400)DT.push(t0-dl);dl=t0;if(DT.length>40)DT.shift();const a=DT.reduce((x,y)=>x+y,0)/(DT.length||1);DBG.textContent='frame '+a.toFixed(1)+' ms  max '+Math.max(0,...DT).toFixed(0)+'\ngpu '+gm.toFixed(1)+' ms\nres '+Math.round(LP_ICC)+(LT?' lite':' full')}const id=o.id||0,m=o.R,Q=mk(id);if(!Q){if(!o.lz)say(PS[id].ok>=0);return null}if(!o.lz)say(0);const {P,u}=Q,s=begin(g,P,V),zm=5.5*o.zoom,up=(o.ph?.12:.075)*o.asp[1],W=g.getParameter(g.VIEWPORT),z=g._lz||[1,1,0,0],pr=o.preset||0;g.disable(g.CULL_FACE);
   const old=T3.map(([k,x])=>{g.activeTexture(g.TEXTURE0+k);const q=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(g.TEXTURE_3D,x);return q});g.activeTexture(g.TEXTURE0);
   g.uniformMatrix3fv(u('model'),false,m);g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),zm);g.uniform1f(u('up'),up);g.uniform1f(u('azimuth'),o.angle*Math.PI/180);g.uniform1f(u('blue'),pr===2?1:0);g.uniform1f(u('air'),window.LP_ICA===undefined?(pr===0?.65:pr===1?.06:.25):window.LP_ICA);g.uniform1f(u('melt'),window.LP_ICM===undefined?.29:window.LP_ICM);g.uniform1f(u('uvOn'),o.uv?1:0);g.uniform1f(u('wire'),o.wire?1:0);g.uniform1f(u('aa'),o.fast?0:1);g.uniform2f(u('pxs'),2/W[2]/o.asp[0]/z[0],2/W[3]/o.asp[1]/z[1]);
   g.drawArrays(g.TRIANGLES,0,3);T3.forEach(([k],i)=>{g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_3D,old[i])});g.activeTexture(g.TEXTURE0);end(g,s);
