@@ -45,15 +45,26 @@ float grain(vec3 p,float f){return mix(.5,ns(p*f),1.-smoothstep(.3,.9,f*fw));}
 /* UwU (b1424, 과산): 돌 겉에 먹으로 그린 얼굴. fO = 얼굴 가운데, fX · fY = 얼굴 평면 */
 float uu(vec2 p,float R,float h){return p.y>0.?length(vec2(abs(p.x)-R,max(p.y-h,0.))):abs(length(p)-R);}
 float face(vec3 P){vec3 q=P-fO;vec2 p=vec2(dot(q,fX),dot(q,fY))/1.45;float e=uu(vec2(abs(p.x)-.31,p.y-.02),.088,.085)-.021,w=uu(vec2(abs(p.x)-.052,p.y+.055),.052,.028)-.0165;return min(e,w)*1.45;}
+/* 핸썸 (b1430, 과산): 짙은 눈썹(한쪽 치켜올림) · 반쯤 감은 눈 · 콧대 · 삐딱한 미소 · 갈라진 턱. x = 먹, y = 반짝이 */
+float sg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}
+vec2 hand(vec3 P){vec3 q=P-fO;vec2 p=vec2(dot(q,fX),dot(q,fY))/1.42;p.y-=.035;
+ float e=min(sg(p,vec2(-.175,.135),vec2(-.33,.175),.027,.030),sg(p,vec2(-.33,.175),vec2(-.445,.125),.030,.010));
+ e=min(e,min(sg(p,vec2(.175,.165),vec2(.32,.235),.027,.030),sg(p,vec2(.32,.235),vec2(.44,.185),.030,.010)));
+ for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec2 c=vec2(s*.30,.045),d=p-c;e=min(e,min(sg(d,vec2(-.092,.004),vec2(0.,.016),.009,.013),sg(d,vec2(0.,.016),vec2(.092,.004),.013,.009)));
+  float ir=max(length(d-vec2(.018,-.004))-.047,d.y-.012);ir=max(ir,.013-length(d-vec2(.034,-.012)));e=min(e,ir);e=min(e,sg(d,vec2(-.055,-.058),vec2(.060,-.056),.004,.004));}
+ e=min(e,min(sg(p,vec2(.012,.045),vec2(.030,-.070),.005,.007),sg(p,vec2(.030,-.070),vec2(-.022,-.086),.007,.005)));
+ e=min(e,min(min(sg(p,vec2(-.105,-.178),vec2(.020,-.188),.008,.013),sg(p,vec2(.020,-.188),vec2(.115,-.158),.013,.012)),sg(p,vec2(.115,-.158),vec2(.150,-.122),.012,.007)));
+ e=min(e,sg(p,vec2(.178,-.090),vec2(.186,-.150),.004,.005));e=min(e,sg(p,vec2(.012,-.262),vec2(.010,-.300),.005,.008));
+ vec2 a=abs(p-vec2(.535,.115));float st=sqrt(a.x)+sqrt(a.y)-.30;a=abs(p-vec2(.470,.030));st=min(st,sqrt(a.x)+sqrt(a.y)-.19);return vec2(e*1.42,st);}
 void main(){
  if(wire>1.5){color=vec4(.74,.76,.8,1.);return;}
  if(at.y>.5){/* 리본: 새틴. at.z = 가운데 매듭에 가까운 정도(주름 그늘), at.w = 줄 방향 위치 */
   vec3 n=normalize(model*N0);if(!gl_FrontFacing)n=-n;if(wire>.5){color=vec4(.20,.05,.11,1.);return;}
   vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8)),H=normalize(L+V);
   float weave=.5+.5*sin(at.w*260.);n=normalize(n+.03*(weave-.5)*vec3(1.,.3,0.));
-  float d=max(0.,(dot(n,L)+.35)/1.35),nh=max(0.,dot(n,H)),nv=max(0.,dot(n,V));vec3 al=vec3(.78,.085,.24)*mix(1.,.34,at.z);
-  vec3 c=al*(mix(vec3(.24,.17,.2),vec3(.42,.38,.44),n.y*.5+.5)+vec3(1.,.95,.9)*1.75*d)+vec3(1.,.62,.74)*(pow(nh,34.)*.62+pow(nh,7.)*.11)*(1.-.7*at.z)+vec3(1.,.45,.62)*pow(1.-nv,3.)*.22;
-  if(uvOn>.5)c=al*vec3(.32,.05,.6)*(.4+1.1*d);
+  float d=max(0.,(dot(n,L)+.35)/1.35),nh=max(0.,dot(n,H)),nv=max(0.,dot(n,V));vec3 al=(bow>1.5?vec3(.030,.034,.052):vec3(.78,.085,.24))*mix(1.,.34,at.z),sh=bow>1.5?vec3(.62,.68,.85):vec3(1.,.62,.74);
+  vec3 c=al*(mix(vec3(.24,.17,.2),vec3(.42,.38,.44),n.y*.5+.5)+vec3(1.,.95,.9)*1.75*d)+sh*(pow(nh,34.)*.62+pow(nh,7.)*.11)*(1.-.7*at.z)+(bow>1.5?vec3(.25,.30,.45):vec3(1.,.45,.62))*pow(1.-nv,3.)*.22;
+  if(uvOn>.5)c=(al+(bow>1.5?.1:0.))*vec3(.32,.05,.6)*(.4+1.1*d);
   c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);return;}
  fw=length(fwidth(P0));vec3 N=normalize(N0);float cut=at.x;
  if(wire>.5){color=vec4(vec3(.06,.063,.075),1.);return;}
@@ -66,7 +77,7 @@ void main(){
  al=mix(al,al*vec3(1.12,.97,.8),smoothstep(.5,.8,ns(P0*3.7+30.))*.6*(1.-cut));al*=mix(1.,.55+.75*smoothstep(.22,.62,b),1.-.6*cut);
  al=mix(al,al*1.35+vec3(.012),cut);
  if(bow>.5)al*=mix(.4,1.,smoothstep(.10,.42,length((P0-bc)*vec3(.8,1.,1.))));
- if(bow>.5&&dot(N,cross(fX,fY))>.15){float e=face(P0+.006*(vec3(ns(P0*60.),ns(P0*60.+5.),ns(P0*60.+9.))-.5)),k=1.-smoothstep(-.004,.004+fw,e);al=mix(al,vec3(.006,.005,.006),k*.97);n=normalize(mix(n,n0,k*.6));}
+ float star=0.;if(bow>.5&&dot(N,cross(fX,fY))>.15){vec3 wP=P0+.006*(vec3(ns(P0*60.),ns(P0*60.+5.),ns(P0*60.+9.))-.5);vec2 hd=bow>1.5?hand(wP):vec2(0.,1.);star=bow>1.5?1.-smoothstep(-.012,.012+fw*4.,hand(P0).y):0.;float e=bow>1.5?hd.x:face(wP),k=1.-smoothstep(-.004,.004+fw,e);al=mix(al,vec3(.006,.005,.006),k*.97);n=normalize(mix(n,n0,k*.6));}
  float wet=0.,moss=0.;if(preset>.5&&preset<1.5)al*=.42;else if(preset>1.5&&preset<2.5){wet=1.;al=pow(al,vec3(1.18))*.62*vec3(.94,1.,1.05);}
  else if(preset>2.5){moss=smoothstep(.42,.62,.5*N.y+.34*ns(P0*3.1+11.)+.28*ns(P0*9.+2.)+.16*grain(P0,60.))*(1.-cut);
   vec3 mc=mix(vec3(.016,.036,.006),vec3(.105,.155,.028),grain(P0+5.,70.)*.6+grain(P0+1.,150.)*.5);al=mix(al,mc,moss);n=normalize(mix(n,n0+.7*(vec3(grain(P0,120.),grain(P0+3.,120.),grain(P0+6.,120.))-.5),moss*.8));}
@@ -79,6 +90,7 @@ void main(){
  if(wet>.5){vec3 nw=normalize(mix(n,n0,.55)),r=reflect(-V,nw);float w=max(0.,dot(nw,Hh));c+=vec3(1.,.98,.95)*(pow(w,120.)*1.7+pow(w,28.)*.28)+vec3(.55,.62,.72)*(.04+.6*pow(1.-max(0.,dot(nw,V)),4.))*smoothstep(-.1,.7,r.y);}
  c+=vec3(.5,.55,.65)*fr*.10*(1.-moss);
  if(uvOn>.5)c=al*vec3(.10,.06,.26)*(.25+1.2*d);
+ if(star>0.)c=mix(c,vec3(2.6,2.8,3.2),star);
  c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`;
 /* 모양: 잘게 나눈 정이십면체 → 납작하게 → 여기저기 깨진 면 → 울퉁불퉁 */
 const H=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)},NS=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),w=s(z-k),l=(a,b,t)=>a+(b-a)*t;
@@ -94,23 +106,23 @@ function mesh(n,cut){const [V,F]=ico(n),S=V.map(d=>shape(d,cut)),N=V.map(()=>[0,
  const o=new Float32Array(V.length*10);S.forEach(([p,c],i)=>{const l=Math.hypot(...N[i])||1;o.set([...p,N[i][0]/l,N[i][1]/l,N[i][2]/l,c,0,0,0],i*10)});return {v:o,i:new Uint16Array(F.flat()),pts:S.flatMap(q=>q[0]),F}}
 /* 리본 (b1423, 과산 「리본만 추가ㅋ」, 가온느 님 「겉을 사랑스럽게 꾸며야지」): 볼록한 고리 둘 + 매듭 + 돌 겉을 따라 내려오는 꼬리 둘 */
 const nrm=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],BD=nrm([.30,.86,.42]);
-function bow(cut){const v=[],ix=[],c0=shape(BD,cut)[0],Z=nrm([.10,.50,.86]),X0=nrm([.97,-.20,0]),Y=nrm(crs(Z,X0)),X=crs(Y,Z),C=c0.map((q,j)=>q+Z[j]*.075+Y[j]*.05),at=(x,y,z)=>C.map((q,j)=>q+X[j]*x+Y[j]*y+Z[j]*z);
+function bow(cut,tie){const v=[],ix=[],bd=tie?nrm(cut?[.21,-.66,.72]:[.33,-.52,.78]):BD,c0=shape(bd,cut)[0],Z=tie?nrm(cut?[.24,.05,.96]:[.38,.10,.90]):nrm([.10,.50,.86]),X0=tie?nrm(cut?[.961,.104,-.255]:[.897,.1,-.431]):nrm([.97,-.20,0]),Y=nrm(crs(Z,X0)),X=crs(Y,Z),C=c0.map((q,j)=>q+Z[j]*.075+Y[j]*(tie?0:.05)),K=tie?.80:1,KY=tie?.72:1,at=(x,y,z)=>C.map((q,j)=>q+X[j]*x*K+Y[j]*y*KY+Z[j]*z*K);
  const grid=(nu,nv,f,wrap)=>{const s=v.length/10,G=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const [p,sh,w]=f(i/nu,j/nv);G.push([p,sh,w])}const N=G.map(()=>[0,0,0]),T=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;T.push([a,c,b],[b,c,d])}
   for(const [a,b,c] of T){const A=G[a][0],B=G[b][0],D=G[c][0],q=crs(B.map((t,k)=>t-A[k]),D.map((t,k)=>t-A[k]));for(const k of [a,b,c])for(let j=0;j<3;j++)N[k][j]+=q[j]}
   if(wrap)for(let i=0;i<=nu;i++){const a=i*(nv+1),b=a+nv;for(let j=0;j<3;j++)N[a][j]=N[b][j]=N[a][j]+N[b][j]}
   G.forEach(([p,sh,w],i)=>v.push(...p,...nrm(N[i].map(q=>q+1e-9)),0,1,sh,w));for(const t of T)ix.push(...t.map(q=>q+s))};
  for(const sd of [1,-1])grid(40,56,(u,t)=>{const a=(sd>0?1:-1)*t*Math.PI*2,x=.035+.40*u,open=Math.sin(Math.min(1,u/.74)*Math.PI/2),end=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,(u-.60)/.40),2.4))),hh=(.045+.165*open)*end,dd=(.045+.075*open)*end,k=(1-u)*(1-u),fold=1+.20*k*Math.cos(a*5+.6)+.05*Math.cos(a*3+u*4);
-   const dent=.045*Math.exp(-Math.pow((u-.62)/.2,2))*Math.max(0,Math.sin(a))*Math.exp(-Math.pow(Math.cos(a)*1.9,2));return [at(sd*x,Math.cos(a)*hh*fold+.10*u*u*.55,Math.sin(a)*dd*fold-dent-.05*u*u),Math.min(1,k*k*1.1+dent*9),u]},true);
+   const dent=.045*Math.exp(-Math.pow((u-.62)/.2,2))*Math.max(0,Math.sin(a))*Math.exp(-Math.pow(Math.cos(a)*1.9,2));return [at(sd*x,Math.cos(a)*hh*fold+(tie?0:.055*u*u),Math.sin(a)*dd*fold-dent-.05*u*u),Math.min(1,k*k*1.1+dent*9),u]},true);
  grid(18,36,(u,t)=>{const a=t*Math.PI*2,b=u*Math.PI,q=Math.sin(b),w=1+.07*Math.cos(a*4);return [at(Math.cos(a)*q*.066*w,Math.cos(b)*.078,Math.sin(a)*q*.066*w+.035),.12*(1-q),u]},true);
  /* 꼬리: 돌 겉에서 살짝 띄워 앞으로 늘어뜨림, 끝은 제비꼬리 */
- for(const sd of [1,-1])for(const side of [1,-1])grid(44,14,(u,t)=>{const m=t*2-1,len=(sd>0?.36:.34)*(1-.20*(1-Math.abs(m))*Math.pow(u,6)),tt=u*len,wd=(.028+.062*Math.min(1,u*2.2)),lx=sd*(.05+.46*tt+.05*Math.sin(tt*9)),d=nrm(BD.map((q,j)=>q+X[j]*(lx+m*wd*.95)+Y[j]*(-tt*1.25+sd*m*wd*.36))),p=shape(d,cut)[0],lift=.020+.055*Math.exp(-u*7)+.017*Math.sin(tt*15+1.2)*Math.min(1,u*3)+.004*side;return [p.map((q,j)=>q+nrm(d)[j]*lift),.75*Math.exp(-u*9),m*.25]});
+ if(!tie)for(const sd of [1,-1])for(const side of [1,-1])grid(44,14,(u,t)=>{const m=t*2-1,len=(sd>0?.36:.34)*(1-.20*(1-Math.abs(m))*Math.pow(u,6)),tt=u*len,wd=(.028+.062*Math.min(1,u*2.2)),lx=sd*(.05+.46*tt+.05*Math.sin(tt*9)),d=nrm(BD.map((q,j)=>q+X[j]*(lx+m*wd*.95)+Y[j]*(-tt*1.25+sd*m*wd*.36))),p=shape(d,cut)[0],lift=.020+.055*Math.exp(-u*7)+.017*Math.sin(tt*15+1.2)*Math.min(1,u*3)+.004*side;return [p.map((q,j)=>q+nrm(d)[j]*lift),.75*Math.exp(-u*9),m*.25]});
  return {v:new Float32Array(v),i:new Uint16Array(ix),pts:v.filter((_,i)=>i%10<3),c:c0,f:cut?[[.02,-.17,.02],[.961,.104,-.255],[-.135,.985,-.109]]:[[.03,-.16,.02],[.897,.1,-.431],[-.207,.956,-.208]]/* 처음 자세에서 보는 화면의 가로 · 세로 방향 */}}
 window.LP_STN=function(g){
  const P=prog(g,vertex,frag),loc=Object.fromEntries(['model','eye','zoom','asp','ang','preset','uvOn','wire','bow','bc','fO','fX','fY'].map(k=>[k,g.getUniformLocation(P,k)])),geom=[mesh(6,0),mesh(6,1)],low=[mesh(3,0),mesh(3,1)];
  for(const m of low){const E=new Set(),L=[];for(const f of m.F)for(let j=0;j<3;j++){const a=f[j],b=f[(j+1)%3],k=Math.min(a,b)+'_'+Math.max(a,b);if(!E.has(k)){E.add(k);L.push(a,b)}}m.li=new Uint16Array(L)}
- const V=vaos(g,geom),W=vaos(g,low),WL=vaos(g,low.map(m=>({v:m.v,i:m.li}))),lim=geom.map(m=>{const o=[];for(let i=0;i<m.pts.length;i+=21)o.push(m.pts[i],m.pts[i+1],m.pts[i+2]);return o});let BW=null;
- let fn=0;window.LP_STC=1120;return {draw(o){const t0=performance.now(),id=o.id,m=o.R,lv=o.preset===4;if(lv&&!BW){const B=[bow(0),bow(1)];BW={B,V:vaos(g,B),lim:B.map((b,i)=>lim[i].concat(b.pts))}}const [ex,ey,ext]=fit2(m,lv?BW.lim[id]:lim[id],o.R0),s=begin(g,P,o.wire?W[id]:V[id]);
-  g.uniformMatrix3fv(loc.model,false,m);g.uniform3fv(loc.eye,[ex,ey,7]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1f(loc.ang,o.angle);g.uniform1f(loc.preset,lv?0:o.preset||0);g.uniform1f(loc.bow,lv?1:0);if(lv){const b=BW.B[id];g.uniform3fv(loc.bc,b.c);g.uniform3fv(loc.fO,b.f[0]);g.uniform3fv(loc.fX,b.f[1]);g.uniform3fv(loc.fY,b.f[2])}g.uniform1f(loc.uvOn,o.uv?1:0);g.uniform1f(loc.wire,o.wire?1:0);
+ const V=vaos(g,geom),W=vaos(g,low),WL=vaos(g,low.map(m=>({v:m.v,i:m.li}))),lim=geom.map(m=>{const o=[];for(let i=0;i<m.pts.length;i+=21)o.push(m.pts[i],m.pts[i+1],m.pts[i+2]);return o});const BWS=[];
+ let fn=0;window.LP_STC=1120;return {draw(o){const t0=performance.now(),id=o.id,m=o.R,lv=o.preset===4?1:o.preset===5?2:0;if(lv&&!BWS[lv]){const B=[bow(0,lv===2),bow(1,lv===2)];BWS[lv]={B,V:vaos(g,B),lim:B.map((b,i)=>lim[i].concat(b.pts))}}const BW=BWS[lv],[ex,ey,ext]=fit2(m,lv?BW.lim[id]:lim[id],o.R0),s=begin(g,P,o.wire?W[id]:V[id]);
+  g.uniformMatrix3fv(loc.model,false,m);g.uniform3fv(loc.eye,[ex,ey,7]);g.uniform1f(loc.zoom,(.889/ext)*o.zoom);g.uniform2fv(loc.asp,o.asp);g.uniform1f(loc.ang,o.angle);g.uniform1f(loc.preset,lv?0:o.preset||0);g.uniform1f(loc.bow,lv);if(lv){const b=BW.B[id];g.uniform3fv(loc.bc,b.c);g.uniform3fv(loc.fO,b.f[0]);g.uniform3fv(loc.fX,b.f[1]);g.uniform3fv(loc.fY,b.f[2])}g.uniform1f(loc.uvOn,o.uv?1:0);g.uniform1f(loc.wire,o.wire?1:0);
   if(o.wire){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1);g.drawElements(g.TRIANGLES,low[id].i.length,g.UNSIGNED_SHORT,0);g.disable(g.POLYGON_OFFSET_FILL);g.bindVertexArray(WL[id]);g.uniform1f(loc.wire,2);g.drawElements(g.LINES,low[id].li.length,g.UNSIGNED_SHORT,0)}
   else g.drawElements(g.TRIANGLES,geom[id].i.length,g.UNSIGNED_SHORT,0);
   if(lv){const cf=g.isEnabled(g.CULL_FACE);g.disable(g.CULL_FACE);g.uniform1f(loc.wire,o.wire?1:0);g.bindVertexArray(BW.V[id]);g.drawElements(g.TRIANGLES,BW.B[id].i.length,g.UNSIGNED_SHORT,0);if(cf)g.enable(g.CULL_FACE)}end(g,s);
