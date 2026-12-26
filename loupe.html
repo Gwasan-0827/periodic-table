@@ -1220,8 +1220,13 @@ function uv(on){const a=ac();if(!a)return;const t=a.currentTime;
  else{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(330,t+.22);env(g,t,.004,.045,.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.3)}}
 // 보석마다 음높이: 굴절률(보석) · 경도(금속 광물)
 addEventListener('lpgem',()=>{setTimeout(()=>{const nm=(($('gName')||{}).textContent||'').trim();if(performance.now()-t0<1500){lastNm=nm;return}if(nm&&nm!==lastNm){lastNm=nm;chime()}},30)});
+/* 사랑스러운 돌 (b1427, 과산): 칩을 누를 때마다 돌 사진의 붐. 돌을 열었을 때 미리 받아 둠, 연달아 누르면 앞 소리는 줄임 */
+let LV=null,LG=null;const lovR=()=>LV||(LV=fetch('loupe_boom.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)),isSt=()=>(document.querySelector('main')||{dataset:{}}).dataset.st==='stone';
+addEventListener('lpgem',()=>{if(isSt())lovR()});if(window.LP_APR)setTimeout(()=>{if(isSt())lovR()},1500);
+function lov(){const a=ac();if(!a)return;lovR().then(b=>b instanceof ArrayBuffer?(LV=a.decodeAudioData(b).catch(()=>null)):b).then(b=>{if(!b||muted)return;const t=a.currentTime;if(LG)try{LG.gain.cancelScheduledValues(t);LG.gain.setTargetAtTime(0,t,.018)}catch(e){}const s=a.createBufferSource(),g=LG=a.createGain();s.buffer=b;g.gain.value=.62;s.connect(g).connect(MG);s.start(t);window.LPSND_lovN=(window.LPSND_lovN||0)+1})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main button,#lpReal button');if(!b||b.id==='lpSnd')return;
  if(b.dataset.sv)return shutter();if(b.id==='lpCineBtn')return whoosh();if(b.id==='uvbtn')return setTimeout(()=>uv(b.getAttribute('aria-pressed')==='true'),0);
+ if(b.closest('#chips,.lp-chips')&&isSt())setTimeout(()=>{try{const G=LP_GET();if(G.GEMS[G.gi].k==='stl')lov()}catch(e){}},0);
  if(b.closest('#chips,#stones,.lp-chips'))return; /* 보석 바뀌면 lpgem이 「팅」 */ tick()},true);
 document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))whoosh()});
 // 음소거 버튼 (조작 바 끝)
