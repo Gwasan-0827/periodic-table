@@ -810,7 +810,8 @@ window.lpFail=function(kind,detail,keep){let en=false;try{en=/^en/.test(new URLS
  const E=elm('err');if(!E)return;elm('errT').textContent=en?'Someone stole the gem!;':'보석 스틸당했는데요!;';elm('errM').textContent=M[en?1:0];elm('errR').textContent=en?'Try again':'다시 시도';elm('errD').textContent=String(detail||'').slice(0,160);elm('errR').onclick=()=>location.reload();
  E.hidden=false;const t=elm('pyLd');if(t)t.hidden=true;can.style.visibility='hidden';if(!keep){elm('hint').hidden=true;document.querySelector('footer').hidden=true}};
 try{init()}catch(e){console.error(e);lpFail(String(e&&e.message)==='WebGL 2'?'gl':'init',e&&e.message||e)}
-can.addEventListener('webglcontextlost',e=>{e.preventDefault();lpFail('lost','webglcontextlost',true)});
+/* b1420 */window.LP_LOST=0;addEventListener('webglcontextlost',e=>{const c=e.target;e.preventDefault();if(!c||!c.style||!c.isConnected)return;c.style.setProperty('visibility','hidden','important');if(c===can)lpFail('lost','webglcontextlost',true);if(window.LP_LOST)return;window.LP_LOST=1;
+ const go=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',go);setTimeout(()=>{let dead=true;try{dead=can.getContext('webgl2').isContextLost()}catch(x){}if(!dead){window.LP_LOST=0;return}/* 보석까지 죽었으면 다시 엶. 3분에 두 번까지만 (정말 못 그리는 기기에서 무한 새로고침 방지) */try{const n=Date.now(),a=JSON.parse(sessionStorage.getItem('lp_lostT')||'[]').filter(t=>n-t<180000);if(a.length>=2)return;a.push(n);sessionStorage.setItem('lp_lostT',JSON.stringify(a));sessionStorage.setItem('lp_back','1')}catch(x){return}location.reload()},document.hidden?0:700)};document.addEventListener('visibilitychange',go);go()},true);window.LP_BACK=(()=>{try{const v=sessionStorage.getItem('lp_back');sessionStorage.removeItem('lp_back');return !!v}catch(x){return false}})();
 </script><style>
 @property --lpT{syntax:'<color>';inherits:true;initial-value:#ff8fa8}
 main{transition:--lpA .7s ease,--lpB .7s ease,--pink .7s ease,--lpP .7s ease,--lpT .7s ease}
@@ -2531,7 +2532,7 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
   };
 
 })();
-try{ let sk=false;try{sk=(JSON.parse(localStorage.getItem('lp_set')||'{}').skip===1)}catch(e){} if(!sk) rxIntro(true); }catch(e){ console.error(e); const b = document.getElementById('rxIntro'); if(b) b.remove(); }
+try{ let sk=false;try{sk=(JSON.parse(localStorage.getItem('lp_set')||'{}').skip===1)}catch(e){} if(!sk&&!window.LP_BACK) rxIntro(true); }catch(e){ console.error(e); const b = document.getElementById('rxIntro'); if(b) b.remove(); }
 })();
 </script>
 <script>/* FAVI 루페: 오비탈 뷰어 파비콘이랑 같은 결 (버건디 하늘 + 지평선 격자 + 원 + 가운데 트릴리언 보석, 반짝임이 돎) */
@@ -3611,7 +3612,7 @@ html.lpCutHd #stone,html.lpCutHd #lpRockSh{opacity:0!important}html.lpCutJp #sto
 (function(){
 if(!window.LP_APR)return;
 const $=i=>document.getElementById(i),M=document.querySelector('main'),H=document.documentElement,JA=!!window.LP_JA,EN=!JA&&(()=>{try{return LP_GET().EN}catch(e){return false}})(),w=(k,e,j)=>EN?e:JA?j:k;
-const now=new Date(),real=now.getMonth()===3&&now.getDate()===1,force=/[?&]april=cut\b/.test(location.search),Y=String(now.getFullYear());
+const now=new Date(),real=now.getMonth()===3&&now.getDate()===1,force=/[?&]april=cut\b/.test(location.search)&&!window.LP_BACK,Y=String(now.getFullYear());
 const RM=()=>H.classList.contains('lpRM')||matchMedia('(prefers-reduced-motion:reduce)').matches,snd=(k,z)=>{try{window.LPSND_cut&&LPSND_cut(k,z)}catch(e){}};
 const SL=[ /* 색, 들어오는 효과, 글, 머무는 시간(ms). b1379: 과산과 고른 일곱 장 */
  ['#4f8df5','now',w('안녕하세요 과산인데요','hi so this is gwasan','こんにちは、Gwasanですけど'),1400],
