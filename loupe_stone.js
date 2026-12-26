@@ -290,9 +290,9 @@ void main(){
  if(at.y>.5){/* 리본: 새틴. at.z = 가운데 매듭에 가까운 정도(주름 그늘), at.w = 줄 방향 위치 */
   vec3 n=normalize(model*N0);
    if(at.y>8.5){/* 픽셀 돌: 한 칸을 4×4 점으로. at.x = 갓 깨진 면, at.z = 모서리 그늘 */if(wire>.5){vec3 u=abs(fract(P0/.26+.5)-.5);vec3 m=1.-abs(N0);float e=min(u.x+(1.-m.x),min(u.y+(1.-m.y),u.z+(1.-m.z)));color=vec4(e<.03?vec3(.74,.76,.8):vec3(.06,.063,.075),1.);return;}
-   vec3 t=floor((P0-N0*.004)/.065),b=floor((P0-N0*.004)/.26);float h=h3(t+3.7),lo=ns(t*.34+9.),g=h*.55+lo*.65-.08+(h3(b+1.3)-.5)*.10;g=floor(clamp(g,0.,.999)*5.)/4.;/* 회색 다섯 단계 */
-   vec3 al=mix(vec3(.115,.118,.135),vec3(.44,.435,.43),g);al=mix(al,vec3(.40,.33,.27),step(.955,h3(t+21.))*.6);if(at.x>.5)al=mix(al*1.18+.05,vec3(.75,.75,.80),step(.90,h3(t+5.)));
-   float cr=step(.80,h3(floor(t*vec3(.5,.5,.5))+31.))*step(.5,h3(t+44.));al*=1.-.42*cr;
+   vec3 t=floor((P0-N0*.004)/.13);/* 무늬: 두 칸씩 뭉친 얼룩 + 비스듬한 돌결 + 반짝이는 점 (직접 만든 것) */
+   float bl=h3(floor((t+vec3(0.,t.x,t.z))*.5)+3.7),fi=h3(t+17.3),ve=abs(fract((t.x*.62+t.y+t.z*.38)*.115+.12*ns(t*.3))-.5),g=.46+.34*(bl-.5)+.22*(fi-.5)-.30*step(ve,.055)+.16*step(ve,.10)*step(.055,ve);g=floor(clamp(g,0.,.999)*6.)/5.;
+   vec3 al=mix(vec3(.050,.051,.056),vec3(.235,.235,.238),g);al=mix(al,vec3(.33,.34,.37),step(.965,h3(t+21.)));if(at.x>.5)al=mix(al*1.35+.02,vec3(.50,.50,.54),step(.93,h3(t+5.)));
    float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));float d=max(0.,dot(n,L));d=floor(d*4.+.5)/4.;float ao=floor(at.z*4.+.999)/4.;vec3 c=al*(mix(vec3(.26,.27,.36),vec3(.50,.52,.58),n.y*.5+.5)+vec3(1.,.96,.88)*1.75*d)*mix(1.,.42,ao);if(uvOn>.5)c*=vec3(.32,.22,.85);
    c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);return;}
   if(at.y>4.5){/* 엑스칼리버: 5 칼날 · 6 손잡이 · 7 보석(at.z = 색) · 8 칠보 날개(at.w = 뿌리 0 → 끝 1) */if(wire>.5){color=vec4(at.y>7.5?mix(vec3(.2,.22,.7),vec3(.15,.6,.4),at.w):at.y>6.5?vec3(.35,.2,.5):at.y>5.5?vec3(.12,.12,.35):vec3(.45,.5,.58),1.);return;}
@@ -395,11 +395,11 @@ function exc(cut){const v=[],ix=[],FX=cut?[.961,.104,-.255]:[.897,.1,-.431],FY=c
  /* 후광: 금 고리 + 햇살 */{const hy=T+.06,hz=-.075,n=48;for(const [r,w] of [[.250,.010],[.215,.005]])for(let i=0;i<n;i++){const A=i/n*2*PI,B=(i+1)/n*2*PI,p=(t,q,z)=>W(Math.cos(t)*(r+q),hy+Math.sin(t)*(r+q),hz+z),k=[[w,0],[0,w],[-w,0],[0,-w]];for(let m=0;m<4;m++){const e=k[m],f=k[(m+1)%4];quad([p(A,e[0],e[1]),p(B,e[0],e[1]),p(B,f[0],f[1]),p(A,f[0],f[1])],4)}}
   for(let i=0;i<24;i++){const A=(i+.5)/24*2*PI,l=i%2?.150:.085,w=i%2?.030:.020,p=(t,r,z)=>W(Math.cos(t)*r,hy+Math.sin(t)*r,hz+z),t=p(A,.258+l,0),a=p(A-w*2,.262,0),b=p(A+w*2,.262,0),f=p(A,.262,.012),g=p(A,.262,-.012);quad([a,t,f],4);quad([f,t,b],4);quad([t,a,g],4);quad([b,t,g],4);if(i%2)orb(Math.cos(A)*(.268+l),hy+Math.sin(A)*(.268+l),hz,.010,(i>>1)%4,6)}}
  if(v.length/10>65535)console.error('exc',v.length/10);return {v:new Float32Array(v),i:new Uint16Array(ix),pts:v.filter((_,i)=>i%10<3),c:C,u:U,f:[[0,0,0],FX,FY]}}
-/* 픽셀 돌 (b1452, 과산 「깍두기 모양으로 깨진 돌」): 정육면체 칸 일곱 줄짜리 덩어리. 모서리가 계단처럼 떨어져 나감. hit = 누른 횟수만큼 더 깨짐 */
-function vox(cut,hit){const v=[],ix=[],s=.26,n=4,on=(x,y,z)=>{if(Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>n)return 0;if(cut&&x*.75+z*.65>.6)return 0;const q=(Math.pow(Math.abs(x),4)+Math.pow(Math.abs(y*1.12+.25),4)+Math.pow(Math.abs(z),4))/150,k=NS(x*.55+4.2,y*.55+1.7,z*.55+8.1),e=H(x*1.7+.3,y*2.3+.7,z*1.1+.9);if(q+(k-.5)*1.25+(e-.5)*.22>.80)return 0;
-  /* 때린 자리: 앞 위 모서리부터 */if(hit){const dx=x+1.2,dy=y-2.8,dz=z-2.6,R=.8+hit*1.15;if(dx*dx+dy*dy+dz*dz+(e-.5)*5<R*R)return 2}return 1},B=(x,y,z)=>on(x,y,z)===1;
+/* 픽셀 돌 (b1452, 과산 「깍두기 모양으로 깨진 돌」): 반듯한 정육면체(칸 아홉 줄). 누르면 앞 모서리부터 계단처럼 떨어져 나감. hit = 누른 횟수만큼 더 깨짐 */
+function vox(cut,hit){const v=[],ix=[],s=.26,n=4,on=(x,y,z)=>{if(Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>n)return 0;if(cut&&x*.75+z*.65>.6)return 0;const e=H(x*1.7+.3,y*2.3+.7,z*1.1+.9);
+  /* 때린 자리: 앞 위 모서리부터 */if(hit){const dx=x-3.4,dy=y-4.2,dz=z-4,R=.9+hit*1.75;if(dx*dx+dy*dy+dz*dz+(e-.5)*5<R*R)return 2}return 1},B=(x,y,z)=>on(x,y,z)===1;
  const A=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]]],pts=[];
- for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n;z++){const o=on(x,y,z);if(o)for(const a of [-.5,.5])for(const b of [-.5,.5])for(const c of [-.5,.5])pts.push((x+a)*s,(y+b)*s,(z+c)*s);if(o!==1)continue;
+ for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n;z++){const o=on(x,y,z);if(o)for(const a of [-.5,.5])for(const b of [-.5,.5])for(const c of [-.5,.5])pts.push((x+a)*s*1.2,(y+b)*s*1.2,(z+c)*s*1.2)/* 버튼에 안 가리게 여백 */;if(o!==1)continue;
   for(const [N,U,V] of A){const X=x+N[0],Y=y+N[1],Z=z+N[2];if(B(X,Y,Z))continue;const fr=on(X,Y,Z)===2||(cut&&X*.75+Z*.65>.6&&N[1]===0)?1:0,k=v.length/10,oc=(a,b)=>B(X+U[0]*a+V[0]*b,Y+U[1]*a+V[1]*b,Z+U[2]*a+V[2]*b)?1:0;
    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const q=(oc(a,0)+oc(0,b)+oc(a,b))/3;v.push(...[0,1,2].map(j=>([x,y,z][j]+N[j]*.5+U[j]*a*.5+V[j]*b*.5)*s),...N,fr,9,q,0)}ix.push(k,k+1,k+2,k,k+2,k+3)}}
  return {v:new Float32Array(v),i:new Uint16Array(ix),pts,c:[0,0,0],f:[[0,0,0],[1,0,0],[0,1,0]]}}
