@@ -308,6 +308,9 @@ vec3 apat(vec3 r){
  float lr=dot(r,vec3(.2126,.7152,.0722));vec3 deep=mix(r,exp(-gA*.55)*lr*1.25,.6)*exp(-gA*.42)*.34;
  vec3 c=deep*(.55+.6*lit)*(1.-.35*(1.-T))+(v+sheet)*(.45+.75*lit)+exp(-gA*.75)*.040*(.5+b0)*lit;
  {float l0=dot(c,vec3(.25,.6,.15));c*=.30+1.15*smoothstep(.02,.42,l0);}/* 어두운 곳은 더 깊게 */
+ /* 밑동의 하얀 부분 (b1426, 과산): 다른 원석처럼 아래로 갈수록 뿌옇게. 겉과 조금 안쪽 두 겹 */
+ {vec3 p2=q+rd*.09;float f1=.55*noise3(q*vec3(4.2,5.4,4.2)+2.)+.27*noise3(q*vec3(11.,14.,11.))+.18*b0,f2=.6*noise3(p2*vec3(4.2,5.4,4.2)+2.)+.4*noise3(p2*vec3(13.,16.,13.)),m1=smoothstep(.40,.98,-q.y+1.25*(f1-.45)),m2=smoothstep(.22,.95,-p2.y+1.3*(f2-.45));
+ vec3 wh=mix(vec3(.66,.70,.71),exp(-gA*.22)*.8,.22);c=mix(c,wh*exp(-gA*.10)*(.10+.62*f2)*(.35+.75*lit),m2*.55);c=mix(c,wh*(.08+.80*f1)*(.30+.85*lit),m1*.88);}
  /* 겉 반짝임 */vec3 H=normalize(L-dv),H2=normalize(L2-dv);c+=vec3(.9,.97,1.)*(pow(max(0.,dot(bn,H)),70.)*.55+pow(max(0.,dot(bn,H2)),40.)*.03)*(1.-.75*cap);
  /* 금이 겉에 닿은 자리: 어두운 틈 + 위쪽 가장자리만 빛남 */
  ln*=side;rim*=side;c=mix(c,exp(-gA*1.5)*.012,ln*.86);c+=(vec3(.30,.35,.37)*.5+exp(-gA*.4)*.24)*rim*(.3+.8*df)*(.05+1.3*smoothstep(.25,.7,noise3(q*vec3(14.,3.,14.)+9.)));
