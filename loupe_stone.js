@@ -223,7 +223,8 @@ void main(){
  albedo*=.78+.47*weather+.32*(grains-.5)+.18*(ko-.5);
  albedo*=.86+.18*chip;
  vec3 PL=toL*p,NL=normalize(toL*n);float ink=0.;
- if(bow>.5)albedo*=mix(.4,1.,smoothstep(.10,.42,length((PL-bc)*vec3(.8,1.,1.))));
+ if(bow>.5&&bow<3.5)albedo*=mix(.4,1.,smoothstep(.10,.42,length((PL-bc)*vec3(.8,1.,1.))));
+ if(bow>3.5)albedo*=mix(.12,1.,smoothstep(.055,.17,length((PL-bc)*vec3(.9,.7,1.))));
  if(bow>.5&&bow<1.5&&dot(NL,cross(fX,fY))>.15){float e=face(PL+.006*2.*noiseV(p*60.));ink=1.-smoothstep(-.004,.004+pix*1.2,e);albedo=mix(albedo,vec3(.006,.005,.006),ink*.97);}
  float sc=(1.-ink)*scratch*(.06+.29*grit)*(1.-enamel);
  albedo=mix(albedo,vec3(.845,.80,.72),sc*(basalt?.196:.69));
@@ -288,6 +289,15 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 void main(){
  if(at.y>.5){/* 리본: 새틴. at.z = 가운데 매듭에 가까운 정도(주름 그늘), at.w = 줄 방향 위치 */
   vec3 n=normalize(model*N0);
+   if(at.y>4.5){/* 엑스칼리버: 5 칼날 · 6 손잡이 가죽 · 7 보석 */if(wire>.5){color=vec4(at.y>6.5?vec3(.1,.2,.5):at.y>5.5?vec3(.2,.1,.08):vec3(.45,.5,.58),1.);return;}
+   vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8)),H=normalize(L+V),c;
+   if(at.y>6.5){float d=max(0.,dot(n,L)),nv=max(0.,dot(n,V));vec3 r=refract(-V,n,.6);c=vec3(.02,.12,.62)*(.35+.9*d)+vec3(.10,.55,1.)*pow(max(0.,dot(-r,L)*-.5+.5),3.)*.8+vec3(1.)*(pow(max(0.,dot(n,H)),90.)*2.2+pow(1.-nv,3.)*.4);if(uvOn>.5)c=vec3(.15,.5,1.6);}
+   else if(at.y>5.5){float w=abs(fract(at.w)-.5)*2.;n=normalize(n+.5*(smoothstep(.55,1.,w)-.35)*normalize(model*vec3(0.,1.,0.)));float d=max(0.,dot(n,L));c=vec3(.16,.045,.035)*(.55+.6*ns(P0*90.))*mix(1.,.25,smoothstep(.7,1.,w))*(.35+1.7*d)+vec3(.5,.35,.3)*pow(max(0.,dot(n,H)),18.)*.16;if(uvOn>.5)c*=vec3(.4,.2,1.);}
+   else{/* 광택 강철: 세로로 간 자국, 홈은 어둡게 */n=normalize(n+.030*(vec3(ns(vec3(at.z*210.,at.w*5.,1.)),ns(vec3(at.z*170.,at.w*4.,7.)),0.)-.5));vec3 q=reflect(-V,n);float hz=q.y*.5+.5,en=.10+.75*smoothstep(.42,.60,hz)*(1.-.55*smoothstep(.72,.95,hz))+.5*smoothstep(.93,.99,dot(q,normalize(vec3(-.55,.35,.75)))),d=max(0.,dot(n,L));
+    c=vec3(.78,.84,.95)*(en*.85+.16*d)+vec3(1.,.97,.92)*(pow(max(0.,dot(n,H)),110.)*2.6+pow(max(0.,dot(n,H)),16.)*.25);c*=mix(1.,.45,smoothstep(.30,.0,abs(at.z)));c*=mix(.35,1.,smoothstep(-.02,.13,at.w));
+    /* 날에 새긴 글: 가까이서, 자외선에서 빛남 */float y=(at.w-.12)/.075,ro=floor(y);if(abs(at.z)<.26&&ro>=0.&&ro<8.){vec2 g=vec2(at.z/.26,fract(y)*2.-1.);float k=h3(vec3(ro,3.,1.)),st=min(abs(g.x+(k-.5)*.5)+step(.72,abs(g.y))*9.,abs(g.y-g.x*(k>.5?1.1:-1.1)-(h3(vec3(ro,1.,5.))-.5))+step(.75,abs(g.x))*9.);float ru=1.-smoothstep(.10,.24,st);c=mix(c,uvOn>.5?vec3(.35,1.5,2.2):vec3(1.,.72,.28)*(.25+.9*d+.5*en),ru*.9);}
+    if(uvOn>.5)c*=vec3(.42,.38,1.);}
+   c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);return;}
   if(at.y>3.5){/* 시그마: 금 */if(wire>.5){color=vec4(.30,.22,.06,1.);return;}vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));n=normalize(n+.035*(vec3(ns(P0*170.),ns(P0*170.+5.),ns(P0*170.+9.))-.5));vec3 r=reflect(-V,n);float d=max(0.,dot(n,L)),nh=max(0.,dot(n,normalize(L+V))),en=smoothstep(-.5,1.,r.y)*.55+.75*smoothstep(.55,.95,dot(r,normalize(vec3(-.35,.55,.75))))+.35*smoothstep(.75,.98,dot(r,normalize(vec3(.8,.15,.6))));
    vec3 g=vec3(1.,.66,.20),c=g*(.10+.55*d+.95*en)+vec3(1.,.9,.6)*pow(nh,60.)*1.3;if(uvOn>.5)c*=vec3(.30,.16,.75);c=c/(1.+c*.28);color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);return;}
   if(at.y>1.5){/* 픽셀 선글라스 (그림: 과산) */if(wire>.5){color=vec4(vec3(at.y>2.5?.5:.1),1.);return;}vec3 V=normalize(vec3(eye.xy,eye.z)-model*P0);float a=radians(ang);vec3 L=normalize(vec3(cos(a),sin(a),.8));float d=max(0.,dot(n,L)),nh=max(0.,dot(n,normalize(L+V)));
@@ -354,6 +364,16 @@ function sig(cut){const v=[],ix=[],FX=cut?[.961,.104,-.255]:[.897,.1,-.431],FY=c
  for(let i=0;i<n;i++){const j=(i+1)%n;quad([W(...O[j],z0-.30),W(...O[i],z0-.30),W(...O[i],z1-.026),W(...O[j],z1-.026)]);quad([W(...O[j],z1-.026),W(...O[i],z1-.026),W(...I[i],z1),W(...I[j],z1)])}
  for(const f of [[0,15,5,4,1],[1,4,3,2],[15,14,6,5],[14,13,7,6],[13,12,11,8,7],[8,11,10,9]])quad(f.map(i=>W(...I[i],z1)));
  return {v:new Float32Array(v),i:new Uint16Array(ix),pts:v.filter((_,i)=>i%10<3),c:W(0,0,z0),f:[[0,0,0],FX,FY]}}
+/* 엑스칼리버 (b1450, 과산 「돌에 엑스칼리버 추가할까ㅋ」): 이끼 낀 돌 꼭대기에 검이 꽂힘. u = 뽑는 방향(LP_EXO 만큼 올라감) */
+function exc(cut){const v=[],ix=[],FX=cut?[.961,.104,-.255]:[.897,.1,-.431],FY=cut?[-.135,.985,-.109]:[-.207,.956,-.208],FZ=nrm(crs(FX,FY)),U=nrm(FY.map((q,j)=>q+.17*FX[j]+.10*FZ[j])),X=nrm(FX.map((q,j)=>q-U[j]*(FX[0]*U[0]+FX[1]*U[1]+FX[2]*U[2])+.32*FZ[j])),Z0=nrm(crs(X,U)),X1=crs(U,Z0),
+ C=shape(U.map((q,j)=>q-.10*FX[j]+(cut?-.25:.06)*FZ[j]),cut)[0],W=(x,y,z)=>C.map((q,j)=>q+X1[j]*x+U[j]*y+Z0[j]*z),D=(x,y,z)=>nrm(X1.map((q,j)=>q*x+U[j]*y+Z0[j]*z));
+ const quad=(P,m,e)=>{const a=P[0],b=P[1],c=P[2],N=nrm(crs(b.map((q,j)=>q-a[j]),c.map((q,j)=>q-a[j])).map(q=>q+1e-12)),s=v.length/10;P.forEach((q,i)=>v.push(...q,...N,0,m,...(e?e[i]:[0,0])));for(let i=1;i<P.length-1;i++)ix.push(s,s+i,s+i+1)};
+ const lathe=(p,m,n,flat,e)=>{/* p = [반지름, 높이] */for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const A=k/n*6.28319,B=(k+1)/n*6.28319,q=[[p[i],A],[p[i],B],[p[i+1],B],[p[i+1],A]].map(([r,t])=>[Math.cos(t)*r[0],r[1],Math.sin(t)*r[0],t]);if(flat)quad(q.map(z=>W(z[0],z[1],z[2])),m);else{const s=v.length/10,ny=p[i][0]-p[i+1][0],nr=p[i+1][1]-p[i][1];q.forEach(z=>v.push(...W(z[0],z[1],z[2]),...D(Math.cos(z[3])*nr,ny,Math.sin(z[3])*nr),0,m,0,e?e(z[1],z[3]):0));ix.push(s,s+1,s+2,s,s+2,s+3)}}};
+ /* 칼날: 가운데 홈이 있는 마름모 단면 */const T=.86,wd=y=>.078+.020*y/T,S=[[-1,0],[-.62,.020],[-.30,.026],[-.20,.013],[.20,.013],[.30,.026],[.62,.020],[1,0]];for(const sd of [1,-1])for(let k=0;k<7;k++)for(let i=0;i<10;i++){const y0=-.30+i/10*(T+.30),y1=-.30+(i+1)/10*(T+.30),a=S[k],b=S[k+1];quad([W(a[0]*wd(y0),y0,a[1]*sd),W(b[0]*wd(y0),y0,b[1]*sd),W(b[0]*wd(y1),y1,b[1]*sd),W(a[0]*wd(y1),y1,a[1]*sd)],5,[[a[0],y0],[b[0],y0],[b[0],y1],[a[0],y1]])}
+ /* 가드: 양 끝이 아래로 휘고 넓어짐 */const gn=16,G=i=>{const x=(i/gn*2-1),a=Math.abs(x);return [x*.34,T+.035-.075*a*a,.030+.022*Math.pow(a,3),.038+.014*Math.pow(a,4)]},R=i=>{const [x,y,h,d]=G(i),e=.35;return [[h,-d*e],[h,d*e],[h*e,d],[-h*e,d],[-h,d*e],[-h,-d*e],[-h*e,-d],[h*e,-d]].map(([q,z])=>W(x,y+q,z))};for(let i=0;i<gn;i++){const a=R(i),b=R(i+1);for(let k=0;k<8;k++){const l=(k+1)%8;quad([a[k],b[k],b[l],a[l]],4)}}quad(R(0).reverse(),4);quad(R(gn),4);
+ lathe([[.030,T+.05],[.044,T+.065],[.044,T+.085],[.033,T+.10]],4,20);lathe([[.031,T+.09],[.037,T+.20],[.033,T+.33]],6,24,0,(y,t)=>y*26+t/6.28319);lathe([[.034,T+.325],[.044,T+.335],[.044,T+.35],[.026,T+.365]],4,20);lathe([[.026,T+.36],[.058,T+.395],[.058,T+.435],[.030,T+.47],[0,T+.475]],4,8,1);
+ /* 가드 가운데 보석, 앞뒤 */for(const sd of [1,-1]){const n=8,r=(q,z)=>Array.from({length:n},(_,i)=>W(Math.cos((i+.5)/n*6.28319)*q,T+.035+Math.sin((i+.5)/n*6.28319)*q,sd*z)),a=r(.040,.030),b=r(.034,.052),c=r(.018,.062);for(let i=0;i<n;i++){const j=(i+1)%n;quad([a[i],a[j],b[j],b[i]],7);quad([b[i],b[j],c[j],c[i]],7)}quad(c,7)}
+ return {v:new Float32Array(v),i:new Uint16Array(ix),pts:v.filter((_,i)=>i%10<3),c:C,u:U,f:[[0,0,0],FX,FY]}}
 const RV=`#version 300 es
 layout(location=0) in vec4 pos;layout(location=1) in vec3 normal;layout(location=2) in vec4 data;
 uniform mat3 model;uniform vec3 eye;uniform float zoom;uniform vec2 asp;out vec3 point;out vec3 N;out vec4 kindData;out float cutV;
@@ -370,14 +390,14 @@ window.LP_STN=function(g){
  const ix=()=>{if(IX)return IX;const w=tris(14),E=new Set(),L=[];for(let k=0;k<w.length;k+=3)for(let j=0;j<3;j++){const a=w[k+j],b=w[k+(j+1)%3],q=Math.min(a,b)*400000+Math.max(a,b);if(!E.has(q)){E.add(q);L.push(a,b)}}return IX={full:eb(tris(1)),half:eb(tris(2)),wf:eb(w),wl:eb(new Uint32Array(L))}};
  const MM={},mesh=(kind,cut)=>{const k=kind*2+cut;if(MM[k])return MM[k];const m=rock(kind,cut),ab=g.getParameter(g.ARRAY_BUFFER_BINDING),v=g.createVertexArray();g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,m.buf,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.SHORT,false,20,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,3,g.SHORT,true,20,8);g.enableVertexAttribArray(2);g.vertexAttribPointer(2,4,g.UNSIGNED_BYTE,true,20,16);g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,ab);return MM[k]={v,lim:m.lim}};
  const BWS=[],AP=new Float32Array(AL);let fn=0;window.LP_STC=1120;
- return {draw(o){const t0=performance.now(),id=o.id,m=o.R,pr=o.preset||0,lv=pr===4?1:pr===5?2:pr===6?3:0,kind=lv===3?1:lv?0:pr;const I=ix(),K=mesh(kind,id);
-  if(lv&&!BWS[lv]){const B=lv===3?[sig(0),sig(1)]:[bow(0,lv===2),bow(1,lv===2)];BWS[lv]={B,V:vaos(g,B),lim:B.map((b,i)=>mesh(kind,i).lim.concat(b.pts))}}
-  const BW=BWS[lv],[ex,ey,ext]=fit2(m,lv?BW.lim[id]:K.lim,o.R0),zm=(.889/ext)*o.zoom,s=begin(g,P,K.v),mR=mul(m,AL),a=o.angle*Math.PI/180;
+ return {draw(o){const t0=performance.now(),id=o.id,m=o.R,pr=o.preset||0,lv=pr===4?1:pr===5?2:pr===6?3:pr===7?4:0,kind=lv===4?3:lv===3?1:lv?0:pr,XO=lv===4&&window.LP_EXO||[0,0];const I=ix(),K=mesh(kind,id);
+  if(lv&&!BWS[lv]){const B=lv===4?[exc(0),exc(1)]:lv===3?[sig(0),sig(1)]:[bow(0,lv===2),bow(1,lv===2)];BWS[lv]={B,V:vaos(g,B),lim:B.map((b,i)=>mesh(kind,i).lim.concat(b.pts))}}
+  const BW=BWS[lv],FT=fit2(m,lv?BW.lim[id]:K.lim,o.R0),ex=FT[0],ey=FT[1]-XO[1],ext=FT[2],zm=(.889/ext)*o.zoom,s=begin(g,P,K.v),mR=mul(m,AL),a=o.angle*Math.PI/180;
   const dr=(b,mode)=>{g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,b.b);g.drawElements(mode,b.n,g.UNSIGNED_INT,0)};
   if(o.wire){g.useProgram(LN);g.uniformMatrix3fv(l3.model,false,mR);g.uniform3f(l3.eye,ex/MS,ey/MS,7/MS);g.uniform1f(l3.zoom,zm);g.uniform2fv(l3.asp,o.asp);g.uniform1f(l3.line,0);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1,1);dr(I.wf,g.TRIANGLES);g.disable(g.POLYGON_OFFSET_FILL);g.uniform1f(l3.line,1);dr(I.wl,g.LINES)}
   else{g.activeTexture(g.TEXTURE4);const o3=g.getParameter(g.TEXTURE_BINDING_3D);g.bindTexture(g.TEXTURE_3D,F);g.activeTexture(g.TEXTURE0);g.uniform1i(l1.field,4);g.uniformMatrix3fv(l1.model,false,mR);g.uniform3f(l1.eye,ex/MS,ey/MS,7/MS);g.uniform1f(l1.zoom,zm);g.uniform2fv(l1.asp,o.asp);g.uniform1f(l1.ang,a);g.uniform1i(l1.kind,kind);g.uniform1f(l1.uvOn,o.uv?1:0);g.uniform1f(l1.bow,lv);g.uniformMatrix3fv(l1.toL,false,AP.map(q=>q*MS));
    if(lv){const b=BW.B[id];g.uniform3fv(l1.bc,b.c);g.uniform3fv(l1.fO,b.f[0]);g.uniform3fv(l1.fX,b.f[1]);g.uniform3fv(l1.fY,b.f[2])}
    dr(o.ph||o.W<720?I.half:I.full,g.TRIANGLES);g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_3D,o3);g.activeTexture(g.TEXTURE0)}
-  if(lv){const cf=g.isEnabled(g.CULL_FACE);g.disable(g.CULL_FACE);g.useProgram(Q);g.uniformMatrix3fv(l2.model,false,m);g.uniform3f(l2.eye,ex,ey,7);g.uniform1f(l2.zoom,zm);g.uniform2fv(l2.asp,o.asp);g.uniform1f(l2.ang,o.angle);g.uniform1f(l2.uvOn,o.uv?1:0);g.uniform1f(l2.bow,lv);g.uniform1f(l2.wire,o.wire?1:0);g.bindVertexArray(BW.V[id]);g.drawElements(g.TRIANGLES,BW.B[id].i.length,g.UNSIGNED_SHORT,0);if(cf)g.enable(g.CULL_FACE)}end(g,s);
+  if(lv){const cf=g.isEnabled(g.CULL_FACE);g.disable(g.CULL_FACE);g.useProgram(Q);g.uniformMatrix3fv(l2.model,false,m);{const u=lv===4?BW.B[id].u:[0,0,0],k=XO[0];/* 검만 뽑히는 쪽으로 */g.uniform3f(l2.eye,ex-k*(m[0]*u[0]+m[3]*u[1]+m[6]*u[2]),ey-k*(m[1]*u[0]+m[4]*u[1]+m[7]*u[2]),7-k*(m[2]*u[0]+m[5]*u[1]+m[8]*u[2]))}g.uniform1f(l2.zoom,zm);g.uniform2fv(l2.asp,o.asp);g.uniform1f(l2.ang,o.angle);g.uniform1f(l2.uvOn,o.uv?1:0);g.uniform1f(l2.bow,lv);g.uniform1f(l2.wire,o.wire?1:0);g.bindVertexArray(BW.V[id]);g.drawElements(g.TRIANGLES,BW.B[id].i.length,g.UNSIGNED_SHORT,0);if(cf)g.enable(g.CULL_FACE)}end(g,s);
   /* 돌 전용 화질 조절: 정말 느린 기기에서만 내림 */if(o.fast&&++fn%5===0){g.finish();const ms=performance.now()-t0;if(ms>20)LP_STC=Math.max(640,LP_STC*.92);else if(ms<12)LP_STC=Math.min(1120,LP_STC*1.08)}}}};
 })();
