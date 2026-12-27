@@ -66825,22 +66825,28 @@ void main(){
   const EN = () => LANG === 'en';
   // ── ① 별 + ② 성운 ──
   const sp = document.createElement('div'); sp.id = 'bgSpace'; sp.setAttribute('aria-hidden', 'true');
-  sp.innerHTML = '<div id="bgNeb"></div><canvas id="bgStars"></canvas>';
+  sp.innerHTML = '<div id="bgNeb"></div><canvas id="bgStars"></canvas><canvas id="bgTw"></canvas>';
   document.body.insertBefore(sp, document.body.firstChild);
   const sc = sp.querySelector('#bgStars');
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const STARS = Array.from({ length: 340 }, () => ({ x: rnd(), y: rnd(), r: Math.pow(rnd(), 3) * 1.25 + .25, a: .18 + rnd() * .55, tw: rnd() < .22, ph: rnd() * 6.28, sp: .4 + rnd() * 1.2,
     c: rnd() < .12 ? [255, 214, 240] : rnd() < .2 ? [200, 214, 255] : [235, 238, 255] }));
+  // 안 움직이는 별은 화면 크기가 바뀔 때만 그리고, 반짝이는 별만 위 캔버스에서 제자리만 지우고 다시 그림 (발열, b1477)
+  const tc = sp.querySelector('#bgTw'), dot = (c, s, a, w, h) => { c.globalAlpha = a; c.fillStyle = s.f || (s.f = `rgb(${s.c.join(',')})`); c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, 6.2832); c.fill(); };
+  const TW = STARS.filter(s => s.tw), ST = STARS.filter(s => !s.tw); let still = false;
   function drawStars(now){
-    const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
-    if(sc.width !== Math.round(w * dpr) || sc.height !== Math.round(h * dpr)){ sc.width = Math.round(w * dpr); sc.height = Math.round(h * dpr); }
-    const c = sc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-    const t = now / 1000, anim = !window.RX_LOWPOW_ON && document.body.classList.contains('bg-on');
-    for(const s of STARS){
-      const a = s.tw && anim ? s.a * (.45 + .55 * (.5 + .5 * Math.sin(t * s.sp + s.ph))) : s.a;
-      c.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${a.toFixed(3)})`;
-      c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, 6.2832); c.fill();
+    const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    const anim = !window.RX_LOWPOW_ON && document.body.classList.contains('bg-on'), c = tc.getContext('2d');
+    if(sc.width !== pw || sc.height !== ph){
+      sc.width = tc.width = pw; sc.height = tc.height = ph; still = false;
+      const b = sc.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0); for(const s of ST) dot(b, s, s.a, w, h);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    if(!anim && still) return;
+    const t = now / 1000;
+    for(const s of TW) c.clearRect(s.x * w - s.r - 1.5, s.y * h - s.r - 1.5, s.r * 2 + 3, s.r * 2 + 3);
+    for(const s of TW) dot(c, s, anim ? s.a * (.45 + .55 * (.5 + .5 * Math.sin(t * s.sp + s.ph))) : s.a, w, h);
+    still = !anim;
   }
   const catCol = e => { try{ const v = getComputedStyle(document.documentElement).getPropertyValue(CAT[e.c].v).trim(); return v || '#8f9bff'; }catch(_){ return '#8f9bff'; } };
   let lastEl = null;
@@ -66855,7 +66861,7 @@ void main(){
   function tick(now){
     requestAnimationFrame(tick);
     neb();
-    if(!document.hidden && !busy() && (now - (tick.s || 0) > 66)){ tick.s = now; drawStars(now); }
+    if(now - (tick.s || 0) > 66){ tick.s = now; if(!document.hidden && !busy()) drawStars(now); }
   }
   drawStars(performance.now());
   requestAnimationFrame(tick);
