@@ -6824,7 +6824,8 @@ const CHANGELOG = [
     "조합 바가 작은 태블릿이나 노트북 화면에서 표 아랫줄을 가리던 걸 고쳤어요",
     "영어 화면에서 한글이 남아 있던 단추와 가려지던 안내글을 고쳤어요",
     "「주기율표 읽는 법」을 새로 만들었어요. 칸을 누르고, 표를 훑고, 직접 섞어 보는 세 장이에요 (설정 › 튜토리얼, 아이디어: 과산)",
-    "「주기율표 읽는 법」의 원자핵이 입체로 바뀌고, 보어 모형 안내가 붙었어요 (제보: 과산)"],
+    "「주기율표 읽는 법」의 원자핵이 입체로 바뀌고, 보어 모형 안내가 붙었어요 (제보: 과산)",
+    "「주기율표 읽는 법」의 원자핵에 중성자가 들어가고, 화면에 움직임이 생겼어요 (제보, 아이디어: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7357,7 +7358,8 @@ const CHANGELOG = [
     "The mix bar no longer covers the bottom row of the table on small tablets and laptops",
     "Fixed a button that still showed Korean in English, and a hint hidden behind the tabs",
     "Rebuilt 「How to read the table」 as three hands-on pages: tap a cell, slide across the table, mix for yourself (Settings › Tutorial, idea: Gwasan)",
-    "In 「How to read the table」, the nucleus is now a real 3D cluster and the Bohr model is labelled as one (reported by Gwasan)"],
+    "In 「How to read the table」, the nucleus is now a real 3D cluster and the Bohr model is labelled as one (reported by Gwasan)",
+    "In 「How to read the table」, nuclei now include neutrons and the pages are animated (reported, idea: Gwasan)"],
     },
   },
   {
@@ -44912,9 +44914,16 @@ void main(){
   /* 주기율표 읽는 법 (GUIDE2, b1487) */
   .gq{max-width:560px;margin:0 auto;display:grid;gap:14px}
   .gq button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .gq-tab{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(150,160,255,.2)}
+  .gq-tab{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(150,160,255,.2)}
   .gq-tab button{padding:9px 4px 10px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:800;color:#9299c4}
-  .gq-tab button.on{color:#fff;border-color:#8f9bff}
+  .gq-tab button{transition:color .25s}.gq-tab button.on{color:#fff}
+  .gq-tab .ln{position:absolute;left:0;bottom:-1px;width:33.333%;height:3px;border-radius:3px;background:#8f9bff;transition:transform .38s cubic-bezier(.3,1.25,.4,1)}
+  .gq-pick button,.gq-el button,.gq-go,.gq-cell button{transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+  .gq-pick button:active,.gq-go:active,.gq-cell button:active{transform:scale(.95)}
+  .gq-vis .fly,.gq-vis .at,.gq-vis .sh,.gq-vis .wv{transform-box:view-box;transform-origin:60px 60px}.gq-vis .at{transform-box:fill-box;transform-origin:center}
+  .gq-vis .pr,.gq-vis .ne{transition:opacity .3s}.gq-vis.pro .ne{opacity:.42}
+  .gq-vis .wv{fill:none;stroke:#bfe6ff;stroke-width:1.5;opacity:0}
+  .gq-vis .lg{font-size:10.5px;font-weight:700}.gq-vis .lg .p{fill:#ff9ea3}.gq-vis .lg .n{fill:#aeb5d3;transition:opacity .3s}.gq-vis.pro .lg .n{opacity:.6}
   .gq-pg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;min-height:372px}
   .gq-tip{margin:0;font-size:13.5px;color:#c4c9ee}
   .gq-tip b{color:#ffd166}
@@ -44941,7 +44950,7 @@ void main(){
   .gq-say u{text-decoration:none;font-weight:800;color:#fff}
   .gq-say sub,.gq-got sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
   .gq-map{display:grid;min-width:0;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,auto) 7px repeat(2,auto);gap:2px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;container-type:inline-size}
-  .gq-map i{aspect-ratio:1;min-width:0;overflow:hidden;border-radius:3px;background:var(--c);opacity:.24;display:grid;place-items:center;transition:opacity .15s}
+  .gq-map i.gq-me{transform:scale(1.12)}.gq-map i{aspect-ratio:1;min-width:0;overflow:hidden;border-radius:3px;background:var(--c);opacity:.24;display:grid;place-items:center;transition:opacity .16s,transform .16s}
   .gq-map i.fs{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 5px)}
   .gq-map i.gq-r{opacity:.82}
   .gq-map i.gq-me{opacity:1;outline:2.5px solid #fff;outline-offset:0;z-index:1}
@@ -44968,7 +44977,7 @@ void main(){
     .rp-box:has(.gq){padding:10px 16px 12px}.rp-box:has(.gq) .rp-sub{display:none}.rp-box:has(.gq) .rp-head{margin-bottom:0;align-items:center}
     .gq{max-width:none;grid-template-columns:1fr auto;gap:10px 14px}.gq-tab{align-self:end}.gq-tab button{padding:6px 4px 7px}.gq-pg{grid-row:2;grid-column:1/-1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 20px}
     .gq-go{grid-row:1;grid-column:2;width:auto;padding:8px 20px}
-    .gq-pg.p1 .gq-pick{grid-column:1/-1}.gq-pick button{height:34px}.gq-cell{max-width:142px;padding:6px}.gq-cell .s{font-size:36px}.gq-cell .a{font-size:16px}.gq-cell .k{font-size:14px;margin-bottom:3px}.gq-cell .m{font-size:13px}.gq-vis{max-width:138px}.gq-pg.p1 .gq-say{align-content:center}
+    .gq-pg.p1 .gq-pick{grid-column:1/-1}.gq-pick button{height:34px}.gq-cell{max-width:142px;padding:6px}.gq-cell .s{font-size:36px}.gq-cell .a{font-size:16px}.gq-cell .k{font-size:14px;margin-bottom:3px}.gq-cell .m{font-size:13px}.gq-vis{max-width:138px}.gq-pg.p1 .gq-vis{max-width:122px;margin-top:-14px}.gq-pg.p1 .gq-say{align-content:center}
     .gq-pg.p2 .gq-tip{grid-column:1/-1;font-size:12.5px}.gq-map{align-self:start;max-width:340px;width:100%}.gq-two.b{grid-template-columns:100px 1fr}.gq-say{font-size:13px;line-height:1.5}
     .gq-pg.p3{grid-template-rows:auto auto 1fr}.gq-pg.p3 .gq-tip{grid-column:1/-1}.gq-pg.p3 .gq-pot{grid-row:2/4}.gq-el{align-self:start}.gq-el button{height:46px}.gq-el .clr{height:32px}
   }
@@ -45283,18 +45292,29 @@ void main(){
     const bat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 > 0; }, eun = w => w + (bat(w) ? '은' : '는'), ieyo = w => w + (bat(w) ? '이에요' : '예요');
     const cat = c => EN ? ({alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',post:'Post-transition metal',nonmetal:'Nonmetal',halogen:'Halogen',noble:'Noble gas',metalloid:'Metalloid',lanthanide:'Lanthanide',actinide:'Actinide'})[c] || 'Unknown' : (CAT[c] ? CAT[c].ko : '');
     const tick = (f, d) => { try{ rxTone(f, d || .06, 'triangle', .05); }catch(e){} };
+    // 움직임 (WAAPI: 앱이 쉬는 중이어도 안 멈춤)
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches, SPR = 'cubic-bezier(.2,1.5,.35,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
+    const an = (el, kf, ms, o) => { if(el && !still && el.animate) try{ return el.animate(kf, Object.assign({ duration: ms, easing: OUT, fill: 'backwards' }, o)); }catch(e){} };
+    const up = (el, d) => an(el, [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 260, { delay: d || 0 }), say = el => [...el.children].forEach((x, i) => up(x, i * 45));
     // 공 n개를 입체로 뭉친 핵 (평평한 해바라기 배열은 금에서 만다라처럼 보였음, 과산 제보). 뒤쪽 공부터 그림. mk[i]=1 이면 양성자
     const PK = {}, pack = (n, np) => { const key = n + '/' + np; if(PK[key]) return PK[key];
       let q = n * 7919 + 13; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, R0 = Math.cbrt(n) * 1.05, p = [];
       for(let i = 0; i < n; i++){ const u = rnd() * 2 - 1, a = rnd() * 6.2832, r = R0 * Math.cbrt(rnd()), w = Math.sqrt(1 - u * u); p.push([r * w * Math.cos(a), r * w * Math.sin(a), r * u, i < np]); }
-      for(let t = 0, T = n > 100 ? 70 : 160; t < T; t++){ for(const c of p) for(let k = 0; k < 3; k++) c[k] *= .975; for(let i = 0; i < n; i++) for(let k = 0; k < i; k++){ const A = p[i], B = p[k], x = A[0] - B[0], y = A[1] - B[1], z = A[2] - B[2], d2 = x * x + y * y + z * z; if(d2 < 3.24){ const d = Math.sqrt(d2) || .01, m = (1.8 - d) / 2 / d; A[0] += x * m; A[1] += y * m; A[2] += z * m; B[0] -= x * m; B[1] -= y * m; B[2] -= z * m; } } }
-      if(n > 1 && n < 10){ let best = -1, bp; for(let t = 0; t < 400; t++){ const a = rnd() * 6.2832, b = rnd() * 6.2832, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), z = p.map(v => { const x = v[0] * ca - v[1] * sa, y = v[0] * sa + v[1] * ca; return [x, y * cb - v[2] * sb, y * sb + v[2] * cb, v[3]]; }); let m = 9; for(let i = 0; i < n; i++) for(let k = 0; k < i; k++) m = Math.min(m, Math.hypot(z[i][0] - z[k][0], z[i][1] - z[k][1])); if(m > best){ best = m; bp = z; } } p.splice(0, n, ...bp); }   // 적을 땐 하나도 안 가려지는 각도로
+      for(let t = 0, T = n > 100 ? 70 : 160; t < T; t++){ for(const c of p){ for(let k = 0; k < 3; k++) c[k] *= .975; if(n < 20) c[2] *= .6; } for(let i = 0; i < n; i++) for(let k = 0; k < i; k++){ const A = p[i], B = p[k], x = A[0] - B[0], y = A[1] - B[1], z = A[2] - B[2], d2 = x * x + y * y + z * z; if(d2 < 3.24){ const d = Math.sqrt(d2) || .01, m = (1.8 - d) / 2 / d; A[0] += x * m; A[1] += y * m; A[2] += z * m; B[0] -= x * m; B[1] -= y * m; B[2] -= z * m; } } }
       const c = [0, 1, 2].map(k => p.reduce((a, b) => a + b[k], 0) / n), R = Math.max(...p.map(b => Math.hypot(b[0] - c[0], b[1] - c[1]))) + 1, z = Math.min(52 / R, 20), zs = p.map(b => b[2]), lo = Math.min(...zs), hi = Math.max(...zs);
-      return PK[key] = p.sort((a, b) => a[2] - b[2]).map(b => { const x = (60 + (b[0] - c[0]) * z).toFixed(1), y = (60 + (b[1] - c[1]) * z).toFixed(1), dk = hi - lo < .1 ? 0 : (hi - b[2]) / (hi - lo) * .6; return `<circle cx="${x}" cy="${y}" r="${z.toFixed(1)}" fill="url(#${b[3] ? 'gqP' : 'gqN'})"/>` + (dk > .04 ? `<circle cx="${x}" cy="${y}" r="${(z + .2).toFixed(1)}" fill="#0b0c1e" opacity="${dk.toFixed(2)}"/>` : ''); }).join(''); };
+      p.sort((a, b) => a[2] - b[2]);
+      if(n > 1 && n < 20){ // 양성자는 하나도 안 가려지고, 중성자랑 골고루 섞이게 고름
+        const vis = p.map((a, i) => { let v = 0; for(let t = 0; t < 40; t++){ const r = Math.sqrt((t + .5) / 40) * .95, w = t * 2.4, x = a[0] + r * Math.cos(w), y = a[1] + r * Math.sin(w); if(!p.some((b, k) => k > i && Math.hypot(b[0] - x, b[1] - y) < 1)) v++; } return v / 40; });
+        let best = -1e9, bm; for(let t = 0; t < 600; t++){ const id = p.map((_, i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).slice(0, np).map(x => x[1]), P1 = new Set(id); let sc = Math.min(.5, ...id.map(i => vis[i])) * 60; for(let i = 0; i < n; i++) for(let k = 0; k < i; k++) if(P1.has(i) === P1.has(k) && Math.hypot(p[i][0] - p[k][0], p[i][1] - p[k][1], p[i][2] - p[k][2]) < 2.2) sc--; if(sc > best){ best = sc; bm = P1; } }
+        p.forEach((b, i) => { b[3] = bm.has(i); }); }
+      const o = p.map(b => { const dx = (b[0] - c[0]) * z, dy = (b[1] - c[1]) * z, x = (60 + dx).toFixed(1), y = (60 + dy).toFixed(1), dk = hi - lo < .1 ? 0 : (hi - b[2]) / (hi - lo) * (n < 20 ? .3 : .6); return [dx, dy, `<g class="${b[3] ? 'pr' : 'ne'}"><circle cx="${x}" cy="${y}" r="${z.toFixed(1)}" fill="url(#${b[3] ? 'gqP' : 'gqN'})"/>` + (dk > .04 ? `<circle cx="${x}" cy="${y}" r="${(z + .2).toFixed(1)}" fill="#0b0c1e" opacity="${dk.toFixed(2)}"/>` : '') + '</g>']; });
+      // 날아와 뭉칠 때 같이 움직일 묶음 (많으면 뒤에서 앞 순서로 최대 14묶음)
+      const m = Math.max(1, Math.ceil(n / 14)); let h = ''; for(let i = 0; i < n; i += m){ const g = o.slice(i, i + m), k = g[Math.floor(g.length / 2)]; h += `<g class="fly" data-d="${k[0].toFixed(1)},${k[1].toFixed(1)}">${g.map(x => x[2]).join('')}</g>`; }
+      return PK[key] = h; };
     const DEF = '<defs>' + [['gqP', '#ffb3b3', '#cf343d'], ['gqN', '#e9ecf8', '#737b9a']].map(([i, a, b]) => `<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('') + '</defs>';
     const pages = [P('칸', 'Cell'), P('자리', 'Place'), P('섞기', 'Mix')];
     const b = rxPanel(P('주기율표 읽는 법', 'How to read the table'), P('눌러 보면서 세 장이면 끝나요', 'Three short pages, all hands-on'),
-      `<div class="gq"><div class="gq-tab" role="tablist">${pages.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t}</button>`).join('')}</div><div class="gq-pg" id="gqPg"></div><button type="button" class="gq-go" id="gqGo"></button></div>`);
+      `<div class="gq"><div class="gq-tab" role="tablist">${pages.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t}</button>`).join('')}<i class="ln"></i></div><div class="gq-pg" id="gqPg"></div><button type="button" class="gq-go" id="gqGo"></button></div>`);
     guideSeen = true;
     const pg = $q(b, '#gqPg'), go = $q(b, '#gqGo'); let at = 0;
 
@@ -45304,15 +45324,24 @@ void main(){
     function cellPage(){
       pg.innerHTML = `<div class="gq-pick">${Object.keys(ORI).map(s => `<button type="button" data-s="${s}" style="--c:${col(rxSym(s).c)}">${s}</button>`).join('')}</div>
         <div class="gq-two"><div class="gq-cell" id="gqC"></div><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg></div><div class="gq-say" id="gqS" aria-live="polite"></div>`;
+      let was = '', wasK = '';
       const draw = () => {
         const e = rxSym(s1), A = Math.round(e.m), c = $q(pg, '#gqC'), v = $q(pg, '#gqV'), t = $q(pg, '#gqS');
         pg.querySelectorAll('.gq-pick button').forEach(x => x.classList.toggle('on', x.dataset.s === s1)); c.style.setProperty('--c', col(e.c));
         c.innerHTML = [['a', e.n, P('원자 번호', 'Atomic number')], ['s', e.s, P('원소 기호', 'Symbol')], ['k', nm(e), P('이름', 'Name')], ['m', e.m, P('원자량', 'Atomic mass')]].map(([k, x, l]) => `<button type="button" class="${k}${k === k1 ? ' on' : ''}" data-k="${k}" aria-label="${l} ${x}">${x}</button>`).join('');
-        v.innerHTML = k1 === 'a' ? DEF + pack(e.n, e.n) : k1 === 'm' ? DEF + pack(A, e.n) : k1 === 's' ? `<text x="60" y="64" class="big">${e.s}</text>` : `<text x="60" y="56" class="nm">${e.ko}</text><text x="60" y="80" class="nm d">${e.en}</text>`;
+        const nuc = 'am'.includes(k1), same = nuc && was === s1 && wasK && 'am'.includes(wasK);
+        if(nuc && !same) v.innerHTML = DEF + pack(A, e.n) + `<text class="lg" x="60" y="134"><tspan class="p">${P('양성자', 'Protons')} ${e.n}</tspan><tspan class="n" dx="8">${P('중성자', 'Neutrons')} ${A - e.n}</tspan></text>`;
+        v.classList.toggle('pro', k1 === 'a');
+        if(!nuc) v.innerHTML = 'am'.includes(k1) ? '' : k1 === 's' ? `<text x="60" y="64" class="big">${e.s}</text>` : `<text x="60" y="56" class="nm">${e.ko}</text><text x="60" y="80" class="nm d">${e.en}</text>`;
         t.innerHTML = k1 === 'a' ? P(`<b>원자 번호 ${e.n}</b>${eun(nm(e))} 양성자가 ${e.n}개예요. 이 개수가 바뀌면 다른 원소가 돼요.`, `<b>Atomic number ${e.n}</b>${nm(e)} has ${e.n} proton${e.n > 1 ? 's' : ''}. Change that number and it becomes another element.`)
           : k1 === 's' ? P(`<b>원소 기호 ${e.s}</b>${ORI[s1][0]}. 전 세계가 똑같이 써요.`, `<b>Symbol ${e.s}</b>${ORI[s1][1]}. It is the same all over the world.`)
           : k1 === 'k' ? P(`<b>이름 ${nm(e)}</b>기호는 어디서나 같지만 이름은 나라마다 달라요.`, `<b>Name ${nm(e)}</b>Symbols are the same everywhere, but names change with the language.`)
           : P(`<b>원자량 ${e.m}</b>원자가 얼마나 무거운지예요. ${A > e.n ? `양성자 ${e.n}개와 중성자 ${A - e.n}개를 더한 ${A}에 가까워요.` : '양성자 1개뿐이라 거의 1이에요.'}`, `<b>Atomic mass ${e.m}</b>How heavy the atom is. ${A > e.n ? `Close to ${e.n} protons plus ${A - e.n} neutrons, which makes ${A}.` : 'Just one proton, so about 1.'}`);
+        if(was !== s1) an(c, was ? [{ transform: 'perspective(500px) rotateY(-70deg)', opacity: .2 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420, { easing: SPR });
+        else an($q(c, '.' + k1), [{ transform: 'scale(1.18)' }, { transform: 'none' }], 300, { easing: SPR });
+        if(!nuc) an(v, [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320, { easing: SPR });
+        else if(!same) v.querySelectorAll('.fly').forEach((g, i) => { const [x, y] = g.dataset.d.split(',').map(Number), a = i * 2.4; an(g, [{ transform: `translate(${(x * 1.3 + Math.cos(a) * 46).toFixed(1)}px,${(y * 1.3 + Math.sin(a) * 46).toFixed(1)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 520, { delay: i * 16, easing: 'cubic-bezier(.3,1.25,.5,1)' }); });
+        was = s1; wasK = k1; up(t);
         c.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { k1 = x.dataset.k; tick(520 + 'askm'.indexOf(k1) * 90); draw(); $q(pg, `.gq-cell .${k1}`).focus({ preventScroll: true }); }));
       };
       pg.querySelectorAll('.gq-pick button').forEach(x => x.addEventListener('click', () => { s1 = x.dataset.s; tick(440); draw(); })); draw();
@@ -45327,21 +45356,24 @@ void main(){
       pg.innerHTML = `<p class="gq-tip">${P('표를 누르거나 손가락으로 훑어 보세요', 'Tap the table, or slide across it')}</p><div class="gq-map" id="gqM">${g}</div>
         <div class="gq-two b"><div class="gq-bo"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><small>${P('이해를 돕기 위한<br>보어 모형이에요', 'A Bohr model, simplified to help you see it')}</small></div><div class="gq-say" id="gqS"></div></div>`;
       const M = $q(pg, '#gqM'), cells = [...M.children];
+      let wasL = 0, dn = false;
       const draw = () => {
         const e = byNum[n2], f = isF(n2), L = e.sh.length, o = e.sh[L - 1], G = f ? 0 : e.g; M.style.setProperty('--h', col(e.c));
-        cells.forEach(i => { const x = byNum[i.dataset.n], fs = i.classList.contains('fs'), xf = isF(x.n); i.className = (fs ? 'fs ' : '') + (!fs && x.n === n2 ? 'gq-me' : x.p === e.p ? 'gq-r' : G && !xf && x.g === G ? 'gq-r' : ''); });
-        let s = `<circle cx="60" cy="60" r="7" fill="${col(e.c)}"/>`; for(let i = 0; i < L; i++){ const r = 13 + (i + 1) * (43 / Math.max(L, 3)), z = i === L - 1; s += `<circle cx="60" cy="60" r="${r.toFixed(1)}" class="${z ? 'ou' : 'in'}"/>`; for(let k = 0; k < e.sh[i]; k++){ const a = k / e.sh[i] * 6.2832 - 1.5708; s += `<circle cx="${(60 + r * Math.cos(a)).toFixed(1)}" cy="${(60 + r * Math.sin(a)).toFixed(1)}" r="${z ? 3 : e.sh[i] > 18 ? 1.1 : 1.7}" class="${z ? 'eo' : 'ei'}"/>`; } }
-        $q(pg, '#gqV').innerHTML = s;
+        const cx = c => { const q = byNum[c]; return [isF(c) ? (c < 72 ? c - 54 : c - 86) : q.g, isF(c) ? q.p + 3 : q.p]; }, [mxx, myy] = cx(n2);
+        cells.forEach(i => { const x = byNum[i.dataset.n], fs = i.classList.contains('fs'), xf = isF(x.n); i.className = (fs ? 'fs ' : '') + (!fs && x.n === n2 ? 'gq-me' : x.p === e.p ? 'gq-r' : G && !xf && x.g === G ? 'gq-r' : ''); const [a, b] = fs ? [3, x.p] : cx(x.n); i.style.transitionDelay = i.className.includes('gq-r') ? Math.min(160, Math.hypot(a - mxx, b - myy) * 13).toFixed(0) + 'ms' : '0ms'; });
+        let s = `<circle cx="60" cy="60" r="7" fill="${col(e.c)}"/>`; for(let i = 0; i < L; i++){ const r = 13 + (i + 1) * (43 / Math.max(L, 3)), z = i === L - 1; s += `<g class="sh"><circle cx="60" cy="60" r="${r.toFixed(1)}" class="${z ? 'ou' : 'in'}"/>`; for(let k = 0; k < e.sh[i]; k++){ const a = k / e.sh[i] * 6.2832 - 1.5708; s += `<circle cx="${(60 + r * Math.cos(a)).toFixed(1)}" cy="${(60 + r * Math.sin(a)).toFixed(1)}" r="${z ? 3 : e.sh[i] > 18 ? 1.1 : 1.7}" class="${z ? 'eo' : 'ei'}"/>`; } s += '</g>'; }
+        const V = $q(pg, '#gqV'); V.innerHTML = s;
+        V.querySelectorAll('.sh').forEach((h, i) => { const last = i === L - 1; if(L !== wasL) an(h, [{ transform: 'scale(.35) rotate(-50deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420, { delay: i * 45 }); else if(last) an(h, [{ transform: 'rotate(-28deg)' }, { transform: 'none' }], 320); }); wasL = L;
         const row = P(`가로줄은 <u>주기</u>예요. ${e.p}주기라서 전자 껍질이 ${n2 === 46 ? '원래 5개인데 팔라듐만 예외로 4개예요' : `${L}개예요`}.`, `Rows are <u>periods</u>. Period ${e.p} means ${n2 === 46 ? '5 electron shells, but palladium is the one exception with 4' : `${L} electron shell${L > 1 ? 's' : ''}`}.`);
         const cl = f ? P(`원래 ${e.p}주기 안에 있는데, 표가 너무 길어져서 아래로 빼 뒀어요.`, `It belongs inside period ${e.p}, but sits below to save width.`)
           : n2 === 1 ? P('세로줄은 <u>족</u>이에요. 바깥 전자가 1개라 1족이지만, 아래 친구들과 달리 금속이 아니에요.', 'Columns are <u>groups</u>. One outer electron puts it in group 1, but unlike the ones below it is not a metal.')
           : G === 18 ? P('세로줄은 <u>족</u>이에요. 18족은 바깥이 꽉 차서 다른 원소와 잘 안 붙어요.', 'Columns are <u>groups</u>. Group 18 has a full outer shell, so it rarely bonds.')
           : G > 2 && G < 13 ? P(`세로줄은 <u>족</u>이에요. 3~12족은 바깥 전자가 보통 1~2개인 금속이에요.`, `Columns are <u>groups</u>. Groups 3 to 12 are metals, usually with 1 or 2 outer electrons.`)
           : P(`세로줄은 <u>족</u>이에요. ${G}족은 모두 바깥 전자가 ${o}개라 성질이 닮았어요.`, `Columns are <u>groups</u>. All of group ${G} has ${o} outer electron${o > 1 ? 's' : ''}, so they behave alike.`);
-        $q(pg, '#gqS').innerHTML = `<b>${nm(e)} <em style="--c:${col(e.c)}">${cat(e.c)}</em></b><span>${row}</span><span>${cl}</span>`;
+        $q(pg, '#gqS').innerHTML = `<b>${nm(e)} <em style="--c:${col(e.c)}">${cat(e.c)}</em></b><span>${row}</span><span>${cl}</span>`; if(!dn) say($q(pg, '#gqS'));
       };
       const hit = ev => { const r = M.getBoundingClientRect(); let best = 0, bd = 1e9; cells.forEach(i => { if(i.classList.contains('fs')) return; const q = i.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - ev.clientX, q.top + q.height / 2 - ev.clientY); if(d < bd){ bd = d; best = +i.dataset.n; } }); if(best && bd < r.width / 9 && best !== n2){ n2 = best; tick(300 + byNum[n2].p * 45 + (byNum[n2].g || 3) * 12, .04); draw(); } };
-      let dn = false; M.addEventListener('pointerdown', e => { dn = true; try{ M.setPointerCapture(e.pointerId); }catch(_){} hit(e); }); M.addEventListener('pointermove', e => { if(dn) hit(e); }); ['pointerup', 'pointercancel'].forEach(k => M.addEventListener(k, () => { dn = false; }));
+      M.addEventListener('pointerdown', e => { dn = true; try{ M.setPointerCapture(e.pointerId); }catch(_){} hit(e); }); M.addEventListener('pointermove', e => { if(dn) hit(e); }); ['pointerup', 'pointercancel'].forEach(k => M.addEventListener(k, () => { dn = false; }));
       draw();
     }
 
@@ -45366,24 +45398,36 @@ void main(){
       pg.innerHTML = `<p class="gq-tip" id="gqT"></p><div class="gq-pot"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gq-say" id="gqS" aria-live="polite"></div></div>
         <div class="gq-el">${SY.map(s => `<button type="button" data-s="${s}" style="--c:${col(rxSym(s).c)}" aria-label="${nm(rxSym(s))}"><b>${s}</b><em></em></button>`).join('')}<button type="button" class="clr" id="gqX">${P('비우기', 'Clear')}</button></div>
         <div class="gq-got" id="gqG"></div>`;
-      const draw = () => {
+      let pos = {}, first = true, bad = false, clr = 0;
+      const draw = tap => {
         const n = SY.reduce((a, s) => a + (mx[s] || 0), 0), r = R.find(x => SY.every(s => (x[1][s] || 0) === (mx[s] || 0))), more = R.some(x => SY.every(s => (x[1][s] || 0) >= (mx[s] || 0)));
         const nw = r && !got.has(r[0]); if(r) got.add(r[0]);
         SY.forEach(s => { const q = $q(pg, `.gq-el [data-s="${s}"] em`); q.textContent = mx[s] ? '×' + mx[s] : ''; });
         const at2 = r ? r[3] : SY.flatMap(s => Array(mx[s] || 0).fill(s)).map((s, i) => { const a = i * 2.39996, d = n < 2 ? 0 : 12 + Math.sqrt(i) * 13; return [s, 60 + d * Math.cos(a), 60 + d * Math.sin(a)]; });
-        $q(pg, '#gqV').innerHTML = '<defs>' + SY.map(s => `<radialGradient id="gq${s}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${CP[s][0]}"/><stop offset="1" stop-color="${CP[s][1]}"/></radialGradient>`).join('') + '</defs>' + (r ? r[4].map(([a, c]) => `<line x1="${at2[a][1]}" y1="${at2[a][2]}" x2="${at2[c][1]}" y2="${at2[c][2]}"/>`).join('') : '') + at2.map(([s, x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${CP[s][2]}" fill="url(#gq${s})"${r ? '' : ' opacity=".75"'}/>`).join('');
+        $q(pg, '#gqV').innerHTML = '<defs>' + SY.map(s => `<radialGradient id="gq${s}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${CP[s][0]}"/><stop offset="1" stop-color="${CP[s][1]}"/></radialGradient>`).join('') + '</defs>' + (r ? r[4].map(([a, c]) => `<line x1="${at2[a][1]}" y1="${at2[a][2]}" x2="${at2[c][1]}" y2="${at2[c][2]}"/>`).join('') : '') + at2.map(([s, x, y]) => `<circle class="at" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${CP[s][2]}" fill="url(#gq${s})"${r ? '' : ' opacity=".75"'}/>`).join('');
+        const V = $q(pg, '#gqV'), np = {}, seen = {};
+        V.querySelectorAll('.at').forEach((c, i) => { const [s, x, y] = at2[i], k = seen[s] = (seen[s] || 0) + 1, o = (pos[s] || [])[k - 1]; (np[s] = np[s] || []).push([x, y]);
+          an(c, o ? [{ transform: `translate(${(o[0] - x).toFixed(1)}px,${(o[1] - y).toFixed(1)}px)` }, { transform: 'none' }] : [{ transform: `translate(${(60 - x + (SY.indexOf(s) - 2) * 14).toFixed(1)}px,70px) scale(.5)`, opacity: 0 }, { transform: 'none', opacity: 1 }], r ? 460 : 380, { easing: r ? SPR : OUT, delay: first ? i * 50 : 0 }); });
+        V.querySelectorAll('line').forEach(l => an(l, [{ opacity: 0 }, { opacity: 1 }], 200, { delay: 260 })); pos = np; first = false;
+        if(r){ const w = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); w.setAttribute('cx', 60); w.setAttribute('cy', 60); w.setAttribute('r', 40); w.setAttribute('class', 'wv'); V.appendChild(w); an(w, [{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(1.45)', opacity: 0 }], 620, { delay: 180 }); }
+        if(!r && n && !more && !bad) an($q(pg, '.gq-pot'), [0, -6, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), 300, { easing: 'linear' }); bad = !r && n > 0 && !more;
+        if(tap) an($q(pg, `.gq-el [data-s="${tap}"] em`), [{ transform: 'scale(1.7)' }, { transform: 'none' }], 320, { easing: SPR });
         const T = $q(pg, '#gqS'); T.classList.toggle('ok', !!r);
         T.innerHTML = r ? `<b>${sub(r[0])} <span>${r[2][EN ? 2 : 0]}</span></b><span>${r[2][EN ? 3 : 1]}.</span>` : !n ? `<span>${P('아직 비어 있어요', 'Nothing here yet')}</span>` : `<b>${SY.filter(s => mx[s]).map(s => s + (mx[s] > 1 ? `<sub>${mx[s]}</sub>` : '')).join(' + ')}</b><span>${more ? P('아직이에요. 더 넣어 볼까요?', 'Not yet. Add something else?') : P('여기서는 이 조합이 없어요. 비우고 다시 해 봐요.', 'No match on this page. Clear it and try again.')}</span>`;
         $q(pg, '#gqT').innerHTML = got.has('H2O') ? P('같은 원소도 <b>개수</b>가 다르면 다른 물질이에요', 'Same elements, different <b>counts</b>, different substance') : P('<b>H</b>를 두 번, <b>O</b>를 한 번 눌러 보세요', 'Tap <b>H</b> twice and <b>O</b> once');
         $q(pg, '#gqG').innerHTML = `<span class="n">${got.size} / ${R.length}</span>` + R.filter(x => got.has(x[0])).map(x => `<span${r === x ? ' class="on"' : ''}>${sub(x[0])}</span>`).join('');
+        say(T); if(nw) an($q(pg, '#gqG .on'), [{ transform: 'translateY(-14px) scale(1.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420, { delay: 160, easing: SPR });
         if(nw){ tick(660, .12); setTimeout(() => tick(990, .2), 90); }
       };
-      pg.querySelectorAll('.gq-el [data-s]').forEach(x => x.addEventListener('click', () => { const s = x.dataset.s; if((mx[s] || 0) >= 9) return; mx[s] = (mx[s] || 0) + 1; tick(380 + SY.indexOf(s) * 60); draw(); }));
-      $q(pg, '#gqX').addEventListener('click', () => { mx = {}; tick(260); draw(); }); draw();
+      pg.querySelectorAll('.gq-el [data-s]').forEach(x => x.addEventListener('click', () => { const s = x.dataset.s; if((mx[s] || 0) >= 9) return; mx[s] = (mx[s] || 0) + 1; tick(380 + SY.indexOf(s) * 60); draw(s); }));
+      $q(pg, '#gqX').addEventListener('click', () => { const V = $q(pg, '#gqV'), A = [...V.querySelectorAll('.at')]; tick(260); if(!A.length) return; mx = {}; SY.forEach(s => { $q(pg, `.gq-el [data-s="${s}"] em`).textContent = ''; });
+        V.querySelectorAll('line').forEach(l => l.remove()); A.forEach((c, i) => an(c, [{ transform: 'none', opacity: 1 }, { transform: `translate(${(+c.getAttribute('cx') - 60) * 1.6}px,${(+c.getAttribute('cy') - 60) * 1.6 + 26}px) scale(.4)`, opacity: 0 }], 200, { fill: 'both', easing: 'ease-in' }));
+        clearTimeout(clr); clr = setTimeout(() => { if(document.body.contains(V)) draw(); }, still ? 0 : 200); }); draw();
     }
 
-    const show = i => { at = i; b.querySelectorAll('.gq-tab button').forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-selected', j === i); }); pg.className = 'gq-pg p' + (i + 1); [cellPage, placePage, mixPage][i]();
-      go.textContent = i < 2 ? P('다음', 'Next') : P('진짜로 섞으러 가기', 'Go mix for real'); const bx = b.closest('.rp-box'); if(bx) bx.scrollTop = 0; };
+    const show = i => { const dir = i - at; at = i; $q(b, '.gq-tab .ln').style.transform = `translateX(${i * 100}%)`; b.querySelectorAll('.gq-tab button').forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-selected', j === i); }); pg.className = 'gq-pg p' + (i + 1); [cellPage, placePage, mixPage][i]();
+      if(dir) [...pg.children].forEach((x, k) => an(x, [{ transform: `translateX(${dir > 0 ? 34 : -34}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 320, { delay: k * 40 }));
+      const wd = go.textContent; go.textContent = i < 2 ? P('다음', 'Next') : P('진짜로 섞으러 가기', 'Go mix for real'); const bx = b.closest('.rp-box'); if(wd && wd !== go.textContent) an(go, [{ transform: 'scale(.96)' }, { transform: 'none' }], 320, { easing: SPR }); if(!wd) an(bx, [{ transform: 'translateY(22px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], 340); if(bx) bx.scrollTop = 0; };
     b.querySelectorAll('.gq-tab button').forEach(x => x.addEventListener('click', () => { tick(480); show(+x.dataset.i); }));
     go.addEventListener('click', () => { if(at < 2){ tick(480); show(at + 1); } else rxPanelClose(); });
     show(0);
@@ -77185,6 +77229,7 @@ rxKyawthuite = function(){
 html[lang="en"] #atomBox .atom-tools > #atomNuc::after{content:"⚛"!important}
 @media (min-width:701px){ html[lang="en"]:not(.lsm) #card #mStage .rx-hint{margin-top:44px} }
 </style>
+
 
 
 
