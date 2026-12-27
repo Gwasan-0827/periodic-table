@@ -54,6 +54,10 @@ jobs:
         run: |
           echo "${{ secrets.PT_KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/upload.jks
           export PT_KEYSTORE=$RUNNER_TEMP/upload.jks
+          # 출시판에서는 숨은 발열 측정 창을 잠근다 (테스트용 APK에는 그대로 있음)
+          F=app/src/main/assets/public/index.html
+          sed -i 's/const PT_HUD_ON = true;/const PT_HUD_ON = false;/' $F
+          test "$(grep -c 'const PT_HUD_ON = false;' $F)" = 1
           ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         if: env.HAS_KEY == 'true'

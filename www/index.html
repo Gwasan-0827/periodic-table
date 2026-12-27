@@ -6600,7 +6600,8 @@ const CHANGELOG = [
     "베일을 반으로 자르면 가운데 보이던 세로 이음새를 없앴어요 (제보: 과산)",
     "프로버블 // 오비탈에서 저장한 사진도 화면처럼 오비탈 이름에 아래첨자가 제대로 붙어요",
     "학습 › 오늘의 원소 생일 달력 옆에 비어 있던 아이콘을 채웠어요",
-    "프로버블 // 오비탈의 볼륨과 베일에서 안쪽 겹이 잘 보여요. 7s나 6f처럼 겹이 많은 오비탈은 속에 숨은 작은 고리까지 보여요 (제보: 과산)"],
+    "프로버블 // 오비탈의 볼륨과 베일에서 안쪽 겹이 잘 보여요. 7s나 6f처럼 겹이 많은 오비탈은 속에 숨은 작은 고리까지 보여요 (제보: 과산)",
+    "폰에서 「원소 정보」를 볼 때 안 보이는 원자 모형을 계속 그리던 걸 고쳤어요. 발열이 줄어요 (제보: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6917,7 +6918,8 @@ const CHANGELOG = [
     "Cutting a Veil orbital in half no longer shows a vertical seam (reported by Gwasan)",
     "Photos saved from Probable // Orbital now show the subscript in the orbital name, just like on screen",
     "The element birthday calendar under Learn › Today has its missing icon back",
-    "Inner shells now show clearly in the Volume and Veil views of Probable // Orbital, down to the small rings hidden inside orbitals like 7s and 6f (reported by Gwasan)"],
+    "Inner shells now show clearly in the Volume and Veil views of Probable // Orbital, down to the small rings hidden inside orbitals like 7s and 6f (reported by Gwasan)",
+    "Fixed the hidden atom model still being drawn while you read Element info on phones, so phones stay cooler (reported by Gwasan)"],
     },
   },
   {
@@ -19752,6 +19754,7 @@ rxCloudDrag(cv, RX_CV, () => ATOM_MODE === 'cloud', false);
   const _draw = draw;
   draw = function(now){
     if(window.RX_LOWPOW && document.body.classList.contains('ovl')){ requestAnimationFrame(draw); return; }
+    if(!cv.offsetWidth){ requestAnimationFrame(draw); return; }   // 원자 모형이 안 보이는 탭(폰 「원소 정보」)에서는 안 그림 (과산 발열 측정 창 제보)
     if(ATOM_MODE === 'cloud'){
       requestAnimationFrame(draw);
       rxDrawCloud(now);
@@ -75507,8 +75510,9 @@ body.orb-pause *{animation-play-state:paused!important}
   // 여는 법: 레벨 버튼(#lvBtn)을 3초 꾹 누르기 (제목 7번은 원래 이스터에그 자리라 피함). 뗀 뒤 레벨 창은 안 열리게 막음
   let hold = 0, sx = 0, sy = 0, eat = 0;
   const cancel = () => clearTimeout(hold);
+  const PT_HUD_ON = true;   // 플레이 스토어용(AAB) 빌드에서는 android.yml이 false로 바꿈
   document.addEventListener('pointerdown', e => {
-    if(!e.target.closest || !e.target.closest('#lvBtn')) return;
+    if(!PT_HUD_ON || !e.target.closest || !e.target.closest('#lvBtn')) return;
     sx = e.clientX; sy = e.clientY; cancel();
     hold = setTimeout(() => { eat = performance.now() + 1500; try{ navigator.vibrate && navigator.vibrate(30); }catch(_){} on ? close() : open(); }, 3000);
   }, true);
@@ -76287,6 +76291,7 @@ rxKyawthuite = function(){
   addEventListener('message', e => { const d = e.data; if(d && typeof d === 'object' && typeof d.ptEl === 'string' && /^[A-Z][a-z]?$/.test(d.ptEl)) openSym(d.ptEl); });
 })();
 </script>
+
 
 
 
