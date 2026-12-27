@@ -1713,5 +1713,17 @@ body.rx-intro-on{overflow:hidden}
 })();
 </script>
 <!-- /PTINTRO2 -->
+<style>/* CUTOUT (b1490, 앱만) */ html.ptcut body{padding-left:var(--cl)!important;padding-right:var(--cr)!important;box-sizing:border-box} html.ptcut aside{margin-right:calc(-1*var(--cr));padding-right:calc(16px + var(--cr))} @media (max-width:820px){html.ptcut aside{margin-left:calc(-1*var(--cl));padding-left:calc(16px + var(--cl))}}</style>
+<script>
+(function(){ // CUTOUT: l, r = 구멍 깊이(px). 다른 페이지에서 가로로 들어오면 기억해 둔 값 + 화면 방향으로 짐작
+  const H = document.documentElement, SKIP = /^(bgSpace|y2kbg|bgfx|rxSaver|tray)$/; let on = false;
+  const tag = el => { if(el.nodeType !== 1 || SKIP.test(el.id) || /^(CANVAS|SCRIPT|STYLE)$/.test(el.tagName)) return; const s = getComputedStyle(el); if(s.position === 'fixed' && s.left === '0px' && s.right === '0px' && s.pointerEvents !== 'none') el.classList.add('ptcut-f'); };
+  const set = (l, r) => { l = Math.min(80, l || 0); r = Math.min(80, r || 0); on = l + r > 0; H.style.setProperty('--cl', l + 'px'); H.style.setProperty('--cr', r + 'px'); H.classList.toggle('ptcut', on); if(on) [...document.body.children].forEach(tag); try{ dispatchEvent(new Event('resize')); }catch(e){} };
+  const read = () => { const c = window.__ptCut; if(!c) return; const d = Math.max(c[0], c[1]); try{ if(d) localStorage.setItem('pt_cut', d); }catch(e){} set(c[0], c[1]); };
+  addEventListener('ptcut', read);
+  try{ const d = +localStorage.getItem('pt_cut') || 0, a = screen.orientation ? screen.orientation.angle : 0; if(window.__ptCut) read(); else if(d && innerWidth > innerHeight) set(a === 270 ? 0 : d, a === 270 ? d : 0); }catch(e){}
+  new MutationObserver(m => { if(on) m.forEach(x => x.addedNodes.forEach(n => { if(n.parentNode === document.body) try{ tag(n); }catch(e){} })); }).observe(document.body, { childList: true });
+})();
+</script>
 </body>
 </html>
