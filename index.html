@@ -6823,7 +6823,8 @@ const CHANGELOG = [
     "프로버블 // 오비탈: 볼륨과 베일이 지금 보는 오비탈만 계산해서 더 가벼워졌어요",
     "조합 바가 작은 태블릿이나 노트북 화면에서 표 아랫줄을 가리던 걸 고쳤어요",
     "영어 화면에서 한글이 남아 있던 단추와 가려지던 안내글을 고쳤어요",
-    "「주기율표 읽는 법」을 새로 만들었어요. 칸을 누르고, 표를 훑고, 직접 섞어 보는 세 장이에요 (설정 › 튜토리얼, 아이디어: 과산)"],
+    "「주기율표 읽는 법」을 새로 만들었어요. 칸을 누르고, 표를 훑고, 직접 섞어 보는 세 장이에요 (설정 › 튜토리얼, 아이디어: 과산)",
+    "「주기율표 읽는 법」의 원자핵이 입체로 바뀌고, 보어 모형 안내가 붙었어요 (제보: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7355,7 +7356,8 @@ const CHANGELOG = [
     "Probable // Orbital: Volume and Veil now only compute the orbital you are viewing, so they are lighter",
     "The mix bar no longer covers the bottom row of the table on small tablets and laptops",
     "Fixed a button that still showed Korean in English, and a hint hidden behind the tabs",
-    "Rebuilt 「How to read the table」 as three hands-on pages: tap a cell, slide across the table, mix for yourself (Settings › Tutorial, idea: Gwasan)"],
+    "Rebuilt 「How to read the table」 as three hands-on pages: tap a cell, slide across the table, mix for yourself (Settings › Tutorial, idea: Gwasan)",
+    "In 「How to read the table」, the nucleus is now a real 3D cluster and the Bohr model is labelled as one (reported by Gwasan)"],
     },
   },
   {
@@ -44959,6 +44961,8 @@ void main(){
   .gq-go{width:100%;padding:13px;border-radius:12px;border:0;font-size:14.5px!important;font-weight:900;color:#fff!important;background:#6f7cf2}
   .gq button:focus-visible{outline:2.5px solid #ffd166;outline-offset:2px}
   .gq-two.b .gq-vis{max-width:150px}
+  .gq-bo small{display:block;margin-top:7px;text-align:center;font-size:11.5px;line-height:1.45;color:#a4abd8;word-break:keep-all}
+  @media (min-width:561px) and (max-height:820px){.gq-two.b .gq-vis{max-width:122px}}
   @media (max-height:660px){.rp-box:has(.gq){padding:13px 18px 14px;max-height:calc(100dvh - 20px)}.rp-box:has(.gq) .rp-head{margin-bottom:8px}#rxPanel:has(.gq){padding:10px 20px}}
   @media (max-height:520px) and (min-width:560px){
     .rp-box:has(.gq){padding:10px 16px 12px}.rp-box:has(.gq) .rp-sub{display:none}.rp-box:has(.gq) .rp-head{margin-bottom:0;align-items:center}
@@ -45279,13 +45283,15 @@ void main(){
     const bat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 > 0; }, eun = w => w + (bat(w) ? '은' : '는'), ieyo = w => w + (bat(w) ? '이에요' : '예요');
     const cat = c => EN ? ({alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',post:'Post-transition metal',nonmetal:'Nonmetal',halogen:'Halogen',noble:'Noble gas',metalloid:'Metalloid',lanthanide:'Lanthanide',actinide:'Actinide'})[c] || 'Unknown' : (CAT[c] ? CAT[c].ko : '');
     const tick = (f, d) => { try{ rxTone(f, d || .06, 'triangle', .05); }catch(e){} };
-    // 공 n개를 해바라기 씨처럼 빽빽하게
-    const pack = (n, pick) => {
-      let p = []; for(let i = 0; i < n; i++){ const r = Math.sqrt(i + .5) * 1.12, a = i * 2.39996; p.push([r * Math.cos(a), r * Math.sin(a)]); }
-      if(n < 60) for(let t = 0; t < 220; t++){ for(const q of p){ q[0] *= .985; q[1] *= .985; } for(let i = 0; i < n; i++) for(let k = 0; k < i; k++){ const x = p[i][0] - p[k][0], y = p[i][1] - p[k][1], d = Math.hypot(x, y) || .01; if(d < 1.9){ const m = (1.9 - d) / 2 / d; p[i][0] += x * m; p[i][1] += y * m; p[k][0] -= x * m; p[k][1] -= y * m; } } }
-      const mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n, R = Math.max(...p.map(q => Math.hypot(q[0] - mx, q[1] - my))) + 1, z = Math.min(54 / R, 19);
-      return p.map((q, i) => `<circle cx="${(60 + (q[0] - mx) * z).toFixed(1)}" cy="${(60 + (q[1] - my) * z).toFixed(1)}" r="${z.toFixed(1)}" fill="url(#${pick(i)})"/>`).join(''); };
-    const DEF = '<defs>' + [['gqP', '#ffc2c2', '#e0484f'], ['gqN', '#eef0fa', '#8b92ad']].map(([i, a, b]) => `<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('') + '</defs>';
+    // 공 n개를 입체로 뭉친 핵 (평평한 해바라기 배열은 금에서 만다라처럼 보였음, 과산 제보). 뒤쪽 공부터 그림. mk[i]=1 이면 양성자
+    const PK = {}, pack = (n, np) => { const key = n + '/' + np; if(PK[key]) return PK[key];
+      let q = n * 7919 + 13; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, R0 = Math.cbrt(n) * 1.05, p = [];
+      for(let i = 0; i < n; i++){ const u = rnd() * 2 - 1, a = rnd() * 6.2832, r = R0 * Math.cbrt(rnd()), w = Math.sqrt(1 - u * u); p.push([r * w * Math.cos(a), r * w * Math.sin(a), r * u, i < np]); }
+      for(let t = 0, T = n > 100 ? 70 : 160; t < T; t++){ for(const c of p) for(let k = 0; k < 3; k++) c[k] *= .975; for(let i = 0; i < n; i++) for(let k = 0; k < i; k++){ const A = p[i], B = p[k], x = A[0] - B[0], y = A[1] - B[1], z = A[2] - B[2], d2 = x * x + y * y + z * z; if(d2 < 3.24){ const d = Math.sqrt(d2) || .01, m = (1.8 - d) / 2 / d; A[0] += x * m; A[1] += y * m; A[2] += z * m; B[0] -= x * m; B[1] -= y * m; B[2] -= z * m; } } }
+      if(n > 1 && n < 10){ let best = -1, bp; for(let t = 0; t < 400; t++){ const a = rnd() * 6.2832, b = rnd() * 6.2832, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), z = p.map(v => { const x = v[0] * ca - v[1] * sa, y = v[0] * sa + v[1] * ca; return [x, y * cb - v[2] * sb, y * sb + v[2] * cb, v[3]]; }); let m = 9; for(let i = 0; i < n; i++) for(let k = 0; k < i; k++) m = Math.min(m, Math.hypot(z[i][0] - z[k][0], z[i][1] - z[k][1])); if(m > best){ best = m; bp = z; } } p.splice(0, n, ...bp); }   // 적을 땐 하나도 안 가려지는 각도로
+      const c = [0, 1, 2].map(k => p.reduce((a, b) => a + b[k], 0) / n), R = Math.max(...p.map(b => Math.hypot(b[0] - c[0], b[1] - c[1]))) + 1, z = Math.min(52 / R, 20), zs = p.map(b => b[2]), lo = Math.min(...zs), hi = Math.max(...zs);
+      return PK[key] = p.sort((a, b) => a[2] - b[2]).map(b => { const x = (60 + (b[0] - c[0]) * z).toFixed(1), y = (60 + (b[1] - c[1]) * z).toFixed(1), dk = hi - lo < .1 ? 0 : (hi - b[2]) / (hi - lo) * .6; return `<circle cx="${x}" cy="${y}" r="${z.toFixed(1)}" fill="url(#${b[3] ? 'gqP' : 'gqN'})"/>` + (dk > .04 ? `<circle cx="${x}" cy="${y}" r="${(z + .2).toFixed(1)}" fill="#0b0c1e" opacity="${dk.toFixed(2)}"/>` : ''); }).join(''); };
+    const DEF = '<defs>' + [['gqP', '#ffb3b3', '#cf343d'], ['gqN', '#e9ecf8', '#737b9a']].map(([i, a, b]) => `<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('') + '</defs>';
     const pages = [P('칸', 'Cell'), P('자리', 'Place'), P('섞기', 'Mix')];
     const b = rxPanel(P('주기율표 읽는 법', 'How to read the table'), P('눌러 보면서 세 장이면 끝나요', 'Three short pages, all hands-on'),
       `<div class="gq"><div class="gq-tab" role="tablist">${pages.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t}</button>`).join('')}</div><div class="gq-pg" id="gqPg"></div><button type="button" class="gq-go" id="gqGo"></button></div>`);
@@ -45302,7 +45308,7 @@ void main(){
         const e = rxSym(s1), A = Math.round(e.m), c = $q(pg, '#gqC'), v = $q(pg, '#gqV'), t = $q(pg, '#gqS');
         pg.querySelectorAll('.gq-pick button').forEach(x => x.classList.toggle('on', x.dataset.s === s1)); c.style.setProperty('--c', col(e.c));
         c.innerHTML = [['a', e.n, P('원자 번호', 'Atomic number')], ['s', e.s, P('원소 기호', 'Symbol')], ['k', nm(e), P('이름', 'Name')], ['m', e.m, P('원자량', 'Atomic mass')]].map(([k, x, l]) => `<button type="button" class="${k}${k === k1 ? ' on' : ''}" data-k="${k}" aria-label="${l} ${x}">${x}</button>`).join('');
-        v.innerHTML = k1 === 'a' ? DEF + pack(e.n, () => 'gqP') : k1 === 'm' ? DEF + pack(A, i => Math.floor((i + 1) * e.n / A) > Math.floor(i * e.n / A) ? 'gqP' : 'gqN') : k1 === 's' ? `<text x="60" y="64" class="big">${e.s}</text>` : `<text x="60" y="56" class="nm">${e.ko}</text><text x="60" y="80" class="nm d">${e.en}</text>`;
+        v.innerHTML = k1 === 'a' ? DEF + pack(e.n, e.n) : k1 === 'm' ? DEF + pack(A, e.n) : k1 === 's' ? `<text x="60" y="64" class="big">${e.s}</text>` : `<text x="60" y="56" class="nm">${e.ko}</text><text x="60" y="80" class="nm d">${e.en}</text>`;
         t.innerHTML = k1 === 'a' ? P(`<b>원자 번호 ${e.n}</b>${eun(nm(e))} 양성자가 ${e.n}개예요. 이 개수가 바뀌면 다른 원소가 돼요.`, `<b>Atomic number ${e.n}</b>${nm(e)} has ${e.n} proton${e.n > 1 ? 's' : ''}. Change that number and it becomes another element.`)
           : k1 === 's' ? P(`<b>원소 기호 ${e.s}</b>${ORI[s1][0]}. 전 세계가 똑같이 써요.`, `<b>Symbol ${e.s}</b>${ORI[s1][1]}. It is the same all over the world.`)
           : k1 === 'k' ? P(`<b>이름 ${nm(e)}</b>기호는 어디서나 같지만 이름은 나라마다 달라요.`, `<b>Name ${nm(e)}</b>Symbols are the same everywhere, but names change with the language.`)
@@ -45319,7 +45325,7 @@ void main(){
       EL.forEach(e => { if(isF(e.n)) put(e.n, e.n < 72 ? 9 : 10, (e.n < 72 ? e.n - 57 : e.n - 89) + 3); else if(e.n <= 118 && e.g) put(e.n, e.p, e.g); });
       g += [[6, 57], [7, 89]].map(([p, n]) => `<i class="fs" data-n="${n}" style="--c:${col(byNum[n].c)};grid-area:${p}/3"></i>`).join('');
       pg.innerHTML = `<p class="gq-tip">${P('표를 누르거나 손가락으로 훑어 보세요', 'Tap the table, or slide across it')}</p><div class="gq-map" id="gqM">${g}</div>
-        <div class="gq-two b"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gq-say" id="gqS"></div></div>`;
+        <div class="gq-two b"><div class="gq-bo"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><small>${P('이해를 돕기 위한<br>보어 모형이에요', 'A Bohr model, simplified to help you see it')}</small></div><div class="gq-say" id="gqS"></div></div>`;
       const M = $q(pg, '#gqM'), cells = [...M.children];
       const draw = () => {
         const e = byNum[n2], f = isF(n2), L = e.sh.length, o = e.sh[L - 1], G = f ? 0 : e.g; M.style.setProperty('--h', col(e.c));
@@ -45327,7 +45333,7 @@ void main(){
         let s = `<circle cx="60" cy="60" r="7" fill="${col(e.c)}"/>`; for(let i = 0; i < L; i++){ const r = 13 + (i + 1) * (43 / Math.max(L, 3)), z = i === L - 1; s += `<circle cx="60" cy="60" r="${r.toFixed(1)}" class="${z ? 'ou' : 'in'}"/>`; for(let k = 0; k < e.sh[i]; k++){ const a = k / e.sh[i] * 6.2832 - 1.5708; s += `<circle cx="${(60 + r * Math.cos(a)).toFixed(1)}" cy="${(60 + r * Math.sin(a)).toFixed(1)}" r="${z ? 3 : e.sh[i] > 18 ? 1.1 : 1.7}" class="${z ? 'eo' : 'ei'}"/>`; } }
         $q(pg, '#gqV').innerHTML = s;
         const row = P(`가로줄은 <u>주기</u>예요. ${e.p}주기라서 전자 껍질이 ${n2 === 46 ? '원래 5개인데 팔라듐만 예외로 4개예요' : `${L}개예요`}.`, `Rows are <u>periods</u>. Period ${e.p} means ${n2 === 46 ? '5 electron shells, but palladium is the one exception with 4' : `${L} electron shell${L > 1 ? 's' : ''}`}.`);
-        const cl = f ? P(`원래 ${e.p}주기 안에 있는데, 표가 너무 길어져서 아래로 빼 뒀어요.`, `It belongs inside period ${e.p}, but sits below so the table is not too wide.`)
+        const cl = f ? P(`원래 ${e.p}주기 안에 있는데, 표가 너무 길어져서 아래로 빼 뒀어요.`, `It belongs inside period ${e.p}, but sits below to save width.`)
           : n2 === 1 ? P('세로줄은 <u>족</u>이에요. 바깥 전자가 1개라 1족이지만, 아래 친구들과 달리 금속이 아니에요.', 'Columns are <u>groups</u>. One outer electron puts it in group 1, but unlike the ones below it is not a metal.')
           : G === 18 ? P('세로줄은 <u>족</u>이에요. 18족은 바깥이 꽉 차서 다른 원소와 잘 안 붙어요.', 'Columns are <u>groups</u>. Group 18 has a full outer shell, so it rarely bonds.')
           : G > 2 && G < 13 ? P(`세로줄은 <u>족</u>이에요. 3~12족은 바깥 전자가 보통 1~2개인 금속이에요.`, `Columns are <u>groups</u>. Groups 3 to 12 are metals, usually with 1 or 2 outer electrons.`)
@@ -77179,6 +77185,7 @@ rxKyawthuite = function(){
 html[lang="en"] #atomBox .atom-tools > #atomNuc::after{content:"⚛"!important}
 @media (min-width:701px){ html[lang="en"]:not(.lsm) #card #mStage .rx-hint{margin-top:44px} }
 </style>
+
 
 
 </body>
