@@ -33,9 +33,9 @@ function end(g,s){g.bindVertexArray(null);g.useProgram(s.p);if(!s.c)g.disable(g.
    각도 버튼을 누르면 그 자세를 「수평」으로 다시 잡음(카메라만 옮긴 셈). 재생은 접시를 빙빙 흔들기 */
 const VS=`#version 300 es
 layout(location=0) in vec2 q0;uniform vec2 asp;uniform float zoom,up;out vec2 q;
-void main(){q=q0*1.1;gl_Position=vec4(q*zoom*asp+vec2(0.,up),0.,1.);}`;
+void main(){q=q0*1.24;gl_Position=vec4(q*zoom*asp+vec2(0.,up),0.,1.);}`;
 const FS=`#version 300 es
-precision highp float;precision highp int;uniform mat3 model;in vec2 q;uniform mat3 stage;uniform vec2 slope;uniform float azimuth;uniform float pixel;uniform int count,mode;uniform bool pool;const int MAX=18;uniform vec4 solids[MAX],shapes[MAX],tails[MAX],tips[MAX];out vec4 color;const float W=.962;const float H=.223;const float E=.000085;mat3 room;float sat(float u){return clamp(u,0.,1.);}
+precision highp float;precision highp int;uniform mat3 model;in vec2 q;uniform mat3 stage;uniform vec2 slope;uniform float azimuth;uniform float pixel;uniform vec3 upv;uniform float tm;uniform int count,mode;uniform bool pool;const int MAX=18;uniform vec4 solids[MAX],shapes[MAX],tails[MAX],tips[MAX];out vec4 color;const float W=.962;const float H=.223;const float E=.000085;mat3 room;float sat(float u){return clamp(u,0.,1.);}
 float sq(float x){return x*x;}
 float g(float x){return exp(-x*x);}
 float low(float a,float b,float k){return min(a,b)-.25*k*sq(max(0.,1.-abs(a-b)/k));}
@@ -100,12 +100,12 @@ return 20.;}
 vec3 rimColor(vec3 c,vec3 p,vec3 d,float z,float R){
 vec3 r=vec3(normalize(p.xy),0.);vec3 n=normalize(p-r*R-vec3(0,0,z));float a=sat(abs(dot(n,d)));float e=env(p,reflect(d,n),.012);float k=.058+.925*pow(1.-a,4.);vec3 rd=refract(d,n,1./1.485);float refl=env(p,reflect(rd,normalize(n-.65*r)),.032);float thin=g((a-.57)*27.)*.44+g((a-.82)*44.)*.231;vec3 glass=vec3(.78,.914,.998)*(.015+thin+.08*refl)+vec3(k*e+.106*e);return mix(c,glass,.69+.30*(1.-a))+.024;}
 float gline(vec2 u){vec2 w=fwidth(u);if(w.x>1.)w.x=.03;vec2 e=abs(fract(u-.5)-.5)/max(w,vec2(1e-4));return 1.-smoothstep(.6,1.6,min(e.x,e.y));}
-void main(){
-vec2 xy=q;mat3 inv=transpose(model);mat3 az=mat3(cos(azimuth),sin(azimuth),0.,-sin(azimuth),cos(azimuth),0.,0.,0.,1.);room=az*stage;vec3 d=inv*vec3(0.,0.,-1.);if(abs(d.z)<2e-4)d.z=d.z<0.?-2e-4:2e-4;vec3 o=inv*vec3(xy,0.)+vec3(0.,0.,.093);bool top=d.z<0.;vec2 outHit=cyl(o,d,1.),inHit=cyl(o,d,W);if(outHit.x>outHit.y)discard;float t0=-o.z/d.z,upper=(H-o.z)/d.z,lower=(-.043-o.z)/d.z;float ta=min(upper,lower),tb=max(upper,lower);if(outHit.x>tb||outHit.y<ta)discard;vec3 pt=o+t0*d;float rr=length(pt.xy);bool floorV=rr<1.;float cov=clamp((min(outHit.y,tb)-max(outHit.x,ta))/(9.*pixel),0.,1.);if(mode==2){
+vec4 dish(){
+vec2 xy=q;mat3 inv=transpose(model);mat3 az=mat3(cos(azimuth),sin(azimuth),0.,-sin(azimuth),cos(azimuth),0.,0.,0.,1.);room=az*stage;vec3 d=inv*vec3(0.,0.,-1.);if(abs(d.z)<2e-4)d.z=d.z<0.?-2e-4:2e-4;vec3 o=inv*vec3(xy,0.)+vec3(0.,0.,.093);bool top=d.z<0.;vec2 outHit=cyl(o,d,1.),inHit=cyl(o,d,W);if(outHit.x>outHit.y)return vec4(0.);float t0=-o.z/d.z,upper=(H-o.z)/d.z,lower=(-.043-o.z)/d.z;float ta=min(upper,lower),tb=max(upper,lower);if(outHit.x>tb||outHit.y<ta)return vec4(0.);vec3 pt=o+t0*d;float rr=length(pt.xy);bool floorV=rr<1.;float cov=clamp((min(outHit.y,tb)-max(outHit.x,ta))/(9.*pixel),0.,1.);if(mode==2){
 vec3 wf=vec3(.62,.84,.95),c=vec3(.03,.05,.065);float al=.55;vec2 hg=trace(o,d,top?-9.:t0,top?t0:9.);if(floorV){float a2=atan(pt.y,pt.x)/.2618;c=mix(c,wf,.55*gline(vec2(a2,rr*8.)));}
 if(hg.y>=0.){int id=int(hg.y);vec3 p=o+hg.x*d;vec2 u=pool?p.xy:p.xy-solids[id].xy;vec3 n=surface(p,id);float R=pool?W:solids[id].z;c=mix(vec3(.10,.115,.135),wf,gline(vec2(atan(u.y,u.x)/.5236,pool?length(u)*12.:acos(clamp(n.z,-1.,1.))/.3927)));al=.97;}
 for(int k=0;k<2;k++){float tt=k==0?outHit.y:outHit.x;vec3 p=o+tt*d;if(p.z<H&&p.z>-.043&&(k==1||hg.y<0.)){float l=gline(vec2(atan(p.y,p.x)/.1309,(p.z+.043)*15.04));c=mix(c,wf,l*(k==1?.95:.4));al=max(al,l*.95);}}
-color=vec4(c,al*cov);return;}
+return vec4(c,al*cov);}
 vec3 base=vec3(.009,.013,.022),scene=base;float alpha=.52;float z0=o.z+d.z*outHit.x,zi=o.z+d.z*inHit.x,back=o.z+d.z*outHit.y,bi=o.z+d.z*inHit.y;vec2 hg;bool metal;float depth,caus=0.;if(top){
 if(floorV){scene=baseColor(pt,d);alpha=.93;}
 else if(outHit.y>=lower){scene=base*.63+.016;alpha=.74;}
@@ -124,7 +124,19 @@ if(zi>=0.&&zi<=H&&inHit.x<depth)scene=wallColor(scene,o+inHit.x*d,d,zi,.73);if(z
 float foot=rimHit(o,d,-.024,.978,.020);if(foot<depth+.006||(!floorV&&foot<10.)){scene=mix(scene,rimColor(scene,o+foot*d,d,-.024,.978),.81);alpha=max(alpha,.94);}
 if(!metal&&floorV){caus=.35*g((rr-.955)*400.)+.19*g((rr-.943)*362.)+.15*g((rr-.971)*240.);scene+=vec3(.71,.87,.99)*caus;}
 if(mode==1){float l=dot(scene,vec3(.3,.5,.2));scene=l*vec3(.13,.06,.40)+vec3(.006,.002,.016);}
-color=vec4(film(scene*.79),alpha*cov);}`;
+return vec4(film(scene*.79),alpha*cov);}
+/* 자외선(254nm)에서만 보이는 수은 증기: 뒤쪽 형광판 앞에 그림자처럼 피어오름 */
+float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+float vapor(vec2 x){
+vec2 A=upv.xy*1.45;float L=dot(A,A)+.0004;vec2 dir=length(upv.xy)>.05?normalize(upv.xy):vec2(0.,1.);vec2 y=x*vec2(2.6,2.6)-dir*tm*.42;vec2 w=vec2(n2(y+3.1),n2(y.yx+7.7-tm*.05))-.5;float f=n2(y*1.3+w*2.4)*.62+n2(y*3.1+w*3.2-dir*tm*.35)*.38;float a=0.;for(int i=0;i<MAX;i++){
+if(i>=count)break;float R=pool?.90:solids[i].z,hh=pool?.12:solids[i].w;vec2 c=(model*vec3(solids[i].xy,hh-.093)).xy,v=x-c;float s=clamp(dot(v,A)/L,0.,1.);vec2 e=v-A*s+w*(.06+.34*s);float wd=R*(.62+.10*s)+.035+.10*s;a+=R*R/(wd*(R+.10))*exp(-dot(e,e)/(wd*wd))*(1.-s)*(1.-.55*s)*smoothstep(-R*abs(upv.z)-.05,-R*abs(upv.z)*.35,dot(v,dir));}
+return a*smoothstep(.22,.80,f)*2.3;}
+void main(){
+vec4 c=dish();if(mode==1){
+/* 뒤쪽 형광판: 가장자리가 번져서 사라짐 */
+vec2 b=(q-vec2(0.,.25))/vec2(1.22,.99);float rb=pow(pow(abs(b.x),3.)+pow(abs(b.y),3.),1./3.);float pl=smoothstep(1.,.45,rb)*.92;vec3 P=vec3(.24,.70,.47)*(.80+.20*exp(-dot(b,b)*2.))*(.985+.03*h2(floor(q*420.)));float v=vapor(q);P*=exp(-v*vec3(1.55,1.35,1.45));c.rgb*=exp(-v*.5);float al=1.-(1.-pl)*(1.-c.a);c=vec4((P*pl*(1.-c.a)+c.rgb*c.a)/max(al,1e-3),al);}
+if(c.a<=0.)discard;color=c;}`;
 const PI=Math.PI,rad=PI/180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),len=Math.hypot,Y=a=>[cs(a),0,-sn(a),0,1,0,sn(a),0,cs(a)];
 const WALL=.962,MAX=18;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -263,8 +275,8 @@ function addBall(){
 
 drops=start.map(a=>ball(...a));
 const POOL=[ball(0,0,1.32)],DOT=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],NRM=v=>{const n=len(...v)||1;return v.map(x=>x/n)},CR=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-let UP=null,pt=0,req=0,lastN=-1,pid=-1,sw=0,keep=drops,HP=null;
-const wake=()=>{if(!req){req=1;requestAnimationFrame(()=>{req=0;try{const G=LP_GET();if(G.GEMS[G.gi].st==='mercury')G.update(true)}catch(e){}})}};
+let FI=.016,SLW=0,TM=0,UP=null,pt=0,req=0,lastN=-1,pid=-1,sw=0,keep=drops,HP=null;
+let CALM=false;const wake=()=>{if(!req){req=1;requestAnimationFrame(()=>{req=0;try{const G=LP_GET();if(G.GEMS[G.gi].st==='mercury')G.update(!CALM||!!SLW)}catch(e){}})}};
 window.LP_HGC={add:()=>{const o=addBall();wake();return o},split:()=>{UP=null;tilt=[0,0];scatter();wake()},vol:()=>sumVolume(),n:()=>drops.length,max:MAX};
 const POSE=q=>mul(Z(q[2]),mul(X(q[1]),Y(q[0])));
 window.LP_HGP=[[0,43,0,37],[0,90,0,37],[-90,14,0,37],[180,24,0,37],[0,14,0,37]];
@@ -282,10 +294,10 @@ window.LP_HG=function(g){
   const dn=[0,3,6].map(k=>-(M[k]*UP[0]+M[k+1]*UP[1]+M[k+2]*UP[2])),h=len(dn[0],dn[1]),lim=Math.tan((pool?3:15)*rad),m=dn[2]<-.02?Math.min(lim,h/-dn[2]):lim;
   wish=h>1e-4?[dn[0]/h*m,dn[1]/h*m]:[0,0];
   if(pool!==(mode===2)){mode=pool?2:0;if(pool){keep=drops;drops=POOL}else drops=keep}
-  if(!o.lz){let live=false;const n=Math.max(1,Math.ceil(dt*135));for(let k=0;k<n;k++)live=integrate(dt/n)||live;if(live)wake();if(drops.length!==lastN){lastN=drops.length;window.LP_HGU&&LP_HGU()}}
+  if(!o.lz){let live=false;const n=Math.max(1,Math.ceil(dt*135));for(let k=0;k<n;k++)live=integrate(dt/n)||live;CALM=!live&&!auto;if(o.uv&&!o.wire){TM+=dt;/* 증기는 계속 그림. 느린 기기면 가벼운 화질로 */FI+=(dt-FI)*.06;if(FI>.032)SLW=1;wake()}else FI=.016;if(live)wake();if(drops.length!==lastN){lastN=drops.length;window.LP_HGU&&LP_HGU()}}
   const pk=pack(),B=[...E1,...E2,...UP],T=[];for(let c=0;c<3;c++)for(let r=0;r<3;r++)T.push(B[3*r]*M[3*c]+B[3*r+1]*M[3*c+1]+B[3*r+2]*M[3*c+2]);
   const s=begin(g,P,v),bl=g.isEnabled(g.BLEND);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);
-  g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),o.zoom);g.uniform1f(u('up'),(o.asp[0]===1&&o.asp[1]===1&&!o.ph&&o.W<500?0:o.ph?.10:.13)*o.asp[1]);g.uniformMatrix3fv(u('model'),false,M);g.uniformMatrix3fv(u('stage'),false,T);g.uniform2fv(u('slope'),tilt);g.uniform1f(u('azimuth'),(o.angle+86)*rad);
+  g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),o.zoom);g.uniform1f(u('up'),(o.asp[0]===1&&o.asp[1]===1&&!o.ph&&o.W<500?0:o.ph?.10:.13)*o.asp[1]);g.uniformMatrix3fv(u('model'),false,M);g.uniformMatrix3fv(u('stage'),false,T);g.uniform2fv(u('slope'),tilt);g.uniform3fv(u('upv'),UP);g.uniform1f(u('tm'),TM);g.uniform1f(u('azimuth'),(o.angle+86)*rad);
   g.uniform1f(u('pixel'),2/(o.zoom*Math.max(o.W||800,200)*Math.min(o.asp[0],1)));g.uniform1i(u('mode'),o.wire?2:o.uv?1:0);g.uniform1i(u('pool'),+pool);g.uniform1i(u('count'),drops.length);for(const k in pk)g.uniform4fv(u(k+'[0]'),pk[k]);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);if(!bl)g.disable(g.BLEND);end(g,s)}}};
 })();
