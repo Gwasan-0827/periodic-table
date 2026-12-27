@@ -6822,7 +6822,8 @@ const CHANGELOG = [
     "프로버블 // 오비탈: 폰에서 볼륨과 베일이 더 부드럽게 돌아가고, 움직이는 전자의 볼륨이 안 켜지던 걸 고쳤어요 (제보: 과산)",
     "프로버블 // 오비탈: 볼륨과 베일이 지금 보는 오비탈만 계산해서 더 가벼워졌어요",
     "조합 바가 작은 태블릿이나 노트북 화면에서 표 아랫줄을 가리던 걸 고쳤어요",
-    "영어 화면에서 한글이 남아 있던 단추와 가려지던 안내글을 고쳤어요"],
+    "영어 화면에서 한글이 남아 있던 단추와 가려지던 안내글을 고쳤어요",
+    "「주기율표 읽는 법」을 새로 만들었어요. 칸을 누르고, 표를 훑고, 직접 섞어 보는 세 장이에요 (설정 › 튜토리얼, 아이디어: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7353,7 +7354,8 @@ const CHANGELOG = [
     "Probable // Orbital: Volume and Veil run smoother on phones, and Volume works again for moving electrons (reported by Gwasan)",
     "Probable // Orbital: Volume and Veil now only compute the orbital you are viewing, so they are lighter",
     "The mix bar no longer covers the bottom row of the table on small tablets and laptops",
-    "Fixed a button that still showed Korean in English, and a hint hidden behind the tabs"],
+    "Fixed a button that still showed Korean in English, and a hint hidden behind the tabs",
+    "Rebuilt 「How to read the table」 as three hands-on pages: tap a cell, slide across the table, mix for yourself (Settings › Tutorial, idea: Gwasan)"],
     },
   },
   {
@@ -44905,44 +44907,68 @@ void main(){
   #mixBtn.qs-hi{animation:qsHiB 1s ease-in-out infinite}
   @keyframes qsHiB{50%{box-shadow:0 0 0 4px rgba(255,209,102,.35),0 0 20px rgba(255,209,102,.6)}}
 
-  /* 주기율표 읽는 법 */
-  .gd{display:grid;gap:14px}
-  .gd-sec{padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(150,160,255,.16)}
-  .gd-sec h5{margin:0 0 8px;font-size:13.5px;font-weight:900;display:flex;align-items:center;gap:7px}
-  .gd-sec h5 span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#8f9bff;color:#fff}
-  .gd-sec p{margin:0;font-size:12.5px;line-height:1.6;color:#c4c9ee}
-  .gd-cellw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-  .gd-cell{position:relative;flex:none;width:118px;height:132px;border-radius:14px;cursor:pointer;
-    background:linear-gradient(160deg,color-mix(in srgb,var(--nonmetal) 22%,#171a38),#121430);border:1px solid color-mix(in srgb,var(--nonmetal) 55%,transparent);border-bottom:4px solid var(--nonmetal)}
-  .gd-cell > *{position:absolute;border-radius:6px;transition:background .25s,box-shadow .25s,color .25s;padding:0 4px}
-  .gd-cell .a{left:8px;top:7px;font-size:14px;font-weight:800}
-  .gd-cell .s{left:0;right:0;top:30px;text-align:center;font-size:44px;font-weight:900;line-height:1}
-  .gd-cell .k{left:0;right:0;top:82px;text-align:center;font-size:13px}
-  .gd-cell .m{left:0;right:0;top:104px;text-align:center;font-size:11px;opacity:.75}
-  .gd-cell > .lit{background:rgba(255,209,102,.22);box-shadow:0 0 0 2px #ffd166;color:#fff3c4;opacity:1}
-  .gd-lab{flex:1;min-width:150px;display:grid;gap:5px}
-  .gd-lab button{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:9px;font:inherit;font-size:12px;line-height:1.45;color:#c4c9ee;cursor:pointer;background:none;border:1px solid transparent}
-  .gd-lab button i{flex:none;font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;background:rgba(150,160,255,.2);color:#dfe2ff;margin-top:1px}
-  .gd-lab button b{color:#eef0ff}
-  .gd-lab button.on{background:rgba(255,209,102,.08);border-color:rgba(255,209,102,.35)}
-  .gd-lab button.on i{background:#ffd166;color:#241a00}
-  .gd-seg{display:flex;gap:5px;margin:0 0 9px}
-  .gd-seg button{flex:1;padding:7px 4px;border-radius:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(150,160,255,.3);background:rgba(255,255,255,.04);color:#c4c9ee}
-  .gd-seg button.on{background:#8f9bff;border-color:#8f9bff;color:#fff}
-  .gd-mini{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin:0 auto 9px;max-width:380px}
-  .gd-mini i{aspect-ratio:1;border-radius:2px;background:var(--c);opacity:.25;transition:opacity .3s,transform .3s,box-shadow .3s}
-  .gd-mini i.e{background:none}
-  .gd-mini i.e.gap{aspect-ratio:auto;height:4px}
-  .gd-mini i.fs{border-radius:2px;background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px)}
-  .gd-mini i.hl{opacity:1;transform:scale(1.15);box-shadow:0 0 6px var(--c)}
-  .gd-mini.col i:not(.e){opacity:.95}
-  .gd-legend{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11px;color:#c4c9ee;margin:0 0 6px}
-  .gd-legend span{display:flex;align-items:center;gap:4px}
-  .gd-legend span::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
-  .gd-ex{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 0}
-  .gd-ex .eq{font-size:15px;font-weight:900;color:#8f97c8}
-  .gd-ex .res{padding:8px 12px;border-radius:11px;font-weight:900;background:rgba(120,200,255,.12);border:1px solid rgba(120,200,255,.4);color:#bfe6ff}
-  .gd-go{width:100%;padding:12px;border-radius:12px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;border:0;color:#fff;background:linear-gradient(135deg,#8f9bff,#b18cff)}
+  /* 주기율표 읽는 법 (GUIDE2, b1487) */
+  .gq{max-width:560px;margin:0 auto;display:grid;gap:14px}
+  .gq button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .gq-tab{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(150,160,255,.2)}
+  .gq-tab button{padding:9px 4px 10px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:800;color:#9299c4}
+  .gq-tab button.on{color:#fff;border-color:#8f9bff}
+  .gq-pg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;min-height:372px}
+  .gq-tip{margin:0;font-size:13.5px;color:#c4c9ee}
+  .gq-tip b{color:#ffd166}
+  .gq-pick{display:flex;gap:8px}
+  .gq-pick button{flex:1;height:42px;border-radius:10px;background:none;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);color:color-mix(in srgb,var(--c) 55%,#fff);font-size:16px;font-weight:800}
+  .gq-pick button.on{background:color-mix(in srgb,var(--c) 32%,transparent);border-color:var(--c);color:#fff}
+  .gq-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+  .gq-two.b{grid-template-columns:minmax(104px,34%) 1fr;align-items:start}
+  .gq-cell{display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;width:100%;max-width:210px;aspect-ratio:1/1.12;margin:0 auto;box-sizing:border-box;padding:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-bottom:5px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#171a38),#121430);transition:border-color .3s}
+  .gq-cell button{background:none;border:0;border-radius:9px;padding:3px 9px;line-height:1.2;box-shadow:inset 0 0 0 1.5px rgba(200,206,255,.16);transition:background .2s,box-shadow .2s}
+  .gq-cell .a{justify-self:start;font-size:19px;font-weight:800;min-width:38px}
+  .gq-cell .s{align-self:center;font-size:clamp(46px,15vw,64px);font-weight:900;line-height:1;padding:2px 14px 6px}
+  .gq-cell .k{font-size:15px;margin-bottom:5px}
+  .gq-cell .m{font-size:14px;color:#c4c9ee}
+  .gq-cell .on{background:rgba(255,209,102,.2);box-shadow:inset 0 0 0 2px #ffd166;color:#fff3c4}
+  .gq-vis{display:block;width:100%;max-width:190px;margin:0 auto;overflow:visible}
+  .gq-vis text{fill:#fff3c4;text-anchor:middle;font:900 64px/1 inherit;font-family:inherit;dominant-baseline:central}
+  .gq-vis .nm{font-size:21px;font-weight:800}.gq-vis .nm.d{font-size:14px;font-weight:600;fill:#aab1de}
+  .gq-vis .in{fill:none;stroke:#8f9bff;stroke-opacity:.35}.gq-vis .ou{fill:none;stroke:#ffd166;stroke-width:1.4}.gq-vis .ei{fill:#aab4ff}.gq-vis .eo{fill:#ffd166}
+  .gq-vis line{stroke:#c9cef0;stroke-width:6;stroke-linecap:round}
+  .gq-say{display:grid;gap:5px;align-content:start;font-size:14px;line-height:1.6;color:#c9cef0;word-break:keep-all;overflow-wrap:anywhere;min-height:72px}
+  .gq-say b{color:#fff;font-size:16px;display:block}
+  .gq-say em{font-style:normal;font-size:12.5px;font-weight:700;margin-left:5px;color:color-mix(in srgb,var(--c) 70%,#fff)}
+  .gq-say u{text-decoration:none;font-weight:800;color:#fff}
+  .gq-say sub,.gq-got sub{font-size:.68em;vertical-align:baseline;position:relative;top:.28em}
+  .gq-map{display:grid;min-width:0;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,auto) 7px repeat(2,auto);gap:2px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;container-type:inline-size}
+  .gq-map i{aspect-ratio:1;min-width:0;overflow:hidden;border-radius:3px;background:var(--c);opacity:.24;display:grid;place-items:center;transition:opacity .15s}
+  .gq-map i.fs{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 5px)}
+  .gq-map i.gq-r{opacity:.82}
+  .gq-map i.gq-me{opacity:1;outline:2.5px solid #fff;outline-offset:0;z-index:1}
+  .gq-map s{display:none;text-decoration:none;font-style:normal;font-size:11px;font-weight:800;color:#0d0f24}
+  @container (min-width:430px){.gq-map s{display:block}}
+  .gq-pot{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:12px;align-items:center;padding:8px 12px;min-height:150px;border-radius:16px;background:rgba(8,9,24,.5);border:1px solid rgba(150,160,255,.18)}
+  .gq-pot .gq-say b span{font-size:15px}
+  .gq-pot .ok b{color:#bfe6ff;font-size:19px}
+  .gq-el{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .gq-el button{position:relative;height:54px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c,#8f9bff) 55%,transparent);border-bottom:4px solid var(--c,#8f9bff);background:color-mix(in srgb,var(--c,#8f9bff) 16%,#15172f);font-size:19px}
+  .gq-el button:active{transform:translateY(2px)}
+  .gq-el em{position:absolute;right:-4px;top:-7px;font-style:normal;font-size:12px;font-weight:800;line-height:19px;padding:0 6px;border-radius:99px;background:#ffd166;color:#241a00}
+  .gq-el em:empty{display:none}
+  .gq-el .clr{grid-column:1/-1;height:36px;font-size:13px;font-weight:700;border:1px solid rgba(150,160,255,.3);background:none;color:#c4c9ee}
+  .gq-got{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:700;color:#9fa7d6;min-height:22px}
+  .gq-got .n{color:#ffd166}.gq-got .on{color:#fff}
+  .gq-go{width:100%;padding:13px;border-radius:12px;border:0;font-size:14.5px!important;font-weight:900;color:#fff!important;background:#6f7cf2}
+  .gq button:focus-visible{outline:2.5px solid #ffd166;outline-offset:2px}
+  .gq-two.b .gq-vis{max-width:150px}
+  @media (max-height:660px){.rp-box:has(.gq){padding:13px 18px 14px;max-height:calc(100dvh - 20px)}.rp-box:has(.gq) .rp-head{margin-bottom:8px}#rxPanel:has(.gq){padding:10px 20px}}
+  @media (max-height:520px) and (min-width:560px){
+    .rp-box:has(.gq){padding:10px 16px 12px}.rp-box:has(.gq) .rp-sub{display:none}.rp-box:has(.gq) .rp-head{margin-bottom:0;align-items:center}
+    .gq{max-width:none;grid-template-columns:1fr auto;gap:10px 14px}.gq-tab{align-self:end}.gq-tab button{padding:6px 4px 7px}.gq-pg{grid-row:2;grid-column:1/-1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 20px}
+    .gq-go{grid-row:1;grid-column:2;width:auto;padding:8px 20px}
+    .gq-pg.p1 .gq-pick{grid-column:1/-1}.gq-pick button{height:34px}.gq-cell{max-width:142px;padding:6px}.gq-cell .s{font-size:36px}.gq-cell .a{font-size:16px}.gq-cell .k{font-size:14px;margin-bottom:3px}.gq-cell .m{font-size:13px}.gq-vis{max-width:138px}.gq-pg.p1 .gq-say{align-content:center}
+    .gq-pg.p2 .gq-tip{grid-column:1/-1;font-size:12.5px}.gq-map{align-self:start;max-width:340px;width:100%}.gq-two.b{grid-template-columns:100px 1fr}.gq-say{font-size:13px;line-height:1.5}
+    .gq-pg.p3{grid-template-rows:auto auto 1fr}.gq-pg.p3 .gq-tip{grid-column:1/-1}.gq-pg.p3 .gq-pot{grid-row:2/4}.gq-el{align-self:start}.gq-el button{height:46px}.gq-el .clr{height:32px}
+  }
+  @media (prefers-reduced-motion:reduce){.gq *{transition:none!important}}
   @media (prefers-reduced-motion:reduce){#grid .cell.qs-hi,#mixBtn.qs-hi,#tuWin .medal,#qsPill.nudge{animation:none}}
 </style>
 <script>
@@ -45247,70 +45273,114 @@ void main(){
     if(found.size < 12) QS.begin(false);
   }, 4000);
 
-  /* ─────────── 3) 주기율표 읽는 법 ─────────── */
+  /* ─────────── 3) 주기율표 읽는 법 (GUIDE2, b1487, 과산 「얘 뭔가 부족한데 리워크 할까」): 한 장씩, 전부 직접 만져 보기 ─────────── */
   window.rxGuide = function rxGuide(){
-    const show3 = ['alkali', 'alkaline', 'transition', 'post', 'metalloid', 'nonmetal', 'halogen', 'noble', 'lanthanide', 'actinide'];
-    let mini = '';
-    for(let p = 1; p <= 7; p++) for(let g = 1; g <= 18; g++){
-      const e = EL.find(x => x.p === p && x.g === g);
-      const f = !e && g === 3 && (p === 6 || p === 7) ? (p === 6 ? 'lanthanide' : 'actinide') : '';   // 란타노이드·악티노이드 자리
-      mini += e ? `<i data-p="${p}" data-g="${g}" data-c="${e.c}" style="--c:${col(e.c)}"></i>` : f ? `<i class="fs" data-p="${p}" data-c="${f}" style="--c:${col(f)}"></i>` : '<i class="e"></i>';
-    }
-    // 아래에 따로 빼 둔 두 줄 (57–71, 89–103)
-    mini += '<i class="e gap"></i>'.repeat(18);
-    [[57, 6], [89, 7]].forEach(([s, p]) => { mini += '<i class="e"></i><i class="e"></i>';
-      for(let n = s; n < s + 15; n++){ const e = byNum[n]; mini += `<i data-p="${p}" data-c="${e.c}" style="--c:${col(e.c)}"></i>`; }
-      mini += '<i class="e"></i>'; });
-    const L = [
-      ['a', P('<b>원자 번호</b> · 양성자 수예요. 원소마다 하나뿐인 번호', '<b>Atomic number</b> · the number of protons. Unique to each element')],
-      ['s', P('<b>원소 기호</b> · 1~2글자. 조합할 때 쓰는 이름표', '<b>Symbol</b> · one or two letters. The tag you mix with')],
-      ['k', P('<b>이름</b> · 우리말 이름', '<b>Name</b> · the element name')],
-      ['m', P('<b>원자량</b> · 원자 하나의 상대적인 무게', '<b>Atomic mass</b> · how heavy one atom is, relatively')],
-    ];
-    const body = `<div class="gd">
-      <div class="gd-sec"><h5><span>1</span>${P('칸 하나 읽기', 'Reading one cell')}</h5>
-        <div class="gd-cellw"><div class="gd-cell" id="gdCell"><span class="a">6</span><span class="s">C</span><span class="k">${P('탄소', 'Carbon')}</span><span class="m">12.011</span></div>
-        <div class="gd-lab" id="gdLab">${L.map(([k, t], i) => `<button type="button" data-k="${k}"><i>${i + 1}</i><span>${t}</span></button>`).join('')}</div></div></div>
-      <div class="gd-sec"><h5><span>2</span>${P('가로줄 · 세로줄 · 색깔', 'Rows, columns, colors')}</h5>
-        <div class="gd-seg" id="gdSeg"><button type="button" data-v="p" class="on">${P('주기 (가로)', 'Period (row)')}</button><button type="button" data-v="g">${P('족 (세로)', 'Group (column)')}</button><button type="button" data-v="c">${P('색깔', 'Colors')}</button></div>
-        <div class="gd-mini" id="gdMini">${mini}</div>
-        <div class="gd-legend" id="gdLeg" hidden>${show3.map(c => `<span style="--c:${col(c)}">${LANG === 'en' ? ({alkali:'Alkali metal',alkaline:'Alkaline earth',transition:'Transition metal',post:'Post-transition',nonmetal:'Nonmetal',halogen:'Halogen',noble:'Noble gas',metalloid:'Metalloid',lanthanide:'Lanthanide',actinide:'Actinide'})[c] : CAT[c].ko}</span>`).join('')}</div>
-        <p id="gdTxt"></p></div>
-      <div class="gd-sec"><h5><span>3</span>${P('조합은 이렇게', 'How mixing works')}</h5>
-        <p>${P('원소 <b>종류</b>와 <b>개수</b>를 맞추면 물질이 나와요. 화학식 아래 작은 숫자가 개수예요', 'Match the <b>elements</b> and their <b>counts</b> and you get a substance. The small numbers in a formula are counts')}</p>
-        <div class="gd-ex">${tileHTML('H', 2)}<span class="eq">+</span>${tileHTML('O', 1)}<span class="eq">=</span><span class="res">H₂O · ${P('물', 'Water')}</span></div></div>
-      <button type="button" class="gd-go" id="gdGo">${P('알겠어요! 섞으러 가기', 'Got it! Let me mix')}</button></div>`;
-    const b = rxPanel(P('주기율표 읽는 법', 'How to read the table'), P('처음이라면 이것만 알면 돼요', 'All you need to get started'), body);
+    const EN = LANG === 'en', nm = e => EN ? e.en : e.ko, $q = (r, s) => r.querySelector(s), isF = n => (n > 56 && n < 72) || (n > 88 && n < 104);
+    const bat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 > 0; }, eun = w => w + (bat(w) ? '은' : '는'), ieyo = w => w + (bat(w) ? '이에요' : '예요');
+    const cat = c => EN ? ({alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',post:'Post-transition metal',nonmetal:'Nonmetal',halogen:'Halogen',noble:'Noble gas',metalloid:'Metalloid',lanthanide:'Lanthanide',actinide:'Actinide'})[c] || 'Unknown' : (CAT[c] ? CAT[c].ko : '');
+    const tick = (f, d) => { try{ rxTone(f, d || .06, 'triangle', .05); }catch(e){} };
+    // 공 n개를 해바라기 씨처럼 빽빽하게
+    const pack = (n, pick) => {
+      let p = []; for(let i = 0; i < n; i++){ const r = Math.sqrt(i + .5) * 1.12, a = i * 2.39996; p.push([r * Math.cos(a), r * Math.sin(a)]); }
+      if(n < 60) for(let t = 0; t < 220; t++){ for(const q of p){ q[0] *= .985; q[1] *= .985; } for(let i = 0; i < n; i++) for(let k = 0; k < i; k++){ const x = p[i][0] - p[k][0], y = p[i][1] - p[k][1], d = Math.hypot(x, y) || .01; if(d < 1.9){ const m = (1.9 - d) / 2 / d; p[i][0] += x * m; p[i][1] += y * m; p[k][0] -= x * m; p[k][1] -= y * m; } } }
+      const mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n, R = Math.max(...p.map(q => Math.hypot(q[0] - mx, q[1] - my))) + 1, z = Math.min(54 / R, 19);
+      return p.map((q, i) => `<circle cx="${(60 + (q[0] - mx) * z).toFixed(1)}" cy="${(60 + (q[1] - my) * z).toFixed(1)}" r="${z.toFixed(1)}" fill="url(#${pick(i)})"/>`).join(''); };
+    const DEF = '<defs>' + [['gqP', '#ffc2c2', '#e0484f'], ['gqN', '#eef0fa', '#8b92ad']].map(([i, a, b]) => `<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('') + '</defs>';
+    const pages = [P('칸', 'Cell'), P('자리', 'Place'), P('섞기', 'Mix')];
+    const b = rxPanel(P('주기율표 읽는 법', 'How to read the table'), P('눌러 보면서 세 장이면 끝나요', 'Three short pages, all hands-on'),
+      `<div class="gq"><div class="gq-tab" role="tablist">${pages.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t}</button>`).join('')}</div><div class="gq-pg" id="gqPg"></div><button type="button" class="gq-go" id="gqGo"></button></div>`);
     guideSeen = true;
-    const cell = b.querySelector('#gdCell'), lab = b.querySelector('#gdLab');
-    let li = 0, auto = 0;
-    const lit = k => { cell.querySelectorAll(':scope > span').forEach(s => s.classList.toggle('lit', s.classList.contains(k))); lab.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === k)); };
-    const cycle = () => { lit(L[li % L.length][0]); li++; };
-    cycle(); auto = setInterval(() => { if(!document.body.contains(cell)) return clearInterval(auto); cycle(); }, 2200);
-    lab.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { clearInterval(auto); lit(x.dataset.k); }));
-    cell.addEventListener('click', () => { clearInterval(auto); cycle(); });
-    const miniEl = b.querySelector('#gdMini'), txt = b.querySelector('#gdTxt'), leg = b.querySelector('#gdLeg');
-    let mt = 0, step = 0;
-    const view = v => {
-      clearInterval(mt); step = 0;
-      b.querySelectorAll('#gdSeg button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
-      miniEl.classList.toggle('col', v === 'c'); leg.hidden = v !== 'c';
-      const cells = [...miniEl.querySelectorAll('i:not(.e)')];
-      const run = () => {
-        if(!document.body.contains(miniEl)) return clearInterval(mt);
-        if(v === 'c'){ const c = show3[step % show3.length]; cells.forEach(i => i.classList.toggle('hl', i.dataset.c === c));
-          txt.innerHTML = P('색은 원소의 성질 무리예요. 왼쪽은 대부분 <b>금속</b>, 오른쪽 위는 <b>비금속</b>, 맨 오른쪽은 아무와도 안 붙는 <b>비활성 기체</b>. 아래 따로 뺀 두 줄은 <b>란타노이드·악티노이드</b>이에요. 원래 3족 6·7주기 자리에 들어가는데, 표가 너무 길어져서 빼 둔 거예요', 'Colors group elements by behavior. The left is mostly <b>metals</b>, top right <b>nonmetals</b>, far right the <b>noble gases</b> that bond with nothing. The two rows below are the <b>lanthanides and actinides</b>: they belong in group 3, periods 6 and 7, but are pulled out so the table is not too wide'); }
-        else if(v === 'p'){ const p = step % 7 + 1; cells.forEach(i => i.classList.toggle('hl', +i.dataset.p === p));
-          txt.innerHTML = P(`가로줄은 <b>주기</b>. 지금 ${p}주기 · 전자 껍질이 ${p}개예요. 아래로 갈수록 원자가 커져요${p >= 6 ? ` (아래 ${p === 6 ? '란타노이드' : '악티노이드'} 줄도 ${p}주기)` : ''}`, `Rows are <b>periods</b>. This is period ${p} · ${p} electron shell${p > 1 ? 's' : ''}. Atoms get bigger as you go down${p >= 6 ? ` (the ${p === 6 ? 'lanthanide' : 'actinide'} row below is period ${p} too)` : ''}`); }
-        else { const G = [1, 2, 14, 17, 18], g = G[step % G.length]; cells.forEach(i => i.classList.toggle('hl', +i.dataset.g === g));
-          txt.innerHTML = P(`세로줄은 <b>족</b>. 지금 ${g}족 · 같은 족은 바깥 전자 수가 같아서 성질이 비슷해요`, `Columns are <b>groups</b>. This is group ${g} · same outer electrons, so similar behavior`); }
-        step++;
+    const pg = $q(b, '#gqPg'), go = $q(b, '#gqGo'); let at = 0;
+
+    /* 1. 칸 */
+    const ORI = { H: ['Hydrogen의 H예요', 'H for Hydrogen'], C: ['Carbon의 C예요', 'C for Carbon'], O: ['Oxygen의 O예요', 'O for Oxygen'], Fe: ['철인데 Fe인 건 라틴어 ferrum에서 왔기 때문이에요', 'Iron is Fe because of the Latin word ferrum'], Au: ['금인데 Au인 건 라틴어 aurum에서 왔기 때문이에요', 'Gold is Au because of the Latin word aurum'] };
+    let s1 = 'C', k1 = 'a';
+    function cellPage(){
+      pg.innerHTML = `<div class="gq-pick">${Object.keys(ORI).map(s => `<button type="button" data-s="${s}" style="--c:${col(rxSym(s).c)}">${s}</button>`).join('')}</div>
+        <div class="gq-two"><div class="gq-cell" id="gqC"></div><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg></div><div class="gq-say" id="gqS" aria-live="polite"></div>`;
+      const draw = () => {
+        const e = rxSym(s1), A = Math.round(e.m), c = $q(pg, '#gqC'), v = $q(pg, '#gqV'), t = $q(pg, '#gqS');
+        pg.querySelectorAll('.gq-pick button').forEach(x => x.classList.toggle('on', x.dataset.s === s1)); c.style.setProperty('--c', col(e.c));
+        c.innerHTML = [['a', e.n, P('원자 번호', 'Atomic number')], ['s', e.s, P('원소 기호', 'Symbol')], ['k', nm(e), P('이름', 'Name')], ['m', e.m, P('원자량', 'Atomic mass')]].map(([k, x, l]) => `<button type="button" class="${k}${k === k1 ? ' on' : ''}" data-k="${k}" aria-label="${l} ${x}">${x}</button>`).join('');
+        v.innerHTML = k1 === 'a' ? DEF + pack(e.n, () => 'gqP') : k1 === 'm' ? DEF + pack(A, i => Math.floor((i + 1) * e.n / A) > Math.floor(i * e.n / A) ? 'gqP' : 'gqN') : k1 === 's' ? `<text x="60" y="64" class="big">${e.s}</text>` : `<text x="60" y="56" class="nm">${e.ko}</text><text x="60" y="80" class="nm d">${e.en}</text>`;
+        t.innerHTML = k1 === 'a' ? P(`<b>원자 번호 ${e.n}</b>${eun(nm(e))} 양성자가 ${e.n}개예요. 이 개수가 바뀌면 다른 원소가 돼요.`, `<b>Atomic number ${e.n}</b>${nm(e)} has ${e.n} proton${e.n > 1 ? 's' : ''}. Change that number and it becomes another element.`)
+          : k1 === 's' ? P(`<b>원소 기호 ${e.s}</b>${ORI[s1][0]}. 전 세계가 똑같이 써요.`, `<b>Symbol ${e.s}</b>${ORI[s1][1]}. It is the same all over the world.`)
+          : k1 === 'k' ? P(`<b>이름 ${nm(e)}</b>기호는 어디서나 같지만 이름은 나라마다 달라요.`, `<b>Name ${nm(e)}</b>Symbols are the same everywhere, but names change with the language.`)
+          : P(`<b>원자량 ${e.m}</b>원자가 얼마나 무거운지예요. ${A > e.n ? `양성자 ${e.n}개와 중성자 ${A - e.n}개를 더한 ${A}에 가까워요.` : '양성자 1개뿐이라 거의 1이에요.'}`, `<b>Atomic mass ${e.m}</b>How heavy the atom is. ${A > e.n ? `Close to ${e.n} protons plus ${A - e.n} neutrons, which makes ${A}.` : 'Just one proton, so about 1.'}`);
+        c.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { k1 = x.dataset.k; tick(520 + 'askm'.indexOf(k1) * 90); draw(); $q(pg, `.gq-cell .${k1}`).focus({ preventScroll: true }); }));
       };
-      run(); mt = setInterval(run, 1600);
-    };
-    b.querySelectorAll('#gdSeg button').forEach(x => x.addEventListener('click', () => view(x.dataset.v)));
-    view('p');
-    b.querySelector('#gdGo').addEventListener('click', () => { clearInterval(auto); clearInterval(mt); rxPanelClose(); });
+      pg.querySelectorAll('.gq-pick button').forEach(x => x.addEventListener('click', () => { s1 = x.dataset.s; tick(440); draw(); })); draw();
+    }
+
+    /* 2. 자리 */
+    let n2 = 17;
+    function placePage(){
+      let g = ''; const put = (n, r, c) => { const e = byNum[n]; g += `<i data-n="${n}" style="--c:${col(e.c)};grid-area:${r}/${c}"><s>${e.s}</s></i>`; };
+      EL.forEach(e => { if(isF(e.n)) put(e.n, e.n < 72 ? 9 : 10, (e.n < 72 ? e.n - 57 : e.n - 89) + 3); else if(e.n <= 118 && e.g) put(e.n, e.p, e.g); });
+      g += [[6, 57], [7, 89]].map(([p, n]) => `<i class="fs" data-n="${n}" style="--c:${col(byNum[n].c)};grid-area:${p}/3"></i>`).join('');
+      pg.innerHTML = `<p class="gq-tip">${P('표를 누르거나 손가락으로 훑어 보세요', 'Tap the table, or slide across it')}</p><div class="gq-map" id="gqM">${g}</div>
+        <div class="gq-two b"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gq-say" id="gqS"></div></div>`;
+      const M = $q(pg, '#gqM'), cells = [...M.children];
+      const draw = () => {
+        const e = byNum[n2], f = isF(n2), L = e.sh.length, o = e.sh[L - 1], G = f ? 0 : e.g; M.style.setProperty('--h', col(e.c));
+        cells.forEach(i => { const x = byNum[i.dataset.n], fs = i.classList.contains('fs'), xf = isF(x.n); i.className = (fs ? 'fs ' : '') + (!fs && x.n === n2 ? 'gq-me' : x.p === e.p ? 'gq-r' : G && !xf && x.g === G ? 'gq-r' : ''); });
+        let s = `<circle cx="60" cy="60" r="7" fill="${col(e.c)}"/>`; for(let i = 0; i < L; i++){ const r = 13 + (i + 1) * (43 / Math.max(L, 3)), z = i === L - 1; s += `<circle cx="60" cy="60" r="${r.toFixed(1)}" class="${z ? 'ou' : 'in'}"/>`; for(let k = 0; k < e.sh[i]; k++){ const a = k / e.sh[i] * 6.2832 - 1.5708; s += `<circle cx="${(60 + r * Math.cos(a)).toFixed(1)}" cy="${(60 + r * Math.sin(a)).toFixed(1)}" r="${z ? 3 : e.sh[i] > 18 ? 1.1 : 1.7}" class="${z ? 'eo' : 'ei'}"/>`; } }
+        $q(pg, '#gqV').innerHTML = s;
+        const row = P(`가로줄은 <u>주기</u>예요. ${e.p}주기라서 전자 껍질이 ${n2 === 46 ? '원래 5개인데 팔라듐만 예외로 4개예요' : `${L}개예요`}.`, `Rows are <u>periods</u>. Period ${e.p} means ${n2 === 46 ? '5 electron shells, but palladium is the one exception with 4' : `${L} electron shell${L > 1 ? 's' : ''}`}.`);
+        const cl = f ? P(`원래 ${e.p}주기 안에 있는데, 표가 너무 길어져서 아래로 빼 뒀어요.`, `It belongs inside period ${e.p}, but sits below so the table is not too wide.`)
+          : n2 === 1 ? P('세로줄은 <u>족</u>이에요. 바깥 전자가 1개라 1족이지만, 아래 친구들과 달리 금속이 아니에요.', 'Columns are <u>groups</u>. One outer electron puts it in group 1, but unlike the ones below it is not a metal.')
+          : G === 18 ? P('세로줄은 <u>족</u>이에요. 18족은 바깥이 꽉 차서 다른 원소와 잘 안 붙어요.', 'Columns are <u>groups</u>. Group 18 has a full outer shell, so it rarely bonds.')
+          : G > 2 && G < 13 ? P(`세로줄은 <u>족</u>이에요. 3~12족은 바깥 전자가 보통 1~2개인 금속이에요.`, `Columns are <u>groups</u>. Groups 3 to 12 are metals, usually with 1 or 2 outer electrons.`)
+          : P(`세로줄은 <u>족</u>이에요. ${G}족은 모두 바깥 전자가 ${o}개라 성질이 닮았어요.`, `Columns are <u>groups</u>. All of group ${G} has ${o} outer electron${o > 1 ? 's' : ''}, so they behave alike.`);
+        $q(pg, '#gqS').innerHTML = `<b>${nm(e)} <em style="--c:${col(e.c)}">${cat(e.c)}</em></b><span>${row}</span><span>${cl}</span>`;
+      };
+      const hit = ev => { const r = M.getBoundingClientRect(); let best = 0, bd = 1e9; cells.forEach(i => { if(i.classList.contains('fs')) return; const q = i.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - ev.clientX, q.top + q.height / 2 - ev.clientY); if(d < bd){ bd = d; best = +i.dataset.n; } }); if(best && bd < r.width / 9 && best !== n2){ n2 = best; tick(300 + byNum[n2].p * 45 + (byNum[n2].g || 3) * 12, .04); draw(); } };
+      let dn = false; M.addEventListener('pointerdown', e => { dn = true; try{ M.setPointerCapture(e.pointerId); }catch(_){} hit(e); }); M.addEventListener('pointermove', e => { if(dn) hit(e); }); ['pointerup', 'pointercancel'].forEach(k => M.addEventListener(k, () => { dn = false; }));
+      draw();
+    }
+
+    /* 3. 섞기: 이 표만의 작은 연습장 (도감에는 안 들어감) */
+    const CP = { H: ['#f2f4ff', '#a4abc9', 11], C: ['#8f97b5', '#3a4058', 15], O: ['#ff9d9d', '#d63b44', 14], Na: ['#d9bcff', '#8a55d8', 18], Cl: ['#a5f0b4', '#36a653', 17] }, SY = Object.keys(CP);
+    const R = [
+      ['H2O', { H: 2, O: 1 }, ['물', '아래 작은 2는 H가 2개라는 뜻이에요', 'Water', 'The small 2 means two H atoms'], [['H', 40, 76], ['H', 80, 76], ['O', 60, 52]], [[0, 2], [1, 2]]],
+      ['H2O2', { H: 2, O: 2 }, ['과산화수소', '물에 O가 하나 더 붙었어요. 거품 나는 소독약이에요', 'Hydrogen peroxide', 'Water with one more O. The fizzy disinfectant'], [['H', 28, 76], ['O', 46, 54], ['O', 74, 66], ['H', 92, 44]], [[0, 1], [1, 2], [2, 3]]],
+      ['H2', { H: 2 }, ['수소 기체', '세상에서 가장 가벼운 기체예요', 'Hydrogen gas', 'The lightest gas there is'], [['H', 50, 60], ['H', 70, 60]], [[0, 1]]],
+      ['O2', { O: 2 }, ['산소 기체', '지금 숨 쉬고 있는 그거예요', 'Oxygen gas', 'What you are breathing right now'], [['O', 47, 60], ['O', 73, 60]], [[0, 1]]],
+      ['O3', { O: 3 }, ['오존', '하늘 높은 곳에서 자외선을 막아 줘요', 'Ozone', 'High in the sky, it blocks UV light'], [['O', 36, 72], ['O', 84, 72], ['O', 60, 50]], [[0, 2], [1, 2]]],
+      ['CO2', { C: 1, O: 2 }, ['이산화탄소', '탄산음료의 톡 쏘는 거품이에요', 'Carbon dioxide', 'The bubbles in soda'], [['O', 30, 60], ['O', 90, 60], ['C', 60, 60]], [[0, 2], [1, 2]]],
+      ['CO', { C: 1, O: 1 }, ['일산화탄소', '이산화탄소에서 O 하나만 빠져도 위험한 기체가 돼요', 'Carbon monoxide', 'Take one O from carbon dioxide and it becomes a dangerous gas'], [['C', 46, 60], ['O', 74, 60]], [[0, 1]]],
+      ['CH4', { C: 1, H: 4 }, ['메테인', '천연가스의 주성분이에요', 'Methane', 'The main part of natural gas'], [['H', 60, 28], ['H', 31, 74], ['H', 89, 74], ['C', 60, 58], ['H', 64, 80]], [[0, 3], [1, 3], [2, 3], [4, 3]]],
+      ['HCl', { H: 1, Cl: 1 }, ['염화수소', '물에 녹으면 염산이 돼요', 'Hydrogen chloride', 'Dissolved in water, it is hydrochloric acid'], [['H', 42, 60], ['Cl', 68, 60]], [[0, 1]]],
+      ['NaCl', { Na: 1, Cl: 1 }, ['소금', '진짜 소금은 이 짝이 끝없이 이어진 결정이에요', 'Salt', 'Real salt is a crystal with this pair repeated on and on'], [['Na', 43, 60], ['Cl', 78, 60]], []],
+      ['NaOH', { Na: 1, O: 1, H: 1 }, ['수산화나트륨', '비누를 만들 때 쓰는 센 염기예요', 'Sodium hydroxide', 'A strong base used to make soap'], [['Na', 32, 62], ['O', 66, 62], ['H', 87, 54]], [[1, 2]]],
+      ['Cl2', { Cl: 2 }, ['염소 기체', '연한 황록색을 띠는 독한 기체예요', 'Chlorine gas', 'A harsh, pale yellow-green gas'], [['Cl', 45, 60], ['Cl', 75, 60]], [[0, 1]]],
+    ];
+    const sub = f => f.replace(/\d+/g, d => `<sub>${d}</sub>`), got = new Set(); let mx = {};
+    function mixPage(){
+      pg.innerHTML = `<p class="gq-tip" id="gqT"></p><div class="gq-pot"><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gq-say" id="gqS" aria-live="polite"></div></div>
+        <div class="gq-el">${SY.map(s => `<button type="button" data-s="${s}" style="--c:${col(rxSym(s).c)}" aria-label="${nm(rxSym(s))}"><b>${s}</b><em></em></button>`).join('')}<button type="button" class="clr" id="gqX">${P('비우기', 'Clear')}</button></div>
+        <div class="gq-got" id="gqG"></div>`;
+      const draw = () => {
+        const n = SY.reduce((a, s) => a + (mx[s] || 0), 0), r = R.find(x => SY.every(s => (x[1][s] || 0) === (mx[s] || 0))), more = R.some(x => SY.every(s => (x[1][s] || 0) >= (mx[s] || 0)));
+        const nw = r && !got.has(r[0]); if(r) got.add(r[0]);
+        SY.forEach(s => { const q = $q(pg, `.gq-el [data-s="${s}"] em`); q.textContent = mx[s] ? '×' + mx[s] : ''; });
+        const at2 = r ? r[3] : SY.flatMap(s => Array(mx[s] || 0).fill(s)).map((s, i) => { const a = i * 2.39996, d = n < 2 ? 0 : 12 + Math.sqrt(i) * 13; return [s, 60 + d * Math.cos(a), 60 + d * Math.sin(a)]; });
+        $q(pg, '#gqV').innerHTML = '<defs>' + SY.map(s => `<radialGradient id="gq${s}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${CP[s][0]}"/><stop offset="1" stop-color="${CP[s][1]}"/></radialGradient>`).join('') + '</defs>' + (r ? r[4].map(([a, c]) => `<line x1="${at2[a][1]}" y1="${at2[a][2]}" x2="${at2[c][1]}" y2="${at2[c][2]}"/>`).join('') : '') + at2.map(([s, x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${CP[s][2]}" fill="url(#gq${s})"${r ? '' : ' opacity=".75"'}/>`).join('');
+        const T = $q(pg, '#gqS'); T.classList.toggle('ok', !!r);
+        T.innerHTML = r ? `<b>${sub(r[0])} <span>${r[2][EN ? 2 : 0]}</span></b><span>${r[2][EN ? 3 : 1]}.</span>` : !n ? `<span>${P('아직 비어 있어요', 'Nothing here yet')}</span>` : `<b>${SY.filter(s => mx[s]).map(s => s + (mx[s] > 1 ? `<sub>${mx[s]}</sub>` : '')).join(' + ')}</b><span>${more ? P('아직이에요. 더 넣어 볼까요?', 'Not yet. Add something else?') : P('여기서는 이 조합이 없어요. 비우고 다시 해 봐요.', 'No match on this page. Clear it and try again.')}</span>`;
+        $q(pg, '#gqT').innerHTML = got.has('H2O') ? P('같은 원소도 <b>개수</b>가 다르면 다른 물질이에요', 'Same elements, different <b>counts</b>, different substance') : P('<b>H</b>를 두 번, <b>O</b>를 한 번 눌러 보세요', 'Tap <b>H</b> twice and <b>O</b> once');
+        $q(pg, '#gqG').innerHTML = `<span class="n">${got.size} / ${R.length}</span>` + R.filter(x => got.has(x[0])).map(x => `<span${r === x ? ' class="on"' : ''}>${sub(x[0])}</span>`).join('');
+        if(nw){ tick(660, .12); setTimeout(() => tick(990, .2), 90); }
+      };
+      pg.querySelectorAll('.gq-el [data-s]').forEach(x => x.addEventListener('click', () => { const s = x.dataset.s; if((mx[s] || 0) >= 9) return; mx[s] = (mx[s] || 0) + 1; tick(380 + SY.indexOf(s) * 60); draw(); }));
+      $q(pg, '#gqX').addEventListener('click', () => { mx = {}; tick(260); draw(); }); draw();
+    }
+
+    const show = i => { at = i; b.querySelectorAll('.gq-tab button').forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-selected', j === i); }); pg.className = 'gq-pg p' + (i + 1); [cellPage, placePage, mixPage][i]();
+      go.textContent = i < 2 ? P('다음', 'Next') : P('진짜로 섞으러 가기', 'Go mix for real'); const bx = b.closest('.rp-box'); if(bx) bx.scrollTop = 0; };
+    b.querySelectorAll('.gq-tab button').forEach(x => x.addEventListener('click', () => { tick(480); show(+x.dataset.i); }));
+    go.addEventListener('click', () => { if(at < 2){ tick(480); show(at + 1); } else rxPanelClose(); });
+    show(0);
   };
 
   /* ─────────── 설정 › 튜토리얼 줄에 버튼 둘 더 ─────────── */
@@ -77109,6 +77179,7 @@ rxKyawthuite = function(){
 html[lang="en"] #atomBox .atom-tools > #atomNuc::after{content:"⚛"!important}
 @media (min-width:701px){ html[lang="en"]:not(.lsm) #card #mStage .rx-hint{margin-top:44px} }
 </style>
+
 
 </body>
 </html>
