@@ -294,7 +294,7 @@ let CALM=false;const wake=()=>{if(!req){req=1;requestAnimationFrame(()=>{req=0;t
 const PV=[[47,0],[0,0],[76,-90],[72,180],[76,0]];
 window.LP_HGX=k=>{[pitch,yaw]=PV[k]||PV[0];drive=[0,0];wake()};
 /* 드래그: 손가락이면 고른 방식대로, 그 밖(눈덩이 따위)은 시점만 */
-window.LP_HGO=(dx,dy,n)=>{const W=innerWidth,H=innerHeight;dx/=.39;dy/=.39;if(n===1&&(!orbitOn||id===3)){held=true;const sp=clamp(Math.min(W,H)*.27,67,215);drive=[drive[0]+dx/sp,drive[1]-dy/sp]}else if(id!==3){yaw=(yaw-.31*dx)%360;pitch=clamp(pitch+dy*.24,0,81);if(n===1)held=true}wake();return !orbitOn||id===3};
+window.LP_HGO=(dx,dy,n)=>{const W=innerWidth,H=innerHeight;dx/=.39;dy/=.39;if(n===1&&(!orbitOn||id===3)){held=true;const sp=clamp(Math.min(W,H)*.27,67,215);drive=[drive[0]+dx/sp,drive[1]-dy/sp]}else if(id!==3){yaw=(yaw+.31*dx)%360;pitch=clamp(pitch+dy*.24,0,81);if(n===1)held=true}wake();return !orbitOn||id===3};
 window.LP_HGR=()=>{held=false;drive=[0,0];wake()};
 window.LP_HGC={add:()=>{const o=mode!==2&&addBall();wake();return o},split:()=>{scatter();wake()},reset:i=>{SETS[i]=fresh(i);if(i>1)SETS[2]=SETS[3]=SETS[i];if(id===i){drops=SETS[i];tilt=[0,0]}wake()},n:()=>drops.length,max:MAX,vol:()=>sumVolume(),orbit:v=>{if(v!==undefined){orbitOn=v;drive=[0,0]}return orbitOn},light:()=>{light=(light+1)%3;wake();return light}};
 window.LP_HG=function(g){
