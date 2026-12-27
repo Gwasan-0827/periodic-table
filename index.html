@@ -6815,7 +6815,8 @@ const CHANGELOG = [
     "비트리어스 // 루페 확대경 유리에 비치는 빛이 진짜 렌즈처럼 바뀌었어요 (제보: 과산)",
     "비트리어스 // 루페를 큰 화면에서 보면 설명 글씨가 더 커요. 이름 밑에는 보석 색으로 선이 그어져요 (제보: 과산)",
     "비트리어스 // 루페를 한 시간 동안 보고 있으면 알림이 떠요 (아이디어: 과산)",
-    "폰에서 「원소 정보」를 볼 때 안 보이는 원자 모형을 계속 그리던 걸 고쳤어요. 발열이 줄어요 (제보: 과산)"],
+    "폰에서 「원소 정보」를 볼 때 안 보이는 원자 모형을 계속 그리던 걸 고쳤어요. 발열이 줄어요 (제보: 과산)",
+    "폰을 가로로 돌리면 조합 바가 접히지 않고 표 밑에 한 줄로 늘 보여요. 작은 폰에서 표가 겹치던 것과 톱니바퀴가 두 개로 보이던 것도 고쳤어요 (아이디어: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7339,7 +7340,8 @@ const CHANGELOG = [
     "The glass of the Vitreous // Loupe magnifier now catches light like a real lens (reported by Gwasan)",
     "Descriptions in Vitreous // Loupe are larger on big screens, and a line in the gem's color is drawn under its name (reported by Gwasan)",
     "Vitreous // Loupe now shows a notice after every hour of viewing (idea: Gwasan)",
-    "Fixed the hidden atom model still being drawn while you read Element info on phones, so phones stay cooler (reported by Gwasan)"],
+    "Fixed the hidden atom model still being drawn while you read Element info on phones, so phones stay cooler (reported by Gwasan)",
+    "In landscape on phones, the mix bar now stays open as one row under the table. Also fixed the table overlapping on small phones and the doubled gear icon (idea: Gwasan)"],
     },
   },
   {
@@ -65325,7 +65327,6 @@ try{ Object.assign(RX_SMILES_PRE, {"C1=CC=CC=CC=CC=C1":{"a":[["C",-62.6,-19.0,3.
 
 <style>
 /* ── 폰 가로모드 (LAND 4.3.0): 머리말 압축 · 표를 화면에 맞춤 · 조합 바 접기 ── */
-#lsHandle{display:none}
 @media (orientation:landscape) and (max-height:520px){
   html.lsm header{height:40px !important;min-height:0 !important;padding-top:0 !important;padding-bottom:0 !important}
   html.lsm header .hd-tx .sub{display:none !important}
@@ -65372,16 +65373,7 @@ try{ Object.assign(RX_SMILES_PRE, {"C1=CC=CC=CC=CC=C1":{"a":[["C",-62.6,-19.0,3.
   html.lsm #card.rx5 .rx-head{margin-bottom:4px !important}
   html.lsm #card.rx5 .rx-stage,html.lsm #card.rx5 .rx-side{height:calc(100vh - 92px) !important;min-height:0 !important;max-height:none !important}
   html.lsm #card.rx5 .rx-side{overflow-y:auto !important;overscroll-behavior:contain}
-  /* 조합 바: 평소엔 손잡이만 */
   html.lsm footer#tray{overflow:visible !important;transition:transform .28s cubic-bezier(.2,.8,.2,1) !important}
-  html.lsm:not(.lsTrayOpen) footer#tray{transform:translateY(calc(100% - 34px)) !important}
-  html.lsm #lsHandle{display:flex;align-items:center;justify-content:center;gap:8px;position:absolute;left:50%;top:0;transform:translate(-50%,-100%);
-    height:28px;padding:0 16px;border-radius:10px 10px 0 0;border:1px solid var(--line2,rgba(255,255,255,.18));border-bottom:none;
-    background:var(--panel,#141a3a);color:var(--text,#e8ecff);font:650 12px/1 inherit;cursor:pointer;z-index:2;white-space:nowrap}
-  html.lsm:not(.lsTrayOpen) #lsHandle{top:34px;transform:translate(-50%,-100%)}
-  html.lsm #lsHandle b{font-weight:800;color:#91a7ff}
-  html.lsm #lsHandle i{font-style:normal;opacity:.7;transition:transform .2s}
-  html.lsm.lsTrayOpen #lsHandle i{transform:rotate(180deg)}
 }
 </style>
 <script>
@@ -65391,12 +65383,7 @@ try{ Object.assign(RX_SMILES_PRE, {"C1=CC=CC=CC=CC=C1":{"a":[["C",-62.6,-19.0,3.
   const H = document.documentElement;
   const tray = document.getElementById('tray'), grid = document.getElementById('grid'), wrap = document.getElementById('tableWrap');
   if(!tray || !grid || !wrap) return;
-  const hd = document.createElement('button'); hd.id = 'lsHandle'; hd.type = 'button';
   tray.style.position = tray.style.position || '';
-  tray.appendChild(hd);
-  const count = () => { let n = 0; try{ document.querySelectorAll('#chips .chip').forEach(c => { const m = (c.textContent.match(/×\s*(\d+)/) || [])[1]; n += m ? +m : 1; }); }catch(e){} return n; };
-  const label = () => { const n = count(); hd.innerHTML = (LANG === 'en' ? '⚗ Mix' : '⚗ 조합') + (n ? ` <b>${n}</b>` : '') + ' <i>▲</i>'; };
-  hd.addEventListener('click', e => { e.stopPropagation(); H.classList.toggle('lsTrayOpen'); });
   /* 표를 남은 공간에 맞추기 */
   const fit = () => {
     if(!H.classList.contains('lsm')){ grid.style.width = ''; H.classList.remove('lsTiny'); return; }
@@ -65416,15 +65403,12 @@ try{ Object.assign(RX_SMILES_PRE, {"C1=CC=CC=CC=CC=C1":{"a":[["C",-62.6,-19.0,3.
   const apply = () => {
     const on = mq.matches;
     H.classList.toggle('lsm', on);
-    if(!on) H.classList.remove('lsTrayOpen');
-    label();
     requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); });
   };
   try{ mq.addEventListener('change', apply); }catch(e){ mq.addListener(apply); }
   addEventListener('resize', () => requestAnimationFrame(fit));
-  new MutationObserver(label).observe(document.getElementById('chips') || tray, { childList: true, subtree: true, characterData: true });
-  /* 표 바깥 누르면 조합 바 닫기 */
-  document.addEventListener('pointerdown', e => { if(H.classList.contains('lsTrayOpen') && !tray.contains(e.target)) H.classList.remove('lsTrayOpen'); }, true);
+  /* 가로에서는 담은 원소가 한 줄이라, 새로 담으면 끝까지 밀어서 보여 줌 */
+  const cb = document.getElementById('chips'); if(cb) new MutationObserver(() => { if(H.classList.contains('lsm')) cb.scrollLeft = cb.scrollWidth; }).observe(cb, { childList: true });
   apply();
   document.addEventListener('DOMContentLoaded', apply);
   addEventListener('load', apply);
@@ -76931,6 +76915,60 @@ rxKyawthuite = function(){
 
 
 
+
+<style>
+/* ── 폰 가로모드 조합 바 (LAND2, b1478, 과산 「차라리 조합 UI를 위로 올리는게 나을 듯」): 접는 손잡이 대신 늘 보이는 한 줄 ── */
+@media (orientation:landscape) and (max-height:520px){
+  html.lsm footer#tray{display:flex!important;align-items:center;height:46px!important;min-height:0!important;padding:0 8px!important;box-sizing:border-box;transform:none!important}
+  html.lsm #trayDock{display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:6px!important;width:100%!important;max-width:none!important;height:36px;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html.lsm #trayDock::before,html.lsm #trayDock::after,html.lsm #trayDock #trayLabel{display:none!important}
+  html.lsm #trayDock .tgrp{display:flex!important;flex:none!important;flex-wrap:nowrap!important;gap:5px!important;margin:0!important;padding:0!important;border:0!important}
+  html.lsm #trayDock #chips{flex:1 1 0!important;width:auto!important;min-width:0!important;height:34px!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 6px!important;box-sizing:border-box;flex-wrap:nowrap!important;align-items:center;justify-content:flex-start;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;border-radius:10px!important;scrollbar-width:none}
+  html.lsm #trayDock #chips::-webkit-scrollbar{display:none}
+  html.lsm #trayDock #chips>*{flex:none}
+  html.lsm #trayDock #chips .ph{flex:1 1 0!important;min-width:0;height:auto!important;font-size:11px!important;white-space:nowrap;overflow:hidden}
+  html.lsm #trayDock #chips .ph::before,html.lsm #trayDock #chips .ph::after{display:none!important}
+  html.lsm #trayDock :is(.btn,#fmlBtn,#recBtn,#qtyBox,#mixBtn){height:34px!important;min-height:0!important;border-radius:10px!important}
+  html.lsm #trayDock :is(#fmlBtn,#recBtn,#randBtn,#clearBtn){width:32px!important;min-width:0!important;padding:0!important;gap:0!important;font-size:0!important;justify-content:center!important}
+  html.lsm #trayDock #addModeBtn{padding:0 9px!important;font-size:11.5px!important}
+  html.lsm #trayDock #qtyBox button{width:20px!important;min-width:0!important;padding:0!important}
+  html.lsm #trayDock #qtyBox input{width:28px!important;padding:0!important}
+  html.lsm #trayDock #mixBtn{padding:0 12px!important;font-size:12px!important}
+  html.lsm #tableWrap{padding-bottom:50px!important}
+  /* 톱니바퀴가 둘 겹치던 것 */
+  html.lsm header #setBtn{flex:none!important;padding:0!important;justify-content:center}
+  html.lsm header #setBtn::before{display:none!important}
+  html.lsm header #search{min-width:0!important;width:100%!important}
+  html.lsm header #tools{flex:1 1 0!important;min-width:0!important}
+  html.lsm header #tools .hd-sw{flex:1 1 60px!important;width:auto!important;min-width:44px!important}
+  html.lsm header #tools>.tbtn{flex:none!important}
+  html.lsm #trayDock #chips .cnt{display:none!important}
+  html.lsm #trayDock #chips .chip{grid-template-columns:15px minmax(24px,auto)!important}
+  html.lsm #trayDock #chips .chip .pl{display:none!important}
+  html.lsm #trayDock #chips .chip .sy{padding:6px 5px 0 0!important;font-size:14px}
+  html.lsm #trayDock #chips .chip .z{display:none!important}
+  html.lsm #trayDock #chips .chip .sy{padding-top:0!important}
+  html.lsm #trayDock #chips .chip:not(.one) .sy{padding-right:22px!important}
+  html.lsm #trayDock #chips .chip .n{top:6px!important;right:3px!important;min-width:0!important;height:16px!important;padding:0 4px!important;font-size:9px!important;box-shadow:none!important}
+  html.lsm #trayDock #chips .ph{display:block!important;text-overflow:ellipsis}
+  html.lsm header #search{text-overflow:ellipsis}
+  html.lsm #trayDock #chips .chip{height:28px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+}
+</style>
+<script>
+/* 작은 폰(가로가 760보다 좁음)은 가로로 돌리면 세로용 배치와 섞여서 표가 겹쳤음 → 가로일 때만 화면 폭을 780으로 잡음 (b1478) */
+(function(){
+  const m = document.querySelector('meta[name=viewport]'); if(!m || !window.screen) return;
+  const base = m.content;
+  const set = () => {
+    const o = screen.orientation && screen.orientation.type, land = o ? /^landscape/.test(o) : Math.abs(window.orientation || 0) === 90;
+    const L = Math.max(screen.width, screen.height), S = Math.min(screen.width, screen.height);
+    const c = land && S <= 520 && L < 760 ? 'width=780, initial-scale=' + (L / 780).toFixed(3) + ', maximum-scale=5' : base;
+    if(m.content !== c) m.content = c;
+  };
+  set(); try{ screen.orientation.addEventListener('change', set); }catch(e){} addEventListener('orientationchange', set);
+})();
+</script>
 
 </body>
 </html>
