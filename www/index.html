@@ -6603,7 +6603,8 @@ const CHANGELOG = [
     "프로버블 // 오비탈의 볼륨과 베일에서 안쪽 겹이 잘 보여요. 7s나 6f처럼 겹이 많은 오비탈은 속에 숨은 작은 고리까지 보여요 (제보: 과산)",
     "폰에서 「원소 정보」를 볼 때 안 보이는 원자 모형을 계속 그리던 걸 고쳤어요. 발열이 줄어요 (제보: 과산)",
     "폰을 가로로 돌리면 조합 바가 접히지 않고 표 밑에 한 줄로 늘 보여요. 작은 폰에서 표가 겹치던 것과 톱니바퀴가 두 개로 보이던 것도 고쳤어요 (아이디어: 과산)",
-    "튜토리얼을 강화했어요. 만든 분자를 직접 돌려 보고, 잠긴 원소와 레벨도 알려 줘요. 첫걸음 미션에 화학식으로 포도당 만들기가 생겼고, 처음 온 날엔 다른 창이 튜토리얼 뒤에 떠요 (아이디어: 과산)"],
+    "튜토리얼을 강화했어요. 만든 분자를 직접 돌려 보고, 잠긴 원소와 레벨도 알려 줘요. 첫걸음 미션에 화학식으로 포도당 만들기가 생겼고, 처음 온 날엔 다른 창이 튜토리얼 뒤에 떠요 (아이디어: 과산)",
+    "설정 › 정보에 개인정보처리방침이 생겼어요"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6923,7 +6924,8 @@ const CHANGELOG = [
     "Inner shells now show clearly in the Volume and Veil views of Probable // Orbital, down to the small rings hidden inside orbitals like 7s and 6f (reported by Gwasan)",
     "Fixed the hidden atom model still being drawn while you read Element info on phones, so phones stay cooler (reported by Gwasan)",
     "In landscape on phones, the mix bar now stays open as one row under the table. Also fixed the table overlapping on small phones and the doubled gear icon (idea: Gwasan)",
-    "A stronger tutorial: spin the molecule you made, and learn about locked elements and levels. New first mission: make glucose from its formula. On your first day, other popups now wait until after the tutorial (idea: Gwasan)"],
+    "A stronger tutorial: spin the molecule you made, and learn about locked elements and levels. New first mission: make glucose from its formula. On your first day, other popups now wait until after the tutorial (idea: Gwasan)",
+    "Settings › About now has the privacy policy"],
     },
   },
   {
@@ -76433,5 +76435,31 @@ rxKyawthuite = function(){
 })();
 </script>
 
+<script>
+/* 개인정보처리방침 (b1480): 설정 › 정보 탭, 안전 고지 아래. 플레이 스토어 정책상 앱 안에도 있어야 함 */
+(function(){
+  if(typeof renderSettings !== 'function') return;
+  const _rs = renderSettings;
+  renderSettings = function(){
+    const r = _rs.apply(this, arguments);
+    try{
+      const body = document.getElementById('setBody');
+      if(body && !body.querySelector('[data-priv]')){
+        const en = typeof LANG !== 'undefined' && LANG === 'en', w = document.createElement('div');
+        w.innerHTML = row(en ? 'Privacy policy' : '개인정보처리방침', `<button class="sbtn" type="button" data-priv="1">${en ? 'Open' : '열기'}</button>`, en ? 'No accounts, ads or analytics. Your records stay on this device' : '회원 가입, 광고, 이용 분석이 없어요. 기록은 이 기기에만 있어요');
+        const el = w.firstElementChild; el.dataset.tab = 'info';
+        const a = body.querySelector('[data-safeagain]'), ar = a && a.closest('.srow');
+        if(ar && ar.parentNode === body) ar.after(el); else body.appendChild(el);
+      }
+    }catch(e){}
+    return r;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-priv]'); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    window.open('https://gwasan-0827.github.io/periodic-table/privacy.html' + (typeof LANG !== 'undefined' && LANG === 'en' ? '#en' : ''), '_blank', 'noopener');
+  }, true);
+})();
+</script>
 </body>
 </html>
