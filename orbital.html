@@ -448,6 +448,8 @@ const AFS = `precision mediump float;varying vec3 vc;void main(){gl_FragColor=ve
 const apr = gl.createProgram(); gl.attachShader(apr, sh(gl.VERTEX_SHADER, AVS)); gl.attachShader(apr, sh(gl.FRAGMENT_SHADER, AFS)); gl.bindAttribLocation(apr, 0, 'p'); gl.bindAttribLocation(apr, 1, 'c'); gl.linkProgram(apr);
 const AU = { R: gl.getUniformLocation(apr, 'R'), sc: gl.getUniformLocation(apr, 'sc'), asp: gl.getUniformLocation(apr, 'asp'), pv: gl.getUniformLocation(apr, 'pv') }, aAP = gl.getAttribLocation(apr, 'p'), aAC = gl.getAttribLocation(apr, 'c');
 const bA = gl.createBuffer(), bAC = gl.createBuffer(); let axReady = false;
+// 앱(플레이스토어)은 볼륨 · 베일이 없음, 웹 전용 (b1483, 과산 「저 두 렌더링을 웹 전용으로」). 웹 파일은 false
+const NOVOL = false;
 // 폰인지: 가로로 눕히면 innerWidth가 700을 넘어서 PC 설정으로 돌던 것 → 화면의 짧은 쪽으로 봄 (b1482)
 const PHN = innerWidth < 700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700);
 // ── 볼륨 렌더링: 화면 픽셀마다 광선을 쏴서 |ψ|²를 직접 계산하며 쌓음 (점 대신 연속된 구름) ──
@@ -485,9 +487,18 @@ if(neb>.5){float sr=h3(vec3(floor(gl_FragCoord.xy*.5),3.));float sb=smoothstep(.
 gl_FragColor=vec4(pm,al);}`;
 let vpr = null, VU = {}, aVQ = -1; const bQ = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-try{ vpr = gl.createProgram(); gl.attachShader(vpr, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(vpr, sh(gl.FRAGMENT_SHADER, PHN ? VFS.replace('const int N=110', 'const int N=72').replace('n3(o*.7)', '(.5+.5*sin(o.x*1.1)*sin(o.y*1.3+1.)*sin(o.z*.9+2.))') : VFS)); gl.bindAttribLocation(vpr, 0, 'q'); gl.linkProgram(vpr);
-  if(!gl.getProgramParameter(vpr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(vpr);
-  ['tb', 'ft', 'ks', 'R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'rg', 'cut', 'n', 'l', 'm', 'cp', 'cm', 'hy', 'hall', 'nh', 'ns', 'np', 'k0', 'k1', 'k2', 'k3', 'neb', 'mo', 'mt', 'ms', 'mz', 'mR', 'cbm', 'c0', 'c1', 'c2', 'c3'].forEach(k => VU[k] = gl.getUniformLocation(vpr, k)); aVQ = gl.getAttribLocation(vpr, 'q');
+// VOLSPEC (b1483): 한 셰이더에 원자 · 혼성 · 분자 · 성운이 다 있으면 폰 GPU가 안 쓰는 갈래까지 계산할 수 있어서, 종류를 상수로 박아 따로 컴파일 (안 쓰는 갈래는 컴파일러가 지움)
+const vKind = () => st.neb ? 'neb' : st.mode === 'mo' ? 'mo' : st.hy ? 'hy' : 'orb';
+function vSpec(src, k, ft){ if(k === 'neb') return src; const c = { neb: 0, mo: k === 'mo' ? 1 : 0, hy: k === 'hy' ? 1 : 0, ft: k === 'orb' && ft ? 1 : 0 }; let d = '';
+  for(const q in c){ src = src.replace(new RegExp('(uniform float [^;]*?)\\b' + q + '\\b,?'), '$1').replace(/,;/g, ';'); d += 'const float ' + q + '=' + c[q] + '.;'; } return src.replace('float lag(', () => d + '\nfloat lag('); }
+const VPS = {}; let VK = '';
+function vUse(k){ if(VK === k) return; if(!VPS[k]){ let src = PHN ? VFS.replace('const int N=110', 'const int N=72').replace('n3(o*.7)', '(.5+.5*sin(o.x*1.1)*sin(o.y*1.3+1.)*sin(o.z*.9+2.))') : VFS; src = vSpec(src, k, !!T1);
+    const p = gl.createProgram(), U = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, src)); gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p);
+    ['tb', 'ft', 'ks', 'R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'rg', 'cut', 'n', 'l', 'm', 'cp', 'cm', 'hy', 'hall', 'nh', 'ns', 'np', 'k0', 'k1', 'k2', 'k3', 'neb', 'mo', 'mt', 'ms', 'mz', 'mR', 'cbm', 'c0', 'c1', 'c2', 'c3'].forEach(k => U[k] = gl.getUniformLocation(p, k)); VPS[k] = { p, U, q: gl.getAttribLocation(p, 'q') }; }
+  VK = k; vpr = VPS[k].p; VU = VPS[k].U; aVQ = VPS[k].q; }
+const T1 = NOVOL ? null : (() => { try{ const e = gl.getExtension('OES_texture_half_float'); if(!e || !gl.getExtension('OES_texture_half_float_linear')) return null; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return { t, k: '', hf: e.HALF_FLOAT_OES }; }catch(e){ return null; } })();
+try{ if(!NOVOL) vUse('orb');
 }catch(e){ vpr = null; try{ console.warn('volume', e); }catch(_){} }
 let INV = 1;
 // ── ψ 표 (b1482, 과산 「볼륨이나 베일로 바꾸면 렉걸리더라」): R(r)·(r/Rb)^wr 와 P_l^m(x)/(1−x²)^(m/2) 를 2048칸씩. 셰이더는 두 번 꺼내고 cos mφ는 복소수 곱으로 → 식은 같고 계산만 줄어듦 ──
@@ -502,8 +513,6 @@ function tabMake(){
   for(let i = 0; i < 2 * W; i++){ TAB.d[i] /= i < W ? a : b; f[0] = TAB.d[i]; const x = u[0], e = (x >> 23 & 255) - 112, sg = x >> 16 & 0x8000; TAB.h[i] = e <= 0 ? (e < -10 ? sg : sg | ((x & 0x7fffff | 0x800000) >> 1 - e + 13)) : sg | e << 10 | x >> 13 & 0x3ff; }
   TAB.ks = a * b; return TAB;
 }
-const T1 = (() => { try{ const e = gl.getExtension('OES_texture_half_float'); if(!e || !gl.getExtension('OES_texture_half_float_linear')) return null; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return { t, k: '', hf: e.HALF_FLOAT_OES }; }catch(e){ return null; } })();
 function tabGL(){ if(!T1) return false; const T = tabMake(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T1.t); if(T1.k !== T.k){ T1.k = T.k; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 2048, 2, 0, gl.LUMINANCE, T1.hf, T.h); } return true; }
 // JS 쪽 같은 식(정규화 상수 없이)으로 최댓값 → 셰이더 밝기 기준
 const psiU = (x, y, z) => { const r = Math.hypot(x, y, z) + 1e-6, ct = z / r, am = Math.abs(st.m); let Y = legendreP(st.l, am, ct); if(am) { const ph = Math.atan2(y, x); Y *= st.m > 0 ? Math.cos(am * ph) : Math.sin(am * ph); } return radial(st.n, st.l, r) * Y; };
@@ -600,7 +609,7 @@ function mat(){ const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitc
   return new Float32Array([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
 /* ORBAUR (b1366, 과산 「이 오비탈 렌더링 진짜 예쁜데 프로버블에 추가」): 렌더링 「오라」. 볼륨(VFS)과 같은 ψ 계산을 쓰고, 밝은 테두리 · 빛 결 · 번짐(HDR → 블룸 → ACES)을 입힘. 캔버스는 따로(WebGL2) */
 const AUR = (() => {
-  const o = { ok: false, cv: null, show(){}, draw(){} };
+  const o = { ok: false, cv: null, show(){}, draw(){} }; if(NOVOL) return o;
   try{
     const c = document.createElement('canvas'); c.id = 'cvA'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'; cv.after(c);
     const g = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if(!g || !(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float'))) { c.remove(); return o; }
@@ -623,7 +632,7 @@ float T=exp(-a*.5);acc=acc*T+k*a*(1.+rim*.6);aa=1.-(1.-aa)*T;}
     sw('const int N=110', 'const int N=' + (PH ? 40 : 96)); sw('float g=.8+.4*n3(o*.7),wt=g*(dz/zr)*(.65+.35*t);', 'o+=(texture(nz,o/Rb*1.1+vec3(0.,tt*.03,tt*.05)).rgg-.5)*.075*length(o);float wt=dz/zr*(rg>.5?.4+1.8*tk*tk:1.);');
     sw('vec3 q=vec3(e0.xy,-h+t*2.*h);', 'float tk=t*2.-1.;vec3 q=vec3(e0.xy,h*(rg>.5?.4*tk+.6*tk*tk*tk:tk));');
     const e0 = s.indexOf('vec3 col=1.-exp(-acc*lo)'); if(e0 < 0) throw 'aur end'; s = s.slice(0, e0) + 'oC=vec4(max(acc,0.),clamp(aa,0.,1.));}';
-    const pV = prog(FV, s);
+    const PV = {}, pvGet = k => PV[k] || (PV[k] = prog(FV, vSpec(s, k, true))); pvGet('orb');
     const pD = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a;uniform vec2 px;uniform float f;vec3 G(vec2 d){vec3 c=min(texture(a,q+d*px).rgb,vec3(16.));return f>.5?c/(1.+max(c.r,max(c.g,c.b))*.25):c;}void main(){vec3 c=G(vec2(0.))*.25;c+=(G(vec2(-1.))+G(vec2(1.,-1.))+G(vec2(-1.,1.))+G(vec2(1.)))*.125;c+=(G(vec2(-2.,0.))+G(vec2(2.,0.))+G(vec2(0.,-2.))+G(vec2(0.,2.)))*.0625;o=vec4(c,1.);}');
     const pU = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a;uniform vec2 px;void main(){vec3 c=texture(a,q).rgb*4.;c+=(texture(a,q+vec2(px.x,0.)).rgb+texture(a,q-vec2(px.x,0.)).rgb+texture(a,q+vec2(0.,px.y)).rgb+texture(a,q-vec2(0.,px.y)).rgb)*2.;c+=texture(a,q+px).rgb+texture(a,q-px).rgb+texture(a,q+vec2(px.x,-px.y)).rgb+texture(a,q+vec2(-px.x,px.y)).rgb;o=vec4(c/16.*.62,1.);}');
     const pF = prog(FV, H + 'in vec2 q;out vec4 o;uniform sampler2D a,b;uniform vec2 px;void main(){vec4 c=texture(a,q)*.28;c+=(texture(a,q+vec2(px.x,0.))+texture(a,q-vec2(px.x,0.))+texture(a,q+vec2(0.,px.y))+texture(a,q-vec2(0.,px.y)))*.12;c+=(texture(a,q+px)+texture(a,q-px)+texture(a,q+vec2(px.x,-px.y))+texture(a,q+vec2(-px.x,px.y)))*.06;vec3 k=c.rgb+texture(b,q).rgb*.30;k*=1.15;k=k*(2.51*k+.03)/(k*(2.43*k+.59)+.14);k=pow(clamp(k,0.,1.),vec3(1./2.2));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);float m=max(k.r,max(k.g,k.b));k=max(k+(n-.5)*.012*step(.004,m),0.);o=vec4(k,min(1.,max(c.a*.8,m*.55)));}');
@@ -647,7 +656,7 @@ float T=exp(-a*.5);acc=acc*T+k*a*(1.+rim*.6);aa=1.-(1.-aa)*T;}
     o.cv = c; o.show = on => { if(on !== vis){ vis = on; c.style.display = on ? 'block' : 'none'; last = 0; } };
     o.draw = (M, sc, asp, now, set) => { o.show(true);
       /* 느리면 구름만 조금씩 낮춤 */if(last){ const d = now - last; if(d < 250){ if(d > (PH ? 20 : 30)){ slow++; fast = 0; }else{ fast++; slow = Math.max(0, slow - .3); } if(slow > (PH ? 10 : 14) && Q > .3){ if(PH) QC = Math.max(.3, Q * .97); Q = Math.max(.3, Q * .84); slow = 0; } if(fast > 240 && Q < QC){ Q = Math.min(QC, Q * 1.12); fast = 0; } } } last = now;
-      const d = fit(), tt = RM ? 0 : now / 1000 % 4000; g.bindVertexArray(va); g.disable(g.BLEND); to(F[0]); let u = pV.u; g.useProgram(pV.p); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_3D, NZ); g.uniform1i(u.nz, 0); g.uniform1f(u.tt, tt); g.uniformMatrix3fv(u.R, false, M);
+      const d = fit(), tt = RM ? 0 : now / 1000 % 4000; g.bindVertexArray(va); g.disable(g.BLEND); to(F[0]); const pV = pvGet(st.mode === 'mo' ? 'mo' : st.hy ? 'hy' : 'orb'); let u = pV.u; g.useProgram(pV.p); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_3D, NZ); g.uniform1i(u.nz, 0); g.uniform1f(u.tt, tt); g.uniformMatrix3fv(u.R, false, M);
       const V = set(lin); for(const k in V){ if(!u[k]) continue; const x = V[k]; typeof x === 'number' ? g.uniform1f(u[k], x) : x.length === 4 ? g.uniform4fv(u[k], x) : g.uniform3fv(u[k], x); } tab(u); g.uniform1f(u.sc, sc); g.uniform1f(u.asp, asp); tri();
       g.useProgram(pD.p); for(let i = 1; i < F.length; i++){ to(F[i]); tx(pD.u.a, 0, F[i - 1].t); g.uniform2f(pD.u.px, 1 / F[i - 1].w, 1 / F[i - 1].h); g.uniform1f(pD.u.f, i === 1 ? 1 : 0); tri(); }
       g.useProgram(pU.p); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); for(let i = F.length - 1; i > 1; i--){ to(F[i - 1]); tx(pU.u.a, 0, F[i].t); g.uniform2f(pU.u.px, 1 / F[i].w, 1 / F[i].h); tri(); } g.disable(g.BLEND);
@@ -711,7 +720,7 @@ function frame(now){
   }
   AUR.show(false);
   if(st.vol && vpr){
-    gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    vUse(vKind()); gl.useProgram(vpr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniformMatrix3fv(VU.R, false, M); gl.uniform1f(VU.sc, sc); gl.uniform1f(VU.asp, asp); gl.uniform1f(VU.Rb, R90 * 1.7);
     gl.uniform1f(VU.inv, INV); gl.uniform1f(VU.lo, 3.4 * (1 + .12 * (st.n - st.l - 1)) * st.bri); gl.uniform1f(VU.wr, wrNow()); gl.uniform1f(VU.rg, rgNow()); gl.uniform1f(VU.neb, st.neb ? 1 : 0); gl.uniform1f(VU.cbm, st.cb ? 1 : 0);
     { const o = st.mode === 'mo' ? MOS[st.mo] : null; gl.uniform1f(VU.mo, o ? 1 : 0); if(o){ gl.uniform1f(VU.mt, o.t); gl.uniform1f(VU.ms, o.s); gl.uniform1f(VU.mz, o.z); gl.uniform1f(VU.mR, o.R); } } gl.uniform1f(VU.cut, st.cut ? 1 : 0);
@@ -1073,6 +1082,7 @@ try{ const hs = location.hash || '', zm = hs.match(/z(\d{1,3})$/); if(zm && +zm[
 // 불러온 설정을 화면에 반영
 $('cnt').value = st.N; $('cntV').textContent = st.N.toLocaleString(); $('size').value = st.size; $('sizeV').textContent = st.size.toFixed(1); $('bri').value = st.bri; $('briV').textContent = st.bri.toFixed(1);
 $('cPhase').classList.toggle('on', st.phase); $('cOne').classList.toggle('on', !st.phase); ['cut', 'axes', 'spin'].forEach(k => $(k).classList.toggle('on', st[k]));
+if(NOVOL){ st.vol = st.aur = false; ['mVol', 'mAur', 'volOpt'].forEach(k => $(k).style.display = 'none'); }
 if(st.vol) mode(true);
 $('cbBtn').classList.toggle('on', st.cb);
 // 바뀔 때마다 저장 (1초마다 비교)
@@ -1138,11 +1148,12 @@ void main(){vec3 q=R*p*sc;vd=q.z;vc=c;if(cut>.5&&p.x>0.)q=vec3(9.);float w=1.-q.
     ['R', 'sc', 'asp', 'ps', 'dpr', 'cut', 'al'].forEach(k => DU[k] = gl.getUniformLocation(dpr_, k)); bDP = gl.createBuffer(); bDC = gl.createBuffer(); }catch(e){ dpr_ = null; }
   // 볼륨 (b1085, 과산 「아 볼륨이 없네」): 본 볼륨 셰이더 VFS를 고쳐서 두 오비탈을 섞은 |Ψ(t)|²를 픽셀마다 계산 (dy 1 = 중첩·전이, 2 = 복소)
   let dvp = null, DV = {};
-  try{
+  if(!NOVOL) try{
     let src = VFS.replace('uniform float rg,sc,asp,', 'uniform float dy,n1,l1,m1,n2,l2,m2,ka,kb,ca,cb2,cph,sgm,wt0;uniform float rg,sc,asp,')
       .replace('float h3(vec3 p)', 'float psiG(vec3 o,float nn,float ll,float mm){vec3 P=vec3(o.x,-o.z,o.y);float r=length(P)+1e-6,rho=2.*r/nn;float rad=exp(-rho*.5)*(ll>.5?pow(rho,ll):1.)*lag(nn-ll-1.,2.*ll+1.,rho);float am=abs(mm),Y=leg(ll,am,P.z/r);if(am>.5){float ph=atan(P.y,P.x);Y*=mm>0.?cos(am*ph):sin(am*ph);}return rad*Y;}\nvec3 hueC(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)*.78+.22;}\nfloat h3(vec3 p)')
       .replace('if(mo>.5&&mt>6.5){', 'if(dy>.5){float p1=ka*psiG(o,n1,l1,m1),p2=kb*psiG(o,n2,l2,m2);if(dy<1.5){float d=ca*ca*p1*p1+cb2*cb2*p2*p2+2.*ca*cb2*p1*p2*cph;float re=ca*p1+cb2*p2*cph;add((re>=0.?1.:-1.)*sqrt(max(d,0.))*pw,cp,wt,acc,aa);}else{add(sqrt(p1*p1+p2*p2)*pw,hueC(fract((atan(sgm*p2,p1)-wt0)/6.2831853)),wt,acc,aa);}}\nelse if(mo>.5&&mt>6.5){');
     if(PHN) src = src.replace('const int N=110', 'const int N=72');
+    src = vSpec(src, 'dyn', false);
     dvp = gl.createProgram(); gl.attachShader(dvp, sh(gl.VERTEX_SHADER, VVS)); gl.attachShader(dvp, sh(gl.FRAGMENT_SHADER, src)); gl.bindAttribLocation(dvp, 0, 'q'); gl.linkProgram(dvp);
     if(!gl.getProgramParameter(dvp, gl.LINK_STATUS)) throw gl.getProgramInfoLog(dvp);
     ['R', 'sc', 'asp', 'Rb', 'inv', 'lo', 'wr', 'cut', 'cp', 'cm', 'neb', 'mo', 'hy', 'cbm', 'dy', 'n1', 'l1', 'm1', 'n2', 'l2', 'm2', 'ka', 'kb', 'ca', 'cb2', 'cph', 'sgm', 'wt0'].forEach(k => DV[k] = gl.getUniformLocation(dvp, k));
