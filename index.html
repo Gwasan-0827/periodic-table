@@ -6846,7 +6846,8 @@ const CHANGELOG = [
     "루페에 래브라도라이트를 추가했어요. 평소엔 회색 돌인데 각도가 맞으면 색이 켜져요 (모델: 과산)",
     "루페에 베니토아이트를 추가했어요. 삼각형 트릴리언 컷이고, 자외선을 켜면 파랗게 빛나요 (아이디어: 과산)",
     "루페의 루비에 하트 컷을 추가했어요. 루비를 고르고 「하트」를 누르면 돼요 (모델: 과산)",
-    "루페의 베니토아이트에 삼각김밥 컷과 바탕돌에 박힌 원석, 인디고 색을 추가했어요 (모델: 과산)"],
+    "루페의 베니토아이트에 삼각김밥 컷과 바탕돌에 박힌 원석, 인디고 색을 추가했어요 (모델: 과산)",
+    "레벨, 비교, 진열장, 메모 창이 툭 튀어나오지 않고 아래에서 부드럽게 올라와요 (제보: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7400,7 +7401,8 @@ const CHANGELOG = [
     "Added labradorite to the Loupe. It is a grey stone until the angle is right, then the colour switches on (model: Gwasan)",
     "Added benitoite to the Loupe, in a triangular trilliant cut. Turn on the UV light and it glows blue (idea: Gwasan)",
     "Added a heart cut to the ruby in the Loupe. Pick the ruby, then press Heart (model: Gwasan)",
-    "Added a samgak-gimbap cut, a rough crystal on matrix and an indigo colour to the benitoite in the Loupe (model: Gwasan)"],
+    "Added a samgak-gimbap cut, a rough crystal on matrix and an indigo colour to the benitoite in the Loupe (model: Gwasan)",
+    "The level, compare, shelf and notes windows now slide up smoothly instead of popping in (reported by Gwasan)"],
     },
   },
   {
@@ -77312,5 +77314,35 @@ html[lang="en"] #atomBox .atom-tools > #atomNuc::after{content:"⚛"!important}
 
 
 
+<style>
+/* RPANIM (b1526, 과산): 공용 창(레벨 · 비교 · 진열장 · 메모…)도 도감 · 설정처럼 아래에서 올라오고 내려가기. hx-pop은 자기 움직임이 따로 있음 */
+#rxPanel.closing{display:flex;pointer-events:none}
+#rxPanel.opening:not(.hx-pop){animation:rpBg .3s ease-out}
+#rxPanel.opening:not(.hx-pop) .rp-box{transform-origin:50% 100%;animation:rpUp .5s cubic-bezier(.3,0,.12,1.04) both}
+#rxPanel.closing{animation:rpBg .26s ease-in reverse forwards}
+#rxPanel.closing .rp-box{transform-origin:50% 100%;animation:rpDown .26s cubic-bezier(.55,0,.85,.35) forwards!important}
+@keyframes rpBg{from{background-color:rgba(0,0,0,0)}}
+@keyframes rpUp{0%{transform:translateY(46vh) scale(.94);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes rpDown{to{transform:translateY(46vh) scale(.94);opacity:0}}
+body.rm #rxPanel:is(.opening,.closing),body.rm #rxPanel:is(.opening,.closing) .rp-box{animation:none!important}body.rm #rxPanel.closing{display:none}
+@media (prefers-reduced-motion:reduce){#rxPanel:is(.opening,.closing),#rxPanel:is(.opening,.closing) .rp-box{animation:none!important}#rxPanel.closing{display:none}}
+</style>
+<script>
+(function(){
+  if(typeof rxPanel !== 'function') return;
+  const _p = rxPanel; let to = 0, tc = 0;
+  const hook = p => {
+    if(p._rpa) return; p._rpa = 1;
+    const cl = p.classList, rm = cl.remove.bind(cl), add = cl.add.bind(cl);
+    cl.remove = (...n) => { const c = n.includes('on') && cl.contains('on'); rm(...n); if(c){ clearTimeout(to); clearTimeout(tc); rm('opening'); add('closing'); tc = setTimeout(() => rm('closing'), 250); } };
+    cl.add = (...n) => { if(n.includes('on')){ clearTimeout(tc); rm('closing'); } add(...n); };
+  };
+  window.rxPanel = rxPanel = function(){
+    const a = document.getElementById('rxPanel'), was = !!a && a.classList.contains('on'), r = _p.apply(this, arguments), p = document.getElementById('rxPanel');
+    if(p){ hook(p); if(!was){ clearTimeout(to); p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening'); to = setTimeout(() => p.classList.remove('opening'), 540); } }
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
