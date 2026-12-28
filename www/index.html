@@ -20210,10 +20210,20 @@ function rxGhost(force){
     g.style.left = he.offsetLeft + 'px';
     g.style.top = (he.offsetTop - h - gap) + 'px';
     g.style.fontSize = cs.fontSize; g.style.borderRadius = cs.borderRadius;
-    grid.style.marginTop = Math.max(0, h + gap - he.offsetTop) + 'px';
+    // 족 번호 줄은 그대로 두고 표만 한 칸 내려서, 번호 줄과 헬륨 사이에 진짜 한 칸을 만든다 (b1512, 제보: 과산)
+    grid.style.marginTop = (h + gap) + 'px'; grid.style.setProperty('--nuUp', -(h + gap) + 'px'); grid.classList.add('has-nu');
+    const vis = q => { const e = he.querySelector(q); return e && getComputedStyle(e).display !== 'none' && e.offsetWidth ? e : null; };
+    const num = vis('.num'), ko = vis('.ko'), sy = he.querySelector('.sym'), gn = g.querySelector('.gn-num'), gs = g.querySelector('.gn-sym');
+    g.querySelector('.gn-name').style.display = ko ? '' : 'none';
+    gn.style.display = num ? '' : 'none';
+    if(num){ const c = getComputedStyle(num); gn.style.fontSize = c.fontSize; gn.style.lineHeight = c.lineHeight; gn.style.left = num.offsetLeft + 'px'; gn.style.top = num.offsetTop + 'px'; }
+    if(sy && !ko){ const c = getComputedStyle(sy); gs.style.cssText = 'position:absolute;left:0;right:0;text-align:center;top:' + sy.offsetTop + 'px;font-size:' + c.fontSize + ';line-height:' + c.lineHeight; } else gs.style.cssText = sy ? 'font-size:' + getComputedStyle(sy).fontSize : '';
+    // 폰 가로: 표가 화면 높이에 꽉 차서 내릴 자리가 없다 → 표는 그대로 두고 「18」 자리에 작게 앉힌다
+    const low = matchMedia('(orientation:landscape) and (max-height:500px)').matches; grid.classList.toggle('nu-low', low);
+    if(low){ const k = Math.min(16, h); grid.style.marginTop = ''; grid.style.setProperty('--nuUp', '0px'); g.style.width = g.style.height = k + 'px'; g.style.left = (he.offsetLeft + (w - k) / 2) + 'px'; g.style.top = (he.offsetTop - k - 1) + 'px'; gn.style.display = 'none'; g.querySelector('.gn-name').style.display = 'none'; gs.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1'; }
   };
   const clear = () => {
-    grid.style.marginTop = '';
+    grid.style.marginTop = ''; grid.classList.remove('has-nu', 'nu-low');
     removeEventListener('resize', place);
     mo.disconnect();
     try{ ro && ro.disconnect(); }catch(e){}
@@ -37747,6 +37757,10 @@ try{ RX_ACH_IMG.fsame = 'data:image/webp;base64,UklGRngMAABXRUJQVlA4IGwMAAAwOACd
   .ghost-nu .gn-sym{font-size:1.15em}
   @media (max-width:760px){ .ghost-nu .gn-name{font-size:.5em} .ghost-nu .gn-num{font-size:7px;top:1px;left:2px} }
   .ghost-nu:hover{box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 18px rgba(154,168,255,.6),0 0 26px rgba(154,168,255,.8),0 0 54px rgba(106,120,232,.45)!important}
+  #grid.has-nu .ghead{transform:translateY(var(--nuUp,0px))}
+  #grid.has-nu .cell[data-n="2"]{z-index:4}
+  #grid.nu-low .ghead[data-g="18"]{visibility:hidden}
+  #grid.nu-low .ghost-nu::after,#grid.nu-low .ghost-nu::before{display:none}#grid.nu-low .ghost-nu{animation:ghostIn .5s .4s both!important}
   @keyframes gnFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes gnTw{50%{opacity:.4;transform:rotate(75deg) scale(.7)}}
   @keyframes gnSpin{to{rotate:360deg}}
