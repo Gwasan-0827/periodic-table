@@ -6655,7 +6655,8 @@ const CHANGELOG = [
     "가로 화면 왼쪽에 까만 띠가 생기던 걸 없앴어요. 배경이 화면 끝까지 차요 (제보: 과산)",
     "아스리엘 도감은 이제 웹에서만 볼 수 있어요",
     "앱을 켤 때 로딩 화면이 버벅이던 것을 고쳤어요. 준비가 다 끝난 다음에 시작 연출이 나와요 (제보: 과산)",
-    "「전체」와 「자세히」 버튼 둘레의 네모난 그림자 자국을 없애고, 「크게 보기」 아이콘을 가운데로 맞췄어요"],
+    "「전체」와 「자세히」 버튼 둘레의 네모난 그림자 자국을 없애고, 「크게 보기」 아이콘을 가운데로 맞췄어요",
+    "레벨, 비교, 진열장, 메모 창이 툭 튀어나오지 않고 아래에서 부드럽게 올라와요 (제보: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -6988,7 +6989,8 @@ const CHANGELOG = [
     "Removed the black bar on the left in landscape. The background now fills the whole screen (reported by Gwasan)",
     "The Asriel Index is now on the web version only",
     "The loading screen no longer stutters when the app opens. The intro now waits until everything is ready (reported by Gwasan)",
-    "Removed the square shadow around the All and Details buttons, and centred the zoom icon"],
+    "Removed the square shadow around the All and Details buttons, and centred the zoom icon",
+    "The level, compare, shelf and notes windows now slide up smoothly instead of popping in (reported by Gwasan)"],
     },
   },
   {
@@ -76730,5 +76732,35 @@ html.ptcut .ptcut-f{border-left:var(--cl) solid transparent!important;border-rig
 @media (min-width:701px){#atomBox .atom-big{gap:0!important}#atomBox .atom-big::before{content:""!important;flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:var(--exi) center/contain no-repeat;mask:var(--exi) center/contain no-repeat;--exi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8'/%3E%3C/svg%3E")}}
 </style>
 
+<style>
+/* RPANIM (b1526, 과산): 공용 창(레벨 · 비교 · 진열장 · 메모…)도 도감 · 설정처럼 아래에서 올라오고 내려가기. hx-pop은 자기 움직임이 따로 있음 */
+#rxPanel.closing{display:flex;pointer-events:none}
+#rxPanel.opening:not(.hx-pop){animation:rpBg .3s ease-out}
+#rxPanel.opening:not(.hx-pop) .rp-box{transform-origin:50% 100%;animation:rpUp .5s cubic-bezier(.3,0,.12,1.04) both}
+#rxPanel.closing{animation:rpBg .26s ease-in reverse forwards}
+#rxPanel.closing .rp-box{transform-origin:50% 100%;animation:rpDown .26s cubic-bezier(.55,0,.85,.35) forwards!important}
+@keyframes rpBg{from{background-color:rgba(0,0,0,0)}}
+@keyframes rpUp{0%{transform:translateY(46vh) scale(.94);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes rpDown{to{transform:translateY(46vh) scale(.94);opacity:0}}
+body.rm #rxPanel:is(.opening,.closing),body.rm #rxPanel:is(.opening,.closing) .rp-box{animation:none!important}body.rm #rxPanel.closing{display:none}
+@media (prefers-reduced-motion:reduce){#rxPanel:is(.opening,.closing),#rxPanel:is(.opening,.closing) .rp-box{animation:none!important}#rxPanel.closing{display:none}}
+</style>
+<script>
+(function(){
+  if(typeof rxPanel !== 'function') return;
+  const _p = rxPanel; let to = 0, tc = 0;
+  const hook = p => {
+    if(p._rpa) return; p._rpa = 1;
+    const cl = p.classList, rm = cl.remove.bind(cl), add = cl.add.bind(cl);
+    cl.remove = (...n) => { const c = n.includes('on') && cl.contains('on'); rm(...n); if(c){ clearTimeout(to); clearTimeout(tc); rm('opening'); add('closing'); tc = setTimeout(() => rm('closing'), 250); } };
+    cl.add = (...n) => { if(n.includes('on')){ clearTimeout(tc); rm('closing'); } add(...n); };
+  };
+  window.rxPanel = rxPanel = function(){
+    const a = document.getElementById('rxPanel'), was = !!a && a.classList.contains('on'), r = _p.apply(this, arguments), p = document.getElementById('rxPanel');
+    if(p){ hook(p); if(!was){ clearTimeout(to); p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening'); to = setTimeout(() => p.classList.remove('opening'), 540); } }
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
