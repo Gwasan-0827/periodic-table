@@ -3076,6 +3076,10 @@ html[lang="en"] header h1 .sc{text-transform:none;font-size:1em;letter-spacing:i
 </style>
 </head>
 <body>
+<style>/* APPBOOT 첫 화면 (앱 전용, b1514): 뒤쪽 <style>을 읽기 전에도 남색으로 */#rxIntro.wait{position:fixed;inset:0;z-index:90;background:linear-gradient(#07081c,#0d1030 60%,#1b1f56)}</style>
+<div id="rxIntro" class="wait"><p></p><div class="bw-bar"></div></div>
+<script>(function(){ var off = false; try{ off = /off/.test(localStorage.getItem('pt_intro') || ''); }catch(e){} if(off){ var w = document.getElementById('rxIntro'); w.parentNode.removeChild(w); } else document.body.classList.add('rx-intro-on'); })();</script>
+
 
 <header>
   <h1>페리오딕 // 테이블</h1>
@@ -3135,6 +3139,7 @@ body.rx-hold #glow,body.rx-hold #waves{visibility:hidden}
   try{ var vw = innerWidth || 0; if(vw >= 1000) L.push(en ? 'What a big screen you have.' : '화면이 참 크시네요.'); if(vw && vw <= 600) L.push(en ? 'So tiny.' : '조그마하네요.'); }catch(e){}
   var sk = document.getElementById('bootSk'), g = document.getElementById('bootGrid');
   document.getElementById('bootLine').textContent = L[Math.floor(Math.random() * L.length)];
+  try{ document.querySelector('#rxIntro.wait p').textContent = document.getElementById('bootLine').textContent; }catch(e){}
   try{ var sub = document.querySelector('header .sub'); if(sub) sub.textContent = en ? 'Quality over quantity.' : '과학적으로 정확한 헛소리를 지향합니다.'; }catch(e){}
   // 칸 자리: [행, 시작 열, 끝 열]
   var R = [[1,1,1],[1,18,18],[2,1,2],[2,13,18],[3,1,2],[3,13,18],[4,1,18],[5,1,18],[6,1,18],[7,1,18],[9,3,17],[10,3,17]], h = '';
@@ -19195,10 +19200,12 @@ function rxTut(){
 }
 
 if(window.RX_NRAF && rxIntroOn()){
-  const w = document.createElement('div'); w.id = 'rxIntro'; w.className = 'wait';
-  const p = document.createElement('p'), bl = document.getElementById('bootLine'); p.textContent = bl ? bl.textContent : '';
-  const b = document.createElement('div'); b.className = 'bw-bar'; w.append(p, b);
-  document.body.appendChild(w); document.body.classList.add('rx-intro-on');
+  if(!document.querySelector('#rxIntro.wait')){   // 보통은 <body> 맨 앞에서 이미 띄워 둠
+    const w = document.createElement('div'); w.id = 'rxIntro'; w.className = 'wait';
+    const p = document.createElement('p'), bl = document.getElementById('bootLine'); p.textContent = bl ? bl.textContent : '';
+    const b = document.createElement('div'); b.className = 'bw-bar'; w.append(p, b); document.body.appendChild(w);
+  }
+  document.body.classList.add('rx-intro-on');
   if(window.RX_FLUSH){ window.RX_HOLD = true; const iv = setInterval(() => { if(document.querySelector('#rxIntro.wait')) window.RX_FLUSH(); else clearInterval(iv); }, 330); }
 } else rxIntro();
 
