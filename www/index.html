@@ -3267,6 +3267,13 @@ window.RX_LAST_IN = performance.now();
   const LOW = pref === null ? (app || coarse) : !!pref;
   window.RX_LOWPOW = LOW;
   window.RX_LOWPOW_ON = pref === true;   // 설정에서 직접 '켜기'를 고른 경우
+  // APPBOOT: 시작 연출용 화면 갱신(최대 60)과 「연출 동안 나머지 멈춤」. 저전력을 꺼도 필요해서 여기서 만든다 (b1509)
+  { const nat = window.requestAnimationFrame.bind(window), natC = window.cancelAnimationFrame.bind(window); let il = 0, hq = new Map(), hid = -1;
+    window.RX_NRAF = cb => nat(t => { if(t !== il && t - il < 12) return window.RX_NRAF(cb); il = t; cb(t); });
+    window.RX_SETHOLD = on => { window.RX_HOLD = on; try{ document.body.classList.toggle('rx-hold', on); }catch(e){} if(!on && hq.size){ const q = [...hq.values()]; hq.clear(); q.forEach(cb => window.requestAnimationFrame(cb)); } };
+    if(!LOW){ window.requestAnimationFrame = cb => { if(window.RX_HOLD){ hq.set(--hid, cb); return hid; } return nat(cb); };
+      window.cancelAnimationFrame = id => { if(id < 0) hq.delete(id); else natC(id); };
+      window.RX_FLUSH = () => { const q = [...hq.values()]; hq.clear(); q.forEach(cb => nat(cb)); }; } }
   if(!LOW) return;
   document.documentElement.classList.add('lowpow');
   // 캔버스가 읽는 화면 밀도를 1.5배까지만 (폰은 2.6~3배라 픽셀을 3~4배 더 그리고 있었다). 글자·화면 자체 선명도는 그대로
@@ -3275,9 +3282,6 @@ window.RX_LAST_IN = performance.now();
   let q = [], ids = new Set(), next = 1, tick = 0, pending = false, lastIn = performance.now(), idle = false;
   const wake = () => { lastIn = performance.now(); if(idle){ idle = false; document.documentElement.classList.remove('idle'); } };
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, wake, { passive: true, capture: true }));
-  let _il = 0;
-  window.RX_NRAF = cb => _raf(t => { if(t !== _il && t - _il < 12) return window.RX_NRAF(cb); _il = t; cb(t); });
-  window.RX_SETHOLD = on => { window.RX_HOLD = on; try{ document.body.classList.toggle('rx-hold', on); }catch(e){} };
   function pump(t){
     if(window.RX_HOLD){ setTimeout(() => _raf(pump), 60); return; }
     pending = false; tick++;
@@ -19193,6 +19197,7 @@ if(window.RX_NRAF && rxIntroOn()){
   const p = document.createElement('p'), bl = document.getElementById('bootLine'); p.textContent = bl ? bl.textContent : '';
   const b = document.createElement('div'); b.className = 'bw-bar'; w.append(p, b);
   document.body.appendChild(w); document.body.classList.add('rx-intro-on');
+  if(window.RX_FLUSH){ window.RX_HOLD = true; const iv = setInterval(() => { if(document.querySelector('#rxIntro.wait')) window.RX_FLUSH(); else clearInterval(iv); }, 330); }
 } else rxIntro();
 
 /* ═══════════════════════════════════════════════════
