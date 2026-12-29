@@ -48,6 +48,7 @@
 | 페이지 | 설명 |
 |---|---|
 | [주기율표](https://gwasan-0827.github.io/periodic-table/) | 본판 |
+| [비트리어스 // 루페](https://gwasan-0827.github.io/loupe/) | 보석과 광물을 보는 확대경 ([저장소](https://github.com/Gwasan-0827/loupe)) |
 | [실험실](https://gwasan-0827.github.io/periodic-table/lab.html) | 공사 중이에요. 문은 두드려 봐도 돼요 |
 
 ## 폰에서 쓰기

@@ -866,7 +866,7 @@ function cfUI(){
   const cs = ['', 'oct', 'tet'];
   $('rowCF').innerHTML = cs.map(c => chip(c ? t(c === 'oct' ? 'cfOct' : 'cfTet') : t('none'), cfOn() ? st.cf === c : !c)).join('');
   [...$('rowCF').children].forEach((b, i) => b.onclick = () => { st.cf = cs[i]; if(cs[i] && !cfOn()){ set(Math.max(3, st.n), 2, st.l === 2 ? st.m : 0); return; } rows(); dirty = true; });
-  const W = 'https://gwasan-0827.github.io/periodic-table/loupe.html' + (LANG === 'en' ? '?lang=en' : '');
+  const W = 'https://gwasan-0827.github.io/loupe/' + (LANG === 'en' ? '?lang=en' : '');
   $('cfHint').innerHTML = !cfOn() ? t('cfOff') : t(st.cf === 'oct' ? 'cfOct2' : 'cfTet2') + ' ' + t('cfTap') + (st.cf === 'oct' ? ` <a href="${W}#ruby-rrd" target="_blank" rel="noopener" style="color:#ffcf8a">${t('cfRuby')} ↗</a> · <a href="${W}#beryl-eme" target="_blank" rel="noopener" style="color:#82e6aa">${t('cfEme')} ↗</a>` : '');
   cfDiag();
 }
