@@ -1233,7 +1233,32 @@ function bbox(c){const s=Math.max(1,Math.round(Math.max(c.width,c.height)/480)),
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return [0,0,c.width,c.height];const p=2;return [Math.max(0,(x0-p)*s),Math.max(0,(y0-p)*s),Math.min(c.width,(x1+p+1)*s)-Math.max(0,(x0-p)*s),Math.min(c.height,(y1+p+1)*s)-Math.max(0,(y0-p)*s)]}
 function fitText(x,s,max,font){x.font=font;let w=x.measureText(s).width;return w>max?max/w:1}
+/* LPWALL (b1540, 과산 「카드 저장 - 폰 배경화면 / 모니터 바탕화면」): 폰 1440×3200 세로(위쪽은 시계 자리로 비움) / 모니터 2560×1440 가로(아래는 작업 표시줄 자리로 비움). 배경 빛 + LPMO + 보석 + 작은 이름 */
+async function wall(mode){
+ const G=window.LP_GET?LP_GET():null,EN=G?G.EN:false;try{G&&G.active()}catch(e){}try{G&&G.update(false)}catch(e){}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const ph=mode==='phone',W=ph?1440:2560,H=ph?3200:1440,c=$('stone'),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const Mn=document.querySelector('main'),M=getComputedStyle(Mn),v=n=>M.getPropertyValue(n).trim(),A=v('--lpA')||'#3b1c2b',B=v('--lpB')||'#1e141f',PK=v('--pink')||'#ffb2bc',LP=v('--lpP')||'#fff',LT=v('--lpT')||'#fff';
+ const cx=W/2,cy=ph?H*.53:H*.45,R=ph?W*.62:H*.62;
+ x.fillStyle='#0b0a10';x.fillRect(0,0,W,H);{const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.62);g.addColorStop(0,A);g.addColorStop(.38,B);g.addColorStop(.8,'#0f0e16');g.addColorStop(1,'#09080d');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ if(window.LP_BID&&Mn.classList.contains('lp-bi'))LP_BID(x,cx,cy,R*.9,110);
+ if(Mn.classList.contains('lp-rb')&&x.createConicGradient){x.save();x.globalAlpha=.18;x.filter='blur(120px)';const cg=x.createConicGradient(20*Math.PI/180-Math.PI/2,cx,cy);['#ff7ab6','#ffb86b','#ffe27a','#7af0b0','#6bc8ff','#9a7bff','#ff7ab6'].forEach((q,k)=>cg.addColorStop(k/6,q));x.fillStyle=cg;x.beginPath();x.arc(cx,cy,R*.95,0,7);x.fill();x.restore()}
+ try{window.LPMO_render&&LPMO_render(x,W,H,{cx,cy,Rr:R*.72})}catch(e){console.warn(e)}
+ {const[sx,sy,sw,sh]=bbox(c),mw=ph?W*.8:H*.95,mh=ph?H*.4:H*.66,k=Math.min(mw/sw,mh/sh),dw=sw*k,dh=sh*k;
+  {const ca=$('lpCau');if(ca&&!ca.hidden){x.save();x.globalCompositeOperation='lighter';x.drawImage(ca,cx-dw/2-sx*k,cy-dh/2-sy*k,c.width*k,c.height*k);x.restore()}}
+  x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=70;x.shadowOffsetY=28;x.drawImage(c,sx,sy,sw,sh,cx-dw/2,cy-dh/2,dw,dh);x.restore()}
+ // 위·아래 살짝 어둡게 (시계·아이콘·작업 표시줄이 읽히게)
+ {const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(5,4,9,.35)');g.addColorStop(ph?.18:.12,'rgba(5,4,9,0)');g.addColorStop(ph?.78:.8,'rgba(5,4,9,0)');g.addColorStop(1,'rgba(5,4,9,.5)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ // 이름
+ const nm=$('gName').textContent,sub=[$('gKr').textContent,$('cutName').textContent].filter(Boolean).join('  ·  '),nf=getComputedStyle($('gName'));
+ const fs=ph?104:72,ax=ph?W/2:W-110,ay=ph?H*.83:H-170,al=ph?'center':'right';x.textAlign=al;x.textBaseline='alphabetic';
+ const fit=fitText(x,nm,ph?W*.84:W*.4,`${nf.fontStyle} 400 ${fs}px ${nf.fontFamily}`);x.font=`${nf.fontStyle} 400 ${Math.round(fs*fit)}px ${nf.fontFamily}`;
+ {const tw=x.measureText(nm).width,l=al==='center'?ax-tw/2:ax-tw,tg=x.createLinearGradient(l,0,l+tw,0);tg.addColorStop(0,'#fff');tg.addColorStop(.45,LP);tg.addColorStop(.7,PK);tg.addColorStop(1,LT);x.fillStyle=tg;x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=24;x.fillText(nm,ax,ay);x.shadowBlur=0}
+ x.font=`500 ${ph?38:26}px system-ui,sans-serif`;x.fillStyle=PK;x.globalAlpha=.9;x.fillText(sub,ax,ay+(ph?68:48));
+ x.globalAlpha=.42;x.fillStyle='#fff';x.font=`600 ${ph?24:18}px ui-monospace,Menlo,monospace`;try{x.letterSpacing=(ph?5:4)+'px'}catch(e){}x.fillText('// LOUPE · PERIODIC // TABLE',ax,ay+(ph?122:88));try{x.letterSpacing='0px'}catch(e){}x.globalAlpha=1;
+ return out(cv,EN,ph?'_phone':'_desktop')}
 async function save(mode){
+ if(mode==='phone'||mode==='desk')return wall(mode);
  const G=window.LP_GET?LP_GET():null,EN=G?G.EN:false;try{G&&G.active()}catch(e){}try{G&&G.update(false)}catch(e){}
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  const c=$('stone'),W=1600,H=2000,cv=document.createElement('canvas');
@@ -1270,7 +1295,7 @@ async function save(mode){
 async function out(cv,EN,sfx){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)return;const f='loupe_'+((location.hash.slice(1)||'gem').replace(/[^\w-]/g,''))+sfx+'.png';
  try{const P=window.parent;if(P!==window&&P.rxNative&&P.rxNative()&&P.rxNativeGallery&&await P.rxNativeGallery(blob,f)){T(EN?'Saved to your gallery (Pictures › PeriodicTable)':'갤러리에 저장했어요 (사진 › PeriodicTable)');return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);window.dispatchEvent(new Event('lpshot'));T(EN?'Saved as an image':'사진으로 저장했어요')}
-function hook(){const b=$('lpSave');if(b)b.onclick=()=>save();window.LP_SAVE=save}
+function hook(){const b=$('lpSave');if(b&&!$('lpSv'))b.onclick=()=>save();window.LP_SAVE=save}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hook,0));else setTimeout(hook,0);
 })();
 </script><script>
@@ -3662,7 +3687,7 @@ main #stones button[aria-pressed=true]{background:linear-gradient(180deg,var(--g
 /* 조작 바 테두리: 유리 위에 1px 그라데이션 고리. 보석을 바꾼 순간에만 한 번 흐름 */
 footer .controls{border-color:transparent!important}footer .controls::before{content:''!important;display:block!important;position:absolute;inset:-1px;width:auto;height:auto;padding:1px;border:0;border-radius:inherit;opacity:.62;pointer-events:none;background:linear-gradient(100deg,var(--g1),var(--g2) 25%,var(--g3) 50%,var(--g2) 75%,var(--g1)) 0 0/200% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 main.lpFlow footer .controls::before{animation:lpFlow 1.4s cubic-bezier(.3,.1,.2,1)}@keyframes lpFlow{0%{background-position:200% 0;opacity:1}100%{background-position:0 0;opacity:.62}}html.lpRM main.lpFlow footer .controls::before{animation:none}
-#lpSv{position:fixed;z-index:60;display:flex;gap:4px;padding:5px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05)),color-mix(in srgb,var(--g2) 8%,rgba(20,17,28,.62));border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 50px rgba(4,3,10,.55);opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:50% 100%;transition:opacity .16s,transform .28s cubic-bezier(.16,1.3,.3,1),visibility 0s .2s}#lpSv.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#lpSv{position:fixed;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05)),color-mix(in srgb,var(--g2) 8%,rgba(20,17,28,.62));border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 50px rgba(4,3,10,.55);opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:50% 100%;transition:opacity .16s,transform .28s cubic-bezier(.16,1.3,.3,1),visibility 0s .2s}#lpSv.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 main #lpSv button{display:block;padding:9px 16px 10px;border:0;border-radius:15px;background:none;color:#fff;text-align:left;white-space:nowrap}main #lpSv button:hover,main #lpSv button:focus-visible{background:rgba(255,255,255,.14)}#lpSv b{display:block;font:650 14px system-ui,sans-serif}#lpSv small{display:block;margin-top:2px;font:500 11.5px system-ui,sans-serif;color:rgba(255,255,255,.66)}
 </style><script>/* LPADP (b1353, 과산 「LOUPE // ADAPTIVE」, 아이디어 ChatGPT): 보석마다 UI 그라데이션 세 색(--g1~3). 여러 색 보석은 표에서, c2가 있으면 두 색에서, 나머지는 어두운 쪽에서 밝은 쪽으로 만듦. 어두운 글자가 읽히게 밝기를 맞춤 */
 (function(){const H=document.documentElement,M=document.querySelector('main');if(!M)return;
@@ -3675,7 +3700,7 @@ window.LP_PALG=G=>pal(G).map(fix);let last='',tm=0;function set(){let G;try{cons
 window.LP_PAL=()=>[1,2,3].map(i=>H.style.getPropertyValue('--g'+i));addEventListener('lpgem',()=>setTimeout(set,0));set();setTimeout(set,300)})();
 /* 저장 고르기 (b1353): 카드 / 보석만(투명 배경) */
 (function(){const B=document.getElementById('lpSave');if(!B)return;let EN=false;try{EN=LP_GET().EN}catch(e){}const w=(a,b,c)=>window.LP_JA?c:EN?a:b;
-const U=document.createElement('div');U.id='lpSv';U.setAttribute('role','menu');U.innerHTML='<button role="menuitem" data-sv="card"><b>'+w('Card','카드','カード')+'</b><small>'+w('With name and details','이름과 성질까지','名前と性質つき')+'</small></button><button role="menuitem" data-sv="cut"><b>'+w('Gem only','보석만','宝石だけ')+'</b><small>'+w('Transparent background','투명 배경','透明な背景')+'</small></button>';document.querySelector('main').appendChild(U);
+const U=document.createElement('div');U.id='lpSv';U.setAttribute('role','menu');U.innerHTML='<button role="menuitem" data-sv="card"><b>'+w('Card','카드','カード')+'</b><small>'+w('With name and details','이름과 성질까지','名前と性質つき')+'</small></button><button role="menuitem" data-sv="cut"><b>'+w('Gem only','보석만','宝石だけ')+'</b><small>'+w('Transparent background','투명 배경','透明な背景')+'</small></button><button role="menuitem" data-sv="phone"><b>'+w('Phone wallpaper','폰 배경화면','スマホ壁紙')+'</b><small>'+w('Portrait · 1440×3200','세로 · 1440×3200','縦 · 1440×3200')+'</small></button><button role="menuitem" data-sv="desk"><b>'+w('Desktop wallpaper','모니터 바탕화면','PC壁紙')+'</b><small>'+w('Landscape · 2560×1440','가로 · 2560×1440','横 · 2560×1440')+'</small></button>';document.querySelector('main').appendChild(U);
 B.setAttribute('aria-haspopup','menu');const show=v=>{U.classList.toggle('on',v);B.setAttribute('aria-expanded',v);if(v){const r=B.getBoundingClientRect(),z=U.offsetWidth;U.style.left=Math.max(10,Math.min(innerWidth-z-10,r.left+r.width/2-z/2))+'px';U.style.bottom=innerHeight-r.top+12+'px'}};
 setTimeout(()=>{B.onclick=()=>show(!U.classList.contains('on'))},50);U.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;show(false);LP_SAVE(b.dataset.sv)});
 addEventListener('pointerdown',e=>{if(U.classList.contains('on')&&!U.contains(e.target)&&!B.contains(e.target))show(false)},true);addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});addEventListener('resize',()=>show(false))})();
