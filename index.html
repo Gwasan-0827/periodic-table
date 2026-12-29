@@ -123,6 +123,10 @@
 <meta name="twitter:image" content="https://gwasan-0827.github.io/periodic-table/og.jpg">
 <link rel="canonical" href="https://gwasan-0827.github.io/periodic-table/">
 <script>
+/* RXA (b1543, 과산 「바꿀까」): 대표 질량수. 원자량 반올림은 구리-64, 은-108처럼 자연에 없는 동위원소가 나와서, 제일 흔한 동위원소로 셈. 안정한 게 없는 원소는 예전처럼 원자량(대표 질량수) */
+window.rxA=(T=>e=>T[e.n-1]||Math.round(e.m))([1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,0,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,0,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209]);
+</script>
+<script>
 /* ── 도감 이름순 정리 (DEXSORT 4.4.0, 과산 "벤젠공포증"): 이름 앞 위치 번호·괄호([18]·1,3,5-·18- 등)는 빼고 본 이름으로 정렬
    → [10]아눌렌은 ㅇ, 1,3,5-트라이나이트로벤젠은 ㅌ 자리로. 카드 도감 번호(allEntries 순서)는 그대로 ── */
 window.rxDexBase = n => { const b = String(n).replace(/^(?:\[[^\]]*\]|\([^)]*\)-?|[0-9][0-9,′']*-|[α-ω]-|(?:cis|trans|para|meta|ortho|sec|tert|iso)-)+/, ''); return b || String(n); };
@@ -3487,7 +3491,7 @@ function select(n){
   const ab = document.getElementById('addBtn');
   if(ab) ab.addEventListener('click', () => addToMix(e.n));
 
-  const neutrons = Math.round(e.m) - e.n;
+  const neutrons = rxA(e) - e.n;
   atomTag.innerHTML = `양성자 <b>${e.n}</b> · 중성자 <b>${neutrons}</b> · 전자 <b>${e.n}</b>`;
 
   startAtom(e, col);
@@ -3596,7 +3600,7 @@ function draw(now){
 
   // 핵
   const nP = atomEl.n;
-  const nN = Math.max(0, Math.round(atomEl.m) - atomEl.n);
+  const nN = Math.max(0, rxA(atomEl) - atomEl.n);
   const total = nP + nN;
   const coreR = Math.min(22, 5 + Math.sqrt(total) * 1.5);
 
@@ -6854,7 +6858,8 @@ const CHANGELOG = [
     "비트리어스 // 루페에서 빛을 두 갈래로 나누는 돌은 이제 굴절률을 두 값으로 보여 줘요 (제보: 과산)",
     "비트리어스 // 루페에 진사를 추가했어요. 결정을 누르면 그 조각만 따로 볼 수 있어요 (모델: 과산)",
     "비트리어스 // 루페 사진 저장에 폰 배경화면(세로)과 모니터 바탕화면(가로)을 추가했어요 (제안: 과산)",
-    "비트리어스 // 루페가 새 주소로 이사했어요. 옛 주소로 들어와도 보던 돌 그대로 새 주소로 넘어가요 (아이디어: 과산)"],
+    "비트리어스 // 루페가 새 주소로 이사했어요. 옛 주소로 들어와도 보던 돌 그대로 새 주소로 넘어가요 (아이디어: 과산)",
+    "원자 모형의 중성자 수를 자연에 제일 흔한 동위원소 기준으로 바꿨어요. 구리가 35개에서 34개로 바로잡혔어요 (제보: 과산)"],
       en: ["New substance: yeast (CH₁.₈O₀.₅N₀.₂ times 10, C₁₀H₁₈N₂O₅), one-liner What puffs up your bread is basically their farts",
     "Yeast one-liner: same wording in both tones, no swearing",
     "2 new minerals: labradorite (feldspar that flashes blue when tilted) and purpurite (purple manganese phosphate)",
@@ -7416,7 +7421,8 @@ const CHANGELOG = [
     "In Vitreous // Loupe, stones that split light in two now show both refractive index values (reported by Gwasan)",
     "Added cinnabar to Vitreous // Loupe. Tap a crystal to look at that piece on its own (model: Gwasan)",
     "Vitreous // Loupe can now save a phone wallpaper (portrait) or a desktop wallpaper (landscape) (suggested by Gwasan)",
-    "Vitreous // Loupe has moved to its own address. Old links still take you to the same stone (idea: Gwasan)"],
+    "Vitreous // Loupe has moved to its own address. Old links still take you to the same stone (idea: Gwasan)",
+    "Neutron counts in the atom model now use the most common natural isotope. Copper goes from 35 to 34 (reported by Gwasan)"],
     },
   },
   {
@@ -9308,7 +9314,7 @@ function select(n){
       ab.textContent = `${t('addMixN')} ×${ADD_QTY}`;
   }
 
-  const neutrons = Math.round(e.m) - e.n;
+  const neutrons = rxA(e) - e.n;
   atomTag.innerHTML = `${t('proton')} <b>${e.n}</b> · ${t('neutron')} <b>${neutrons}</b> · ${t('electron')} <b>${e.n}</b>`;
 
   startAtom(e, col);
@@ -10502,7 +10508,7 @@ function mulberry32(a){
 
 function buildNucleus(e){
   const nP = e.n;
-  const nN = Math.max(0, Math.round(e.m) - e.n);
+  const nN = Math.max(0, rxA(e) - e.n);
   const total = nP + nN;
   const show = Math.min(total, 60);
   const showP = Math.max(1, Math.round(show * nP / total));
@@ -10671,7 +10677,7 @@ function draw(now){
 
   // 핵
   const nP = atomEl.n;
-  const nN = Math.max(0, Math.round(atomEl.m) - atomEl.n);
+  const nN = Math.max(0, rxA(atomEl) - atomEl.n);
   const total = nP + nN;
   const coreR = Math.min(25, 6 + Math.sqrt(total) * 1.6);
   const gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 2.4);
@@ -23346,7 +23352,7 @@ function rxNucQuarks(kind){
   const home = [[0, -0.5], [0.45, 0.3], [-0.45, 0.3]];
   return fl.map((f, i) => ({ f, c: i, hx: home[i][0], hy: home[i][1], x: home[i][0], y: home[i][1], ph: i * 2.1 }));
 }
-function rxNucNeutrons(e){ return Math.max(0, Math.round(e.m) - e.n); }
+function rxNucNeutrons(e){ return Math.max(0, rxA(e) - e.n); }
 function rxNucMag(size){
   // 화면에 8cm쯤으로 보인다고 치고 계산
   const m = 0.08 / size;
@@ -27139,7 +27145,7 @@ function rxMuLife(Z){
   return 70;
 }
 function rxMuPhys(e){
-  const Z = e.n, A = Math.max(1, Math.round(e.m));
+  const Z = e.n, A = Math.max(1, rxA(e));
   const red = 206.768 / (1 + 206.768 / (1836.15 * A));           // 핵이 무한히 무겁지 않아서 생기는 보정
   const a0 = 52917.7;                                              // 보어 반지름 (fm)
   const rMu = a0 / (Z * red), rE = a0 / Z;                         // 맨 안쪽 궤도 (가리는 전자 효과는 무시한 근사)
@@ -45397,7 +45403,7 @@ void main(){
         <div class="gq-two"><div class="gq-cell" id="gqC"></div><svg class="gq-vis" id="gqV" viewBox="0 0 120 120" aria-hidden="true"></svg></div><div class="gq-say" id="gqS" aria-live="polite"></div>`;
       let was = '', wasK = '';
       const draw = () => {
-        const e = rxSym(s1), A = Math.round(e.m), c = $q(pg, '#gqC'), v = $q(pg, '#gqV'), t = $q(pg, '#gqS');
+        const e = rxSym(s1), A = rxA(e), c = $q(pg, '#gqC'), v = $q(pg, '#gqV'), t = $q(pg, '#gqS');
         pg.querySelectorAll('.gq-pick button').forEach(x => x.classList.toggle('on', x.dataset.s === s1)); c.style.setProperty('--c', col(e.c));
         c.innerHTML = [['a', e.n, P('원자 번호', 'Atomic number')], ['s', e.s, P('원소 기호', 'Symbol')], ['k', nm(e), P('이름', 'Name')], ['m', e.m, P('원자량', 'Atomic mass')]].map(([k, x, l]) => `<button type="button" class="${k}${k === k1 ? ' on' : ''}" data-k="${k}" aria-label="${l} ${x}">${x}</button>`).join('');
         const nuc = 'am'.includes(k1), same = nuc && was === s1 && wasK && 'am'.includes(wasK);
@@ -48454,7 +48460,7 @@ void main(){
     d.querySelector('#ebWm').textContent = e.s;
     { const p = PROPS[e.s] || {}, st = p.st ? (tt('st_')[p.st] || p.st) : null;
       d.querySelector('#ebChips').innerHTML = [`#${e.n}`, `${e.m} u`, (LANG === 'en' ? 'Period ' + e.p : e.p + '주기'), tt('blockS').replace('{b}', blockOf(e)), st].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join(''); }
-    d.querySelector('#ebIso').innerHTML = `<b>${e.s}</b>-${Math.round(e.m)}`;
+    d.querySelector('#ebIso').innerHTML = `<b>${e.s}</b>-${rxA(e)}`;
     d.querySelector('#ebTabs').innerHTML = tt('tabs').map((s, i) => `<button type="button" data-t="${i}">${TICON[i]}<span>${s}</span></button>`).join('') + '<i class="eb-ind"></i>';
     const mb = d.querySelectorAll('#ebMode button'); mb[0].textContent = tt('bohr'); mb[1].textContent = tt('orb');
     sideHTML(e); infoHTML(e); numsHTML(e); usesHTML(e);
@@ -48548,7 +48554,7 @@ void main(){
 
   /* ── 원자 모형 옆 칸 ── */
   function sideHTML(e){
-    const nn = Math.max(0, Math.round(e.m) - e.n), mx = Math.max(...e.sh), L = ['K','L','M','N','O','P','Q'];
+    const nn = Math.max(0, rxA(e) - e.n), mx = Math.max(...e.sh), L = ['K','L','M','N','O','P','Q'];
     let cfg = [];
     try{ cfg = rxCfgFull(e.s); }catch(err){}
     document.getElementById('ebSide').innerHTML = `
